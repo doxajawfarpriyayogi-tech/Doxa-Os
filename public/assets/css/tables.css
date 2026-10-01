@@ -19,6 +19,15 @@
 .table-responsive {
   width: 100%;
   overflow-x: auto;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.table-responsive-wrapper::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .doxa-table,

@@ -3,6 +3,42 @@
 @section('title', 'Staff Attendance & Activity Clock')
 
 @section('content')
+<style>
+.doxa-table-container {
+    overflow: hidden !important;
+}
+.table-responsive-wrapper {
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    width: 100% !important;
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+.table-responsive-wrapper::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+}
+#attendance-matrix-table {
+    width: 100% !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+#attendance-matrix-table th {
+    padding: 12px 14px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #64748B !important;
+    letter-spacing: 0.03em !important;
+    white-space: nowrap !important;
+}
+#attendance-matrix-table td {
+    padding: 12px 14px !important;
+    font-size: 12.5px !important;
+}
+</style>
+
 <!-- Page Header -->
 <div class="form-page-header">
     <div class="form-header-left">
@@ -67,24 +103,26 @@
 
 <!-- Table Container -->
 <div class="doxa-table-container">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between;">
+    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6);">
         <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-clock-rotate-left" style="color: #10B981;"></i> Attendance Matrix for Date: <span class="font-mono" style="color: #059669;">{{ $selectedDate }}</span>
+            <i class="fa-solid fa-clock-rotate-left" style="color: #10B981;"></i>
+            <span>Attendance Matrix for Date:</span>
+            <span class="font-mono" style="color: #059669; font-weight: 800;">{{ $selectedDate }}</span>
         </h3>
     </div>
 
-    <div class="table-responsive-wrapper">
-        <table class="doxa-table">
+    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; overflow-y: hidden; width: 100%;">
+        <table class="doxa-table" id="attendance-matrix-table" style="width: 100%; table-layout: auto;">
             <thead>
                 <tr>
-                    <th>Staff Member</th>
-                    <th>Department &amp; Role</th>
-                    <th>Punch In Time</th>
-                    <th>Active Hours</th>
-                    <th>Idle Hours</th>
-                    <th>Total Clock</th>
-                    <th>Status</th>
-                    <th>Report Gate</th>
+                    <th style="width: 22%;">STAFF MEMBER</th>
+                    <th style="width: 20%;">DEPT &amp; ROLE</th>
+                    <th style="width: 12%;">PUNCH IN</th>
+                    <th style="width: 11%;">ACTIVE</th>
+                    <th style="width: 11%;">IDLE</th>
+                    <th style="width: 10%;">TOTAL</th>
+                    <th style="width: 8%;">STATUS</th>
+                    <th style="width: 6%; text-align: right;">REPORT GATE</th>
                 </tr>
             </thead>
             <tbody>
@@ -117,7 +155,7 @@
                     <td>
                         <span class="badge-custom badge-green">{{ $att->status }}</span>
                     </td>
-                    <td>
+                    <td style="text-align: right;">
                         @if($att->is_logout_locked)
                             <span class="badge-custom badge-red"><i class="fa-solid fa-lock" style="font-size: 10px; margin-right: 3px;"></i> Locked</span>
                         @else
@@ -127,9 +165,16 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="table-empty-row">
-                        <i class="fa-regular fa-folder-open" style="font-size: 28px; margin-bottom: 8px; display: block; color: #CBD5E1;"></i>
-                        No attendance records found for date: {{ $selectedDate }}
+                    <td colspan="8" class="table-empty-row" style="text-align: center; padding: 40px 20px; color: #64748B;">
+                        <div style="width: 52px; height: 52px; border-radius: 50%; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px auto;">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <h4 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
+                            No Attendance Records Found
+                        </h4>
+                        <p style="font-size: 12.5px; color: #64748B; max-width: 420px; margin: 0 auto;">
+                            No active staff logins or punch-ins recorded for date: {{ $selectedDate }}
+                        </p>
                     </td>
                 </tr>
                 @endforelse
@@ -139,7 +184,7 @@
 </div>
 
 @if(method_exists($attendances, 'links'))
-<div class="doxa-table-pagination-outside">
+<div class="doxa-table-pagination-outside" style="margin-top: 16px;">
     {{ $attendances->links() }}
 </div>
 @endif
