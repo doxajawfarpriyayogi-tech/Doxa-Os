@@ -3,8 +3,73 @@
 @section('title', 'Marketing Reports & Operational Analytics')
 
 @section('content')
+<style>
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.report-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.report-modal-dialog {
+    background: #FFFFFF;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalFadeIn 0.22s ease-out;
+}
+.report-modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+}
+.report-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+}
+.report-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #F8FAFC;
+}
+
+.table-responsive-wrapper {
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    width: 100% !important;
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+.table-responsive-wrapper::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+}
+</style>
+
 <!-- Header Area -->
-<div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
     <div>
         <h1 class="crm-title" style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0;">
             <i class="fa-solid fa-chart-pie" style="color: #6366F1; margin-right: 8px;"></i> Marketing Reports &amp; Analytics
@@ -13,17 +78,20 @@
             Full funnel metrics: Lead acquisition, source attribution, ad spend ROI, and social performance.
         </p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <a href="{{ route('admin.marketing.reports.export') }}?type=leads" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">
             <i class="fa-solid fa-file-csv" style="color: #10B981;"></i> Export Leads CSV
         </a>
-        <a href="{{ route('admin.marketing.reports.export') }}?type=campaigns" class="btn-dark-pill" style="background: linear-gradient(135deg, #4F46E5, #06B6D4); color: #FFF;">
-            <i class="fa-solid fa-download"></i> Export Campaign CSV
+        <a href="{{ route('admin.marketing.reports.export') }}?type=campaigns" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">
+            <i class="fa-solid fa-download" style="color: #6366F1;"></i> Export Campaign CSV
         </a>
+        <button type="button" onclick="openCreateCampaignModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+            <i class="fa-solid fa-plus"></i> New Campaign
+        </button>
     </div>
 </div>
 
-<!-- 5 Top KPI Cards -->
+<!-- 4 Top KPI Cards -->
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
         <div style="display: flex; align-items: center; gap: 12px;">
@@ -144,25 +212,32 @@
     </div>
 </div>
 
-<!-- Campaign Performance Summary Table -->
-<div class="glass-panel" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; margin-bottom: 24px;">
-    <div style="padding: 16px 20px; border-bottom: 1px solid #E2E8F0;">
-        <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: #0F172A;">
-            <i class="fa-solid fa-chart-column" style="color: #6366F1;"></i> Campaign Performance &amp; ROI Table
+<!-- Primary Hero: Campaign Performance & ROI Table -->
+<div class="doxa-table-container">
+    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
+        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-chart-column" style="color: #6366F1;"></i>
+            <span>Campaign Performance &amp; ROI Table</span>
+            <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
+                {{ count($campaigns) }} Campaigns
+            </span>
         </h3>
+        <button type="button" onclick="openCreateCampaignModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 6px 14px; font-size: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+            <i class="fa-solid fa-plus"></i> New Campaign
+        </button>
     </div>
-    <div style="overflow-x: auto;">
-        <table class="glass-table" style="width: 100%; border-collapse: collapse;">
-            <thead style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
+    <div class="table-responsive-wrapper">
+        <table class="doxa-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
                 <tr>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">CAMPAIGN</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">PLATFORM</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">BUDGET</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">COST</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">REACH</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">CLICKS</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">LEADS</th>
-                    <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">CPL</th>
+                    <th>CAMPAIGN</th>
+                    <th>PLATFORM</th>
+                    <th>BUDGET</th>
+                    <th>COST</th>
+                    <th>REACH</th>
+                    <th>CLICKS</th>
+                    <th>LEADS</th>
+                    <th style="text-align: right;">CPL</th>
                 </tr>
             </thead>
             <tbody>
@@ -171,22 +246,131 @@
                     $cpl = $camp->leads_count > 0 && $camp->cost > 0 ? round($camp->cost / $camp->leads_count, 2) : 0;
                 @endphp
                 <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
-                    <td style="padding: 14px 18px; font-weight: 700; color: #0F172A;">{{ $camp->name }}</td>
-                    <td style="padding: 14px 18px; text-transform: uppercase; font-size: 11px; font-weight: 700;">{{ $camp->platform }}</td>
-                    <td style="padding: 14px 18px;">₹{{ number_format($camp->budget, 2) }}</td>
-                    <td style="padding: 14px 18px;">₹{{ number_format($camp->cost, 2) }}</td>
-                    <td style="padding: 14px 18px;">{{ number_format($camp->reach) }}</td>
-                    <td style="padding: 14px 18px;">{{ number_format($camp->clicks) }}</td>
-                    <td style="padding: 14px 18px; font-weight: 800; color: #6366F1;">{{ $camp->leads_count }}</td>
-                    <td style="padding: 14px 18px; font-weight: 700; color: #10B981;">₹{{ number_format($cpl, 2) }}</td>
+                    <td style="font-weight: 700; color: #0F172A;">{{ $camp->name }}</td>
+                    <td style="text-transform: uppercase; font-size: 11px; font-weight: 700;">{{ $camp->platform }}</td>
+                    <td>₹{{ number_format($camp->budget, 2) }}</td>
+                    <td>₹{{ number_format($camp->cost, 2) }}</td>
+                    <td>{{ number_format($camp->reach) }}</td>
+                    <td>{{ number_format($camp->clicks) }}</td>
+                    <td style="font-weight: 800; color: #6366F1;">{{ $camp->leads_count }}</td>
+                    <td style="font-weight: 700; color: #10B981; text-align: right;">₹{{ number_format($cpl, 2) }}</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" style="padding: 24px; text-align: center; color: #94A3B8;">No campaign data available.</td>
+                    <td colspan="8" class="table-empty-row" style="text-align: center; padding: 30px; color: #94A3B8;">No campaign data available.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
+
+<!-- MODAL: Create New Campaign -->
+<div id="createCampaignModal" class="report-modal-backdrop">
+    <div class="report-modal-dialog">
+        <div class="report-modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Launch New Ad Campaign
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
+                        Configure omni-channel marketing campaigns across Meta, Google &amp; Instagram
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeCreateCampaignModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.campaigns.store') }}">
+            @csrf
+            <div class="report-modal-body">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Campaign Name <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input type="text" name="name" required placeholder="e.g. Q4 Real Estate Lead Generation" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #0F172A;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Platform <span style="color: #EF4444;">*</span>
+                            </label>
+                            <select name="platform" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                <option value="facebook">Meta / Facebook</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="google">Google Ads</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Budget (₹) <span style="color: #EF4444;">*</span>
+                            </label>
+                            <input type="number" step="0.01" name="budget" required placeholder="25000" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Start Date
+                            </label>
+                            <input type="date" name="start_date" value="{{ date('Y-m-d') }}" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                        </div>
+
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Status <span style="color: #EF4444;">*</span>
+                            </label>
+                            <select name="status" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                <option value="Active">Active</option>
+                                <option value="Draft">Draft</option>
+                                <option value="Paused">Paused</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Target Audience &amp; Objectives
+                        </label>
+                        <input type="text" name="target_audience" placeholder="e.g. Home buyers aged 28-45 in Bangalore metro" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-modal-footer">
+                <button type="button" onclick="closeCreateCampaignModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">Cancel</button>
+                <button type="submit" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+                    <i class="fa-solid fa-check"></i> Launch Campaign
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCreateCampaignModal() {
+    const modal = document.getElementById('createCampaignModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCreateCampaignModal() {
+    const modal = document.getElementById('createCampaignModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+</script>
 @endsection
