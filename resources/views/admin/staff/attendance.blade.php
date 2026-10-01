@@ -3,41 +3,7 @@
 @section('title', 'Staff Attendance & Activity Clock')
 
 @section('content')
-<style>
-.doxa-table-container {
-    overflow: hidden !important;
-}
-.table-responsive-wrapper {
-    overflow-x: hidden !important;
-    overflow-y: hidden !important;
-    width: 100% !important;
-    -ms-overflow-style: none !important;
-    scrollbar-width: none !important;
-}
-.table-responsive-wrapper::-webkit-scrollbar {
-    display: none !important;
-    height: 0 !important;
-    width: 0 !important;
-}
-#attendance-matrix-table {
-    width: 100% !important;
-    table-layout: auto !important;
-    border-collapse: collapse !important;
-    margin: 0 !important;
-}
-#attendance-matrix-table th {
-    padding: 12px 14px !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    color: #64748B !important;
-    letter-spacing: 0.03em !important;
-    white-space: nowrap !important;
-}
-#attendance-matrix-table td {
-    padding: 12px 14px !important;
-    font-size: 12.5px !important;
-}
-</style>
+
 
 <!-- Page Header -->
 <div class="form-page-header">

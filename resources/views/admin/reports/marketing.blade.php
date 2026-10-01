@@ -3,70 +3,7 @@
 @section('title', 'Marketing Reports & Operational Analytics')
 
 @section('content')
-<style>
-@keyframes modalFadeIn {
-    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
 
-.report-modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.65);
-    z-index: 9999;
-    backdrop-filter: blur(4px);
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-.report-modal-dialog {
-    background: #FFFFFF;
-    border-radius: 18px;
-    width: 100%;
-    max-width: 650px;
-    max-height: 90vh;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    animation: modalFadeIn 0.22s ease-out;
-}
-.report-modal-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid #F1F5F9;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #FFFFFF;
-}
-.report-modal-body {
-    padding: 24px;
-    overflow-y: auto;
-}
-.report-modal-footer {
-    padding: 16px 24px;
-    border-top: 1px solid #F1F5F9;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    background: #F8FAFC;
-}
-
-.table-responsive-wrapper {
-    overflow-x: hidden !important;
-    overflow-y: hidden !important;
-    width: 100% !important;
-    -ms-overflow-style: none !important;
-    scrollbar-width: none !important;
-}
-.table-responsive-wrapper::-webkit-scrollbar {
-    display: none !important;
-    height: 0 !important;
-    width: 0 !important;
-}
-</style>
 
 <!-- Header Area -->
 <div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">

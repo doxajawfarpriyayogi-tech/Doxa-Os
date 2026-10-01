@@ -32,6 +32,12 @@
 <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}?v={{ time() }}">
 <link rel="stylesheet" href="{{ asset('assets/css/forms.css') }}?v={{ time() }}">
 <link rel="stylesheet" href="{{ asset('assets/css/tables.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/modals.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/dialer.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/toast.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/social.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/meta.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/system-config.css') }}?v={{ time() }}">
 
 @stack('styles')
 @yield('styles')

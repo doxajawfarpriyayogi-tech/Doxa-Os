@@ -1,0 +1,275 @@
+/* ==========================================================================
+   DOXA OS — META LEAD ADS INTEGRATION HUB (meta.css)
+   ========================================================================== */
+
+@keyframes ping-slow {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 0; }
+}
+
+.meta-status-pulse {
+    position: relative;
+    display: inline-flex;
+    width: 9px;
+    height: 9px;
+}
+.meta-status-pulse::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: #10B981;
+    animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.meta-status-pulse::after {
+    content: '';
+    position: relative;
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #10B981;
+}
+
+.meta-btn {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 9px 18px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    line-height: 1.2;
+}
+.meta-btn:hover {
+    transform: translateY(-1px);
+}
+.meta-btn-primary {
+    background: linear-gradient(135deg, #0081FB, #0064E0);
+    color: #FFFFFF !important;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 129, 251, 0.28);
+}
+.meta-btn-primary:hover {
+    box-shadow: 0 6px 18px rgba(0, 129, 251, 0.38);
+    background: linear-gradient(135deg, #0073e6, #0056bf);
+}
+.meta-btn-secondary {
+    background: #FFFFFF;
+    color: #334155 !important;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+.meta-btn-secondary:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+    color: #0F172A !important;
+}
+.meta-btn-amber {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #FFFFFF !important;
+    border: none;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+}
+.meta-btn-amber:hover {
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
+}
+
+.meta-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+@media (max-width: 1024px) {
+    .meta-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+    .meta-kpi-grid { grid-template-columns: 1fr; }
+}
+
+.meta-kpi-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.meta-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.meta-input-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.meta-form-control {
+    width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    transition: border-color 0.2s ease;
+}
+.meta-form-control:focus {
+    outline: none;
+    border-color: #0081FB;
+    box-shadow: 0 0 0 3px rgba(0, 129, 251, 0.12);
+}
+.meta-code-input {
+    width: 100%;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #0F172A;
+}
+.meta-copy-btn {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+.meta-copy-btn:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+}
+
+/* Modal Overlay & Box */
+.meta-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.meta-modal-dialog {
+    background: #FFFFFF;
+    border-radius: 18px;
+    width: 100%;
+    max-height: 90vh;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalFadeIn 0.22s ease-out;
+}
+.meta-modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    flex-shrink: 0;
+}
+.meta-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+.meta-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #F8FAFC;
+    flex-shrink: 0;
+}
+
+/* Modal Tabs Navigation */
+.meta-modal-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.meta-modal-tab-btn {
+    border: none;
+    background: transparent;
+    color: #64748B;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+}
+.meta-modal-tab-btn.active {
+    background: #FFFFFF;
+    color: #0081FB;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+.meta-modal-tab-btn:not(.active):hover {
+    color: #0F172A;
+}
+
+/* Filter Toolbar */
+.meta-filter-bar {
+    padding: 14px 20px;
+    background: #FFFFFF;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.meta-search-input {
+    width: 280px;
+    max-width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px 12px 8px 34px;
+    font-size: 12.5px;
+    background: #F8FAFC;
+    transition: all 0.2s ease;
+}
+.meta-search-input:focus {
+    outline: none;
+    border-color: #0081FB;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(0, 129, 251, 0.1);
+}
