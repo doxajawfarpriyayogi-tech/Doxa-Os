@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\Auditable;
+use App\Traits\BelongsToBusiness;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Client extends Model
+{
+    use HasFactory, BelongsToBusiness, Auditable;
+
+    protected $fillable = [
+        'business_id',
+        'lead_id',
+        'client_code',
+        'name',
+        'company_name',
+        'phone',
+        'email',
+        'address',
+        'city',
+        'state',
+        'state_code',
+        'gstin',
+        'pan_number',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
+    }
+
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
+    public function maintenanceAssets(): HasMany
+    {
+        return $this->hasMany(MaintenanceAsset::class);
+    }
+}

@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lead;
+use App\Models\Reminder;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Illuminate\View\View;
+
+class ReminderController extends Controller
+{
+    /**
+     * Display a listing of reminders.
+     */
+    public function index(Request $request): View
+    {
+        abort_unless(auth()->user()->hasPermission('reminder.view'), 403, 'Zero-Trust RBAC: Access Denied to Reminders.');
+
+        $status = $request->query('status', 'pending');
+        $type = $request->query('type');
+
+        $query = Reminder::with(['user', 'lead'])
+            ->latest('remind_at');
+
+        if (!empty($status)) {
+            $query->where('status', $status);
+        }
+
+        if (!empty($type)) {
+            $query->where('type', $type);
+        }
+
+        $reminders = $query->paginate(10)->withQueryString();
+
+        // 5 KPI Metrics
+        $totalPending = Reminder::where('status', 'pending')->count();
+        $dueToday = Reminder::where('status', 'pending')->whereDate('remind_at', Carbon::today())->count();
+        $overdue = Reminder::where('status', 'pending')->where('remind_at', '<', now())->count();
+        $completed = Reminder::where('status', 'completed')->count();
+        $leads = Lead::latest()->take(20)->get();
+
+        $types = [
+            'pending_lead'       => 'Pending Lead',
+            'followup'           => 'Lead Follow-up',
+            'campaign_deadline'  => 'Campaign Deadline',
+            'scheduled_post'     => 'Scheduled Post',
+            'marketing_task'     => 'Marketing Task',
+            'intern_training'    => 'Intern Training',
+            'pending_approval'   => 'Pending Approval',
+            'other'              => 'General Reminder',
+        ];
+
+        return view('admin.reminders.index', compact(
+            'reminders',
+            'totalPending',
+            'dueToday',
+            'overdue',
+            'completed',
+            'leads',
+            'types',
+            'status',
+            'type'
+        ));
+    }
+
+    /**
+     * Store a new reminder.
+     */
+    public function store(Request $request)
+    {
+        abort_unless(auth()->user()->hasPermission('reminder.create'), 403, 'Zero-Trust RBAC: Access Denied to Create Reminder.');
+
+        $validated = $request->validate([
+            'title'     => 'required|string|max:191',
+            'type'      => 'required|in:pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
+            'remind_at' => 'required|date',
+            'lead_id'   => 'nullable|exists:leads,id',
+            'notes'     => 'nullable|string|max:1000',
+        ]);
+
+        $businessId = Session::get('active_business_id', Auth::user()->business_id ?? 1);
+        $validated['business_id'] = $businessId;
+        $validated['user_id'] = Auth::id();
+        $validated['status'] = 'pending';
+
+        Reminder::create($validated);
+
+        return back()->with('success', "Reminder '{$validated['title']}' created successfully.");
+    }
+
+    /**
+     * Mark a reminder as completed or update notes.
+     */
+    public function update(Request $request, Reminder $reminder)
+    {
+        abort_unless(
+            auth()->user()->hasPermission('reminder.edit') || auth()->user()->hasPermission('reminder.complete'),
+            403,
+            'Zero-Trust RBAC: Access Denied to Edit Reminder.'
+        );
+
+        $validated = $request->validate([
+            'status' => 'nullable|in:pending,completed,cancelled',
+            'notes'  => 'nullable|string|max:1000',
+        ]);
+
+        if (!empty($validated['status'])) {
+            $reminder->status = $validated['status'];
+            if ($validated['status'] === 'completed') {
+                $reminder->completed_at = now();
+            }
+        }
+
+        if (!empty($validated['notes'])) {
+            $reminder->notes = $validated['notes'];
+        }
+
+        $reminder->save();
+
+        return back()->with('success', "Reminder updated successfully.");
+    }
+
+    /**
+     * Delete a reminder.
+     */
+    public function destroy(Reminder $reminder)
+    {
+        abort_unless(auth()->user()->hasPermission('reminder.edit'), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $reminder->delete();
+
+        return back()->with('success', "Reminder deleted successfully.");
+    }
+}

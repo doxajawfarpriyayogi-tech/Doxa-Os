@@ -1,0 +1,477 @@
+/* ==========================================================================
+   DOXA OS — SIDEBAR NAVIGATION COMPONENT (sidebar.css)
+   Holographic Iridescent Pearlescent Glass Sidebar System
+   ========================================================================== */
+
+/* Reset & Sidebar Component Styles */
+.sidebar {
+  width: var(--sidebar-width, 250px);
+  background: var(--sidebar-glass, linear-gradient(180deg, rgba(238, 235, 250, 0.85) 0%, rgba(230, 242, 255, 0.80) 45%, rgba(245, 238, 250, 0.88) 100%));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(120, 130, 150, 0.22);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 2px 0 20px rgba(50, 60, 80, 0.05);
+  flex-shrink: 0;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 4px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+.sidebar-brand {
+  padding: 16px 16px 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-icon-planet {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090D16;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.brand-icon-planet:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.55);
+}
+.brand-icon-planet img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  display: block;
+}
+.brand-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: 0.02em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.2;
+}
+.brand-tagline {
+  font-size: 8.5px;
+  color: #64748B;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.sidebar-collapse-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: #64748B;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sidebar-collapse-btn:hover {
+  background: #FFFFFF;
+  color: #0F172A;
+}
+
+/* Nav Container */
+.sidebar-nav {
+  padding: 12px 10px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Standalone Primary Nav Item (360° Dashboard) */
+.nav-item-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8.5px 12px;
+  color: #334155;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+}
+.nav-item-top i {
+  font-size: 13.5px;
+  width: 18px;
+  text-align: center;
+  color: #6366F1;
+  transition: color 0.2s ease;
+}
+.nav-item-top:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: #0F172A;
+}
+.nav-item-top.active {
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.10), 0 1px 3px rgba(0, 0, 0, 0.04);
+  color: #0F172A;
+  font-weight: 700;
+}
+.nav-item-top.active i {
+  color: #6366F1;
+}
+
+/* Accordion Section Group */
+.nav-section-group {
+  margin-bottom: 3px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section Header Button */
+button.nav-section-header {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 5px 10px;
+  background: transparent;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  color: #64748B;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  user-select: none;
+  box-shadow: none;
+}
+button.nav-section-header:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.45);
+}
+.nav-section-group.has-active-child > button.nav-section-header,
+.nav-section-group.open > button.nav-section-header {
+  color: #334155;
+}
+
+.nav-section-chevron {
+  font-size: 9px;
+  color: #94A3B8;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+}
+.nav-section-group.open > button.nav-section-header .nav-section-chevron {
+  transform: rotate(180deg);
+  color: #6366F1;
+}
+
+/* Smooth Accordion Body */
+.nav-section-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-section-group.open > .nav-section-body {
+  grid-template-rows: 1fr;
+}
+.nav-section-content {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 2px 0 6px 0;
+}
+
+/* Child Menu Items */
+a.nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7.5px 12px;
+  color: #475569;
+  text-decoration: none !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 11px;
+  transition: all 0.18s ease;
+  position: relative;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid transparent;
+}
+a.nav-menu-item i {
+  font-size: 13px;
+  width: 18px;
+  text-align: center;
+  color: #64748B;
+  transition: color 0.2s ease;
+}
+a.nav-menu-item:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: #0F172A;
+  text-decoration: none !important;
+}
+a.nav-menu-item:hover i {
+  color: #2563EB;
+}
+a.nav-menu-item.active {
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.10), 0 1px 3px rgba(0, 0, 0, 0.04);
+  color: #0F172A;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+a.nav-menu-item.active i {
+  color: #6366F1;
+}
+
+.sidebar-watermark-art {
+  padding: 6px 14px 10px 14px;
+  position: relative;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   TOPBAR HAMBURGER BUTTON
+   ========================================================================== */
+.topbar-hamburger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  color: #475569;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  flex-shrink: 0;
+}
+
+.topbar-hamburger-btn:hover {
+  background: #FFFFFF;
+  color: #4F46E5;
+  border-color: #CBD5E1;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   SIDEBAR COLLAPSED (COMPACT ICONIC DESKTOP MODE)
+   ========================================================================== */
+.sidebar.collapsed {
+  width: 76px !important;
+  min-width: 76px !important;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  padding: 14px 8px;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+
+.sidebar.collapsed .brand-wrapper {
+  justify-content: center;
+  gap: 0;
+}
+
+.sidebar.collapsed .brand-name,
+.sidebar.collapsed .brand-tagline {
+  display: none !important;
+}
+
+.sidebar.collapsed .brand-icon-planet {
+  width: 38px;
+  height: 38px;
+}
+
+.sidebar.collapsed .sidebar-collapse-btn {
+  margin: 0 auto;
+}
+
+.sidebar.collapsed .sidebar-collapse-btn i {
+  transform: rotate(180deg);
+}
+
+.sidebar.collapsed .sidebar-nav {
+  padding: 12px 6px;
+  align-items: center;
+}
+
+/* Standalone Top Items when collapsed */
+.sidebar.collapsed .nav-item-top {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 6px auto;
+  border-radius: 12px;
+}
+
+.sidebar.collapsed .nav-item-top span {
+  display: none !important;
+}
+
+.sidebar.collapsed .nav-item-top i {
+  width: auto;
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Group Headers when collapsed */
+.sidebar.collapsed .nav-section-group {
+  width: 100%;
+  align-items: center;
+}
+
+.sidebar.collapsed button.nav-section-header {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 4px auto;
+  border-radius: 12px;
+}
+
+.sidebar.collapsed button.nav-section-header span > span,
+.sidebar.collapsed button.nav-section-header .nav-section-chevron {
+  display: none !important;
+}
+
+.sidebar.collapsed button.nav-section-header i {
+  width: auto !important;
+  font-size: 15px !important;
+  margin: 0 !important;
+}
+
+/* Sub-items when collapsed */
+.sidebar.collapsed .nav-section-content {
+  align-items: center;
+  padding: 2px 0;
+}
+
+.sidebar.collapsed a.nav-menu-item {
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 3px auto;
+  border-radius: 10px;
+}
+
+.sidebar.collapsed a.nav-menu-item span > span,
+.sidebar.collapsed a.nav-menu-item span[style*="background"] {
+  display: none !important;
+}
+
+.sidebar.collapsed a.nav-menu-item i {
+  width: auto;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Hide Support Help box and watermark when collapsed */
+.sidebar.collapsed .sidebar-help-card,
+.sidebar.collapsed .sidebar-watermark-art {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MOBILE & TABLET DRAWER MODE (< 992px)
+   ========================================================================== */
+.sidebar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1040;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 991px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    z-index: 1050;
+    width: 270px !important;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0) !important;
+  }
+}
+
+/* ==========================================================================
+   DARK THEME OVERRIDES FOR SIDEBAR COLLAPSE & HAMBURGER
+   ========================================================================== */
+html[data-theme="dark"] .topbar-hamburger-btn {
+  background: #1E293B;
+  border-color: #334155;
+  color: #CBD5E1;
+}
+
+html[data-theme="dark"] .topbar-hamburger-btn:hover {
+  background: #334155;
+  color: #F8FAFC;
+  border-color: #475569;
+}
+
+html[data-theme="dark"] .sidebar-backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+

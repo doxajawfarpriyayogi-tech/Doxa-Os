@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus OS — CRM Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0E14;
+  --surface:#12161F;
+  --surface-2:#181D29;
+  --surface-3:#1E2432;
+  --border:#232938;
+  --border-soft:#1A2030;
+  --text:#E8EAED;
+  --text-muted:#8A93A6;
+  --text-faint:#525A6B;
+  --accent:#00D9B5;
+  --accent-dim:#00D9B520;
+  --accent-soft:#0B3A34;
+  --amber:#F5A623;
+  --amber-soft:#3A2E14;
+  --coral:#FF5C5C;
+  --coral-soft:#3A1616;
+  --mint:#3DD68C;
+  --mint-soft:#123328;
+  --violet:#8B7CF6;
+  --violet-soft:#211C3A;
+  --radius:10px;
+  --radius-sm:6px;
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:#04120F;}
+button{font-family:inherit;cursor:pointer;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 20%, #0B3A3410 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, #211C3A20 0%, transparent 40%),
+    var(--bg);
+}
+.grid-overlay{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--border-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 60% 60% at 50% 40%, black 0%, transparent 100%);
+  opacity:0.5;
+}
+.login-card{
+  position:relative;
+  width:420px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:44px 40px 36px;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,0.6);
+}
+.login-brand{
+  display:flex;align-items:center;gap:10px;margin-bottom:36px;
+}
+.login-brand .mark{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg, var(--accent), #00A88C);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-weight:600;color:#04120F;font-size:15px;
+}
+.login-brand .name{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-0.02em;}
+.login-brand .name span{color:var(--accent);}
+.login-title{font-family:var(--font-display);font-size:24px;font-weight:600;margin-bottom:6px;letter-spacing:-0.01em;}
+.login-sub{color:var(--text-muted);font-size:13.5px;margin-bottom:30px;}
+.field-group{margin-bottom:16px;}
+.field-label{font-size:12px;color:var(--text-muted);margin-bottom:7px;display:block;font-weight:500;letter-spacing:0.01em;}
+.field-input{
+  width:100%;padding:12px 14px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:14px;font-family:var(--font-body);
+  transition:border-color 0.15s;
+}
+.field-input:focus{outline:none;border-color:var(--accent);}
+.field-input::placeholder{color:var(--text-faint);}
+.login-btn{
+  width:100%;padding:13px;background:var(--accent);color:#04120F;
+  border:none;border-radius:var(--radius-sm);font-weight:600;font-size:14px;
+  margin-top:8px;transition:opacity 0.15s;font-family:var(--font-body);
+}
+.login-btn:hover{opacity:0.88;}
+.login-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:18px;font-size:12.5px;color:var(--text-muted);
+}
+.login-foot a{color:var(--accent);text-decoration:none;}
+.otp-note{
+  margin-top:24px;padding:12px 14px;background:var(--surface-2);
+  border:1px solid var(--border-soft);border-radius:var(--radius-sm);
+  font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:flex-start;
+}
+.otp-note .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+
+/* ===== APP SHELL ===== */
+#app-shell{display:none;min-height:100vh;}
+#app-shell.active{display:flex;}
+.sidebar{
+  width:236px;flex-shrink:0;background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  height:100vh;position:sticky;top:0;
+}
+.sidebar-brand{
+  padding:20px 20px 18px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border-soft);
+}
+.sidebar-brand .mark{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg, var(--accent), #00A88C);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-weight:600;color:#04120F;font-size:13px;
+}
+.sidebar-brand .name{font-family:var(--font-display);font-size:16px;font-weight:600;}
+.sidebar-brand .name span{color:var(--accent);}
+.role-switcher{padding:14px 16px;border-bottom:1px solid var(--border-soft);}
+.role-switcher label{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;}
+.role-switcher select{
+  width:100%;padding:8px 10px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--accent);font-size:12.5px;font-family:var(--font-mono);font-weight:500;
+}
+.nav-scroll{flex:1;overflow-y:auto;padding:12px 12px;}
+.nav-section-label{
+  font-size:10px;color:var(--text-faint);text-transform:uppercase;
+  letter-spacing:0.06em;padding:14px 10px 6px;font-weight:600;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:var(--radius-sm);color:var(--text-muted);
+  font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:1px;
+  transition:background 0.12s,color 0.12s;
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);}
+.nav-item .ic{width:17px;height:17px;flex-shrink:0;opacity:0.85;}
+.sidebar-foot{
+  padding:14px 16px;border-top:1px solid var(--border-soft);
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:32px;height:32px;border-radius:8px;background:var(--violet-soft);
+  color:var(--violet);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:12px;font-weight:600;flex-shrink:0;
+}
+.sidebar-foot .who{flex:1;min-width:0;}
+.sidebar-foot .who .n{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-foot .who .r{font-size:11px;color:var(--text-faint);}
+
+.main{flex:1;min-width:0;}
+.topbar{
+  height:60px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;position:sticky;top:0;background:rgba(11,14,20,0.85);
+  backdrop-filter:blur(8px);z-index:10;
+}
+.topbar-title{font-family:var(--font-display);font-size:17px;font-weight:600;}
+.topbar-actions{display:flex;align-items:center;gap:14px;}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;background:var(--surface-2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);position:relative;
+}
+.icon-btn .badge{
+  position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;
+  background:var(--coral);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;border:2px solid var(--bg);
+}
+.page{padding:26px 28px 60px;}
+.view{display:none;}
+.view.active{display:block;animation:fadein 0.25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== PIPELINE CHAIN (signature element) ===== */
+.pipeline{
+  display:flex;align-items:stretch;gap:0;margin-bottom:28px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:20px 8px;overflow-x:auto;
+}
+.pipeline-stage{
+  flex:1;min-width:135px;padding:8px 18px;position:relative;
+  display:flex;flex-direction:column;gap:6px;
+}
+.pipeline-stage:not(:last-child)::after{
+  content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);
+  width:8px;height:8px;border-top:2px solid var(--text-faint);border-right:2px solid var(--text-faint);
+  rotate:45deg;
+}
+.pipeline-stage .stage-label{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;}
+.pipeline-stage .stage-count{font-family:var(--font-mono);font-size:26px;font-weight:600;color:var(--text);}
+.pipeline-stage .stage-sub{font-size:11px;color:var(--text-muted);}
+.pipeline-stage.hot .stage-count{color:var(--accent);}
+
+/* ===== CARDS / GRID ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:18px 18px;
+}
+.stat-card .lbl{font-size:12px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.stat-card .val{font-family:var(--font-mono);font-size:24px;font-weight:600;}
+.stat-card .delta{font-size:11.5px;margin-top:6px;font-weight:500;}
+.delta.up{color:var(--mint);}
+.delta.down{color:var(--coral);}
+
+.two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:20px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 20px 8px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.panel-title{font-family:var(--font-display);font-size:15px;font-weight:600;}
+.panel-link{font-size:12px;color:var(--accent);text-decoration:none;font-weight:500;}
+
+.activity-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-soft);}
+.activity-row:last-child{border-bottom:none;}
+.activity-dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.activity-row .txt{flex:1;font-size:13px;}
+.activity-row .txt b{font-weight:600;}
+.activity-row .time{font-size:11px;color:var(--text-faint);font-family:var(--font-mono);white-space:nowrap;}
+
+.alert-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border-soft);}
+.alert-row:last-child{border-bottom:none;}
+.alert-tag{
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;text-transform:uppercase;
+  letter-spacing:0.02em;flex-shrink:0;margin-top:1px;
+}
+.tag-amber{background:var(--amber-soft);color:var(--amber);}
+.tag-coral{background:var(--coral-soft);color:var(--coral);}
+.tag-mint{background:var(--mint-soft);color:var(--mint);}
+.alert-row .txt{font-size:12.5px;color:var(--text-muted);}
+.alert-row .txt b{color:var(--text);font-weight:600;}
+
+/* ===== TABLE ===== */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;
+  color:var(--text-faint);font-weight:600;padding:13px 18px;border-bottom:1px solid var(--border);
+  background:var(--surface-2);
+}
+td{padding:13px 18px;border-bottom:1px solid var(--border-soft);font-size:13px;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface-2);}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;
+  font-size:11px;font-weight:600;
+}
+.pill-mint{background:var(--mint-soft);color:var(--mint);}
+.pill-amber{background:var(--amber-soft);color:var(--amber);}
+.pill-coral{background:var(--coral-soft);color:var(--coral);}
+.pill-violet{background:var(--violet-soft);color:var(--violet);}
+.mono{font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);}
+.name-cell{display:flex;align-items:center;gap:9px;}
+.name-cell .mini-avatar{
+  width:26px;height:26px;border-radius:6px;background:var(--surface-3);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-size:10.5px;font-weight:600;color:var(--text-muted);flex-shrink:0;
+}
+.btn-sm{
+  padding:6px 13px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);font-size:12px;font-weight:500;
+}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ===== KANBAN ===== */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:start;}
+.kanban-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.kanban-col-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 2px;}
+.kanban-col-title{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.kanban-col-title .dot{width:7px;height:7px;border-radius:50%;}
+.kanban-count{font-family:var(--font-mono);font-size:11px;color:var(--text-faint);background:var(--surface-2);padding:1px 7px;border-radius:10px;}
+.lead-card{
+  background:var(--surface-2);border:1px solid var(--border-soft);border-radius:9px;
+  padding:12px 13px;margin-bottom:10px;cursor:pointer;transition:border-color 0.12s;
+}
+.lead-card:hover{border-color:var(--accent);}
+.lead-card .lc-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+.lead-card .lc-meta{font-size:11px;color:var(--text-muted);margin-bottom:8px;}
+.lead-card .lc-foot{display:flex;justify-content:space-between;align-items:center;}
+.src-tag{font-size:10px;color:var(--text-faint);font-family:var(--font-mono);}
+.lead-card .lc-val{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:600;}
+
+/* ===== CLIENT PORTAL ===== */
+.client-hero{
+  background:linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border:1px solid var(--border);border-radius:14px;padding:26px 26px;margin-bottom:20px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.client-hero .service-badge{
+  display:inline-block;font-size:11px;font-weight:600;color:var(--accent);
+  background:var(--accent-soft);padding:4px 10px;border-radius:6px;margin-bottom:10px;
+}
+.client-hero h2{font-family:var(--font-display);font-size:22px;font-weight:600;margin-bottom:4px;}
+.client-hero p{color:var(--text-muted);font-size:13px;}
+.progress-ring-wrap{text-align:center;}
+.progress-num{font-family:var(--font-mono);font-size:30px;font-weight:600;color:var(--accent);}
+.progress-lbl{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+.payment-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.payment-track{height:8px;background:var(--surface-3);border-radius:6px;overflow:hidden;margin:12px 0;}
+.payment-fill{height:100%;background:linear-gradient(90deg,var(--accent),#00A88C);border-radius:6px;}
+.payment-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);}
+.payment-labels b{color:var(--text);font-family:var(--font-mono);}
+
+.timeline{padding:4px 0;}
+.tl-item{display:flex;gap:14px;padding-bottom:22px;position:relative;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-item::before{
+  content:'';position:absolute;left:9px;top:22px;bottom:0;width:1.5px;background:var(--border);
+}
+.tl-item:last-child::before{display:none;}
+.tl-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;z-index:1;}
+.tl-dot.done{background:var(--mint-soft);border:1.5px solid var(--mint);}
+.tl-dot.active{background:var(--accent-soft);border:1.5px solid var(--accent);}
+.tl-dot.pending{background:var(--surface-2);border:1.5px solid var(--border);}
+.tl-content .tl-title{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+.tl-content .tl-sub{font-size:12px;color:var(--text-muted);}
+
+/* Section header row */
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.section-head h3{font-family:var(--font-display);font-size:16px;font-weight:600;}
+.filter-chips{display:flex;gap:8px;}
+.chip{padding:6px 13px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--text-muted);}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+
+@media(max-width:1100px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .two-col{grid-template-columns:1fr;}
+  .kanban{grid-template-columns:1fr;}
+}
+
+/* ===== MODE SWITCHER (Admin panel vs Staff app) ===== */
+.mode-bar{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;
+  display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:3px;box-shadow:0 12px 30px -10px rgba(0,0,0,0.5);
+}
+.mode-btn{
+  padding:8px 18px;border-radius:17px;font-size:12.5px;font-weight:600;
+  color:var(--text-muted);background:transparent;border:none;font-family:var(--font-body);
+}
+.mode-btn.active{background:var(--accent-soft);color:var(--accent);}
+
+/* ===== EXPENSE TRACKER ===== */
+.expense-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.expense-chip-card{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:10px;
+  padding:14px;text-align:center;
+}
+.expense-chip-card .ic{font-size:20px;margin-bottom:6px;}
+.expense-chip-card .lbl{font-size:11.5px;color:var(--text-muted);}
+
+/* ===== MAINTENANCE / RENEWALS ===== */
+.asset-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+}
+.asset-card .an{font-size:13.5px;font-weight:600;margin-bottom:3px;}
+.asset-card .as{font-size:12px;color:var(--text-muted);}
+.asset-days{font-family:var(--font-mono);font-size:20px;font-weight:600;text-align:right;}
+.asset-days .u{font-size:10.5px;color:var(--text-faint);font-weight:500;font-family:var(--font-body);display:block;}
+
+/* ===== PHONE FRAME (Staff mobile app) ===== */
+#phone-wrap{
+  display:none;min-height:100vh;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 20% 20%, #0B3A3410 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, #211C3A20 0%, transparent 40%),
+    var(--bg);
+  padding:40px 0;
+}
+#phone-wrap.active{display:flex;}
+.phone{
+  width:375px;height:760px;background:var(--surface);border:8px solid #050709;
+  border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 40px 90px -20px rgba(0,0,0,0.7);
+}
+.phone-notch{
+  height:26px;background:#050709;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.phone-notch .pill-cut{width:70px;height:14px;background:#050709;border-radius:10px;}
+.phone-status{
+  padding:8px 20px 4px;display:flex;justify-content:space-between;font-size:11px;
+  color:var(--text-muted);font-family:var(--font-mono);flex-shrink:0;
+}
+.phone-screen{flex:1;overflow-y:auto;padding:16px 18px 10px;}
+.phone-screen::-webkit-scrollbar{display:none;}
+.app-screen{display:none;}
+.app-screen.active{display:block;animation:fadein 0.2s ease;}
+.app-greet{font-family:var(--font-display);font-size:19px;font-weight:600;margin-bottom:2px;}
+.app-sub{font-size:12px;color:var(--text-muted);margin-bottom:18px;}
+.punch-card{
+  background:linear-gradient(135deg,var(--surface-2),var(--surface-3));border:1px solid var(--border);
+  border-radius:14px;padding:20px;text-align:center;margin-bottom:16px;
+}
+.punch-time{font-family:var(--font-mono);font-size:26px;font-weight:600;margin-bottom:2px;}
+.punch-lbl{font-size:11.5px;color:var(--text-muted);margin-bottom:14px;}
+.punch-btn{
+  width:100%;padding:12px;border-radius:10px;border:none;font-weight:600;font-size:13.5px;
+  background:var(--accent);color:#04120F;
+}
+.punch-btn.out{background:var(--coral-soft);color:var(--coral);border:1px solid var(--coral);}
+.app-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.app-stat{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:10px;padding:12px 14px;}
+.app-stat .v{font-family:var(--font-mono);font-size:17px;font-weight:600;}
+.app-stat .l{font-size:10.5px;color:var(--text-muted);margin-top:2px;}
+.app-task{
+  background:var(--surface-2);border:1px solid var(--border-soft);border-radius:10px;
+  padding:12px 14px;margin-bottom:10px;
+}
+.app-task .tn{font-size:13px;font-weight:600;margin-bottom:6px;}
+.app-task .tm{font-size:11px;color:var(--text-muted);margin-bottom:8px;}
+.app-progress{height:5px;background:var(--surface-3);border-radius:4px;overflow:hidden;}
+.app-progress i{display:block;height:100%;background:var(--accent);}
+.app-field{margin-bottom:12px;}
+.app-field label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:5px;font-weight:500;}
+.app-field textarea, .app-field input, .app-field select{
+  width:100%;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:13px;font-family:var(--font-body);
+}
+.app-field textarea{resize:none;height:56px;}
+.app-submit{
+  width:100%;padding:12px;border-radius:10px;border:none;font-weight:600;font-size:13.5px;
+  background:var(--accent);color:#04120F;margin-top:4px;
+}
+.exp-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.exp-quick-btn{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 6px;text-align:center;font-size:11px;color:var(--text-muted);
+}
+.exp-quick-btn .qi{font-size:18px;display:block;margin-bottom:4px;}
+.exp-quick-btn.sel{border-color:var(--accent);color:var(--accent);}
+.exp-entry-row{
+  display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;
+}
+.exp-entry-row:last-child{border-bottom:none;}
+.exp-entry-row .amt{font-family:var(--font-mono);color:var(--accent);font-weight:600;}
+.phone-tabbar{
+  display:flex;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.pt-item{
+  flex:1;padding:10px 0 8px;text-align:center;color:var(--text-faint);font-size:9.5px;
+  font-weight:600;letter-spacing:0.01em;
+}
+.pt-item .pi{font-size:17px;display:block;margin-bottom:3px;}
+.pt-item.active{color:var(--accent);}
+.toast-mini{
+  background:var(--mint-soft);color:var(--mint);border:1px solid var(--mint);border-radius:8px;
+  padding:9px 12px;font-size:12px;text-align:center;margin-bottom:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="mode-bar">
+  <button class="mode-btn active" id="modeAdminBtn" onclick="setMode('admin')">Admin panel demo</button>
+  <button class="mode-btn" id="modeAppBtn" onclick="setMode('mobile')">Staff app demo</button>
+</div>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen">
+  <div class="grid-overlay"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="mark">N</div>
+      <div class="name">Nexus<span>OS</span></div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to access your workspace</div>
+
+    <div class="field-group">
+      <label class="field-label">Email or mobile number</label>
+      <input class="field-input" type="text" placeholder="you@company.com" value="admin@nexuscrm.in">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input class="field-input" type="password" placeholder="••••••••" value="••••••••••">
+    </div>
+    <button class="login-btn" onclick="enterApp()">Sign in</button>
+    <div class="login-foot">
+      <span style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked style="accent-color:#00D9B5;"> Keep me signed in</span>
+      <a href="#">Forgot password?</a>
+    </div>
+    <div class="otp-note">
+      <div class="dot"></div>
+      <div>OTP verification will be sent to your registered mobile number after password check, for an added layer of security.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="mark">N</div>
+      <div class="name">Nexus<span>OS</span></div>
+    </div>
+
+    <div class="role-switcher">
+      <label>Preview as role</label>
+      <select id="roleSelect" onchange="switchRole()">
+        <option value="superadmin">Super Admin</option>
+        <option value="admin">Admin — Digital Marketing</option>
+        <option value="accountant">Accountant</option>
+        <option value="developer">Developer</option>
+        <option value="telecalling">Telecalling Marketing</option>
+        <option value="content">Video &amp; Content Creator</option>
+        <option value="field">Field Connect (Synzo/Doxa)</option>
+        <option value="client">Client Portal</option>
+      </select>
+    </div>
+
+    <nav class="nav-scroll" id="navScroll"></nav>
+
+    <div class="sidebar-foot">
+      <div class="avatar" id="footAvatar">SA</div>
+      <div class="who">
+        <div class="n" id="footName">Arun Kumar</div>
+        <div class="r" id="footRole">Super Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topTitle">Overview</div>
+      <div class="topbar-actions">
+        <div class="icon-btn">🔍</div>
+        <div class="icon-btn">🔔<span class="badge">6</span></div>
+        <div class="icon-btn" onclick="backToLogin()">⎋</div>
+      </div>
+    </div>
+
+    <div class="page">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <div class="view active" id="view-dashboard">
+        <div class="pipeline" id="pipelineChain"></div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="lbl">Total revenue (MTD)</div>
+            <div class="val">₹18.4L</div>
+            <div class="delta up">↑ 12.3% vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Active leads</div>
+            <div class="val">247</div>
+            <div class="delta up">↑ 34 new this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Staff online now</div>
+            <div class="val">19 / 26</div>
+            <div class="delta down">3 on leave today</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Pending renewals</div>
+            <div class="val">7</div>
+            <div class="delta down">2 expiring in 3 days</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Live activity feed</div>
+              <a class="panel-link" href="#">View all</a>
+            </div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--accent)"></div><div class="txt"><b>Priya S.</b> moved lead "Kavin Textiles" to Hot</div><div class="time">2m ago</div></div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--mint)"></div><div class="txt"><b>Rahul D.</b> marked invoice #INV-2291 as Paid</div><div class="time">14m ago</div></div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--violet)"></div><div class="txt"><b>Content Team</b> submitted 3 reels for review</div><div class="time">28m ago</div></div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--amber)"></div><div class="txt"><b>Dev Team</b> pushed "Doxa App v2.3" to Testing</div><div class="time">51m ago</div></div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--accent)"></div><div class="txt"><b>Synzo Field</b> logged 4 new manual leads from Anna Nagar visit</div><div class="time">1h 12m ago</div></div>
+            <div class="activity-row"><div class="activity-dot" style="background:var(--coral)"></div><div class="txt"><b>System</b> flagged bug in "Client Portal v1.2" — sent back to Dev</div><div class="time">2h ago</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Alerts</div>
+              <a class="panel-link" href="#">Manage</a>
+            </div>
+            <div class="alert-row"><span class="alert-tag tag-coral">Urgent</span><div class="txt"><b>server-nexus02.in</b> expires in 2 days</div></div>
+            <div class="alert-row"><span class="alert-tag tag-amber">Renewal</span><div class="txt"><b>Kavin Textiles</b> AMC renewal due in 15 days</div></div>
+            <div class="alert-row"><span class="alert-tag tag-amber">Payment</span><div class="txt">₹45,000 balance pending — <b>Doxa App project</b></div></div>
+            <div class="alert-row"><span class="alert-tag tag-mint">Approved</span><div class="txt"><b>Ganesh Motors</b> signed off final delivery</div></div>
+            <div class="alert-row"><span class="alert-tag tag-coral">Overdue</span><div class="txt">Call follow-up missed — <b>Sri Lakshmi Stores</b></div></div>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Team snapshot</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Staff</th><th>Role</th><th>Today's activity</th><th>Status</th><th>Login time</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="name-cell"><div class="mini-avatar">PS</div>Priya Selvam</div></td><td class="mono">Telecalling</td><td>14 calls · 6 follow-ups</td><td><span class="pill pill-mint">● Active</span></td><td class="mono">09:14 AM</td><td><button class="btn-sm">View</button></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">RD</div>Rahul Dev</div></td><td class="mono">Accountant</td><td>8 invoices generated</td><td><span class="pill pill-mint">● Active</span></td><td class="mono">09:02 AM</td><td><button class="btn-sm">View</button></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">MK</div>Muthu Kumar</div></td><td class="mono">Developer</td><td>Doxa App v2.3 — 3 tasks done</td><td><span class="pill pill-mint">● Active</span></td><td class="mono">09:30 AM</td><td><button class="btn-sm">View</button></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">AK</div>Aisha K.</div></td><td class="mono">Content Creator</td><td>3 reels submitted</td><td><span class="pill pill-amber">● Idle 12m</span></td><td class="mono">10:05 AM</td><td><button class="btn-sm">View</button></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">VS</div>Vikram S.</div></td><td class="mono">Field — Synzo</td><td>4 shop visits logged</td><td><span class="pill pill-violet">● On field</span></td><td class="mono">08:45 AM</td><td><button class="btn-sm">View</button></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">NJ</div>Naveen J.</div></td><td class="mono">Digital Marketing</td><td>2 campaigns live</td><td><span class="pill pill-coral">● Offline</span></td><td class="mono">—</td><td><button class="btn-sm">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== LEADS / CRM KANBAN VIEW ===== -->
+      <div class="view" id="view-leads">
+        <div class="section-head">
+          <h3>Leads pipeline</h3>
+          <div class="filter-chips">
+            <div class="chip active">All sources</div>
+            <div class="chip">Digital Marketing</div>
+            <div class="chip">Field / Manual</div>
+            <div class="chip">Referral</div>
+          </div>
+        </div>
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="kanban-col-head"><div class="kanban-col-title"><span class="dot" style="background:var(--text-faint)"></span>New</div><div class="kanban-count">12</div></div>
+            <div class="lead-card"><div class="lc-name">Kavin Textiles</div><div class="lc-meta">Software · Chennai</div><div class="lc-foot"><span class="src-tag">DM · today</span><span class="lc-val">₹85K</span></div></div>
+            <div class="lead-card"><div class="lc-name">Sri Lakshmi Stores</div><div class="lc-meta">Digital Mktg · Coimbatore</div><div class="lc-foot"><span class="src-tag">Field · today</span><span class="lc-val">₹22K</span></div></div>
+            <div class="lead-card"><div class="lc-name">Ganesh Motors</div><div class="lc-meta">Software · Madurai</div><div class="lc-foot"><span class="src-tag">Referral</span><span class="lc-val">₹1.4L</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><div class="kanban-col-title"><span class="dot" style="background:var(--violet)"></span>Contacted</div><div class="kanban-count">9</div></div>
+            <div class="lead-card"><div class="lc-name">Anand Pharma</div><div class="lc-meta">Software · Trichy</div><div class="lc-foot"><span class="src-tag">DM · 2d ago</span><span class="lc-val">₹60K</span></div></div>
+            <div class="lead-card"><div class="lc-name">Bala Fashions</div><div class="lc-meta">Digital Mktg · Salem</div><div class="lc-foot"><span class="src-tag">Field · 1d ago</span><span class="lc-val">₹18K</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><div class="kanban-col-title"><span class="dot" style="background:var(--amber)"></span>Warm</div><div class="kanban-count">6</div></div>
+            <div class="lead-card"><div class="lc-name">Suresh Traders</div><div class="lc-meta">Software · Chennai</div><div class="lc-foot"><span class="src-tag">Referral</span><span class="lc-val">₹95K</span></div></div>
+            <div class="lead-card"><div class="lc-name">Devi Interiors</div><div class="lc-meta">Digital Mktg · Chennai</div><div class="lc-foot"><span class="src-tag">DM · 4d ago</span><span class="lc-val">₹30K</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><div class="kanban-col-title"><span class="dot" style="background:var(--coral)"></span>Hot</div><div class="kanban-count">4</div></div>
+            <div class="lead-card"><div class="lc-name">Doxa App Client</div><div class="lc-meta">Software · Chennai</div><div class="lc-foot"><span class="src-tag">Field · 1w ago</span><span class="lc-val">₹2.1L</span></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><div class="kanban-col-title"><span class="dot" style="background:var(--mint)"></span>Converted</div><div class="kanban-count">3</div></div>
+            <div class="lead-card"><div class="lc-name">Ganesh Motors</div><div class="lc-meta">Advance received</div><div class="lc-foot"><span class="src-tag">→ Accounts</span><span class="lc-val">₹1.4L</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ACCOUNTS VIEW ===== -->
+      <div class="view" id="view-accounts">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="lbl">Total income (YTD)</div><div class="val">₹94.2L</div><div class="delta up">↑ 18% YoY</div></div>
+          <div class="stat-card"><div class="lbl">Total expense (YTD)</div><div class="val">₹41.6L</div><div class="delta down">↑ 6% YoY</div></div>
+          <div class="stat-card"><div class="lbl">Net balance</div><div class="val">₹52.6L</div><div class="delta up">Healthy</div></div>
+          <div class="stat-card"><div class="lbl">Pending collections</div><div class="val">₹6.8L</div><div class="delta down">11 invoices</div></div>
+        </div>
+        <div class="section-head">
+          <h3>Transaction ledger</h3>
+          <button class="btn-sm">Export for auditor →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Client</th><th>Type</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">22 Aug</td><td>Ganesh Motors</td><td>Advance</td><td class="mono">₹70,000</td><td>UPI</td><td><span class="pill pill-mint">Received</span></td></tr>
+              <tr><td class="mono">21 Aug</td><td>Office supplies</td><td>Expense</td><td class="mono">₹3,200</td><td>Cash</td><td><span class="pill pill-violet">Logged</span></td></tr>
+              <tr><td class="mono">20 Aug</td><td>Doxa App Client</td><td>Balance</td><td class="mono">₹45,000</td><td>—</td><td><span class="pill pill-amber">Pending</span></td></tr>
+              <tr><td class="mono">19 Aug</td><td>Kavin Textiles</td><td>Full payment</td><td class="mono">₹85,000</td><td>Bank transfer</td><td><span class="pill pill-mint">Received</span></td></tr>
+              <tr><td class="mono">18 Aug</td><td>Server hosting</td><td>Expense</td><td class="mono">₹12,000</td><td>Card</td><td><span class="pill pill-violet">Logged</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== PROJECTS / DEVELOPER VIEW ===== -->
+      <div class="view" id="view-projects">
+        <div class="section-head"><h3>My assigned projects</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Project</th><th>Client</th><th>My task</th><th>Progress</th><th>Deadline</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Doxa App v2.3</td><td>Doxa Connect</td><td>Payment module integration</td><td class="mono">72%</td><td class="mono">28 Aug</td><td><span class="pill pill-amber">In progress</span></td></tr>
+              <tr><td>Kavin Textiles CRM</td><td>Kavin Textiles</td><td>Lead pipeline UI</td><td class="mono">100%</td><td class="mono">18 Aug</td><td><span class="pill pill-mint">In testing</span></td></tr>
+              <tr><td>Ganesh Motors site</td><td>Ganesh Motors</td><td>Backend setup</td><td class="mono">10%</td><td class="mono">05 Sep</td><td><span class="pill pill-violet">Just started</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="section-head" style="margin-top:26px;"><h3>Today's log</h3></div>
+        <div class="panel">
+          <div class="activity-row"><div class="activity-dot" style="background:var(--accent)"></div><div class="txt">Logged in — session started</div><div class="time">09:30 AM</div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--mint)"></div><div class="txt">Completed task: "Payment webhook handler"</div><div class="time">11:12 AM</div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--amber)"></div><div class="txt">Break — 32 min</div><div class="time">01:00 PM</div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--accent)"></div><div class="txt">Resumed — working on payment module</div><div class="time">01:32 PM</div></div>
+        </div>
+      </div>
+
+      <!-- ===== DAILY OFFICE EXPENSES VIEW ===== -->
+      <div class="view" id="view-expenses">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="lbl">Today's expense</div><div class="val">₹640</div><div class="delta down">6 entries logged</div></div>
+          <div class="stat-card"><div class="lbl">This month</div><div class="val">₹14,280</div><div class="delta down">↑ 4% vs last month</div></div>
+          <div class="stat-card"><div class="lbl">Top category</div><div class="val" style="font-size:17px;">Pantry &amp; snacks</div><div class="delta down">₹5,120 this month</div></div>
+          <div class="stat-card"><div class="lbl">Server &amp; software</div><div class="val">₹9,400</div><div class="delta up">Hosting + SaaS, this month</div></div>
+        </div>
+
+        <div class="section-head"><h3>Quick categories</h3></div>
+        <div class="expense-quick">
+          <div class="expense-chip-card"><div class="ic">🥤</div><div class="lbl">Water can</div></div>
+          <div class="expense-chip-card"><div class="ic">🍵</div><div class="lbl">Tea / coffee</div></div>
+          <div class="expense-chip-card"><div class="ic">🧂</div><div class="lbl">Sugar &amp; pantry</div></div>
+          <div class="expense-chip-card"><div class="ic">🖇️</div><div class="lbl">Stationery</div></div>
+        </div>
+
+        <div class="section-head"><h3>Petty cash &amp; office expense log</h3><button class="btn-sm">+ Add entry</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th>Added by</th><th>Mode</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">25 Aug</td><td><span class="pill pill-violet">Pantry</span></td><td>Water can — 2 nos</td><td class="mono">₹80</td><td>Meena T.</td><td>Cash</td></tr>
+              <tr><td class="mono">25 Aug</td><td><span class="pill pill-violet">Pantry</span></td><td>Tea bags + sugar, monthly stock</td><td class="mono">₹340</td><td>Meena T.</td><td>Cash</td></tr>
+              <tr><td class="mono">25 Aug</td><td><span class="pill pill-amber">Stationery</span></td><td>Printer paper, pens</td><td class="mono">₹220</td><td>Rahul Dev</td><td>UPI</td></tr>
+              <tr><td class="mono">24 Aug</td><td><span class="pill pill-coral">Server</span></td><td>DigitalOcean droplet — Doxa App</td><td class="mono">₹2,400</td><td>Muthu Kumar</td><td>Card</td></tr>
+              <tr><td class="mono">23 Aug</td><td><span class="pill pill-mint">Utilities</span></td><td>Office electricity bill</td><td class="mono">₹3,850</td><td>Rahul Dev</td><td>Bank transfer</td></tr>
+              <tr><td class="mono">22 Aug</td><td><span class="pill pill-violet">Pantry</span></td><td>Milk + biscuits, weekly</td><td class="mono">₹410</td><td>Meena T.</td><td>Cash</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-faint);margin-top:10px;">Every entry, however small, is logged against a category and the staff who added it — nothing goes unrecorded in net profit calculation.</div>
+      </div>
+
+      <!-- ===== SERVER / DOMAIN / MAINTENANCE VIEW ===== -->
+      <div class="view" id="view-maintenance">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="lbl">Expiring in 30 days</div><div class="val">7</div><div class="delta down">3 domains, 2 hosting, 2 AMC</div></div>
+          <div class="stat-card"><div class="lbl">Expiring in 3 days</div><div class="val" style="color:var(--coral);">2</div><div class="delta down">Urgent — owner alerted</div></div>
+          <div class="stat-card"><div class="lbl">Active AMC contracts</div><div class="val">18</div><div class="delta up">₹4.2L annual value</div></div>
+          <div class="stat-card"><div class="lbl">Auto-renewed this month</div><div class="val">5</div><div class="delta up">No client action needed</div></div>
+        </div>
+
+        <div class="section-head"><h3>Assets by urgency</h3></div>
+        <div class="asset-card">
+          <div><div class="an">server-nexus02.in — hosting</div><div class="as">Doxa Connect · DigitalOcean droplet</div></div>
+          <div class="asset-days" style="color:var(--coral);">2<span class="u">days left</span></div>
+        </div>
+        <div class="asset-card">
+          <div><div class="an">kavintextiles.in — domain</div><div class="as">Kavin Textiles · GoDaddy</div></div>
+          <div class="asset-days" style="color:var(--coral);">3<span class="u">days left</span></div>
+        </div>
+        <div class="asset-card">
+          <div><div class="an">Ganesh Motors — AMC contract</div><div class="as">Annual maintenance · Website + hosting</div></div>
+          <div class="asset-days" style="color:var(--amber);">15<span class="u">days left</span></div>
+        </div>
+        <div class="asset-card">
+          <div><div class="an">SSL certificate — doxaconnect.app</div><div class="as">Let's Encrypt, auto-renew enabled</div></div>
+          <div class="asset-days" style="color:var(--amber);">18<span class="u">days left</span></div>
+        </div>
+        <div class="asset-card">
+          <div><div class="an">Canva Pro subscription</div><div class="as">Content team, annual plan</div></div>
+          <div class="asset-days" style="color:var(--mint);">42<span class="u">days left</span></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-faint);margin-top:4px;">Alerts fire at 30 / 15 / 3 / 1 day(s) before expiry, sent to the owner's personal email plus the client's WhatsApp — not a shared inbox no one checks.</div>
+      </div>
+
+      <!-- ===== STAFF DAILY REPORTS VIEW ===== -->
+      <div class="view" id="view-staffreports">
+        <div class="section-head">
+          <h3>Staff daily work reports — 25 Aug 2026</h3>
+          <div class="filter-chips">
+            <div class="chip active">Today</div>
+            <div class="chip">This week</div>
+            <div class="chip">Pending review</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Staff</th><th>Today's work</th><th>Completion</th><th>Media</th><th>Submitted</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><div class="name-cell"><div class="mini-avatar">MK</div>Muthu Kumar</div></td><td>Payment webhook + order confirmation UI</td><td class="mono">75%</td><td class="mono">2 files</td><td class="mono">7:40 PM</td><td><span class="pill pill-amber">Awaiting review</span></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">AK</div>Aisha K.</div></td><td>3 reels edited for Kavin Textiles campaign</td><td class="mono">100%</td><td class="mono">3 files</td><td class="mono">6:55 PM</td><td><span class="pill pill-mint">Approved</span></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">VS</div>Vikram S.</div></td><td>4 shop visits, Anna Nagar route</td><td class="mono">100%</td><td class="mono">Location log</td><td class="mono">6:30 PM</td><td><span class="pill pill-mint">Approved</span></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">PS</div>Priya Selvam</div></td><td>14 calls, 6 follow-ups scheduled</td><td class="mono">—</td><td class="mono">Call log auto</td><td class="mono">7:05 PM</td><td><span class="pill pill-mint">Approved</span></td></tr>
+              <tr><td><div class="name-cell"><div class="mini-avatar">RD</div>Rahul Dev</div></td><td>Not yet submitted</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td><span class="pill pill-coral">Missing — logout locked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-faint);margin-top:10px;">Staff cannot punch out for the day until this report is filed — Rahul's session stays open until he submits.</div>
+      </div>
+
+      <!-- ===== CLIENT PORTAL VIEW ===== -->
+      <div class="view" id="view-client">
+        <div class="client-hero">
+          <div>
+            <span class="service-badge">SOFTWARE DEVELOPMENT</span>
+            <h2>Doxa Connect — Mobile App</h2>
+            <p>Started 12 Jul 2026 · Expected delivery 15 Sep 2026</p>
+          </div>
+          <div class="progress-ring-wrap">
+            <div class="progress-num">68%</div>
+            <div class="progress-lbl">Complete</div>
+          </div>
+        </div>
+
+        <div class="payment-bar-wrap">
+          <div class="panel-title" style="margin-bottom:2px;">Payment status</div>
+          <div class="payment-track"><div class="payment-fill" style="width:61%"></div></div>
+          <div class="payment-labels">
+            <span>Advance paid: <b>₹1,25,000</b></span>
+            <span>Total: <b>₹2,05,000</b></span>
+            <span>Balance: <b style="color:var(--amber)">₹80,000</b></span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Project timeline</div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><div class="tl-title">Requirement finalized</div><div class="tl-sub">12 Jul 2026</div></div></div>
+              <div class="tl-item"><div class="tl-dot done">✓</div><div class="tl-content"><div class="tl-title">Advance payment received</div><div class="tl-sub">14 Jul 2026 · ₹1,25,000</div></div></div>
+              <div class="tl-item"><div class="tl-dot active">●</div><div class="tl-content"><div class="tl-title">Development in progress</div><div class="tl-sub">Backend + Payment module — 68% done</div></div></div>
+              <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content"><div class="tl-title">Internal testing</div><div class="tl-sub">Pending</div></div></div>
+              <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content"><div class="tl-title">Final delivery &amp; sign-off</div><div class="tl-sub">Pending</div></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Your invoices</div></div>
+            <div class="activity-row"><div class="txt"><b>INV-2291</b><br><span style="color:var(--text-muted);font-size:11.5px;">Advance — 14 Jul 2026</span></div><span class="pill pill-mint" style="align-self:center;">Paid</span></div>
+            <div class="activity-row"><div class="txt"><b>INV-2318</b><br><span style="color:var(--text-muted);font-size:11.5px;">Balance — due on delivery</span></div><span class="pill pill-amber" style="align-self:center;">Pending</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ STAFF MOBILE APP (PHONE FRAME) ============ -->
+<div id="phone-wrap">
+  <div class="phone">
+    <div class="phone-notch"><div class="pill-cut"></div></div>
+    <div class="phone-status"><span>9:41</span><span>Nexus OS · Staff app</span></div>
+
+    <div class="phone-screen">
+
+      <div class="app-screen active" id="app-home">
+        <div class="app-greet">Vanakkam, Vishnu 👋</div>
+        <div class="app-sub">Doxa Infotech · Developer</div>
+        <div class="punch-card">
+          <div class="punch-time" id="punchTimer">02:14:08</div>
+          <div class="punch-lbl">Working since 09:47 AM</div>
+          <button class="punch-btn out" onclick="punchOut()">Punch out</button>
+        </div>
+        <div class="app-stat-row">
+          <div class="app-stat"><div class="v">3 / 5</div><div class="l">Tasks done today</div></div>
+          <div class="app-stat"><div class="v">6h 42m</div><div class="l">Active time</div></div>
+        </div>
+        <div class="section-head" style="margin-bottom:10px;"><h3 style="font-size:13.5px;">Today's tasks</h3></div>
+        <div class="app-task">
+          <div class="tn">Checkout page — Razorpay integration</div>
+          <div class="tm">Sri Kumaran Textiles · Due today</div>
+          <div class="app-progress"><i style="width:75%"></i></div>
+        </div>
+        <div class="app-task">
+          <div class="tn">Product catalog API filters</div>
+          <div class="tm">Sri Kumaran Textiles · Due tomorrow</div>
+          <div class="app-progress"><i style="width:30%"></i></div>
+        </div>
+      </div>
+
+      <div class="app-screen" id="app-attendance">
+        <div class="app-greet" style="font-size:16px;">Attendance</div>
+        <div class="app-sub">Fully automatic — no punch-in forms</div>
+        <div class="punch-card">
+          <div class="punch-time">6h 42m</div>
+          <div class="punch-lbl">Active time today · 38m idle</div>
+        </div>
+        <div class="app-stat-row">
+          <div class="app-stat"><div class="v">09:47 AM</div><div class="l">Login time</div></div>
+          <div class="app-stat"><div class="v">22 / 24</div><div class="l">Present this month</div></div>
+        </div>
+        <div class="section-head" style="margin-bottom:10px;"><h3 style="font-size:13.5px;">This week</h3></div>
+        <div class="app-task"><div class="tn">Mon — 7h 10m active</div><div class="tm">Login 09:40 AM · Logout 06:52 PM</div></div>
+        <div class="app-task"><div class="tn">Tue — 6h 55m active</div><div class="tm">Login 09:50 AM · Logout 06:48 PM</div></div>
+        <div class="app-task"><div class="tn">Wed — In progress</div><div class="tm">Login 09:47 AM · Still active</div></div>
+      </div>
+
+      <div class="app-screen" id="app-tasks">
+        <div class="app-greet" style="font-size:16px;">My tasks</div>
+        <div class="app-sub">Auto-filtered to what's assigned to you</div>
+        <div class="app-task">
+          <div class="tn">TASK-038 · Checkout page</div>
+          <div class="tm">Sri Kumaran Textiles · Frontend</div>
+          <div class="app-progress"><i style="width:75%"></i></div>
+        </div>
+        <div class="app-task">
+          <div class="tn">TASK-037 · Product catalog API</div>
+          <div class="tm">Sri Kumaran Textiles · Backend</div>
+          <div class="app-progress"><i style="width:30%"></i></div>
+        </div>
+        <div class="app-task">
+          <div class="tn">TASK-029 · Auth — OTP login</div>
+          <div class="tm">Sri Kumaran Textiles · Backend</div>
+          <div class="app-progress"><i style="width:100%"></i></div>
+        </div>
+      </div>
+
+      <div class="app-screen" id="app-report">
+        <div class="app-greet" style="font-size:16px;">Daily work report</div>
+        <div class="app-sub">Required before you can punch out</div>
+        <div id="reportToast"></div>
+        <div class="app-field">
+          <label>Today's completed work</label>
+          <textarea placeholder="What did you finish today?">Checkout page 75% done, started Razorpay button integration.</textarea>
+        </div>
+        <div class="app-field">
+          <label>Completion %</label>
+          <input type="text" value="75%">
+        </div>
+        <div class="app-field">
+          <label>Tomorrow's plan</label>
+          <textarea placeholder="What's next?">Finish Razorpay integration, start order confirmation UI.</textarea>
+        </div>
+        <div class="app-field">
+          <label>Attach build (screenshot / video)</label>
+          <input type="text" value="checkout_v3.png, cart_flow_demo.mp4" readonly>
+        </div>
+        <button class="app-submit" onclick="submitReport()">Submit report</button>
+      </div>
+
+      <div class="app-screen" id="app-expense">
+        <div class="app-greet" style="font-size:16px;">Add office expense</div>
+        <div class="app-sub">Petty cash — logged instantly against your name</div>
+        <div id="expenseToast"></div>
+        <div class="exp-quick-grid">
+          <div class="exp-quick-btn sel" onclick="pickCategory(this)"><span class="qi">🥤</span>Water can</div>
+          <div class="exp-quick-btn" onclick="pickCategory(this)"><span class="qi">🍵</span>Tea / coffee</div>
+          <div class="exp-quick-btn" onclick="pickCategory(this)"><span class="qi">🧂</span>Sugar &amp; pantry</div>
+          <div class="exp-quick-btn" onclick="pickCategory(this)"><span class="qi">🖇️</span>Stationery</div>
+          <div class="exp-quick-btn" onclick="pickCategory(this)"><span class="qi">⚡</span>Utilities</div>
+          <div class="exp-quick-btn" onclick="pickCategory(this)"><span class="qi">🖥️</span>Server / SaaS</div>
+        </div>
+        <div class="app-field">
+          <label>Amount</label>
+          <input type="text" id="expAmount" placeholder="₹0">
+        </div>
+        <div class="app-field">
+          <label>Note</label>
+          <input type="text" id="expNote" placeholder="e.g. 2 water cans, monthly">
+        </div>
+        <button class="app-submit" onclick="submitExpense()">Add entry</button>
+        <div class="section-head" style="margin:18px 0 6px;"><h3 style="font-size:13px;">Today's entries</h3></div>
+        <div id="expenseList">
+          <div class="exp-entry-row"><span>Water can — 2 nos</span><span class="amt">₹80</span></div>
+          <div class="exp-entry-row"><span>Tea bags + sugar, monthly stock</span><span class="amt">₹340</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="phone-tabbar">
+      <div class="pt-item active" onclick="showAppScreen('home',this)"><span class="pi">⌂</span>Home</div>
+      <div class="pt-item" onclick="showAppScreen('attendance',this)"><span class="pi">◷</span>Attendance</div>
+      <div class="pt-item" onclick="showAppScreen('tasks',this)"><span class="pi">▤</span>Tasks</div>
+      <div class="pt-item" onclick="showAppScreen('report',this)"><span class="pi">✎</span>Report</div>
+      <div class="pt-item" onclick="showAppScreen('expense',this)"><span class="pi">₹</span>Expense</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setMode(m){
+  document.getElementById('modeAdminBtn').classList.toggle('active', m==='admin');
+  document.getElementById('modeAppBtn').classList.toggle('active', m==='mobile');
+  if(m==='admin'){
+    document.getElementById('phone-wrap').classList.remove('active');
+    document.getElementById('login-screen').style.display='flex';
+    document.getElementById('app-shell').classList.remove('active');
+  } else {
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-shell').classList.remove('active');
+    document.getElementById('phone-wrap').classList.add('active');
+  }
+}
+function showAppScreen(name, el){
+  document.querySelectorAll('.pt-item').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.app-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('app-'+name).classList.add('active');
+}
+function punchOut(){
+  alert('Report not submitted yet — file today\'s work report before punching out.');
+  showAppScreen('report', document.querySelectorAll('.pt-item')[3]);
+}
+function submitReport(){
+  const t = document.getElementById('reportToast');
+  t.innerHTML = '<div class="toast-mini">Report submitted — you can punch out now.</div>';
+}
+function pickCategory(el){
+  document.querySelectorAll('.exp-quick-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function submitExpense(){
+  const amt = document.getElementById('expAmount').value.trim();
+  const note = document.getElementById('expNote').value.trim();
+  const toast = document.getElementById('expenseToast');
+  if(!amt){
+    toast.innerHTML = '<div class="toast-mini" style="background:var(--coral-soft);color:var(--coral);border-color:var(--coral);">Enter an amount first.</div>';
+    return;
+  }
+  const list = document.getElementById('expenseList');
+  const row = document.createElement('div');
+  row.className = 'exp-entry-row';
+  row.innerHTML = '<span>' + (note || 'Office expense') + '</span><span class="amt">₹' + amt.replace(/[^0-9]/g,'') + '</span>';
+  list.prepend(row);
+  toast.innerHTML = '<div class="toast-mini">Entry added and logged to your name.</div>';
+  document.getElementById('expAmount').value='';
+  document.getElementById('expNote').value='';
+}
+</script>
+
+<script>
+const roles = {
+  superadmin: {
+    name:'Arun Kumar', role:'Super Admin', initials:'AK',
+    nav:[
+      {sec:'Overview', items:[['dashboard','⌂','Dashboard']]},
+      {sec:'Operations', items:[['leads','◈','Leads / CRM'],['projects','▤','Projects'],['accounts','$','Accounts']]},
+      {sec:'Organization', items:[['staffreports','◍','Staff Reports'],['expenses','◷','Office Expenses'],['maintenance','⚑','Server &amp; Renewals'],['dashboard','?','Support']]},
+    ],
+    pipeline:true
+  },
+  admin: {
+    name:'Naveen J.', role:'Admin — Digital Marketing', initials:'NJ',
+    nav:[
+      {sec:'Overview', items:[['dashboard','⌂','Dashboard']]},
+      {sec:'Team', items:[['leads','◈','Leads generated'],['dashboard','◍','My team']]},
+    ],
+    pipeline:false
+  },
+  accountant: {
+    name:'Rahul Dev', role:'Accountant', initials:'RD',
+    nav:[
+      {sec:'Finance', items:[['accounts','$','Accounts'],['dashboard','▤','Invoices & Quotes'],['expenses','◷','Office Expenses']]},
+    ],
+    pipeline:false
+  },
+  developer: {
+    name:'Muthu Kumar', role:'Developer', initials:'MK',
+    nav:[
+      {sec:'Work', items:[['projects','▤','My Projects']]},
+    ],
+    pipeline:false
+  },
+  telecalling: {
+    name:'Priya Selvam', role:'Telecalling Marketing', initials:'PS',
+    nav:[
+      {sec:'Pipeline', items:[['leads','◈','My Leads']]},
+    ],
+    pipeline:false
+  },
+  content: {
+    name:'Aisha K.', role:'Video & Content Creator', initials:'AK',
+    nav:[
+      {sec:'Work', items:[['dashboard','▶','My Tasks']]},
+    ],
+    pipeline:false
+  },
+  field: {
+    name:'Vikram S.', role:'Field Connect — Synzo', initials:'VS',
+    nav:[
+      {sec:'Field ops', items:[['leads','◈','Manual Leads'],['dashboard','◷','My Visits']]},
+    ],
+    pipeline:false
+  },
+  client: {
+    name:'Doxa Connect Client', role:'Client Portal', initials:'DC',
+    nav:[
+      {sec:'My services', items:[['client','◉','My Project']]},
+    ],
+    pipeline:false
+  }
+};
+
+function enterApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-shell').classList.add('active');
+  switchRole();
+}
+function backToLogin(){
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-screen').style.display='flex';
+}
+
+function renderPipeline(){
+  const stages = [
+    ['Leads', 247, 'This week', false],
+    ['Telecalling', 98, 'In follow-up', false],
+    ['Accounts', 34, 'Awaiting payment', false],
+    ['Development', 19, 'Active builds', true],
+    ['Testing', 6, 'QA review', false],
+    ['Delivered', 152, 'This month', false],
+  ];
+  document.getElementById('pipelineChain').innerHTML = stages.map(s=>`
+    <div class="pipeline-stage ${s[3]?'hot':''}">
+      <div class="stage-label">${s[0]}</div>
+      <div class="stage-count">${s[1]}</div>
+      <div class="stage-sub">${s[2]}</div>
+    </div>`).join('');
+}
+
+function switchRole(){
+  const key = document.getElementById('roleSelect').value;
+  const r = roles[key];
+  document.getElementById('footAvatar').textContent = r.initials;
+  document.getElementById('footName').textContent = r.name;
+  document.getElementById('footRole').textContent = r.role;
+
+  let html='';
+  r.nav.forEach(sec=>{
+    html += `<div class="nav-section-label">${sec.sec}</div>`;
+    sec.items.forEach((it,i)=>{
+      html += `<div class="nav-item ${i===0 && sec===r.nav[0] ? 'active':''}" onclick="showView('${it[0]}',this)"><span class="ic">${it[1]}</span>${it[2]}</div>`;
+    });
+  });
+  document.getElementById('navScroll').innerHTML = html;
+
+  // default view
+  const firstView = r.nav[0].items[0][0];
+  showViewByName(firstView);
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+
+  if(r.pipeline){ renderPipeline(); document.getElementById('pipelineChain').style.display='flex'; }
+}
+
+function showView(name, el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  showViewByName(name);
+}
+function showViewByName(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const target = document.getElementById('view-'+name);
+  if(target) target.classList.add('active');
+  const titles = {dashboard:'Overview', leads:'Leads / CRM Pipeline', accounts:'Accounts', projects:'Projects & Tasks', client:'My Project', expenses:'Office Expenses', maintenance:'Server & Renewals', staffreports:'Staff Daily Reports'};
+  document.getElementById('topTitle').textContent = titles[name] || 'Overview';
+  if(name==='dashboard') renderPipeline();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* ==========================================================================
+   DOXA / NEXUS BUSINESS OS — DESIGN TOKENS & VARIABLES
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #0B0E14;              /* Deep Void Base Background */
+  --surface: #12161F;         /* Cards, Sidebar, Navbar */
+  --surface-elevated: #181D29;/* Table Headers, Hover Cards */
+  --surface-highlight: #1E2432;
+  --border: #232938;          /* Crisp Dividers & Outlines */
+  --border-soft: #1A2030;
+  
+  --text-primary: #E8EAED;    /* Crisp White Main Content */
+  --text-muted: #8A93A6;      /* Secondary Meta Text */
+  --text-faint: #525A6B;      /* Disabled / Placeholder */
+  
+  --accent: #00D9B5;          /* Signal Aqua: Buttons, Active Links */
+  --accent-soft: rgba(0, 217, 181, 0.12);
+  --mint: #3DD68C;            /* Paid, Present, Approved */
+  --mint-soft: rgba(61, 214, 140, 0.12);
+  --amber: #F5A623;           /* Pending, Follow-up, Warning */
+  --amber-soft: rgba(245, 166, 35, 0.12);
+  --coral: #FF5C5C;           /* Overdue, Expired, Rework, Error */
+  --coral-soft: rgba(255, 92, 92, 0.12);
+  --violet: #8B7CF6;          /* Partners, Ingested Leads */
+  --violet-soft: rgba(139, 124, 246, 0.12);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+  
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 20px rgba(0, 217, 181, 0.15);
+}

@@ -1,0 +1,31 @@
+/* ==========================================================================
+   DOXA / NEXUS BUSINESS OS — ALERTS & NOTIFICATIONS
+   ========================================================================== */
+
+.alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: var(--mint-soft);
+  color: var(--mint);
+  border: 1px solid rgba(61, 214, 140, 0.3);
+}
+
+.alert-warning {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+}
+
+.alert-danger {
+  background: var(--coral-soft);
+  color: var(--coral);
+  border: 1px solid rgba(255, 92, 92, 0.3);
+}

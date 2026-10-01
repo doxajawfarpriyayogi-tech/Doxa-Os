@@ -1,0 +1,40 @@
+/* ==========================================================================
+   DOXA / NEXUS BUSINESS OS — AUTHENTICATION & LOGIN
+   ========================================================================== */
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top center, #181D29 0%, #0B0E14 70%);
+  padding: 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+
+.demo-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  cursor: pointer;
+  margin: 3px;
+  transition: all 0.15s ease;
+}
+
+.demo-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}

@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\DTOs\Billing\InvoiceDTO;
+use App\Models\Business;
+use App\Models\Client;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use App\Models\Lead;
+use App\Models\Quotation;
+use Illuminate\Support\Facades\DB;
+
+class InvoiceService
+{
+    public function createInvoice(InvoiceDTO $dto): Invoice
+    {
+        return DB::transaction(function () use ($dto) {
+            $business = Business::findOrFail($dto->businessId);
+            $client = Client::findOrFail($dto->clientId);
+
+            $invoiceNumber = ($business->invoice_prefix ?? 'INV/') . str_pad($business->next_invoice_number, 5, '0', STR_PAD_LEFT);
+            $business->increment('next_invoice_number');
+
+            $subtotal = 0.0;
+            $cgstTotal = 0.0;
+            $sgstTotal = 0.0;
+            $igstTotal = 0.0;
+            $taxableTotal = 0.0;
+
+            $isInterState = $client->state_code && $client->state_code !== $business->state_code;
+            $isGst = $business->gst_mode === 'GST_REGISTERED';
+
+            foreach ($dto->items as $item) {
+                $qty = (float)$item['quantity'];
+                $rate = (float)$item['unit_price'];
+                $disc = (float)($item['discount_percent'] ?? 0);
+                $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
+
+                $gross = $qty * $rate;
+                $taxable = $gross - ($gross * ($disc / 100));
+                $taxableTotal += $taxable;
+                $subtotal += $gross;
+
+                if ($isGst) {
+                    if ($isInterState) {
+                        $igstTotal += ($taxable * ($gstRate / 100));
+                    } else {
+                        $half = $gstRate / 2;
+                        $cgstTotal += ($taxable * ($half / 100));
+                        $sgstTotal += ($taxable * ($half / 100));
+                    }
+                }
+            }
+
+            $taxableTotal -= $dto->discountAmount;
+            $totalAmount = $taxableTotal + $cgstTotal + $sgstTotal + $igstTotal;
+
+            $invoice = Invoice::create([
+                'business_id' => $dto->businessId,
+                'client_id' => $dto->clientId,
+                'quotation_id' => $dto->quotationId,
+                'invoice_number' => $invoiceNumber,
+                'invoice_date' => $dto->invoiceDate,
+                'due_date' => $dto->dueDate,
+                'subtotal' => $subtotal,
+                'discount_amount' => $dto->discountAmount,
+                'taxable_amount' => $taxableTotal,
+                'cgst_amount' => $cgstTotal,
+                'sgst_amount' => $sgstTotal,
+                'igst_amount' => $igstTotal,
+                'total_amount' => $totalAmount,
+                'paid_amount' => 0.0,
+                'pending_balance' => $totalAmount,
+                'status' => 'UNPAID',
+                'notes' => $dto->termsConditions ? (($dto->notes ? $dto->notes . "\n\n" : '') . "Terms & Conditions:\n" . $dto->termsConditions) : $dto->notes,
+                'created_by' => $dto->createdBy ?? 1,
+            ]);
+
+            foreach ($dto->items as $item) {
+                $qty = (float)$item['quantity'];
+                $rate = (float)$item['unit_price'];
+                $disc = (float)($item['discount_percent'] ?? 0);
+                $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
+                $gross = $qty * $rate;
+                $taxable = $gross - ($gross * ($disc / 100));
+                $tax = $isGst ? ($taxable * ($gstRate / 100)) : 0;
+
+                InvoiceItem::create([
+                    'invoice_id' => $invoice->id,
+                    'description' => $item['description'],
+                    'hsn_sac_code' => $item['hsn_sac_code'] ?? null,
+                    'quantity' => $qty,
+                    'unit_price' => $rate,
+                    'discount_percent' => $disc,
+                    'taxable_value' => $taxable,
+                    'gst_rate' => $gstRate,
+                    'total' => $taxable + $tax,
+                ]);
+            }
+
+            return $invoice;
+        });
+    }
+
+    public function convertQuotationToInvoice(Quotation $quotation): Invoice
+    {
+        // 1. Ensure Client exists from Lead if needed
+        $clientId = $quotation->client_id;
+        if (!$clientId && $quotation->lead_id) {
+            $lead = Lead::find($quotation->lead_id);
+            if ($lead) {
+                $client = Client::create([
+                    'business_id' => $quotation->business_id,
+                    'lead_id' => $lead->id,
+                    'client_code' => 'CLI-' . strtoupper(substr(md5(uniqid()), 0, 6)),
+                    'name' => $lead->name,
+                    'company_name' => $lead->company_name,
+                    'phone' => $lead->phone,
+                    'email' => $lead->email,
+                    'city' => $lead->city,
+                    'state' => $lead->state ?? 'Tamil Nadu',
+                    'state_code' => '33',
+                ]);
+                $clientId = $client->id;
+                $lead->update(['stage' => 'CONVERTED_WON', 'converted_client_id' => $client->id]);
+            }
+        }
+
+        $items = [];
+        foreach ($quotation->items as $item) {
+            $items[] = [
+                'description' => $item->description,
+                'hsn_sac_code' => $item->hsn_sac_code,
+                'quantity' => $item->quantity,
+                'unit_price' => $item->unit_price,
+                'discount_percent' => $item->discount_percent,
+                'gst_rate' => $item->gst_rate,
+            ];
+        }
+
+        $dto = new InvoiceDTO(
+            businessId: $quotation->business_id,
+            clientId: $clientId,
+            quotationId: $quotation->id,
+            invoiceDate: now()->toDateString(),
+            dueDate: now()->addDays(15)->toDateString(),
+            items: $items,
+            discountAmount: $quotation->discount_amount,
+            notes: "Generated from Quotation #{$quotation->quotation_number}",
+            createdBy: $quotation->created_by,
+        );
+
+        $invoice = $this->createInvoice($dto);
+        $quotation->update(['status' => 'CONVERTED_TO_INVOICE']);
+
+        return $invoice;
+    }
+}

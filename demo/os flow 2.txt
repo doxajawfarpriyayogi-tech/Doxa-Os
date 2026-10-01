@@ -1,0 +1,42 @@
+Mobile App மற்றும் Web App இரண்டும் ஒரே REST API + Database-ஐ பயன்படுத்த வேண்டும்.
+Future-ல் புதிய Lead Source, புதிய Business, புதிய Role, புதிய Service, புதிய Integration ஆகியவற்றை code மாற்றாமல் Admin settings மூலம் முடிந்தவரை add செய்யக்கூடிய architecture உருவாக்க வேண்டும்.
+✅ DEVELOPER TEAM DELIVERABLES
+Development team கீழ்கண்டவற்றை deliver செய்ய வேண்டும்:
+UI/UX Screens
+Responsive Web Application
+Flutter Mobile Application
+Laravel Backend
+MySQL Database
+REST API
+Meta Lead Integration
+Google Lead Integration
+WhatsApp Business Integration
+Telecalling Integration
+Call Logs
+Supported call-recording integration
+Role & Permission System
+Business-level Access
+Lead Security
+Audit Logs
+PDF Invoice
+PDF Quotation
+Payment Receipt
+Reports
+Push Notifications
+Email Integration
+WhatsApp Messaging Integration
+Backup System
+API Documentation
+Database Documentation
+Deployment Documentation
+Admin User Manual
+Staff User Manual
+Testing & Bug Report
+🎯 END RESULT
+DOXA BUSINESS OS
+ஒரு Lead வந்ததிலிருந்து அந்த Lead:
+Sales → Client → Quotation → Invoice → Payment → Project → Staff Work → Approval → Delivery → Support → Renewal
+வரை என்ன நடந்தது என்பதை Owner ஒரே system-ல் முழுமையாக பார்க்கக்கூடியதாக இருக்க வேண்டும்.
+அதே நேரத்தில்:
+“யாருக்கு access கொடுக்கிறோமோ, அவர்களுக்கு தேவையான data மட்டும்; Owner-க்கு complete visibility.”
+என்பது இந்த software-ன் முக்கியமான security principle ஆக இருக்க வேண்டும்.

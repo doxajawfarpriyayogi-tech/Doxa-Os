@@ -1,0 +1,549 @@
+/* ==========================================================================
+   DOXA OS — TELECALLING SUITE & SALES ENGINE (telecalling.css)
+   Ultra-High Fidelity Web Dialer & Follow-up Workspace
+   ========================================================================== */
+
+.tele-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tele-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tele-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #EEF2FF;
+  color: #6366F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 1px solid #E0E7FF;
+  flex-shrink: 0;
+}
+
+.tele-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 2px;
+  letter-spacing: -0.01em;
+}
+
+.tele-subtitle {
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.btn-view-leads {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  background: #FFFFFF;
+  border: 1px solid #6366F1;
+  border-radius: 10px;
+  color: #4F46E5;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.btn-view-leads:hover {
+  background: #4F46E5;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   5 TOP KPI METRIC CARDS
+   ========================================================================== */
+.tele-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tele-kpi-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tele-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-avatar-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.kpi-avatar-purple { background: #EEF2FF; color: #6366F1; }
+.kpi-avatar-blue { background: #EFF6FF; color: #2563EB; }
+.kpi-avatar-green { background: #ECFDF5; color: #10B981; }
+.kpi-avatar-orange { background: #FFF7ED; color: #F97316; }
+.kpi-avatar-pink { background: #FDF2F8; color: #EC4899; }
+
+.kpi-info-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748B;
+  margin-bottom: 1px;
+}
+
+.kpi-info-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.kpi-info-sub {
+  font-size: 10.5px;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   2-COLUMN MAIN LAYOUT GRID
+   ========================================================================== */
+.tele-main-grid {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+/* Panel Containers */
+.tele-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  margin-bottom: 20px;
+}
+
+.tele-panel-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tele-panel-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tele-panel-title i {
+  font-size: 14px;
+}
+
+/* Table Styling */
+.tele-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tele-table th {
+  padding: 10px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(248, 250, 252, 0.6);
+  border-bottom: 1px solid #E2E8F0;
+  text-align: left;
+}
+
+.tele-table td {
+  padding: 12px 18px;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+
+.tele-table tr:last-child td {
+  border-bottom: none;
+}
+
+.tele-table tr:hover td {
+  background: rgba(248, 250, 252, 0.7);
+}
+
+/* User Avatar Initial Circle */
+.avatar-initials {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar-purple { background: #EEF2FF; color: #6366F1; }
+.avatar-green { background: #ECFDF5; color: #10B981; }
+.avatar-orange { background: #FFF7ED; color: #F97316; }
+.avatar-blue { background: #EFF6FF; color: #3B82F6; }
+
+.prospect-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prospect-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  color: #0F172A;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.prospect-company {
+  font-size: 11.5px;
+  color: #64748B;
+}
+
+.phone-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: #2563EB;
+  text-decoration: none;
+  font-size: 12.5px;
+}
+
+.phone-link:hover {
+  text-decoration: underline;
+}
+
+/* Badges */
+.badge-hot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #FEF2F2;
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.badge-warm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFFBEB;
+  color: #F59E0B;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.badge-stage-pill {
+  display: inline-block;
+  background: #EEF2FF;
+  color: #6366F1;
+  border: 1px solid #E0E7FF;
+  border-radius: 6px;
+  padding: 2.5px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.badge-outcome-interested {
+  display: inline-block;
+  background: #ECFDF5;
+  color: #10B981;
+  border: 1px solid #D1FAE5;
+  border-radius: 6px;
+  padding: 2.5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-outcome-callback {
+  display: inline-block;
+  background: #FFFBEB;
+  color: #F59E0B;
+  border: 1px solid #FEF3C7;
+  border-radius: 6px;
+  padding: 2.5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-outcome-not-interested {
+  display: inline-block;
+  background: #FEF2F2;
+  color: #EF4444;
+  border: 1px solid #FEE2E2;
+  border-radius: 6px;
+  padding: 2.5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Quick Action Buttons */
+.tele-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-wa-action {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #10B981;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+.btn-wa-action:hover {
+  background: #059669;
+  transform: scale(1.05);
+}
+
+.btn-call-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4.5px 12px;
+  background: #FFFFFF;
+  border: 1px solid #0F172A;
+  border-radius: 8px;
+  color: #0F172A;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-call-action:hover {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.btn-more-dots {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+
+.btn-more-dots:hover {
+  color: #0F172A;
+}
+
+/* Right Column: Follow-up Calendar */
+.followup-empty-box {
+  padding: 24px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.followup-icon-large {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #EEF2FF;
+  color: #6366F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 12px;
+  border: 1px solid #E0E7FF;
+}
+
+.followup-empty-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1E293B;
+  margin-bottom: 3px;
+}
+
+.followup-empty-sub {
+  font-size: 11.5px;
+  color: #94A3B8;
+  margin-bottom: 14px;
+}
+
+.btn-schedule-followup {
+  padding: 6px 14px;
+  background: #FFFFFF;
+  border: 1px solid #6366F1;
+  border-radius: 8px;
+  color: #4F46E5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.btn-schedule-followup:hover {
+  background: #4F46E5;
+  color: #FFFFFF;
+}
+
+/* Right Column: 2x2 Quick Actions */
+.quick-actions-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px;
+}
+
+.quick-action-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none !important;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.tile-green { background: #ECFDF5; color: #065F46; border: 1px solid #D1FAE5; }
+.tile-green:hover { background: #D1FAE5; }
+.tile-green i { font-size: 18px; color: #10B981; }
+
+.tile-purple { background: #EEF2FF; color: #3730A3; border: 1px solid #E0E7FF; }
+.tile-purple:hover { background: #E0E7FF; }
+.tile-purple i { font-size: 18px; color: #6366F1; }
+
+.tile-blue { background: #EFF6FF; color: #1E40AF; border: 1px solid #DBEAFE; }
+.tile-blue:hover { background: #DBEAFE; }
+.tile-blue i { font-size: 18px; color: #2563EB; }
+
+.tile-orange { background: #FFF7ED; color: #9A3412; border: 1px solid #FFEDD5; }
+.tile-orange:hover { background: #FFEDD5; }
+.tile-orange i { font-size: 18px; color: #F97316; }
+
+/* Right Column: Dialer Status */
+.dialer-status-body {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialer-agent-meta {
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.dialer-agent-meta strong {
+  color: #0F172A;
+}
+
+.btn-change-agent {
+  padding: 6px 14px;
+  background: #FFFFFF;
+  border: 1px solid #6366F1;
+  border-radius: 8px;
+  color: #4F46E5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.btn-change-agent:hover {
+  background: #4F46E5;
+  color: #FFFFFF;
+}
+
+.dialer-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #10B981;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.dialer-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+@media (max-width: 1200px) {
+  .tele-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .tele-main-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .tele-kpi-grid { grid-template-columns: 1fr; }
+  .tele-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+}

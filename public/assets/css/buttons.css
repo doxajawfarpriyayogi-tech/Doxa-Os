@@ -1,0 +1,278 @@
+/* ==========================================================================
+   DOXA OS — MASTER BUTTON DESIGN SYSTEM (buttons.css)
+   Ultra-High Fidelity, Cohesive, Consistent Micro-Animations
+   ========================================================================== */
+
+/* Base Button Contract */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8.5px 16px;
+  border-radius: 10px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn i {
+  font-size: 13px;
+  transition: transform 0.2s ease;
+}
+
+/* Primary Button (Indigo Gradient) */
+.btn-primary {
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  color: #FFFFFF !important;
+  border-color: #4338CA;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #4338CA 0%, #4F46E5 100%);
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.38);
+}
+
+/* Secondary / Back / Ghost Button */
+.btn-secondary,
+.btn-back,
+.btn-outline {
+  background: #FFFFFF;
+  color: #334155 !important;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.btn-secondary:hover,
+.btn-back:hover,
+.btn-outline:hover {
+  background: #F8FAFC;
+  color: #0F172A !important;
+  border-color: #94A3B8;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.btn-back i {
+  color: #6366F1;
+}
+
+/* Dark Slate Button (For PDFs / Terminal actions) */
+.btn-dark {
+  background: #1E293B;
+  color: #F8FAFC !important;
+  border-color: #0F172A;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+}
+
+.btn-dark:hover {
+  background: #0F172A;
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+}
+
+/* Success / Emerald Action Button */
+.btn-success,
+.btn-emerald {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  color: #FFFFFF !important;
+  border-color: #047857;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+}
+
+.btn-success:hover,
+.btn-emerald:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+}
+
+/* Danger / Red Button */
+.btn-danger,
+.btn-red {
+  background: #FEF2F2;
+  color: #DC2626 !important;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.btn-danger:hover,
+.btn-red:hover {
+  background: #DC2626;
+  color: #FFFFFF !important;
+  border-color: #B91C1C;
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+}
+
+/* WhatsApp Green Button */
+.btn-whatsapp {
+  background: linear-gradient(135deg, #15803D 0%, #22C55E 100%);
+  color: #FFFFFF !important;
+  border-color: #15803D;
+  box-shadow: 0 3px 10px rgba(34, 197, 94, 0.28);
+}
+
+.btn-whatsapp:hover {
+  background: linear-gradient(135deg, #166534 0%, #15803D 100%);
+  color: #FFFFFF !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.38);
+}
+
+/* Size Variants */
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  gap: 5px;
+}
+
+.btn-sm i {
+  font-size: 11.5px;
+}
+
+.btn-lg {
+  padding: 11px 22px;
+  font-size: 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  gap: 9px;
+}
+
+.btn-lg i {
+  font-size: 15px;
+}
+
+/* Unified Page Top Action Bar */
+.page-top-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+}
+
+.action-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Project Tab Switcher */
+.project-tab-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.project-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #64748B;
+  background: transparent;
+  border: none !important;
+  outline: none !important;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-tab-btn:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.project-tab-btn.active {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+}
+
+.project-tab-btn.active i {
+  color: #FFFFFF !important;
+}
+
+/* Dashboard Action Buttons & Badges — Blue Theme */
+.btn-dark-pill,
+.btn-blue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-dark-pill:hover,
+.btn-blue-pill:hover {
+  background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%) !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+  transform: translateY(-1px);
+  color: #FFFFFF !important;
+}
+
+.badge-locked {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge-in-progress {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

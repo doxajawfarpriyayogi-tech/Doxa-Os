@@ -1,0 +1,150 @@
+/* ==========================================================================
+   DOXA OS — MASTER TYPOGRAPHY & FONT DESIGN SYSTEM (font.css)
+   Ultra-Crisp Enterprise SaaS Typography
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap');
+
+:root {
+  /* Master Font Family Tokens */
+  --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Space Grotesk', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace;
+  --font-accent: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+
+  /* Font Weights */
+  --fw-light: 300;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* Letter Spacing */
+  --tracking-tighter: -0.04em;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.08em;
+}
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHIC RENDERING
+   ========================================================================== */
+html, body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-tight);
+  color: #0F172A;
+  line-height: 1.25;
+}
+
+h1, .h1 { font-size: 24px; font-weight: var(--fw-extrabold); }
+h2, .h2 { font-size: 20px; font-weight: var(--fw-extrabold); }
+h3, .h3 { font-size: 17px; font-weight: var(--fw-bold); }
+h4, .h4 { font-size: 15px; font-weight: var(--fw-semibold); }
+h5, .h5 { font-size: 13.5px; font-weight: var(--fw-semibold); }
+h6, .h6 { font-size: 12px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: var(--tracking-wider); }
+
+p {
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+/* Form Controls & Inputs */
+input, select, textarea, button {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Brand & Header Typography */
+.brand-name {
+  font-family: var(--font-display) !important;
+  font-weight: var(--fw-extrabold) !important;
+  letter-spacing: var(--tracking-wide) !important;
+}
+
+.brand-tagline {
+  font-family: var(--font-display) !important;
+  font-weight: var(--fw-bold) !important;
+  letter-spacing: var(--tracking-widest) !important;
+}
+
+/* Sidebar Navigation Typography */
+.nav-item,
+.nav-item-top,
+.nav-section-header,
+.nav-group-header,
+.nav-menu-item,
+.nav-sub-item {
+  font-family: var(--font-primary) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nav-section-header {
+  font-family: var(--font-display) !important;
+  font-weight: var(--fw-extrabold) !important;
+  letter-spacing: var(--tracking-widest) !important;
+  text-transform: uppercase;
+}
+
+/* Metric / KPI Cards Typography */
+.kpi-info-value,
+.quick-stat-value {
+  font-family: var(--font-display) !important;
+  font-weight: var(--fw-extrabold) !important;
+  letter-spacing: var(--tracking-tight);
+}
+
+.kpi-info-label,
+.quick-stat-label {
+  font-family: var(--font-primary) !important;
+  font-weight: var(--fw-semibold) !important;
+}
+
+/* Monospace Helpers (Numbers, Currency, Dates, Phone Numbers) */
+.mono,
+.font-mono,
+.lead-card-phone,
+.invoice-num,
+.currency-amount {
+  font-family: var(--font-mono) !important;
+  font-feature-settings: 'tnum' on, 'zero' on, 'ss01' on;
+}
+
+/* Action Buttons & Badges */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ingest-lead,
+.badge,
+.pill {
+  font-family: var(--font-primary) !important;
+  letter-spacing: var(--tracking-wide);
+}
+
+/* Data Tables */
+table, .nexus-table, .table {
+  font-family: var(--font-body);
+}
+
+table th, .nexus-table th {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  font-size: 11.5px;
+}

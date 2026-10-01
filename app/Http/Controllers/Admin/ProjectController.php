@@ -1,0 +1,266 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\DTOs\Billing\InvoiceDTO;
+use App\Http\Controllers\Controller;
+use App\Models\Client;
+use App\Models\Project;
+use App\Models\ProjectCredential;
+use App\Models\ProjectMilestone;
+use App\Models\Task;
+use App\Models\User;
+use App\Repositories\ProjectRepository;
+use App\Services\Billing\InvoiceService;
+use App\Services\Project\ProjectService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+
+class ProjectController extends Controller
+{
+    public function __construct(
+        protected ProjectRepository $projectRepository,
+        protected ProjectService $projectService,
+        protected InvoiceService $invoiceService
+    ) {}
+
+    public function index(Request $request)
+    {
+        $projects = $this->projectRepository->getPaginatedProjects($request->all());
+        $clients = Client::where('is_active', true)->get();
+        $devRoles = ['backend_head', 'frontend_head', 'testing_head', 'backend_staff', 'frontend_staff', 'testing_staff', 'developer', 'admin', 'super_admin'];
+        return view('admin.projects.index', compact('projects', 'clients', 'developers'));
+    }
+
+    public function create()
+    {
+        $clients = Client::where('is_active', true)->orderBy('name')->get();
+        return view('admin.projects.create', compact('clients'));
+    }
+
+    public function store(Request $request)
+    {
+        $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
+        $validated = $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'name' => 'required|string|max:191',
+            'description' => 'nullable|string',
+            'start_date' => 'required|date',
+            'deadline' => 'required|date|after_or_equal:start_date',
+        ]);
+
+        $project = Project::create([
+            'business_id' => $businessId,
+            'client_id' => $validated['client_id'],
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'start_date' => $validated['start_date'],
+            'deadline' => $validated['deadline'],
+            'progress_percent' => 0,
+            'status' => 'IN_PROGRESS',
+        ]);
+
+        // Auto-create default IT project lifecycle milestones
+        $defaultMilestones = [
+            ['name' => '1. UI/UX Wireframe & Figma Prototype', 'phase_order' => 1, 'percentage_share' => 20, 'description' => 'User experience flows, wireframes, visual design & interactive client prototype.'],
+            ['name' => '2. Backend Architecture & REST API', 'phase_order' => 2, 'percentage_share' => 30, 'description' => 'Database schema, authentication, core API logic, payment gateway & 3rd party webhooks.'],
+            ['name' => '3. Frontend / Mobile App Integration', 'phase_order' => 3, 'percentage_share' => 30, 'description' => 'Mobile screen layouts, state management, API data binding & push notifications.'],
+            ['name' => '4. QA Testing, Bug Fixing & UAT', 'phase_order' => 4, 'percentage_share' => 10, 'description' => 'Functional QA, regression tests, edge cases fix & Client User Acceptance Testing.'],
+            ['name' => '5. Cloud Deployment & App Store Launch', 'phase_order' => 5, 'percentage_share' => 10, 'description' => 'Production server launch, SSL, Domain setup, Google Play / App Store submission & Handover.']
+        ];
+
+        foreach ($defaultMilestones as $m) {
+            ProjectMilestone::create([
+                'project_id' => $project->id,
+                'name' => $m['name'],
+                'phase_order' => $m['phase_order'],
+                'percentage_share' => $m['percentage_share'],
+                'description' => $m['description'],
+                'status' => $m['phase_order'] === 1 ? 'in_progress' : 'pending',
+            ]);
+        }
+
+        return redirect()->route('admin.projects.show', $project)
+            ->with('success', "Project '{$project->name}' created with 5 standard IT Lifecycle Milestones!");
+    }
+
+    public function show(Project $project)
+    {
+        $project->load([
+            'client',
+            'tasks.assignedUser',
+            'tasks.workLogs.media',
+            'milestones',
+            'bugs.reporter',
+            'bugs.assignee',
+            'credentials.creator'
+        ]);
+
+        $devRoles = ['backend_head', 'frontend_head', 'testing_head', 'backend_staff', 'frontend_staff', 'testing_staff', 'developer', 'admin', 'super_admin'];
+        $developers = User::whereIn('role', $devRoles)->where('is_active', true)->get();
+
+        return view('admin.projects.show', compact('project', 'developers'));
+    }
+
+    public function storeTask(Request $request, Project $project)
+    {
+        $validated = $request->validate([
+            'assigned_to' => 'required|exists:users,id',
+            'title' => 'required|string|max:191',
+            'description' => 'nullable|string',
+            'priority' => 'required|in:LOW,MEDIUM,HIGH,URGENT',
+            'estimated_hours' => 'nullable|numeric|min:0',
+            'due_date' => 'required|date',
+        ]);
+
+        Task::create([
+            'project_id' => $project->id,
+            'assigned_to' => $validated['assigned_to'],
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'priority' => $validated['priority'],
+            'estimated_hours' => (float)($validated['estimated_hours'] ?? 0),
+            'due_date' => $validated['due_date'],
+            'status' => 'TODO',
+        ]);
+
+        $this->projectService->calculateProjectProgress($project->id);
+
+        return back()->with('success', 'Task added to project Kanban.');
+    }
+
+    /**
+     * Store custom milestone.
+     */
+    public function storeMilestone(Request $request, Project $project)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'phase_order' => 'required|integer|min:1',
+            'percentage_share' => 'nullable|numeric|min:0|max:100',
+            'payment_amount' => 'nullable|numeric|min:0',
+            'due_date' => 'nullable|date',
+            'description' => 'nullable|string',
+        ]);
+
+        ProjectMilestone::create([
+            'project_id' => $project->id,
+            'name' => $validated['name'],
+            'phase_order' => $validated['phase_order'],
+            'percentage_share' => $validated['percentage_share'] ?? 0,
+            'payment_amount' => $validated['payment_amount'] ?? 0,
+            'due_date' => $validated['due_date'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('success', 'Project Milestone created successfully.');
+    }
+
+    /**
+     * Update Milestone Status & Trigger Invoice.
+     */
+    public function updateMilestoneStatus(Request $request, Project $project, ProjectMilestone $milestone)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:pending,in_progress,completed,approved',
+            'create_invoice' => 'nullable|boolean',
+        ]);
+
+        $milestone->status = $validated['status'];
+        if ($validated['status'] === 'completed' || $validated['status'] === 'approved') {
+            $milestone->completed_at = now();
+        }
+
+        // Auto trigger tax invoice if requested and payment amount exists
+        if (!empty($request->create_invoice) && $milestone->payment_amount > 0 && !$milestone->invoice_id && $project->client_id) {
+            $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
+            $dto = new InvoiceDTO(
+                businessId: $businessId,
+                clientId: $project->client_id,
+                projectId: $project->id,
+                invoiceDate: date('Y-m-d'),
+                dueDate: date('Y-m-d', strtotime('+7 days')),
+                items: [
+                    [
+                        'description' => "Milestone Delivery: {$milestone->name} ({$project->name})",
+                        'hsn_sac_code' => '998311',
+                        'quantity' => 1,
+                        'unit_price' => $milestone->payment_amount,
+                        'discount_percent' => 0,
+                        'gst_rate' => 18,
+                    ]
+                ],
+                notes: "Invoice triggered automatically on milestone completion: {$milestone->name}",
+                termsConditions: "Payment due within 7 days of milestone completion.",
+                createdBy: Auth::id()
+            );
+
+            $invoice = $this->invoiceService->createInvoice($dto);
+            $milestone->invoice_id = $invoice->id;
+            $milestone->is_payment_released = true;
+        }
+
+        $milestone->save();
+
+        // Recalculate project progress based on completed milestones
+        $totalMilestones = $project->milestones()->count();
+        if ($totalMilestones > 0) {
+            $completedCount = $project->milestones()->whereIn('status', ['completed', 'approved'])->count();
+            $project->progress_percent = (int)round(($completedCount / $totalMilestones) * 100);
+            if ($project->progress_percent >= 100) {
+                $project->status = 'COMPLETED';
+            }
+            $project->save();
+        }
+
+        return back()->with('success', "Milestone '{$milestone->name}' updated successfully.");
+    }
+
+    /**
+     * Store credentials or link to project vault.
+     */
+    public function storeCredential(Request $request, Project $project)
+    {
+        $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
+        $validated = $request->validate([
+            'title' => 'required|string|max:150',
+            'category' => 'required|in:design,repository,staging,production,credentials,build_files',
+            'url_or_host' => 'nullable|string|max:255',
+            'username_or_key' => 'nullable|string|max:255',
+            'password_or_token' => 'nullable|string',
+            'notes' => 'nullable|string',
+            'is_confidential' => 'nullable',
+        ]);
+
+        $cred = new ProjectCredential([
+            'business_id' => $businessId,
+            'project_id' => $project->id,
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'url_or_host' => $validated['url_or_host'] ?? null,
+            'username_or_key' => $validated['username_or_key'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'is_confidential' => $request->has('is_confidential') ? 1 : 0,
+            'created_by_id' => Auth::id(),
+        ]);
+
+        if (!empty($validated['password_or_token'])) {
+            $cred->encrypted_password_or_token = $validated['password_or_token'];
+        }
+
+        $cred->save();
+
+        return back()->with('success', "Credential '{$cred->title}' safely encrypted in Vault.");
+    }
+
+    /**
+     * Delete credential.
+     */
+    public function deleteCredential(Project $project, ProjectCredential $credential)
+    {
+        $credential->delete();
+        return back()->with('success', 'Credential entry deleted.');
+    }
+}

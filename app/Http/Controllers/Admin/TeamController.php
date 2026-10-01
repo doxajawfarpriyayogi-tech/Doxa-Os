@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Team;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class TeamController extends Controller
+{
+    /**
+     * Display a listing of organization teams.
+     */
+    public function index(Request $request): View
+    {
+        abort_unless(auth()->user()->hasPermission('team.view'), 403, 'Zero-Trust RBAC: Access Denied to Teams.');
+
+        $search = $request->query('search');
+
+        $query = Team::with(['activeHeadAssignment.user.staffProfile', 'roles'])
+            ->withCount(['users', 'roles']);
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('slug', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $teams = $query->orderBy('name')->paginate(10)->withQueryString();
+
+        return view('admin.teams.index', compact('teams', 'search'));
+    }
+
+    /**
+     * Update an existing team.
+     */
+    public function update(Request $request, Team $team): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(auth()->user()->hasPermission('team.edit'), 403, 'Zero-Trust RBAC: Access Denied to Edit Team.');
+
+        $validated = $request->validate([
+            'name'        => 'required|string|max:191',
+            'slug'        => 'required|string|max:191|unique:teams,slug,' . $team->id,
+            'description' => 'nullable|string',
+            'status'      => 'nullable|in:active,inactive',
+        ]);
+
+        $team->update($validated);
+
+        return back()->with('success', "Team '{$team->name}' updated successfully.");
+    }
+
+    /**
+     * Toggle active/inactive status of a team.
+     */
+    public function toggleStatus(Team $team)
+    {
+        abort_unless(auth()->user()->hasPermission('team.edit'), 403, 'Zero-Trust RBAC: Access Denied to Toggle Team Status.');
+
+        $newStatus = ($team->status === 'active') ? 'inactive' : 'active';
+        $team->update(['status' => $newStatus]);
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'status' => $newStatus,
+                'status_label' => ucfirst($newStatus),
+                'message' => "Team '{$team->name}' is now {$newStatus}."
+            ]);
+        }
+
+        return back()->with('success', "Team '{$team->name}' status updated to {$newStatus}.");
+    }
+}

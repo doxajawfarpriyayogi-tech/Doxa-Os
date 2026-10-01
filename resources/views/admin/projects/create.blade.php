@@ -1,0 +1,142 @@
+@extends('layouts.admin')
+
+@section('title', 'Create New Project — Doxa Business OS')
+
+@section('content')
+<!-- Page Header -->
+<div class="form-page-header">
+    <div class="form-header-left">
+        <div class="page-title-icon" style="background: #EEF2FF; color: #6366F1; border-color: #E0E7FF;">
+            <i class="fa-solid fa-folder-plus"></i>
+        </div>
+        <div class="form-title-wrap">
+            <h1 class="form-main-title">Create New Project</h1>
+            <p class="form-subtitle">Initialize project scope, client assignment, and delivery timeline</p>
+        </div>
+    </div>
+    <div class="form-header-actions">
+        <a href="{{ route('admin.projects.index') }}" class="btn-form-cancel">
+            <i class="fa-solid fa-xmark"></i> Cancel
+        </a>
+        <button type="submit" form="projectCreateForm" class="btn-form-submit">
+            <i class="fa-solid fa-check"></i> Create Project
+        </button>
+    </div>
+</div>
+
+@if($errors->any())
+<div style="background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; color: #991B1B;">
+    <div style="font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-triangle-exclamation"></i> Please fix the following errors:
+    </div>
+    <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<form action="{{ route('admin.projects.store') }}" method="POST" id="projectCreateForm">
+    @csrf
+
+    <div class="form-3col-grid">
+        <!-- Column 1: Client & Basic Info -->
+        <div class="form-glass-card">
+            <div class="form-card-header">
+                <div class="form-card-icon" style="background: #EEF2FF; color: #6366F1;">
+                    <i class="fa-solid fa-building-user"></i>
+                </div>
+                <h3 class="form-card-title">Client &amp; Identification</h3>
+            </div>
+            <div class="form-card-body">
+                <!-- Select Client -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="client_id">Assign Client <span class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <i class="fa-regular fa-building input-icon-left"></i>
+                        <select name="client_id" id="client_id" class="form-select-custom" required autofocus>
+                            <option value="">-- Choose Client --</option>
+                            @foreach($clients as $client)
+                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
+                                    {{ $client->name }} {{ $client->company_name ? "({$client->company_name})" : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- Project Name -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="project_name">Project Title <span class="required-star">*</span></label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-solid fa-folder-open input-icon-left"></i>
+                        <input type="text" name="name" id="project_name" class="form-control-custom"
+                            placeholder="e.g. Enterprise CRM & Mobile Portal" value="{{ old('name') }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2: Timeline & Schedule -->
+        <div class="form-glass-card">
+            <div class="form-card-header">
+                <div class="form-card-icon" style="background: #ECFDF5; color: #10B981;">
+                    <i class="fa-regular fa-calendar-days"></i>
+                </div>
+                <h3 class="form-card-title">Timeline &amp; Schedule</h3>
+            </div>
+            <div class="form-card-body">
+                <!-- Start Date -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="start_date">Project Kickoff Date <span class="required-star">*</span></label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar input-icon-left"></i>
+                        <input type="date" name="start_date" id="start_date" class="form-control-custom font-mono"
+                            value="{{ old('start_date', date('Y-m-d')) }}" required>
+                    </div>
+                </div>
+
+                <!-- Delivery Deadline -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="deadline">Target Delivery Deadline <span class="required-star">*</span></label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar-check input-icon-left"></i>
+                        <input type="date" name="deadline" id="deadline" class="form-control-custom font-mono"
+                            value="{{ old('deadline', date('Y-m-d', strtotime('+30 days'))) }}" required>
+                    </div>
+                </div>
+
+                <!-- Automated Milestone Notice -->
+                <div style="margin-top: 10px; padding: 12px 14px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;">
+                    <div style="font-size: 11.5px; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #6366F1;"></i> Auto Milestones Initialized
+                    </div>
+                    <p style="font-size: 11px; color: #64748B; margin: 4px 0 0 0; line-height: 1.4;">
+                        4 standard delivery milestones (Architecture, UI/UX, QA Testing & Deployment) will be automatically created.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 3: Description & Scope -->
+        <div class="form-glass-card">
+            <div class="form-card-header">
+                <div class="form-card-icon" style="background: #FDF4FF; color: #C026D3;">
+                    <i class="fa-solid fa-align-left"></i>
+                </div>
+                <h3 class="form-card-title">Scope &amp; Description</h3>
+            </div>
+            <div class="form-card-body">
+                <!-- Description -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="description">Project Summary &amp; Scope</label>
+                    <textarea name="description" id="description" class="form-textarea-custom" rows="6"
+                        placeholder="Detail the technical specifications, requirements, objectives, deliverables, or client notes...">{{ old('description') }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+@endsection
