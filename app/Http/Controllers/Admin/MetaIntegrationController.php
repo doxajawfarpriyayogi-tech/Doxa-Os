@@ -21,7 +21,7 @@ class MetaIntegrationController extends Controller
     /**
      * Display the Meta Lead Ads Auto-Import Control Center.
      */
-    public function index()
+    public function index(Request $request)
     {
         $verifyToken = config('services.meta.verify_token', env('META_WEBHOOK_VERIFY_TOKEN', 'doxa_meta_verify_token_2026'));
         $pageAccessToken = config('services.meta.page_access_token', env('META_PAGE_ACCESS_TOKEN', ''));
@@ -60,14 +60,42 @@ class MetaIntegrationController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Recent Ingested Meta Leads
-        $recentLeads = Lead::where(function ($q) {
+        // Filter & Search Recent Ingested Meta Leads
+        $search = $request->query('search');
+        $campaignFilter = $request->query('campaign_id');
+        $staffFilter = $request->query('staff_id');
+
+        $query = Lead::where(function ($q) {
             $q->where('source', 'META_ADS')->orWhereNotNull('meta_leadgen_id');
-        })
-        ->with(['assignedUser', 'campaign'])
-        ->latest('id')
-        ->paginate(10)
-        ->withQueryString();
+        });
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('city', 'like', "%{$search}%")
+                  ->orWhere('meta_leadgen_id', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($campaignFilter)) {
+            $query->where('campaign_id', $campaignFilter);
+        }
+
+        if (!empty($staffFilter)) {
+            if ($staffFilter === 'unassigned') {
+                $query->whereNull('assigned_to');
+            } else {
+                $query->where('assigned_to', $staffFilter);
+            }
+        }
+
+        $recentLeads = $query
+            ->with(['assignedUser', 'campaign'])
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.meta.index', compact(
             'verifyToken',
@@ -81,7 +109,10 @@ class MetaIntegrationController extends Controller
             'campaignsCount',
             'campaigns',
             'staffMembers',
-            'recentLeads'
+            'recentLeads',
+            'search',
+            'campaignFilter',
+            'staffFilter'
         ));
     }
 

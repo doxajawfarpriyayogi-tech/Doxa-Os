@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Meta Lead Ads Auto-Import Center')
+@section('title', 'Meta Lead Ads Integration Hub')
 
 @section('content')
 <style>
@@ -9,6 +9,11 @@
     0% { transform: scale(1); opacity: 0.8; }
     50% { transform: scale(1.6); opacity: 0; }
     100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .meta-status-pulse {
@@ -35,12 +40,12 @@
     background: #10B981;
 }
 
-.meta-action-btn {
+.meta-btn {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 13px;
     font-weight: 700;
     border-radius: 10px;
-    padding: 9px 16px;
+    padding: 9px 18px;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -49,29 +54,38 @@
     cursor: pointer;
     line-height: 1.2;
 }
-.meta-action-btn:hover {
+.meta-btn:hover {
     transform: translateY(-1px);
 }
-.meta-action-btn-primary {
+.meta-btn-primary {
     background: linear-gradient(135deg, #0081FB, #0064E0);
     color: #FFFFFF !important;
     border: none;
     box-shadow: 0 4px 14px rgba(0, 129, 251, 0.28);
 }
-.meta-action-btn-primary:hover {
+.meta-btn-primary:hover {
     box-shadow: 0 6px 18px rgba(0, 129, 251, 0.38);
     background: linear-gradient(135deg, #0073e6, #0056bf);
 }
-.meta-action-btn-secondary {
+.meta-btn-secondary {
     background: #FFFFFF;
     color: #334155 !important;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #CBD5E1;
     box-shadow: 0 1px 3px rgba(0,0,0,0.03);
 }
-.meta-action-btn-secondary:hover {
+.meta-btn-secondary:hover {
     background: #F8FAFC;
-    border-color: #CBD5E1;
+    border-color: #94A3B8;
     color: #0F172A !important;
+}
+.meta-btn-amber {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #FFFFFF !important;
+    border: none;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+}
+.meta-btn-amber:hover {
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
 }
 
 .meta-kpi-grid {
@@ -81,14 +95,10 @@
     margin-bottom: 24px;
 }
 @media (max-width: 1024px) {
-    .meta-kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .meta-kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
-    .meta-kpi-grid {
-        grid-template-columns: 1fr;
-    }
+    .meta-kpi-grid { grid-template-columns: 1fr; }
 }
 
 .meta-kpi-card {
@@ -107,30 +117,6 @@
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
 }
 
-.meta-twin-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 26px;
-    align-items: stretch;
-}
-@media (max-width: 900px) {
-    .meta-twin-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.meta-config-card {
-    background: #FFFFFF;
-    border: 1px solid rgba(226, 232, 240, 0.9);
-    border-radius: 16px;
-    padding: 22px;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
 .meta-input-label {
     display: block;
     font-size: 11px;
@@ -140,6 +126,21 @@
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
+.meta-form-control {
+    width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    transition: border-color 0.2s ease;
+}
+.meta-form-control:focus {
+    outline: none;
+    border-color: #0081FB;
+    box-shadow: 0 0 0 3px rgba(0, 129, 251, 0.12);
+}
 .meta-code-input {
     width: 100%;
     background: #F8FAFC;
@@ -147,16 +148,9 @@
     border-radius: 9px;
     padding: 9px 12px;
     font-size: 12.5px;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: 'JetBrains Mono', monospace;
     color: #0F172A;
-    transition: border-color 0.2s ease;
 }
-.meta-code-input:focus {
-    outline: none;
-    border-color: #0081FB;
-    background: #FFFFFF;
-}
-
 .meta-copy-btn {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
@@ -169,33 +163,81 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
     white-space: nowrap;
+    transition: all 0.2s ease;
 }
 .meta-copy-btn:hover {
     background: #F1F5F9;
     border-color: #94A3B8;
-    color: #0F172A;
 }
 
-.meta-segmented-nav {
+/* Modal Overlay & Box */
+.meta-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.meta-modal-dialog {
+    background: #FFFFFF;
+    border-radius: 18px;
+    width: 100%;
+    max-height: 90vh;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalFadeIn 0.22s ease-out;
+}
+.meta-modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #F1F5F9;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    background: #FFFFFF;
+    flex-shrink: 0;
+}
+.meta-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+.meta-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #F8FAFC;
+    flex-shrink: 0;
+}
+
+/* Modal Tabs Navigation */
+.meta-modal-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     background: #F1F5F9;
     padding: 4px;
     border-radius: 10px;
     margin-bottom: 20px;
-    width: fit-content;
+    flex-wrap: wrap;
 }
-.meta-segmented-btn {
+.meta-modal-tab-btn {
     border: none;
     background: transparent;
     color: #64748B;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 12.5px;
     font-weight: 700;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 8px;
     cursor: pointer;
     display: inline-flex;
@@ -203,27 +245,81 @@
     gap: 7px;
     transition: all 0.2s ease;
 }
-.meta-segmented-btn.active {
+.meta-modal-tab-btn.active {
     background: #FFFFFF;
     color: #0081FB;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
-.meta-segmented-btn:not(.active):hover {
-    color: #1E293B;
+.meta-modal-tab-btn:not(.active):hover {
+    color: #0F172A;
+}
+
+/* Filter Toolbar */
+.meta-filter-bar {
+    padding: 14px 20px;
+    background: #FFFFFF;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.meta-search-input {
+    width: 280px;
+    max-width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px 12px 8px 34px;
+    font-size: 12.5px;
+    background: #F8FAFC;
+    transition: all 0.2s ease;
+}
+.meta-search-input:focus {
+    outline: none;
+    border-color: #0081FB;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(0, 129, 251, 0.1);
 }
 </style>
 
 <!-- ============================================================ -->
-<!-- 1. PAGE HEADER                                              -->
+<!-- 1. PAGE HEADER WITH PRIMARY ACTION BUTTONS                   -->
 <!-- ============================================================ -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 129, 251, 0.25);">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 129, 251, 0.28);">
             <i class="fa-brands fa-meta"></i>
         </div>
-        <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
-            Meta Lead Ads Integration Hub
-        </h1>
+        <div>
+            <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+                Meta Lead Ads Integration Hub
+            </h1>
+            <p style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
+                Live incoming Facebook &amp; Instagram leads, automated round-robin telecaller allocation &amp; API synchronization
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Header Action Buttons -->
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <!-- Setup API & Webhooks -->
+        <button type="button" onclick="openMetaConfigModal()" class="meta-btn meta-btn-secondary" title="Configure Webhook URL & Page Access Token">
+            <i class="fa-solid fa-sliders"></i>
+            <span>API &amp; Webhook Setup</span>
+        </button>
+
+        <!-- Quick Simulator -->
+        <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-amber" title="Test instant lead ingestion directly in browser">
+            <i class="fa-solid fa-flask-vial"></i>
+            <span>Test Simulation</span>
+        </button>
+
+        <!-- Primary Add / Ingest Button -->
+        <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" id="openAddLeadBtn">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add / Import Leads</span>
+        </button>
     </div>
 </div>
 
@@ -274,13 +370,16 @@
     </div>
 
     <!-- Metric 4: Webhook Gateway -->
-    <div class="meta-kpi-card">
+    <div class="meta-kpi-card" style="cursor: pointer;" onclick="openMetaConfigModal()" title="Click to view Webhook URL & Verify Token">
         <div class="kpi-avatar-box" style="background: rgba(16, 185, 129, 0.1); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.15);">
             <i class="fa-solid fa-tower-broadcast"></i>
         </div>
-        <div>
-            <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Webhook Gateway</div>
-            <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #059669; line-height: 1.2; margin: 2px 0; display: flex; align-items: center; gap: 8px;">
+        <div style="flex-grow: 1;">
+            <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: space-between;">
+                <span>Webhook Gateway</span>
+                <i class="fa-solid fa-gear" style="font-size: 10px; color: #94A3B8;"></i>
+            </div>
+            <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: #059669; line-height: 1.2; margin: 2px 0; display: flex; align-items: center; gap: 8px;">
                 <span class="meta-status-pulse"></span>
                 <span>Active &amp; Ready</span>
             </div>
@@ -290,490 +389,173 @@
 </div>
 
 <!-- ============================================================ -->
-<!-- 3. TWIN CONNECTION CARDS: WEBHOOK CONFIG + API CREDENTIALS  -->
+<!-- 3. PRIMARY HERO: FULL-WIDTH TABLE VIEW                       -->
 <!-- ============================================================ -->
-<div class="meta-twin-grid">
-
-    <!-- Left Card: Meta Webhook Configuration -->
-    <div class="meta-config-card">
-        <div>
-            <!-- Header -->
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 11px;">
-                    <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0, 129, 251, 0.1); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 16px;">
-                        <i class="fa-solid fa-satellite-dish"></i>
-                    </div>
-                    <div>
-                        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
-                            Webhook Endpoint Setup
-                        </h3>
-                        <span style="font-size: 12px; color: #64748B;">Copy endpoints to your Meta Developer App</span>
-                    </div>
-                </div>
-                <span class="badge-pill badge-pill-blue" style="font-size: 10px; font-weight: 700;">Step 1: Webhook</span>
-            </div>
-
-            <!-- Guide Instruction Box -->
-            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 11px 14px; margin-bottom: 18px; font-size: 12px; color: #475569; line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
-                <i class="fa-solid fa-circle-info" style="color: #0081FB; font-size: 14px; margin-top: 2px;"></i>
-                <div>
-                    In <strong>Meta Developers</strong> &rarr; <strong>Webhooks</strong> &rarr; Select <strong>Page</strong> &rarr; Click <strong>Edit Subscription</strong>.
-                </div>
-            </div>
-
-            <!-- Field 1: Callback URL -->
-            <div style="margin-bottom: 16px;">
-                <label class="meta-input-label" for="webhookUrlInput">
-                    Webhook Callback URL
-                </label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="webhookUrlInput" value="{{ $webhookUrl }}" readonly class="meta-code-input">
-                    <button type="button" onclick="copyToClipboard('webhookUrlInput', this)" class="meta-copy-btn">
-                        <i class="fa-regular fa-copy"></i> Copy URL
-                    </button>
-                </div>
-            </div>
-
-            <!-- Field 2: Verify Token -->
-            <div style="margin-bottom: 18px;">
-                <label class="meta-input-label" for="verifyTokenInput">
-                    Verify Token (<code style="font-family: 'JetBrains Mono', monospace; text-transform: none; color: #0081FB;">hub.verify_token</code>)
-                </label>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="verifyTokenInput" value="{{ $verifyToken }}" readonly class="meta-code-input">
-                    <button type="button" onclick="copyToClipboard('verifyTokenInput', this)" class="meta-copy-btn">
-                        <i class="fa-regular fa-copy"></i> Copy Token
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Required Field Callout Footer -->
-        <div style="background: rgba(0, 129, 251, 0.04); border: 1px dashed rgba(0, 129, 251, 0.35); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-circle-check" style="color: #0081FB; font-size: 16px;"></i>
-                <div>
-                    <div style="font-size: 12px; font-weight: 700; color: #0F172A;">Required Webhook Field</div>
-                    <div style="font-size: 11.5px; color: #64748B;">Under Page subscription fields, check the box next to <strong>leadgen</strong>.</div>
-                </div>
-            </div>
-            <span class="badge-pill badge-pill-blue" style="font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700;">leadgen</span>
-        </div>
-    </div>
-
-    <!-- Right Card: Meta Graph API Token Form -->
-    <div class="meta-config-card">
-        <form method="POST" action="{{ route('admin.meta-integration.credentials') }}" style="display: flex; flex-direction: column; height: 100%; justify-content: space-between;">
-            @csrf
-            
-            <div>
-                <!-- Header -->
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                    <div style="display: flex; align-items: center; gap: 11px;">
-                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(99, 102, 241, 0.1); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 16px;">
-                            <i class="fa-solid fa-key"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
-                                Meta Graph API Credentials
-                            </h3>
-                            <span style="font-size: 12px; color: #64748B;">Fetch customer questions, answers &amp; form data</span>
-                        </div>
-                    </div>
-                    <span class="badge-pill badge-pill-purple" style="font-size: 10px; font-weight: 700;">Step 2: Auth</span>
-                </div>
-
-                <!-- Page Access Token Field -->
-                <div style="margin-bottom: 14px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                        <label class="meta-input-label" style="margin-bottom: 0;">
-                            Page Access Token (EAAG...)
-                        </label>
-                        <div style="display: flex; gap: 4px;">
-                            <span class="badge-pill badge-pill-slate" style="font-size: 9.5px; padding: 2px 6px;">leads_retrieval</span>
-                            <span class="badge-pill badge-pill-slate" style="font-size: 9.5px; padding: 2px 6px;">pages_manage_ads</span>
-                        </div>
-                    </div>
-                    <div style="position: relative;">
-                        <input type="password" id="pageAccessTokenInput" name="page_access_token" value="{{ $pageAccessToken }}" placeholder="Paste your Long-Lived Meta Page Access Token" class="meta-code-input" style="padding-right: 38px;">
-                        <button type="button" onclick="togglePasswordVisibility('pageAccessTokenInput', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; padding: 0;" title="Toggle Visibility">
-                            <i class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- App Secret Field -->
-                <div style="margin-bottom: 14px;">
-                    <label class="meta-input-label">
-                        App Secret <span style="font-weight: 500; color: #94A3B8; text-transform: none;">(Optional for SHA256 appsecret_proof)</span>
-                    </label>
-                    <input type="password" name="app_secret" value="{{ $appSecret }}" placeholder="Facebook App Secret" class="meta-code-input">
-                </div>
-
-                <!-- Verify Token & Graph Version Row -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;">
-                    <div>
-                        <label class="meta-input-label">Verify Token Sync</label>
-                        <input type="text" name="verify_token" value="{{ $verifyToken }}" required class="meta-code-input">
-                    </div>
-                    <div>
-                        <label class="meta-input-label">Graph API Version</label>
-                        <input type="text" name="graph_version" value="{{ $graphVersion }}" required class="meta-code-input">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Save Credentials Button -->
-            <button type="submit" style="width: 100%; padding: 11px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800; border-radius: 10px; cursor: pointer; background: #4F46E5; color: #FFFFFF; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28); transition: all 0.2s ease;">
-                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Sync Meta Credentials
-            </button>
-        </form>
-    </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- 4. FACEBOOK / META ADS LEAD IMPORTER (CSV & GRAPH API)       -->
-<!-- ============================================================ -->
-<div id="importSection" style="background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 16px; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03); overflow: hidden;">
-    <!-- Panel Header with Toggle -->
-    <div onclick="toggleImportSection()" style="padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: #FFFFFF; border-bottom: 1px solid #F1F5F9; user-select: none;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 3px 10px rgba(0, 129, 251, 0.25);">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-            </div>
-            <div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
-                        Meta Lead Importer (CSV / Batch &amp; Direct API)
-                    </h3>
-                    <span class="badge-pill badge-pill-blue" style="font-size: 10.5px;">
-                        <i class="fa-solid fa-bolt"></i> Instant Ingestion
-                    </span>
-                </div>
-                <span style="font-size: 12px; color: #64748B;">
-                    Upload exported leads from Meta Ads Manager / Business Suite Lead Center into DoxaOS CRM
-                </span>
-            </div>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <span class="badge-pill badge-pill-green" style="font-size: 11px;">
-                <i class="fa-solid fa-check"></i> Round-Robin Ready
-            </span>
-            <span id="importToggleText" style="font-size: 12.5px; font-weight: 700; color: #0081FB; display: flex; align-items: center; gap: 5px;">
-                <span>Close Panel</span> <i id="importChevron" class="fa-solid fa-chevron-up" style="font-size: 11px;"></i>
-            </span>
-        </div>
-    </div>
-
-    <!-- Panel Body -->
-    <div id="importBody" style="padding: 22px 24px; display: block;">
-        <!-- Segmented Tab Navigation -->
-        <div class="meta-segmented-nav">
-            <button type="button" onclick="switchImportTab('upload')" id="tabBtnUpload" class="meta-segmented-btn active">
-                <i class="fa-solid fa-file-arrow-up"></i> Upload Meta Lead CSV File
-            </button>
-            <button type="button" onclick="switchImportTab('paste')" id="tabBtnPaste" class="meta-segmented-btn">
-                <i class="fa-solid fa-clipboard-list"></i> Paste CSV Rows Directly
-            </button>
-            <button type="button" onclick="switchImportTab('sync')" id="tabBtnSync" class="meta-segmented-btn">
-                <i class="fa-solid fa-arrows-rotate"></i> Live Graph API Sync (Form ID)
-            </button>
-        </div>
-
-        <!-- MAIN CSV IMPORT FORM (Handles File & Paste) -->
-        <form id="metaImportForm" method="POST" action="{{ route('admin.meta-integration.import') }}" enctype="multipart/form-data">
-            @csrf
-
-            <!-- TAB 1: File Upload Box -->
-            <div id="tabContentUpload" style="margin-bottom: 20px;">
-                <div id="dropZone" style="border: 2px dashed #CBD5E1; border-radius: 12px; padding: 28px 20px; text-align: center; background: #F8FAFC; cursor: pointer; transition: all 0.2s ease;">
-                    <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(0, 129, 251, 0.08); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 10px auto;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                    </div>
-                    <div style="font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
-                        Drop your Facebook Ads Manager CSV export here, or <span style="color: #0081FB; text-decoration: underline;">Browse File</span>
-                    </div>
-                    <p style="font-size: 12px; color: #64748B; margin: 0 0 10px 0;">
-                        Supports standard Meta Lead Center exports (.csv or .txt, UTF-8) up to 10MB
-                    </p>
-                    <input type="file" id="csvFileInput" name="csv_file" accept=".csv,.txt" style="display: none;" onchange="handleFileSelected(this)">
-                    
-                    <div id="fileSelectedDisplay" style="display: none; margin-top: 10px;">
-                        <span style="display: inline-flex; align-items: center; gap: 8px; background: #ECFDF5; border: 1px solid #10B981; color: #065F46; padding: 6px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 700;">
-                            <i class="fa-solid fa-circle-check" style="color: #10B981;"></i>
-                            <span id="fileNameText">filename.csv</span>
-                            <i class="fa-solid fa-xmark" onclick="clearSelectedFile(event)" style="cursor: pointer; margin-left: 6px;" title="Remove file"></i>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: Quick Paste Box -->
-            <div id="tabContentPaste" style="display: none; margin-bottom: 20px;">
-                <label class="meta-input-label">
-                    Paste CSV Data (Include Header Row):
-                </label>
-                <textarea name="csv_text" rows="6" placeholder="full_name,phone_number,email,city,campaign_name,service_required,budget&#10;Arun Prakash,+919840123456,arun@gmail.com,Chennai,DoxaOS FB Ads,Cloud ERP,100000&#10;Divya Bharathi,+919789012345,divya@gmail.com,Coimbatore,DoxaOS FB Ads,Billing Software,50000" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #0F172A; resize: vertical; line-height: 1.5; background: #F8FAFC;"></textarea>
-                <span style="font-size: 11.5px; color: #64748B; display: block; margin-top: 5px;">
-                    💡 Tip: You can paste rows directly from Google Sheets, Microsoft Excel, or Facebook Ads Lead Center.
-                </span>
-            </div>
-
-            <!-- INGESTION SETTINGS GRID -->
-            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
-                <div style="font-size: 11.5px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 12px; display: flex; align-items: center; gap: 7px;">
-                    <i class="fa-solid fa-sliders" style="color: #0081FB;"></i> Lead Ingestion &amp; Telecaller Allocation Rules
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-                    <!-- Target Campaign -->
-                    <div>
-                        <label class="meta-input-label">Meta Ad Campaign</label>
-                        <select name="campaign_id" id="campaignSelect" onchange="toggleNewCampaignInput(this)" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #0F172A;">
-                            <option value="">-- Auto-detect from CSV 'campaign_name' --</option>
-                            <option value="__new__">➕ Type New Campaign Name...</option>
-                            @foreach($campaigns as $camp)
-                                <option value="{{ $camp->id }}">{{ $camp->name }}</option>
-                            @endforeach
-                        </select>
-                        <div id="newCampaignWrapper" style="display: none; margin-top: 6px;">
-                            <input type="text" name="new_campaign_name" placeholder="Enter new Meta Campaign name..." style="width: 100%; border: 1px solid #0081FB; border-radius: 8px; padding: 7px 10px; font-size: 12px; background: #FFFFFF;">
-                        </div>
-                    </div>
-
-                    <!-- Telecaller Allocation -->
-                    <div>
-                        <label class="meta-input-label">Telecaller Assignment</label>
-                        <select name="assigned_to" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #0F172A;">
-                            <option value="round_robin">⚡ Auto-Assign: Round-Robin (Active Telecallers)</option>
-                            <option value="unassigned">Leave Unassigned</option>
-                            <optgroup label="Direct Staff Member:">
-                                @foreach($staffMembers as $staff)
-                                    <option value="{{ $staff->id }}">{{ $staff->name }} ({{ ucwords(str_replace('_', ' ', $staff->role)) }})</option>
-                                @endforeach
-                            </optgroup>
-                        </select>
-                    </div>
-
-                    <!-- Duplicate Handling -->
-                    <div>
-                        <label class="meta-input-label">Duplicate Prevention</label>
-                        <select name="duplicate_action" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #0F172A;">
-                            <option value="skip">Skip duplicates (Recommended)</option>
-                            <option value="update">Update existing lead records</option>
-                            <option value="create">Import anyway &amp; mark duplicate</option>
-                        </select>
-                    </div>
-
-                    <!-- Lead Temperature -->
-                    <div>
-                        <label class="meta-input-label">Initial Lead Temperature</label>
-                        <select name="temperature" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #0F172A;">
-                            <option value="HOT" selected>🔥 HOT (Immediate call required)</option>
-                            <option value="WARM">☀️ WARM (Standard follow-up)</option>
-                            <option value="COLD">❄️ COLD (Nurture)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SUBMIT ACTION BAR -->
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border-top: 1px solid #F1F5F9; padding-top: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #64748B;">
-                    <i class="fa-solid fa-shield-check" style="color: #10B981; font-size: 15px;"></i>
-                    <span>All custom Facebook form questions and answers are parsed into Lead Details automatically.</span>
-                </div>
-
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <a href="{{ route('admin.meta-integration.sample-csv') }}" class="meta-action-btn meta-action-btn-secondary" style="font-size: 12.5px; padding: 8px 14px;">
-                        <i class="fa-solid fa-download"></i> Sample CSV
-                    </a>
-
-                    <button type="submit" id="submitImportBtn" class="meta-action-btn meta-action-btn-primary" style="padding: 9px 20px;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> <span>Import Leads Into CRM</span>
-                    </button>
-                </div>
-            </div>
-        </form>
-
-        <!-- TAB 3: Direct Meta Graph API Pull (Form ID) -->
-        <div id="tabContentSync" style="display: none; padding-top: 6px;">
-            <div style="background: rgba(0, 129, 251, 0.04); border: 1px solid rgba(0, 129, 251, 0.2); border-radius: 12px; padding: 18px; margin-bottom: 12px;">
-                <div style="font-weight: 800; color: #0081FB; font-size: 13.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 7px;">
-                    <i class="fa-solid fa-bolt"></i> Direct Live Fetch from Meta Graph API
-                </div>
-                <p style="font-size: 12px; color: #475569; margin: 0 0 14px 0;">
-                    Fetch recent lead inquiries directly from your active Meta Instant Form using your configured Page Access Token.
-                </p>
-
-                <form method="POST" action="{{ route('admin.meta-integration.sync-api') }}">
-                    @csrf
-                    <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end;">
-                        <div>
-                            <label class="meta-input-label">
-                                Meta Lead Form ID (form_id) <span style="color: #ef4444;">*</span>
-                            </label>
-                            <input type="text" name="meta_form_id" placeholder="e.g. 102938475619283" required class="meta-code-input">
-                        </div>
-
-                        <div>
-                            <label class="meta-input-label">Max Leads to Pull</label>
-                            <input type="number" name="lead_limit" value="50" min="1" max="200" class="meta-code-input">
-                        </div>
-
-                        <div>
-                            <button type="submit" class="meta-action-btn meta-action-btn-primary" style="padding: 10px 20px;">
-                                <i class="fa-solid fa-arrows-rotate"></i> Pull Live Leads
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- 5. INTERACTIVE TEST SIMULATOR SECTION                        -->
-<!-- ============================================================ -->
-<div id="testSimulationSection" style="background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 16px; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03); overflow: hidden;">
-    <div onclick="toggleSimulator()" style="padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: #FFFFFF; border-bottom: 1px solid #F1F5F9; user-select: none;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 16px;">
-                <i class="fa-solid fa-flask-vial"></i>
-            </div>
-            <div>
-                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
-                    Live Meta Lead Simulator &amp; Ingestion Test
-                </h3>
-                <span style="font-size: 12px; color: #64748B;">Test the automated ingestion pipeline directly in your browser with zero Facebook ad spend</span>
-            </div>
-        </div>
+<div class="doxa-table-container" style="margin-bottom: 24px;">
+    <!-- Table Title Header -->
+    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span class="badge-pill badge-pill-amber" style="font-size: 10.5px;">
-                <i class="fa-solid fa-bolt"></i> Test Engine
-            </span>
-            <span id="simToggleText" style="font-size: 12px; font-weight: 700; color: #64748B; display: flex; align-items: center; gap: 5px;">
-                <span>Open Form</span> <i id="simChevron" class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
-            </span>
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 129, 251, 0.1); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+                <i class="fa-brands fa-meta"></i>
+            </div>
+            <div>
+                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <span>Live Ingested Meta Leads Stream</span>
+                    <span class="badge-pill badge-pill-blue" style="font-size: 11px;">
+                        {{ $recentLeads->total() ?? count($recentLeads) }} Leads
+                    </span>
+                </h3>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="{{ route('admin.leads.index') }}?source=META_ADS" style="color: #0081FB; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: #EFF6FF;">
+                <span>Open in Full CRM</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+            </a>
         </div>
     </div>
 
-    <div id="simulatorBody" style="padding: 22px 24px; display: none; background: #FAFAFA;">
-        <form method="POST" action="{{ route('admin.meta-integration.test') }}">
-            @csrf
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px;">
-                <div>
-                    <label class="meta-input-label">Lead Prospect Name <span style="color: #ef4444;">*</span></label>
-                    <input type="text" name="name" placeholder="e.g. Vignesh Sundaram" value="Vignesh Sundaram" required class="meta-code-input" style="font-family: inherit;">
-                </div>
-
-                <div>
-                    <label class="meta-input-label">Mobile Phone <span style="color: #ef4444;">*</span></label>
-                    <input type="tel" name="phone" placeholder="e.g. +91 98401 55678" value="+91 98401 {{ rand(10000, 99999) }}" required class="meta-code-input">
-                </div>
-
-                <div>
-                    <label class="meta-input-label">Email Address</label>
-                    <input type="email" name="email" placeholder="e.g. vignesh.leads@gmail.com" value="vignesh.{{ rand(10, 99) }}@example.com" class="meta-code-input">
-                </div>
-
-                <div>
-                    <label class="meta-input-label">City / State</label>
-                    <input type="text" name="city" placeholder="e.g. Chennai, Tamil Nadu" value="Chennai, Tamil Nadu" class="meta-code-input" style="font-family: inherit;">
-                </div>
+    <!-- Table Toolbar: Search & Filters -->
+    <div class="meta-filter-bar">
+        <form method="GET" action="{{ route('admin.meta-integration.index') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
+            <!-- Search Box -->
+            <div style="position: relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 12px;"></i>
+                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search lead, phone, email, ID..." class="meta-search-input">
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px;">
-                <div>
-                    <label class="meta-input-label">Meta Ad Campaign Name</label>
-                    <input type="text" name="campaign_name" placeholder="e.g. DoxaOS Software Ads - Tamil Nadu" value="DoxaOS Software Ads - Tamil Nadu" class="meta-code-input" style="font-family: inherit;">
-                </div>
-
-                <div>
-                    <label class="meta-input-label">Custom Instant Form: "Service Needed"</label>
-                    <input type="text" name="service_required" placeholder="e.g. Custom ERP &amp; Billing Software" value="Custom ERP &amp; Billing Software" class="meta-code-input" style="font-family: inherit;">
-                </div>
-
-                <div>
-                    <label class="meta-input-label">Custom Instant Form: "Budget"</label>
-                    <input type="text" name="budget" placeholder="e.g. ₹50,000 - ₹1,00,000" value="₹50,000 - ₹1,00,000" class="meta-code-input" style="font-family: inherit;">
-                </div>
+            <!-- Filter: Campaign -->
+            <div>
+                <select name="campaign_id" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
+                    <option value="">All Meta Campaigns</option>
+                    @foreach($campaigns as $camp)
+                        <option value="{{ $camp->id }}" {{ ($campaignFilter ?? '') == $camp->id ? 'selected' : '' }}>
+                            {{ Str::limit($camp->name, 28) }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
-            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #E2E8F0; padding-top: 14px; flex-wrap: wrap; gap: 12px;">
-                <div style="font-size: 12px; color: #64748B;">
-                    <i class="fa-solid fa-robot" style="color: #0081FB;"></i> Pipeline triggers: <strong>Duplicate Check &rarr; Lead Creation &rarr; Telecaller Allocation &rarr; Timeline Activity Log</strong>.
-                </div>
-                <button type="submit" class="meta-action-btn meta-action-btn-primary" style="background: linear-gradient(135deg, #F59E0B, #D97706); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);">
-                    <i class="fa-solid fa-paper-plane"></i> Send Test Lead to Webhook
+            <!-- Filter: Staff Assignment -->
+            <div>
+                <select name="staff_id" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
+                    <option value="">All Telecallers</option>
+                    <option value="unassigned" {{ ($staffFilter ?? '') === 'unassigned' ? 'selected' : '' }}>⚠️ Unassigned Leads</option>
+                    @foreach($staffMembers as $staff)
+                        <option value="{{ $staff->id }}" {{ ($staffFilter ?? '') == $staff->id ? 'selected' : '' }}>
+                            {{ $staff->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Search Action Button -->
+            <button type="submit" class="meta-btn meta-btn-secondary" style="padding: 7px 14px; font-size: 12px;">
+                <i class="fa-solid fa-filter"></i> Filter
+            </button>
+
+            @if(!empty($search) || !empty($campaignFilter) || !empty($staffFilter))
+                <a href="{{ route('admin.meta-integration.index') }}" class="meta-btn meta-btn-secondary" style="padding: 7px 12px; font-size: 12px; color: #ef4444 !important; border-color: #fecaca;">
+                    <i class="fa-solid fa-xmark"></i> Clear Filters
+                </a>
+            @endif
+
+            <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                <button type="button" onclick="openAddLeadModal('csv')" class="meta-btn meta-btn-secondary" style="padding: 7px 13px; font-size: 12px;">
+                    <i class="fa-solid fa-file-csv" style="color: #059669;"></i> Upload CSV
+                </button>
+                <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" style="padding: 7px 15px; font-size: 12px;">
+                    <i class="fa-solid fa-user-plus"></i> Add Lead
                 </button>
             </div>
         </form>
     </div>
-</div>
 
-<!-- ============================================================ -->
-<!-- 6. AUTO-IMPORTED META LEADS STREAM TABLE                     -->
-<!-- ============================================================ -->
-<div class="doxa-table-container" style="margin-bottom: 26px;">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.5);">
-        <div>
-            <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-brands fa-meta" style="color: #0081FB;"></i> Live Ingested Meta Leads Stream
-            </h3>
-            <span style="font-size: 12px; color: #64748B;">Real-time feed of leads ingested through Facebook &amp; Instagram ads</span>
-        </div>
-        <a href="{{ route('admin.leads.index') }}?source=META_ADS" style="color: #0081FB; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
-            <span>View All in CRM</span> <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
-        </a>
-    </div>
-
+    <!-- Main Table -->
     <div class="table-responsive-wrapper" style="overflow-x: auto;">
         <table class="doxa-table" id="meta-leads-table" style="table-layout: fixed; width: 100%;">
             <thead>
                 <tr>
-                    <th style="width: 25%;">LEAD NAME &amp; CONTACT</th>
+                    <th style="width: 25%;">LEAD PROSPECT &amp; CONTACT</th>
                     <th style="width: 20%;">META CAMPAIGN &amp; IDS</th>
-                    <th style="width: 25%;">CUSTOM INSTANT FORM Q&amp;A</th>
-                    <th style="width: 15%;">ROUND-ROBIN STAFF</th>
+                    <th style="width: 24%;">QUESTIONS &amp; REQUIREMENTS</th>
+                    <th style="width: 16%;">TELECALLER ALLOCATION</th>
                     <th style="width: 15%; text-align: right;">INGESTED / ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($recentLeads as $lead)
                 <tr>
+                    <!-- Lead Name & Contact Details -->
                     <td>
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; display: block;">{{ $lead->name }}</strong>
-                        <div style="font-size: 12px; color: #475569; margin-top: 3px; display: flex; align-items: center; gap: 5px;">
-                            <i class="fa-solid fa-phone" style="font-size: 10px; color: #64748B;"></i> {{ $lead->phone }}
-                        </div>
-                        @if($lead->email)
-                            <div style="font-size: 11.5px; color: #64748B; margin-top: 1px; display: flex; align-items: center; gap: 5px;">
-                                <i class="fa-regular fa-envelope" style="font-size: 10px;"></i> {{ $lead->email }}
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="width: 34px; height: 34px; border-radius: 9px; background: rgba(0, 129, 251, 0.08); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">
+                                {{ strtoupper(substr($lead->name, 0, 2)) }}
                             </div>
-                        @endif
+                            <div style="overflow: hidden;">
+                                <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    {{ $lead->name }}
+                                </strong>
+                                <div style="font-size: 12px; color: #475569; margin-top: 2px; display: flex; align-items: center; gap: 6px;">
+                                    <i class="fa-solid fa-phone" style="font-size: 10px; color: #64748B;"></i>
+                                    <span class="font-mono">{{ $lead->phone }}</span>
+                                    @if(function_exists('openDialer') || true)
+                                        <button type="button" onclick="window.openDialerModal ? window.openDialerModal('{{ $lead->phone }}', '{{ addslashes($lead->name) }}') : window.location.href='tel:{{ $lead->phone }}'" style="border: none; background: #ECFDF5; color: #059669; padding: 2px 6px; border-radius: 5px; font-size: 10px; cursor: pointer;" title="Instant Call">
+                                            <i class="fa-solid fa-phone-flip"></i>
+                                        </button>
+                                    @endif
+                                </div>
+                                @if($lead->email)
+                                    <div style="font-size: 11.5px; color: #64748B; margin-top: 1px; display: flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                        <i class="fa-regular fa-envelope" style="font-size: 10px;"></i>
+                                        <span>{{ $lead->email }}</span>
+                                    </div>
+                                @endif
+                                @if($lead->city)
+                                    <div style="font-size: 11px; color: #94A3B8; margin-top: 1px; display: flex; align-items: center; gap: 4px;">
+                                        <i class="fa-solid fa-location-dot" style="font-size: 9px;"></i>
+                                        <span>{{ $lead->city }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </td>
+
+                    <!-- Meta Campaign & IDs -->
                     <td>
-                        <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $lead->campaign?->name ?? 'Meta Lead Ad Campaign' }}">
                             {{ $lead->campaign?->name ?? 'Meta Lead Ad Campaign' }}
                         </div>
-                        <div style="font-size: 11px; color: #0081FB; font-family: 'JetBrains Mono', monospace; margin: 2px 0;">
-                            ID: {{ $lead->meta_leadgen_id ?? 'N/A' }}
+                        <div style="font-size: 11px; color: #0081FB; font-family: 'JetBrains Mono', monospace; margin: 3px 0; display: flex; align-items: center; gap: 4px;">
+                            <span>ID: {{ Str::limit($lead->meta_leadgen_id ?? 'N/A', 14) }}</span>
+                            @if(!empty($lead->meta_leadgen_id))
+                                <i class="fa-regular fa-copy" onclick="copyDirectText('{{ $lead->meta_leadgen_id }}', this)" style="cursor: pointer; color: #94A3B8;" title="Copy Leadgen ID"></i>
+                            @endif
                         </div>
-                        <span class="badge-pill badge-pill-blue" style="font-size: 10px; padding: 2px 7px;">
-                            <i class="fa-brands fa-meta"></i> META_ADS
-                        </span>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span class="badge-pill badge-pill-blue" style="font-size: 10px; padding: 2px 7px;">
+                                <i class="fa-brands fa-meta"></i> META_ADS
+                            </span>
+                            @if($lead->temperature)
+                                @if($lead->temperature === 'HOT')
+                                    <span class="badge-pill badge-pill-red" style="font-size: 9.5px; padding: 1px 6px;">🔥 HOT</span>
+                                @elseif($lead->temperature === 'WARM')
+                                    <span class="badge-pill badge-pill-amber" style="font-size: 9.5px; padding: 1px 6px;">☀️ WARM</span>
+                                @else
+                                    <span class="badge-pill badge-pill-slate" style="font-size: 9.5px; padding: 1px 6px;">❄️ COLD</span>
+                                @endif
+                            @endif
+                        </div>
                     </td>
+
+                    <!-- Form Answers & Requirements -->
                     <td>
                         @php
                             $customAnswers = [];
                             if (!empty($lead->raw_field_data) && is_array($lead->raw_field_data)) {
                                 foreach($lead->raw_field_data as $fld) {
                                     $fName = strtolower($fld['name'] ?? '');
-                                    if (!in_array($fName, ['full_name', 'name', 'phone_number', 'phone', 'email'])) {
+                                    if (!in_array($fName, ['full_name', 'name', 'phone_number', 'phone', 'email', 'city'])) {
                                         $val = is_array($fld['values'] ?? null) ? ($fld['values'][0] ?? '') : ($fld['values'] ?? '');
                                         if (!empty($val)) {
                                             $customAnswers[] = [
@@ -791,22 +573,24 @@
                                 @foreach(array_slice($customAnswers, 0, 2) as $ca)
                                     <div style="font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                         <span style="color: #64748B; font-weight: 600;">{{ $ca['label'] }}:</span>
-                                        <strong style="color: #0F172A;">{{ Str::limit($ca['val'], 38) }}</strong>
+                                        <strong style="color: #0F172A;">{{ Str::limit($ca['val'], 32) }}</strong>
                                     </div>
                                 @endforeach
                             </div>
                         @elseif(!empty($lead->requirement_notes))
-                            <div style="font-size: 11.5px; color: #334155; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                {{ Str::limit($lead->requirement_notes, 50) }}
+                            <div style="font-size: 11.5px; color: #334155; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $lead->requirement_notes }}">
+                                {{ Str::limit($lead->requirement_notes, 48) }}
                             </div>
                         @else
-                            <span style="font-size: 11px; color: #94A3B8;">Standard Lead Form</span>
+                            <span style="font-size: 11px; color: #94A3B8;">Standard Meta Lead Ad Form</span>
                         @endif
                     </td>
+
+                    <!-- Telecaller / Assigned Staff -->
                     <td>
                         @if($lead->assignedUser)
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">
+                                <div style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">
                                     {{ strtoupper(substr($lead->assignedUser->name, 0, 2)) }}
                                 </div>
                                 <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -815,22 +599,49 @@
                                 </div>
                             </div>
                         @else
-                            <span class="badge-pill badge-pill-slate" style="font-size: 11px;">Unassigned</span>
+                            <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
+                                <i class="fa-solid fa-clock"></i> Unassigned
+                            </span>
                         @endif
                     </td>
+
+                    <!-- Ingested Time & Actions -->
                     <td style="text-align: right;">
                         <div style="font-size: 11.5px; color: #1E293B; font-weight: 700;">{{ $lead->created_at->format('d M Y') }}</div>
-                        <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px;">{{ $lead->created_at->format('h:i A') }}</div>
-                        <a href="{{ route('admin.leads.edit', $lead) }}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fa-solid fa-pen-to-square"></i> Edit
-                        </a>
+                        <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">{{ $lead->created_at->format('h:i A') }}</div>
+                        
+                        <div style="display: inline-flex; align-items: center; gap: 6px;">
+                            @if(!empty($lead->phone))
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" style="background: #ECFDF5; border: 1px solid #10B981; color: #059669; font-size: 11px; border-radius: 6px; padding: 4px 8px; text-decoration: none;" title="Send WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                            @endif
+                            <a href="{{ route('admin.leads.edit', $lead) }}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 9px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Edit Lead">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="table-empty-row" style="text-align: center; padding: 40px; color: #94A3B8;">
-                        <i class="fa-brands fa-meta" style="font-size: 32px; color: #CBD5E1; margin-bottom: 10px; display: block;"></i>
-                        No Meta leads imported yet. Use the <strong>Meta Lead Importer</strong> above to upload your enquiries!
+                    <td colspan="5" class="table-empty-row" style="text-align: center; padding: 50px 20px; color: #64748B;">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; background: #EFF6FF; color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
+                            <i class="fa-brands fa-meta"></i>
+                        </div>
+                        <h4 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
+                            No Meta Leads Found
+                        </h4>
+                        <p style="font-size: 12.5px; color: #64748B; max-width: 440px; margin: 0 auto 16px auto;">
+                            Start collecting enquiries by connecting your Meta Webhook or use the button below to add or import leads manually.
+                        </p>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" style="padding: 8px 18px; font-size: 12.5px;">
+                                <i class="fa-solid fa-plus"></i> Add First Lead
+                            </button>
+                            <button type="button" onclick="openMetaConfigModal()" class="meta-btn meta-btn-secondary" style="padding: 8px 16px; font-size: 12.5px;">
+                                <i class="fa-solid fa-sliders"></i> View Webhook URL
+                            </button>
+                        </div>
                     </td>
                 </tr>
                 @endforelse
@@ -841,12 +652,483 @@
 
 <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
 @if(isset($recentLeads) && method_exists($recentLeads, 'links'))
-<div class="doxa-table-pagination-outside">
+<div class="doxa-table-pagination-outside" style="margin-bottom: 30px;">
     {{ $recentLeads->links() }}
 </div>
 @endif
 
+
+<!-- ============================================================ -->
+<!-- 4. MODAL: ADD / IMPORT META LEADS (MULTI-TAB FORM)           -->
+<!-- ============================================================ -->
+<div id="addLeadModal" class="meta-modal-backdrop">
+    <div class="meta-modal-dialog" style="max-width: 740px;">
+        <!-- Modal Header -->
+        <div class="meta-modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 3px 10px rgba(0, 129, 251, 0.25);">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Add &amp; Ingest Meta Leads
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
+                        Add single enquiry, upload Meta Ads CSV, paste rows, or live fetch via Graph API
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeAddLeadModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="meta-modal-body">
+            <!-- Navigation Tabs -->
+            <div class="meta-modal-tabs">
+                <button type="button" onclick="switchAddLeadTab('single')" id="tabBtnSingle" class="meta-modal-tab-btn active">
+                    <i class="fa-solid fa-bolt"></i> Single Lead Form
+                </button>
+                <button type="button" onclick="switchAddLeadTab('csv')" id="tabBtnCsv" class="meta-modal-tab-btn">
+                    <i class="fa-solid fa-file-arrow-up"></i> Upload Meta CSV
+                </button>
+                <button type="button" onclick="switchAddLeadTab('paste')" id="tabBtnPaste" class="meta-modal-tab-btn">
+                    <i class="fa-solid fa-clipboard-list"></i> Paste CSV Rows
+                </button>
+                <button type="button" onclick="switchAddLeadTab('sync')" id="tabBtnSync" class="meta-modal-tab-btn">
+                    <i class="fa-solid fa-arrows-rotate"></i> Live Graph API Sync
+                </button>
+            </div>
+
+            <!-- TAB 1: SINGLE LEAD / SIMULATOR FORM -->
+            <div id="tabContentSingle" style="display: block;">
+                <form method="POST" action="{{ route('admin.meta-integration.test') }}">
+                    @csrf
+                    
+                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; font-size: 12px; color: #475569; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-circle-info" style="color: #0081FB; font-size: 14px;"></i>
+                        <span>This lead will be created instantly and passed through the <strong>Round-Robin Telecaller Allocation Engine</strong>.</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label class="meta-input-label">Lead Prospect Name <span style="color: #ef4444;">*</span></label>
+                            <input type="text" name="name" placeholder="e.g. Vignesh Sundaram" required class="meta-form-control">
+                        </div>
+                        <div>
+                            <label class="meta-input-label">Mobile Phone Number <span style="color: #ef4444;">*</span></label>
+                            <input type="tel" name="phone" placeholder="e.g. +91 98401 55678" required class="meta-form-control font-mono">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label class="meta-input-label">Email Address</label>
+                            <input type="email" name="email" placeholder="e.g. vignesh.leads@gmail.com" class="meta-form-control">
+                        </div>
+                        <div>
+                            <label class="meta-input-label">City / State</label>
+                            <input type="text" name="city" placeholder="e.g. Chennai, Tamil Nadu" class="meta-form-control">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label class="meta-input-label">Meta Ad Campaign Name</label>
+                            <input type="text" name="campaign_name" placeholder="e.g. DoxaOS Software Ads - Tamil Nadu" value="DoxaOS FB Ads" class="meta-form-control">
+                        </div>
+                        <div>
+                            <label class="meta-input-label">Company / Business Name</label>
+                            <input type="text" name="company_name" placeholder="e.g. Raja Tech Solutions" class="meta-form-control">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
+                        <div>
+                            <label class="meta-input-label">Custom Field: "Service Required"</label>
+                            <input type="text" name="service_required" placeholder="e.g. ERP &amp; Billing Software" class="meta-form-control">
+                        </div>
+                        <div>
+                            <label class="meta-input-label">Custom Field: "Budget"</label>
+                            <input type="text" name="budget" placeholder="e.g. ₹50,000 - ₹1,00,000" class="meta-form-control">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 16px;">
+                        <button type="button" onclick="closeAddLeadModal()" class="meta-btn meta-btn-secondary">Cancel</button>
+                        <button type="submit" class="meta-btn meta-btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i> Save &amp; Ingest Lead
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 2: UPLOAD CSV FILE FORM -->
+            <div id="tabContentCsv" style="display: none;">
+                <form method="POST" action="{{ route('admin.meta-integration.import') }}" enctype="multipart/form-data">
+                    @csrf
+                    
+                    <div id="dropZone" onclick="document.getElementById('csvFileInput').click()" style="border: 2px dashed #CBD5E1; border-radius: 12px; padding: 26px 20px; text-align: center; background: #F8FAFC; cursor: pointer; transition: all 0.2s ease; margin-bottom: 18px;">
+                        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 129, 251, 0.08); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 18px; margin: 0 auto 10px auto;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div style="font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
+                            Click to browse or drop your Meta Ads CSV export here
+                        </div>
+                        <p style="font-size: 12px; color: #64748B; margin: 0 0 10px 0;">
+                            Supports CSV exports from Facebook Ads Manager or Meta Business Suite
+                        </p>
+                        <input type="file" id="csvFileInput" name="csv_file" accept=".csv,.txt" style="display: none;" onchange="handleFileSelected(this)">
+                        
+                        <div id="fileSelectedDisplay" style="display: none; margin-top: 8px;">
+                            <span style="display: inline-flex; align-items: center; gap: 8px; background: #ECFDF5; border: 1px solid #10B981; color: #065F46; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+                                <i class="fa-solid fa-circle-check" style="color: #10B981;"></i>
+                                <span id="fileNameText">filename.csv</span>
+                                <i class="fa-solid fa-xmark" onclick="clearSelectedFile(event)" style="cursor: pointer; margin-left: 6px;" title="Remove file"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ingestion Rules Row -->
+                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                            <div>
+                                <label class="meta-input-label">Meta Ad Campaign</label>
+                                <select name="campaign_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                    <option value="">-- Auto-detect from CSV 'campaign_name' --</option>
+                                    @foreach($campaigns as $camp)
+                                        <option value="{{ $camp->id }}">{{ $camp->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="meta-input-label">Telecaller Assignment</label>
+                                <select name="assigned_to" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                    <option value="round_robin">⚡ Auto-Assign: Round-Robin (Active Telecallers)</option>
+                                    <option value="unassigned">Leave Unassigned</option>
+                                    <optgroup label="Direct Staff Member:">
+                                        @foreach($staffMembers as $staff)
+                                            <option value="{{ $staff->id }}">{{ $staff->name }} ({{ ucwords(str_replace('_', ' ', $staff->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div>
+                                <label class="meta-input-label">Duplicate Prevention</label>
+                                <select name="duplicate_action" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                    <option value="skip">Skip duplicates (Recommended)</option>
+                                    <option value="update">Update existing lead records</option>
+                                    <option value="create">Import anyway &amp; mark duplicate</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="meta-input-label">Initial Lead Temperature</label>
+                                <select name="temperature" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                    <option value="HOT" selected>🔥 HOT (Immediate call required)</option>
+                                    <option value="WARM">☀️ WARM (Standard follow-up)</option>
+                                    <option value="COLD">❄️ COLD (Nurture)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F1F5F9; padding-top: 16px;">
+                        <a href="{{ route('admin.meta-integration.sample-csv') }}" class="meta-btn meta-btn-secondary" style="font-size: 12px; padding: 7px 12px;">
+                            <i class="fa-solid fa-download"></i> Download Sample CSV
+                        </a>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" onclick="closeAddLeadModal()" class="meta-btn meta-btn-secondary">Cancel</button>
+                            <button type="submit" class="meta-btn meta-btn-primary">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Import CSV Leads
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3: PASTE CSV DATA -->
+            <div id="tabContentPaste" style="display: none;">
+                <form method="POST" action="{{ route('admin.meta-integration.import') }}">
+                    @csrf
+                    <div style="margin-bottom: 14px;">
+                        <label class="meta-input-label">
+                            Paste CSV Data (Include Header Row):
+                        </label>
+                        <textarea name="csv_text" rows="7" placeholder="full_name,phone_number,email,city,campaign_name,service_required,budget&#10;Arun Prakash,+919840123456,arun@gmail.com,Chennai,DoxaOS FB Ads,Cloud ERP,100000&#10;Divya Bharathi,+919789012345,divya@gmail.com,Coimbatore,DoxaOS FB Ads,Billing Software,50000" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #0F172A; resize: vertical; line-height: 1.5; background: #F8FAFC;"></textarea>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                        <div>
+                            <label class="meta-input-label">Telecaller Assignment</label>
+                            <select name="assigned_to" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                <option value="round_robin">⚡ Auto-Assign: Round-Robin</option>
+                                <option value="unassigned">Leave Unassigned</option>
+                                @foreach($staffMembers as $staff)
+                                    <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="meta-input-label">Duplicate Prevention</label>
+                            <select name="duplicate_action" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF; font-weight: 600;">
+                                <option value="skip">Skip duplicates</option>
+                                <option value="update">Update existing records</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 16px;">
+                        <button type="button" onclick="closeAddLeadModal()" class="meta-btn meta-btn-secondary">Cancel</button>
+                        <button type="submit" class="meta-btn meta-btn-primary">
+                            <i class="fa-solid fa-clipboard-check"></i> Parse &amp; Ingest Pasted Rows
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 4: LIVE GRAPH API SYNC -->
+            <div id="tabContentSync" style="display: none;">
+                <form method="POST" action="{{ route('admin.meta-integration.sync-api') }}">
+                    @csrf
+                    <div style="background: rgba(0, 129, 251, 0.04); border: 1px solid rgba(0, 129, 251, 0.2); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                        <div style="font-weight: 800; color: #0081FB; font-size: 13.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 7px;">
+                            <i class="fa-solid fa-bolt"></i> Direct Live Fetch via Form ID
+                        </div>
+                        <p style="font-size: 12px; color: #475569; margin: 0 0 12px 0;">
+                            Connects directly to Meta Graph API using your saved Page Access Token to retrieve recent leads.
+                        </p>
+
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 14px;">
+                            <div>
+                                <label class="meta-input-label">Meta Lead Form ID (form_id) <span style="color: #ef4444;">*</span></label>
+                                <input type="text" name="meta_form_id" placeholder="e.g. 102938475619283" required class="meta-code-input">
+                            </div>
+                            <div>
+                                <label class="meta-input-label">Max Leads to Pull</label>
+                                <input type="number" name="lead_limit" value="50" min="1" max="200" class="meta-code-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 16px;">
+                        <button type="button" onclick="closeAddLeadModal()" class="meta-btn meta-btn-secondary">Cancel</button>
+                        <button type="submit" class="meta-btn meta-btn-primary">
+                            <i class="fa-solid fa-arrows-rotate"></i> Pull Live Leads
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 5. MODAL: META API & WEBHOOK CONFIGURATION                   -->
+<!-- ============================================================ -->
+<div id="metaConfigModal" class="meta-modal-backdrop">
+    <div class="meta-modal-dialog" style="max-width: 680px;">
+        <!-- Modal Header -->
+        <div class="meta-modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(99, 102, 241, 0.1); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Meta API &amp; Webhook Credentials
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
+                        Configure endpoints and Page Access Token for automatic lead ingestion
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeMetaConfigModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="meta-modal-body">
+            <!-- STEP 1: WEBHOOK ENDPOINTS -->
+            <div style="margin-bottom: 22px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <div style="font-size: 13px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 7px;">
+                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #0081FB; color: #FFFFFF; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800;">1</span>
+                        <span>Webhook Endpoint Setup</span>
+                    </div>
+                    <span class="badge-pill badge-pill-blue" style="font-size: 10px;">Step 1: Webhook</span>
+                </div>
+
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: #475569; line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
+                    <i class="fa-solid fa-circle-info" style="color: #0081FB; font-size: 14px; margin-top: 2px;"></i>
+                    <div>
+                        In <strong>developers.facebook.com</strong> &rarr; Your App &rarr; <strong>Webhooks</strong> &rarr; Select <strong>Page</strong> &rarr; Subscribe to <strong>leadgen</strong> field.
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <label class="meta-input-label">Callback URL</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="webhookUrlModalInput" value="{{ $webhookUrl }}" readonly class="meta-code-input">
+                        <button type="button" onclick="copyToClipboard('webhookUrlModalInput', this)" class="meta-copy-btn">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="meta-input-label">Verify Token (hub.verify_token)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="verifyTokenModalInput" value="{{ $verifyToken }}" readonly class="meta-code-input">
+                        <button type="button" onclick="copyToClipboard('verifyTokenModalInput', this)" class="meta-copy-btn">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #F1F5F9; margin: 20px 0;">
+
+            <!-- STEP 2: GRAPH API CREDENTIALS FORM -->
+            <form method="POST" action="{{ route('admin.meta-integration.credentials') }}">
+                @csrf
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <div style="font-size: 13px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 7px;">
+                        <span style="width: 22px; height: 22px; border-radius: 50%; background: #6366F1; color: #FFFFFF; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800;">2</span>
+                        <span>Meta Graph API Credentials</span>
+                    </div>
+                    <span class="badge-pill badge-pill-purple" style="font-size: 10px;">Step 2: Auth</span>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label class="meta-input-label">Page Access Token (EAAG...)</label>
+                    <div style="position: relative;">
+                        <input type="password" id="modalPageAccessTokenInput" name="page_access_token" value="{{ $pageAccessToken }}" placeholder="Paste your Long-Lived Meta Page Access Token" class="meta-code-input" style="padding-right: 38px;">
+                        <button type="button" onclick="togglePasswordVisibility('modalPageAccessTokenInput', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; padding: 0;" title="Toggle Visibility">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label class="meta-input-label">App Secret <span style="font-weight: 500; color: #94A3B8; text-transform: none;">(Optional for SHA256 appsecret_proof)</span></label>
+                    <input type="password" name="app_secret" value="{{ $appSecret }}" placeholder="Facebook App Secret" class="meta-code-input">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                    <div>
+                        <label class="meta-input-label">Verify Token Sync</label>
+                        <input type="text" name="verify_token" value="{{ $verifyToken }}" required class="meta-code-input">
+                    </div>
+                    <div>
+                        <label class="meta-input-label">Graph API Version</label>
+                        <input type="text" name="graph_version" value="{{ $graphVersion }}" required class="meta-code-input">
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 16px;">
+                    <button type="button" onclick="closeMetaConfigModal()" class="meta-btn meta-btn-secondary">Cancel</button>
+                    <button type="submit" class="meta-btn meta-btn-primary" style="background: #4F46E5;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save &amp; Sync Credentials
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 6. JAVASCRIPT FOR MODALS & ACTIONS                           -->
+<!-- ============================================================ -->
 <script>
+// Open / Close Add Lead Modal
+function openAddLeadModal(defaultTab = 'single') {
+    const modal = document.getElementById('addLeadModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    switchAddLeadTab(defaultTab);
+}
+
+function closeAddLeadModal() {
+    const modal = document.getElementById('addLeadModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Open / Close Meta Config Modal
+function openMetaConfigModal() {
+    const modal = document.getElementById('metaConfigModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeMetaConfigModal() {
+    const modal = document.getElementById('metaConfigModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Switch Tabs inside Add Lead Modal
+function switchAddLeadTab(tabName) {
+    const tabSingle = document.getElementById('tabContentSingle');
+    const tabCsv = document.getElementById('tabContentCsv');
+    const tabPaste = document.getElementById('tabContentPaste');
+    const tabSync = document.getElementById('tabContentSync');
+
+    const btnSingle = document.getElementById('tabBtnSingle');
+    const btnCsv = document.getElementById('tabBtnCsv');
+    const btnPaste = document.getElementById('tabBtnPaste');
+    const btnSync = document.getElementById('tabBtnSync');
+
+    [btnSingle, btnCsv, btnPaste, btnSync].forEach(b => { if(b) b.classList.remove('active'); });
+    [tabSingle, tabCsv, tabPaste, tabSync].forEach(t => { if(t) t.style.display = 'none'; });
+
+    if (tabName === 'csv') {
+        if (tabCsv) tabCsv.style.display = 'block';
+        if (btnCsv) btnCsv.classList.add('active');
+    } else if (tabName === 'paste') {
+        if (tabPaste) tabPaste.style.display = 'block';
+        if (btnPaste) btnPaste.classList.add('active');
+    } else if (tabName === 'sync') {
+        if (tabSync) tabSync.style.display = 'block';
+        if (btnSync) btnSync.classList.add('active');
+    } else {
+        if (tabSingle) tabSingle.style.display = 'block';
+        if (btnSingle) btnSingle.classList.add('active');
+    }
+}
+
+// Handle Drag & Drop / File Selection
+function handleFileSelected(input) {
+    const display = document.getElementById('fileSelectedDisplay');
+    const text = document.getElementById('fileNameText');
+    if (input.files && input.files[0]) {
+        if (text) text.innerText = input.files[0].name;
+        if (display) display.style.display = 'inline-block';
+    }
+}
+
+function clearSelectedFile(e) {
+    e.stopPropagation();
+    const input = document.getElementById('csvFileInput');
+    const display = document.getElementById('fileSelectedDisplay');
+    if (input) input.value = '';
+    if (display) display.style.display = 'none';
+}
+
+// Copy to Clipboard Helpers
 function copyToClipboard(elementId, btnElement) {
     const input = document.getElementById(elementId);
     if (!input) return;
@@ -881,6 +1163,22 @@ function copyToClipboard(elementId, btnElement) {
     }
 }
 
+function copyDirectText(text, iconElement) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+        if (iconElement) {
+            iconElement.classList.remove('fa-copy', 'fa-regular');
+            iconElement.classList.add('fa-check', 'fa-solid');
+            iconElement.style.color = '#10B981';
+            setTimeout(() => {
+                iconElement.classList.remove('fa-check', 'fa-solid');
+                iconElement.classList.add('fa-copy', 'fa-regular');
+                iconElement.style.color = '#94A3B8';
+            }, 2000);
+        }
+    });
+}
+
 function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -900,149 +1198,19 @@ function togglePasswordVisibility(inputId, btn) {
     }
 }
 
-function toggleSimulator(forceOpen = false) {
-    const body = document.getElementById('simulatorBody');
-    const chevron = document.getElementById('simChevron');
-    const toggleText = document.getElementById('simToggleText');
-    if (!body) return;
-    
-    const isClosed = body.style.display === 'none' || body.style.display === '';
-    if (isClosed || forceOpen) {
-        body.style.display = 'block';
-        if (toggleText) toggleText.innerHTML = '<span>Close Form</span> <i id="simChevron" class="fa-solid fa-chevron-up" style="font-size: 11px;"></i>';
-    } else {
-        body.style.display = 'none';
-        if (toggleText) toggleText.innerHTML = '<span>Open Form</span> <i id="simChevron" class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>';
+// Close Modals on backdrop click or ESC
+window.addEventListener('click', function(e) {
+    const addLeadModal = document.getElementById('addLeadModal');
+    const metaConfigModal = document.getElementById('metaConfigModal');
+    if (e.target === addLeadModal) closeAddLeadModal();
+    if (e.target === metaConfigModal) closeMetaConfigModal();
+});
+
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAddLeadModal();
+        closeMetaConfigModal();
     }
-}
-
-function toggleImportSection(forceOpen = false) {
-    const body = document.getElementById('importBody');
-    const chevron = document.getElementById('importChevron');
-    const toggleText = document.getElementById('importToggleText');
-    if (!body) return;
-
-    const isClosed = body.style.display === 'none' || body.style.display === '';
-    if (isClosed || forceOpen) {
-        body.style.display = 'block';
-        if (toggleText) toggleText.innerHTML = '<span>Close Panel</span> <i id="importChevron" class="fa-solid fa-chevron-up" style="font-size: 11px;"></i>';
-    } else {
-        body.style.display = 'none';
-        if (toggleText) toggleText.innerHTML = '<span>Open Panel</span> <i id="importChevron" class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>';
-    }
-}
-
-function switchImportTab(tabName) {
-    const tabUpload = document.getElementById('tabContentUpload');
-    const tabPaste = document.getElementById('tabContentPaste');
-    const tabSync = document.getElementById('tabContentSync');
-    const metaImportForm = document.getElementById('metaImportForm');
-
-    const btnUpload = document.getElementById('tabBtnUpload');
-    const btnPaste = document.getElementById('tabBtnPaste');
-    const btnSync = document.getElementById('tabBtnSync');
-
-    // Reset styles
-    [btnUpload, btnPaste, btnSync].forEach(b => {
-        if (!b) return;
-        b.classList.remove('active');
-    });
-
-    if (tabName === 'upload') {
-        tabUpload.style.display = 'block';
-        tabPaste.style.display = 'none';
-        tabSync.style.display = 'none';
-        metaImportForm.style.display = 'block';
-        btnUpload.classList.add('active');
-    } else if (tabName === 'paste') {
-        tabUpload.style.display = 'none';
-        tabPaste.style.display = 'block';
-        tabSync.style.display = 'none';
-        metaImportForm.style.display = 'block';
-        btnPaste.classList.add('active');
-    } else if (tabName === 'sync') {
-        tabUpload.style.display = 'none';
-        tabPaste.style.display = 'none';
-        tabSync.style.display = 'block';
-        metaImportForm.style.display = 'none';
-        btnSync.classList.add('active');
-    }
-}
-
-function toggleNewCampaignInput(selectElem) {
-    const wrapper = document.getElementById('newCampaignWrapper');
-    if (selectElem.value === '__new__') {
-        wrapper.style.display = 'block';
-        wrapper.querySelector('input').focus();
-    } else {
-        wrapper.style.display = 'none';
-    }
-}
-
-// Drag & drop file handler
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('csvFileInput');
-
-if (dropZone && fileInput) {
-    dropZone.addEventListener('click', () => fileInput.click());
-
-    ['dragenter', 'dragover'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropZone.style.borderColor = '#0081FB';
-            dropZone.style.background = '#EFF6FF';
-        }, false);
-    });
-
-    ['dragleave', 'drop'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropZone.style.borderColor = '#CBD5E1';
-            dropZone.style.background = '#F8FAFC';
-        }, false);
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        if (files.length > 0) {
-            fileInput.files = files;
-            handleFileSelected(fileInput);
-        }
-    });
-}
-
-function handleFileSelected(input) {
-    const display = document.getElementById('fileSelectedDisplay');
-    const nameText = document.getElementById('fileNameText');
-    if (input.files && input.files[0]) {
-        const file = input.files[0];
-        nameText.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
-        display.style.display = 'block';
-    }
-}
-
-function clearSelectedFile(e) {
-    e.stopPropagation();
-    const input = document.getElementById('csvFileInput');
-    const display = document.getElementById('fileSelectedDisplay');
-    if (input) input.value = '';
-    if (display) display.style.display = 'none';
-}
-
-// Form submit animation
-const importForm = document.getElementById('metaImportForm');
-if (importForm) {
-    importForm.addEventListener('submit', function() {
-        const btn = document.getElementById('submitImportBtn');
-        if (btn) {
-            btn.disabled = true;
-            btn.style.opacity = '0.75';
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Ingesting Leads...</span>';
-        }
-    });
-}
+});
 </script>
 @endsection
