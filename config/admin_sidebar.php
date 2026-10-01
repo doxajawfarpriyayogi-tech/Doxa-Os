@@ -25,6 +25,17 @@ return [
             'is_standalone' => true,
         ],
 
+        // Daily Work Report / Worklog Submission (Accessible for All Heads, Staff, and Interns)
+        [
+            'id'            => 'daily_worklog',
+            'title'         => 'Daily Work Report',
+            'icon'          => 'fa-solid fa-business-time',
+            'route'         => 'admin.staff.worklog.create',
+            'pattern'       => 'admin.staff.worklog.*',
+            'permission'    => null,
+            'is_standalone' => true,
+        ],
+
         // 2. Organization (Dedicated Real Sub-pages)
         [
             'id'         => 'organization',
@@ -153,14 +164,14 @@ return [
             'is_standalone' => true,
         ],
 
-        // 8. Reminders (Direct Standalone)
+        // 8. Reminders (Direct Standalone - Accessible for All Heads, Staff, and Interns)
         [
             'id'            => 'reminders',
             'title'         => 'Reminders',
             'icon'          => 'fa-solid fa-bell',
             'route'         => 'admin.reminders.index',
             'pattern'       => 'admin.reminders.*',
-            'permission'    => 'marketing.reminder.view',
+            'permission'    => 'reminder.view',
             'is_standalone' => true,
         ],
 

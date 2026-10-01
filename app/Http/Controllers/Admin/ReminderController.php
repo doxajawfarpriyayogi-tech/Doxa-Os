@@ -44,6 +44,7 @@ class ReminderController extends Controller
         $leads = Lead::latest()->take(20)->get();
 
         $types = [
+            'daily_report'       => 'Daily Work Report',
             'pending_lead'       => 'Pending Lead',
             'followup'           => 'Lead Follow-up',
             'campaign_deadline'  => 'Campaign Deadline',
@@ -76,7 +77,7 @@ class ReminderController extends Controller
 
         $validated = $request->validate([
             'title'     => 'required|string|max:191',
-            'type'      => 'required|in:pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
+            'type'      => 'required|in:daily_report,pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
             'remind_at' => 'required|date',
             'lead_id'   => 'nullable|exists:leads,id',
             'notes'     => 'nullable|string|max:1000',

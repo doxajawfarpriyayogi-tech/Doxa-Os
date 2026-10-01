@@ -207,10 +207,10 @@
                 </div>
                 <div>
                     <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
-                        Create Marketing Reminder
+                        Create Reminder
                     </h3>
                     <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
-                        Schedule automated notifications, task checkpoints, and follow-ups
+                        Schedule daily work reminders, deadlines, task checkpoints, and follow-ups
                     </p>
                 </div>
             </div>

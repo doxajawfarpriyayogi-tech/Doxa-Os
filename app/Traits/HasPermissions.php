@@ -53,6 +53,16 @@ trait HasPermissions
             return true;
         }
 
+        // Base universal permissions granted to all active staff, interns, and department heads
+        if (in_array($permission, [
+            'reminder.view',
+            'reminder.create',
+            'reminder.edit',
+            'reminder.complete',
+        ], true)) {
+            return true;
+        }
+
         $permissions = $this->getCachedPermissions();
         return in_array($permission, $permissions, true);
     }

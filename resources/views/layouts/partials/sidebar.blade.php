@@ -21,7 +21,7 @@
         @foreach($sidebarGroups as $group)
             @if(!empty($group['is_standalone']))
                 {{-- Standalone Top-Level Menu (e.g. Dashboard) --}}
-                @if($user && $user->hasPermission($group['permission']))
+                @if($user && (empty($group['permission']) || $user->hasPermission($group['permission'])))
                     @php
                         $isItemActive = !empty($group['pattern']) && request()->routeIs($group['pattern']);
                         $routeUrl = Route::has($group['route']) ? route($group['route']) : '#';
