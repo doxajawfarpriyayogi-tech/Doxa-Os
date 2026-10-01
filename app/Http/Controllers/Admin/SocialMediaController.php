@@ -23,9 +23,17 @@ class SocialMediaController extends Controller
         $status = $request->query('status');
         $platform = $request->query('platform');
         $campaignId = $request->query('campaign_id');
+        $search = $request->query('search');
 
         $query = SocialPost::with(['campaign', 'user'])
             ->latest('id');
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
 
         if (!empty($status)) {
             $query->where('status', $status);
@@ -39,7 +47,7 @@ class SocialMediaController extends Controller
             $query->where('campaign_id', $campaignId);
         }
 
-        $posts = $query->paginate(10)->withQueryString();
+        $posts = $query->paginate(15)->withQueryString();
 
         // 5 KPI Metrics
         $totalPosts = SocialPost::count();
@@ -69,7 +77,8 @@ class SocialMediaController extends Controller
             'statuses',
             'status',
             'platform',
-            'campaignId'
+            'campaignId',
+            'search'
         ));
     }
 
