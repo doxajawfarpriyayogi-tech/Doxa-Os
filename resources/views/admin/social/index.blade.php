@@ -127,6 +127,40 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
+/* Eliminate horizontal scrollbar on table container and wrapper */
+.doxa-table-container {
+    overflow: hidden !important;
+}
+.table-responsive-wrapper {
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    width: 100% !important;
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+.table-responsive-wrapper::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+}
+#social-posts-table {
+    width: 100% !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+#social-posts-table th {
+    padding: 12px 14px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #64748B !important;
+    letter-spacing: 0.03em !important;
+    white-space: nowrap !important;
+}
+#social-posts-table td {
+    padding: 12px 14px !important;
+}
+
 /* Modal Overlay & Box */
 .social-modal-backdrop {
     display: none;
@@ -359,16 +393,16 @@
     </div>
 
     <!-- Main Table -->
-    <div class="table-responsive-wrapper" style="overflow-x: auto;">
-        <table class="doxa-table" id="social-posts-table" style="table-layout: fixed; width: 100%;">
+    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; overflow-y: hidden; width: 100%;">
+        <table class="doxa-table" id="social-posts-table" style="width: 100%; table-layout: auto;">
             <thead>
                 <tr>
-                    <th style="width: 28%;">POST &amp; COPY</th>
-                    <th style="width: 14%;">PLATFORM</th>
-                    <th style="width: 18%;">ASSOCIATED CAMPAIGN</th>
-                    <th style="width: 16%;">TIMING / SCHEDULE</th>
-                    <th style="width: 12%;">ENGAGEMENT</th>
-                    <th style="width: 12%; text-align: right;">STATUS &amp; ACTIONS</th>
+                    <th>POST &amp; COPY</th>
+                    <th>PLATFORM</th>
+                    <th>CAMPAIGN</th>
+                    <th>SCHEDULE</th>
+                    <th>ENGAGEMENT</th>
+                    <th style="text-align: right;">STATUS &amp; ACTION</th>
                 </tr>
             </thead>
             <tbody>
