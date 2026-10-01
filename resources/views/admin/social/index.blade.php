@@ -27,14 +27,37 @@
     transform: translateY(-1px);
 }
 .social-btn-primary {
-    background: linear-gradient(135deg, #EC4899, #8B5CF6);
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
     color: #FFFFFF !important;
-    border: none;
-    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
 .social-btn-primary:hover {
-    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.38);
-    background: linear-gradient(135deg, #db2777, #7c3aed);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%) !important;
+    transform: translateY(-1.5px);
+}
+.social-btn-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #4F46E5 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.2;
+}
+.social-btn-filter:hover {
+    background: #4338CA !important;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.35);
+    transform: translateY(-1px);
 }
 .social-btn-secondary {
     background: #FFFFFF;
@@ -99,9 +122,9 @@
 }
 .social-search-input:focus {
     outline: none;
-    border-color: #EC4899;
+    border-color: #2563EB;
     background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.12);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 /* Modal Overlay & Box */
@@ -158,7 +181,7 @@
 <!-- ============================================================ -->
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #EC4899, #8B5CF6); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.28);">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.12);">
             <i class="fa-solid fa-share-nodes"></i>
         </div>
         <div>
@@ -186,7 +209,7 @@
 <div class="social-kpi-grid">
     <!-- Metric 1: Total Posts -->
     <div class="social-kpi-card">
-        <div class="kpi-avatar-box" style="background: rgba(236, 72, 153, 0.12); color: #EC4899; border: 1px solid rgba(236, 72, 153, 0.18);">
+        <div class="kpi-avatar-box" style="background: rgba(99, 102, 241, 0.12); color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18);">
             <i class="fa-solid fa-signs-post"></i>
         </div>
         <div>
@@ -248,7 +271,7 @@
     <!-- Table Header with Quick Status Filters -->
     <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(236, 72, 153, 0.1); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 15px;">
                 <i class="fa-solid fa-table-list"></i>
             </div>
             <div>
@@ -316,8 +339,8 @@
             </div>
 
             <!-- Filter Submit Button -->
-            <button type="submit" class="social-btn social-btn-secondary" style="padding: 7px 14px; font-size: 12px;">
-                <i class="fa-solid fa-filter"></i> Filter
+            <button type="submit" class="social-btn-filter">
+                <i class="fa-solid fa-filter"></i> Apply
             </button>
 
             @if(!empty($search) || !empty($platform) || !empty($campaignId) || !empty($status))
@@ -513,7 +536,7 @@
                 @empty
                 <tr>
                     <td colspan="6" class="table-empty-row" style="text-align: center; padding: 50px 20px; color: #64748B;">
-                        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(236, 72, 153, 0.1); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
                             <i class="fa-solid fa-share-nodes"></i>
                         </div>
                         <h4 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
@@ -547,7 +570,7 @@
     <div class="social-modal-dialog" style="max-width: 660px;">
         <div class="social-modal-header">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #EC4899, #8B5CF6); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 3px 10px rgba(236, 72, 153, 0.25);">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
                     <i class="fa-solid fa-pen-nib"></i>
                 </div>
                 <div>
@@ -778,7 +801,7 @@
 
             <div class="social-modal-footer">
                 <button type="button" onclick="closeEditPostModal()" class="social-btn social-btn-secondary">Cancel</button>
-                <button type="submit" class="social-btn social-btn-primary" style="background: linear-gradient(135deg, #4F46E5, #06B6D4);">
+                <button type="submit" class="social-btn social-btn-primary">
                     <i class="fa-solid fa-floppy-disk"></i> Update Post
                 </button>
             </div>
