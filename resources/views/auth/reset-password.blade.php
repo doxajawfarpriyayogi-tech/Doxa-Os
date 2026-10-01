@@ -25,7 +25,7 @@
 
     <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}?v={{ time() }}">
 </head>
-<body>
+<body class="auth-body">
 <div class="login-mesh-bg"></div>
 
 <div class="card-wrap">
