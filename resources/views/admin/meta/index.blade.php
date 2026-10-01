@@ -301,26 +301,6 @@
         </div>
     </div>
 
-    <!-- Right Header Action Buttons -->
-    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <!-- Setup API & Webhooks -->
-        <button type="button" onclick="openMetaConfigModal()" class="meta-btn meta-btn-secondary" title="Configure Webhook URL & Page Access Token">
-            <i class="fa-solid fa-sliders"></i>
-            <span>API &amp; Webhook Setup</span>
-        </button>
-
-        <!-- Quick Simulator -->
-        <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-amber" title="Test instant lead ingestion directly in browser">
-            <i class="fa-solid fa-flask-vial"></i>
-            <span>Test Simulation</span>
-        </button>
-
-        <!-- Primary Add / Ingest Button -->
-        <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" id="openAddLeadBtn">
-            <i class="fa-solid fa-plus"></i>
-            <span>Add / Import Leads</span>
-        </button>
-    </div>
 </div>
 
 <!-- ============================================================ -->
@@ -461,6 +441,9 @@
             @endif
 
             <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                <button type="button" onclick="openMetaConfigModal()" class="meta-btn meta-btn-secondary" style="padding: 7px 12px; font-size: 12px;" title="API & Webhook Configuration">
+                    <i class="fa-solid fa-sliders"></i> Settings
+                </button>
                 <button type="button" onclick="openAddLeadModal('csv')" class="meta-btn meta-btn-secondary" style="padding: 7px 13px; font-size: 12px;">
                     <i class="fa-solid fa-file-csv" style="color: #059669;"></i> Upload CSV
                 </button>
