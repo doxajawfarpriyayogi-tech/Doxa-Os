@@ -44,7 +44,14 @@ class StaffWorkLogController extends Controller
         $today = Carbon::today()->toDateString();
         $submittedToday = $user->workLogs()->whereDate('work_date', $today)->exists();
 
-        return view('admin.staff.worklog_create', compact('assignedTasks', 'submittedToday', 'projects'));
+        // Query worklogs for table view
+        $workLogsQuery = \App\Models\TaskWorkLog::with(['task.project', 'user', 'media', 'approval']);
+        if (!in_array($user->role, ['super_admin', 'admin', 'manager'])) {
+            $workLogsQuery->where('user_id', $user->id);
+        }
+        $workLogs = $workLogsQuery->latest('work_date')->latest('id')->paginate(10);
+
+        return view('admin.staff.worklog_create', compact('assignedTasks', 'submittedToday', 'projects', 'workLogs'));
     }
 
     public function store(StoreWorkLogRequest $request)
@@ -79,7 +86,7 @@ class StaffWorkLogController extends Controller
 
         $this->taskService->submitWorkLog($dto);
 
-        return redirect()->route('admin.dashboard')
+        return redirect()->route('admin.staff.worklog.create')
             ->with('success', 'Daily Work Report submitted successfully. Logout unlocked!');
     }
 }
