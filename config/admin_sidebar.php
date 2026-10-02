@@ -25,17 +25,6 @@ return [
             'is_standalone' => true,
         ],
 
-        // Daily Work Report / Worklog Submission (Accessible for All Heads, Staff, and Interns)
-        [
-            'id'            => 'daily_worklog',
-            'title'         => 'Daily Work Report',
-            'icon'          => 'fa-solid fa-business-time',
-            'route'         => 'admin.staff.worklog.create',
-            'pattern'       => 'admin.staff.worklog.*',
-            'permission'    => null,
-            'is_standalone' => true,
-        ],
-
         // 2. Organization (Dedicated Real Sub-pages)
         [
             'id'         => 'organization',
@@ -314,7 +303,7 @@ return [
                     'title'      => 'Daily Work Submission',
                     'icon'       => 'fa-solid fa-business-time',
                     'route'      => 'admin.staff.worklog.create',
-                    'pattern'    => 'admin.staff.worklog.create',
+                    'pattern'    => 'admin.staff.worklog.*',
                     'permission' => 'staff-tracking.view',
                 ],
                 [

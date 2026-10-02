@@ -17,15 +17,17 @@ class TelecallingController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $assignedLeads = Lead::where(function ($q) use ($user) {
+        $assignedLeadsQuery = Lead::where(function ($q) use ($user) {
             if (in_array($user->role, ['telecalling_staff', 'sales_staff', 'telecaller'])) {
                 $q->where('assigned_to', $user->id);
             }
         })
         ->whereNotIn('stage', ['CONVERTED_WON', 'LOST'])
         ->orderByRaw("FIELD(temperature, 'HOT', 'WARM', 'COLD')")
-        ->latest()
-        ->get();
+        ->latest();
+
+        $activeQueueCount = (clone $assignedLeadsQuery)->count();
+        $assignedLeads = $assignedLeadsQuery->paginate(10)->withQueryString();
 
         $recentCalls = CallLog::with(['lead', 'user'])
             ->latest('start_time')
@@ -39,7 +41,6 @@ class TelecallingController extends Controller
             ->get();
 
         // 5 Telecalling KPIs
-        $activeQueueCount = $assignedLeads->count();
         $callsTodayCount = CallLog::whereDate('created_at', today())->count();
         $connectedCount = CallLog::whereDate('created_at', today())->whereIn('outcome', ['INTERESTED', 'QUOTATION_REQUESTED', 'FOLLOW_UP_SCHEDULED', 'CONVERTED'])->count();
         $conversationsCount = CallLog::whereDate('created_at', today())->where('duration_seconds', '>', 30)->count();

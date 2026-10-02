@@ -39,7 +39,7 @@
 
                     if ($user) {
                         foreach ($group['items'] ?? [] as $item) {
-                            if ($user->hasPermission($item['permission'])) {
+                            if (empty($item['permission']) || $user->hasPermission($item['permission'])) {
                                 $isActive = !empty($item['pattern']) && request()->routeIs($item['pattern']);
                                 if ($isActive) {
                                     if (!empty($item['params'])) {

@@ -19,7 +19,7 @@
         <form method="GET" action="{{ route('admin.staff.attendance') }}" style="display: flex; gap: 10px; align-items: center;">
             <div class="input-with-icon-wrap">
                 <i class="fa-regular fa-calendar input-icon-left"></i>
-                <input type="date" name="date" class="form-control-custom font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="padding-top: 7px; padding-bottom: 7px;">
+                <input type="date" name="date" class="form-control-custom font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="padding-left: 38px !important; padding-top: 7px; padding-bottom: 7px;">
             </div>
         </form>
     </div>

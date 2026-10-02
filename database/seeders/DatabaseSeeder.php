@@ -417,11 +417,12 @@ class DatabaseSeeder extends Seeder
             'is_logout_locked' => false,
         ]);
 
-        // 10. Seed Teams, Granular Permissions, and Enterprise RBAC Roles
+        // 10. Seed Teams, Granular Permissions, Enterprise RBAC Roles, and Team Members
         $this->call([
             TeamSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
+            TeamStaffAndInternSeeder::class,
         ]);
     }
 }

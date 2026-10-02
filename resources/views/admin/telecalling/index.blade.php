@@ -4,341 +4,619 @@
 
 @section('content')
 <!-- Header Area -->
-<div class="tele-header">
+<div class="tele-header" style="margin-bottom: 16px;">
     <div class="tele-header-left">
-        <div class="tele-header-icon">
+        <div class="tele-header-icon" style="width: 38px; height: 38px; font-size: 16px;">
             <i class="fa-solid fa-headset"></i>
         </div>
         <div>
-            <h1 class="tele-title">Telecalling Suite &amp; Sales Follow-up Engine</h1>
-            <p class="tele-subtitle">Integrated web dialer, instant follow-up alerts, conversation history, and 1-click WhatsApp outreach.</p>
+            <h1 class="tele-title" style="font-size: 18px; margin-bottom: 2px;">Telecalling &amp; Sales Workspace</h1>
+            <p class="tele-subtitle" style="font-size: 12.5px;">Active calling queue, follow-ups, and live call logs</p>
         </div>
     </div>
-    <div>
-        <a href="{{ route('admin.leads.index') }}" class="btn-view-leads">
-            <i class="fa-solid fa-users-viewfinder"></i> View All Leads
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <a href="{{ route('admin.leads.index') }}" class="btn-view-leads" style="padding: 6px 12px; font-size: 12px;">
+            <i class="fa-solid fa-users-viewfinder"></i> All Leads
+        </a>
+        <a href="{{ route('admin.leads.create') }}" class="btn-tele-primary" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-plus"></i> New Lead
         </a>
     </div>
 </div>
 
-<!-- Top 5 KPI Metric Cards -->
-<div class="tele-kpi-grid">
-    <div class="tele-kpi-card">
-        <div class="kpi-avatar-box kpi-avatar-purple">
-            <i class="fa-solid fa-headset"></i>
-        </div>
-        <div>
-            <div class="kpi-info-label">Active Calls in Queue</div>
-            <div class="kpi-info-value">{{ $activeQueueCount ?? $assignedLeads->count() }}</div>
-            <div class="kpi-info-sub">Hot &amp; Warm Leads</div>
+<!-- Streamlined Modern Stats Ribbon (Single compact bar) -->
+<div class="tele-stats-ribbon">
+    <div class="stat-item">
+        <div class="stat-item-icon"><i class="fa-solid fa-headset" style="color: #4F46E5;"></i></div>
+        <div class="stat-item-content">
+            <span class="stat-item-num">{{ $activeQueueCount ?? $assignedLeads->count() }}</span>
+            <span class="stat-item-label">In Calling Queue</span>
         </div>
     </div>
-
-    <div class="tele-kpi-card">
-        <div class="kpi-avatar-box kpi-avatar-blue">
-            <i class="fa-solid fa-phone"></i>
-        </div>
-        <div>
-            <div class="kpi-info-label">Calls Today</div>
-            <div class="kpi-info-value">{{ $callsTodayCount ?? 18 }}</div>
-            <div class="kpi-info-sub">Total Calls</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-item-icon"><i class="fa-solid fa-phone" style="color: #0EA5E9;"></i></div>
+        <div class="stat-item-content">
+            <span class="stat-item-num">{{ $callsTodayCount ?? 0 }}</span>
+            <span class="stat-item-label">Calls Today</span>
         </div>
     </div>
-
-    <div class="tele-kpi-card">
-        <div class="kpi-avatar-box kpi-avatar-green">
-            <i class="fa-solid fa-phone-volume"></i>
-        </div>
-        <div>
-            <div class="kpi-info-label">Connected</div>
-            <div class="kpi-info-value">{{ $connectedCount ?? 8 }}</div>
-            <div class="kpi-info-sub">Successful</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-item-icon"><i class="fa-solid fa-phone-volume" style="color: #10B981;"></i></div>
+        <div class="stat-item-content">
+            <span class="stat-item-num">{{ $connectedCount ?? 0 }}</span>
+            <span class="stat-item-label">Connected</span>
         </div>
     </div>
-
-    <div class="tele-kpi-card">
-        <div class="kpi-avatar-box kpi-avatar-orange">
-            <i class="fa-regular fa-comment-dots"></i>
-        </div>
-        <div>
-            <div class="kpi-info-label">Conversations</div>
-            <div class="kpi-info-value">{{ $conversationsCount ?? 5 }}</div>
-            <div class="kpi-info-sub">In Progress</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-item-icon"><i class="fa-regular fa-comments" style="color: #F59E0B;"></i></div>
+        <div class="stat-item-content">
+            <span class="stat-item-num">{{ $conversationsCount ?? 0 }}</span>
+            <span class="stat-item-label">In Discussion</span>
         </div>
     </div>
-
-    <div class="tele-kpi-card">
-        <div class="kpi-avatar-box kpi-avatar-pink">
-            <i class="fa-regular fa-calendar-check"></i>
-        </div>
-        <div>
-            <div class="kpi-info-label">Follow-ups Pending</div>
-            <div class="kpi-info-value">{{ $followUpsCount ?? $followUps->count() }}</div>
-            <div class="kpi-info-sub">Scheduled</div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+        <div class="stat-item-icon"><i class="fa-regular fa-calendar-check" style="color: #8B5CF6;"></i></div>
+        <div class="stat-item-content">
+            <span class="stat-item-num">{{ $followUpsCount ?? $followUps->count() }}</span>
+            <span class="stat-item-label">Follow-ups</span>
         </div>
     </div>
 </div>
 
-<!-- Main 2-Column Grid -->
+<!-- Main 2-Column Workspace Grid -->
 <div class="tele-main-grid">
-    <!-- Left Column: Active Queue & Recent Call History -->
+    <!-- Left Column: Master Workspace with Clean Tabs -->
     <div>
-        <!-- Panel 1: Active Calling Queue -->
-        <div class="tele-panel">
-            <div class="tele-panel-header">
-                <div class="tele-panel-title">
-                    <i class="fa-solid fa-fire" style="color: #F59E0B;"></i> Active Calling Queue (Hot &amp; Warm Leads)
+        <div class="tele-panel" style="margin-bottom: 0;">
+            <!-- Tabs Navigation Bar -->
+            <div class="tele-tabs-bar">
+                <div class="tele-nav-tabs">
+                    <button type="button" class="tele-tab-btn active" onclick="switchTeleTab('queue', this)">
+                        <i class="fa-solid fa-fire-flame-curved" style="color: #EF4444;"></i>
+                        <span>Active Queue</span>
+                        <span class="tele-tab-badge" id="queueBadgeCount">{{ $assignedLeads->count() }}</span>
+                    </button>
+                    <button type="button" class="tele-tab-btn" onclick="switchTeleTab('history', this)">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Recent History</span>
+                        <span class="tele-tab-badge">{{ $recentCalls->count() }}</span>
+                    </button>
+                    <button type="button" class="tele-tab-btn" onclick="switchTeleTab('followups', this)">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>Scheduled Callbacks</span>
+                        <span class="tele-tab-badge">{{ $followUps->count() }}</span>
+                    </button>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span class="badge-stage-pill">{{ $assignedLeads->count() }} In Queue</span>
-                    <button class="btn-more-dots" onclick="window.location.reload()" title="Refresh Queue"><i class="fa-solid fa-rotate-right"></i></button>
+
+                <div class="tele-tab-tools">
+                    <div class="tele-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="teleFilterInput" class="tele-search-input" placeholder="Search queue..." onkeyup="filterTeleQueue(this.value)">
+                    </div>
+                    <button class="btn-panel-action" onclick="window.location.reload()" title="Refresh">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="table-responsive">
-                <table class="tele-table">
-                    <thead>
-                        <tr>
-                            <th>Prospect</th>
-                            <th>Phone Number</th>
-                            <th>Temp</th>
-                            <th>Stage</th>
-                            <th style="text-align: right;">Quick Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($assignedLeads as $index => $lead)
-                        @php
-                            $initials = collect(explode(' ', $lead->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
-                            $avatarClass = $index % 2 === 0 ? 'avatar-purple' : 'avatar-green';
-                        @endphp
-                        <tr>
-                            <td>
-                                <div class="prospect-info">
-                                    <div class="avatar-initials {{ $avatarClass }}">{{ $initials ?: 'PR' }}</div>
-                                    <div>
-                                        <div class="prospect-name">{{ $lead->name }}</div>
-                                        <div class="prospect-company">{{ $lead->company_name ?? 'Individual Prospect' }}</div>
+            <!-- Tab 1: Active Calling Queue -->
+            <div id="tab-pane-queue" class="tele-tab-pane active">
+                <div class="table-responsive">
+                    <table class="tele-table" id="queueTable">
+                        <thead>
+                            <tr>
+                                <th>Prospect</th>
+                                <th>Phone Number</th>
+                                <th>Temp</th>
+                                <th>Stage</th>
+                                <th style="text-align: right;">Quick Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueTableBody">
+                            @forelse($assignedLeads as $index => $lead)
+                            @php
+                                $initials = collect(explode(' ', $lead->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                                $stageFormatted = ucwords(strtolower(str_replace(['_', '-'], ' ', $lead->stage ?? 'New Lead')));
+                            @endphp
+                            <tr class="queue-row" data-name="{{ strtolower($lead->name) }}" data-phone="{{ preg_replace('/[^0-9]/', '', $lead->phone) }}" data-company="{{ strtolower($lead->company_name ?? '') }}">
+                                <td>
+                                    <div class="prospect-info">
+                                        <div class="avatar-initials">{{ $initials ?: 'PR' }}</div>
+                                        <div>
+                                            <div class="prospect-name">{{ $lead->name }}</div>
+                                            <div class="prospect-company">{{ $lead->company_name ?? 'Individual Prospect' }}</div>
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td>
-                                <a href="javascript:void(0)" class="phone-link" onclick="openDialer('{{ $lead->phone }}', '{{ $lead->name }}', '{{ $lead->id }}')">{{ $lead->phone }}</a>
-                            </td>
-                            <td>
-                                @if($lead->temperature === 'HOT')
-                                    <span class="badge-hot">🔥 HOT</span>
-                                @elseif($lead->temperature === 'WARM')
-                                    <span class="badge-warm">⚡ WARM</span>
-                                @else
-                                    <span class="badge-hot" style="background:#EFF6FF; color:#3B82F6; border-color:#DBEAFE;">❄️ COLD</span>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="badge-stage-pill">{{ $lead->stage }}</span>
-                            </td>
-                            <td style="text-align: right;">
-                                <div class="tele-action-group">
-                                    <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text=Hi%20{{ urlencode($lead->name) }},%20I%20am%20calling%20from%20{{ urlencode(Auth::user()->business->name ?? 'Doxa') }}%20regarding%20your%20software%20requirement." target="_blank" class="btn-wa-action" title="WhatsApp Message">
-                                        <i class="fa-brands fa-whatsapp"></i>
+                                </td>
+                                <td>
+                                    <a href="javascript:void(0)" class="phone-link" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')">
+                                        {{ $lead->phone }}
                                     </a>
-                                    <button class="btn-call-action" onclick="openDialer('{{ $lead->phone }}', '{{ $lead->name }}', '{{ $lead->id }}')">
+                                </td>
+                                <td>
+                                    @if(strtoupper($lead->temperature) === 'HOT')
+                                        <span class="badge-temp badge-temp-hot"><span class="temp-dot"></span>Hot</span>
+                                    @elseif(strtoupper($lead->temperature) === 'WARM')
+                                        <span class="badge-temp badge-temp-warm"><span class="temp-dot"></span>Warm</span>
+                                    @else
+                                        <span class="badge-temp badge-temp-cold"><span class="temp-dot"></span>Cold</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="badge-stage-pill">{{ $stageFormatted }}</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="tele-action-group">
+                                        <button class="btn-call-action" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')" title="Start Voice Call">
+                                            <i class="fa-solid fa-phone"></i> Call
+                                        </button>
+                                        <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text=Hi%20{{ urlencode($lead->name) }},%20I%20am%20calling%20from%20{{ urlencode(Auth::user()->business->name ?? 'Doxa') }}%20regarding%20your%20software%20requirement." target="_blank" class="btn-action-icon btn-wa-action" title="Open WhatsApp Chat">
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                        </a>
+                                        <div class="tele-dropdown-wrap">
+                                            <button type="button" class="btn-action-icon btn-more-dots" onclick="toggleTeleDropdown(event, 'tele-menu-{{ $lead->id }}')" title="More Options">
+                                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                                            </button>
+                                            <div class="tele-dropdown-menu" id="tele-menu-{{ $lead->id }}">
+                                                <a href="{{ route('admin.leads.edit', $lead->id) }}" class="tele-dropdown-item">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                    <span>Edit Lead Details</span>
+                                                </a>
+                                                <button type="button" class="tele-dropdown-item" onclick="openFollowupModal('{{ $lead->id }}', '{{ addslashes($lead->name) }}')">
+                                                    <i class="fa-regular fa-calendar-plus" style="color: #4F46E5;"></i>
+                                                    <span>Schedule Follow-up</span>
+                                                </button>
+                                                <a href="{{ route('admin.quotations.create', ['lead_id' => $lead->id]) }}" class="tele-dropdown-item">
+                                                    <i class="fa-solid fa-file-invoice-dollar" style="color: #0EA5E9;"></i>
+                                                    <span>Create Quotation</span>
+                                                </a>
+                                                <button type="button" class="tele-dropdown-item" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')">
+                                                    <i class="fa-solid fa-phone" style="color: #2563EB;"></i>
+                                                    <span>Open Web Dialer</span>
+                                                </button>
+                                                <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text=Hi%20{{ urlencode($lead->name) }},%20I%20am%20calling%20from%20{{ urlencode(Auth::user()->business->name ?? 'Doxa') }}%20regarding%20your%20software%20requirement." target="_blank" class="tele-dropdown-item">
+                                                    <i class="fa-brands fa-whatsapp" style="color: #16A34A;"></i>
+                                                    <span>WhatsApp Chat</span>
+                                                </a>
+                                                <div class="tele-dropdown-divider"></div>
+                                                <button type="button" class="tele-dropdown-item" onclick="copyLeadPhone('{{ $lead->phone }}')">
+                                                    <i class="fa-regular fa-copy"></i>
+                                                    <span>Copy Phone Number</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr id="emptyQueueRow">
+                                <td colspan="5" style="text-align: center; color: #94A3B8; padding: 36px 18px;">
+                                    <i class="fa-regular fa-circle-check" style="font-size: 26px; color: #10B981; display: block; margin-bottom: 8px;"></i>
+                                    No pending hot or warm leads in your queue.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Queue Count Info Footer -->
+                <div class="tele-table-footer">
+                    <div class="tele-footer-info">
+                        Showing <span>{{ $assignedLeads->firstItem() ?? 1 }}</span> to <span>{{ $assignedLeads->lastItem() ?? $assignedLeads->count() }}</span> of <span>{{ $assignedLeads->total() }}</span> prospects in queue
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Recent Call History -->
+            <div id="tab-pane-history" class="tele-tab-pane">
+                <div class="table-responsive">
+                    <table class="tele-table">
+                        <thead>
+                            <tr>
+                                <th>Prospect &amp; Agent</th>
+                                <th>Outcome</th>
+                                <th>Duration</th>
+                                <th>Discussion Notes</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($recentCalls as $index => $call)
+                            @php
+                                $name = $call->lead->name ?? 'Prospect #' . $call->lead_id;
+                                $initials = collect(explode(' ', $name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="prospect-info">
+                                        <div class="avatar-initials">{{ $initials ?: 'PR' }}</div>
+                                        <div>
+                                            <div class="prospect-name">{{ $name }}</div>
+                                            <div class="prospect-company">{{ $call->user->name ?? 'Telecalling Agent' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if(in_array($call->outcome, ['INTERESTED', 'CONVERTED']))
+                                        <span class="badge-outcome badge-outcome-interested">Interested</span>
+                                    @elseif(in_array($call->outcome, ['FOLLOW_UP_SCHEDULED', 'BUSY_CALL_LATER']))
+                                        <span class="badge-outcome badge-outcome-callback">Callback</span>
+                                    @else
+                                        <span class="badge-outcome badge-outcome-not-interested">{{ ucwords(strtolower(str_replace('_', ' ', $call->outcome))) }}</span>
+                                    @endif
+                                </td>
+                                <td class="font-mono" style="font-size: 12px; font-weight: 500; color: #475569;">
+                                    {{ sprintf('%02d:%02d', floor($call->duration_seconds / 60), $call->duration_seconds % 60) }}
+                                </td>
+                                <td style="font-size: 12px; color: #334155; max-width: 240px; line-height: 1.4;">
+                                    {{ $call->call_notes ?? 'No discussion notes logged.' }}
+                                </td>
+                                <td style="font-size: 11.5px; color: #64748B; white-space: nowrap;">
+                                    {{ $call->created_at ? $call->created_at->format('M d, h:i A') : 'Today' }}
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #94A3B8; padding: 32px 18px;">
+                                    <i class="fa-regular fa-clock" style="font-size: 24px; color: #94A3B8; display: block; margin-bottom: 8px;"></i>
+                                    No calls logged yet today.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Scheduled Follow-ups -->
+            <div id="tab-pane-followups" class="tele-tab-pane">
+                <div class="table-responsive">
+                    <table class="tele-table">
+                        <thead>
+                            <tr>
+                                <th>Prospect</th>
+                                <th>Scheduled Time</th>
+                                <th>Agenda / Notes</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($followUps as $fu)
+                            <tr>
+                                <td>
+                                    <div class="prospect-info">
+                                        <div class="avatar-initials">{{ strtoupper(substr($fu->lead->name ?? 'P', 0, 2)) }}</div>
+                                        <div>
+                                            <div class="prospect-name">{{ $fu->lead->name ?? 'Prospect #' . $fu->lead_id }}</div>
+                                            <div class="prospect-company">{{ $fu->lead->phone ?? '' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="font-size: 12px; color: #0F172A; font-weight: 600;">
+                                    <i class="fa-regular fa-clock" style="color: #64748B; margin-right: 4px;"></i>
+                                    {{ \Carbon\Carbon::parse($fu->scheduled_at)->format('M d, h:i A') }}
+                                </td>
+                                <td style="font-size: 12px; color: #475569; max-width: 250px;">
+                                    {{ $fu->note ?? 'Callback scheduled' }}
+                                </td>
+                                <td style="text-align: right;">
+                                    @if($fu->lead)
+                                    <button class="btn-call-action" onclick="openDialer('{{ $fu->lead->phone }}', '{{ addslashes($fu->lead->name) }}', '{{ $fu->lead->id }}')">
                                         <i class="fa-solid fa-phone"></i> Call
                                     </button>
-                                    <button class="btn-more-dots" title="More Options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" style="text-align: center; color: #94A3B8; padding: 24px;">No hot or warm leads pending in queue.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Panel 2: Recent Call History & Discussion Logs -->
-        <div class="tele-panel">
-            <div class="tele-panel-header">
-                <div class="tele-panel-title">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: #10B981;"></i> Recent Call History &amp; Discussion Logs
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: #94A3B8; padding: 36px 18px;">
+                                    <i class="fa-regular fa-calendar-check" style="font-size: 24px; color: #10B981; display: block; margin-bottom: 8px;"></i>
+                                    No pending callbacks scheduled.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-                <a href="{{ route('admin.leads.index') }}" class="btn-view-leads" style="padding: 4px 10px; font-size: 11px;">View All History</a>
-            </div>
-
-            <div class="table-responsive">
-                <table class="tele-table">
-                    <thead>
-                        <tr>
-                            <th>Prospect &amp; Agent</th>
-                            <th>Outcome</th>
-                            <th>Duration</th>
-                            <th>Discussion Notes</th>
-                            <th>Time</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($recentCalls as $index => $call)
-                        @php
-                            $name = $call->lead->name ?? 'Prospect #' . $call->lead_id;
-                            $initials = collect(explode(' ', $name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
-                            $avatarColor = ['avatar-purple', 'avatar-green', 'avatar-orange', 'avatar-blue'][$index % 4];
-                        @endphp
-                        <tr>
-                            <td>
-                                <div class="prospect-info">
-                                    <div class="avatar-initials {{ $avatarColor }}">{{ $initials ?: 'PR' }}</div>
-                                    <div>
-                                        <div class="prospect-name">{{ $name }}</div>
-                                        <div class="prospect-company">{{ $call->user->name ?? 'Priya Telecaller' }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                @if(in_array($call->outcome, ['INTERESTED', 'CONVERTED']))
-                                    <span class="badge-outcome-interested">Interested</span>
-                                @elseif(in_array($call->outcome, ['FOLLOW_UP_SCHEDULED', 'BUSY_CALL_LATER']))
-                                    <span class="badge-outcome-callback">Callback</span>
-                                @else
-                                    <span class="badge-outcome-not-interested">{{ str_replace('_', ' ', ucwords(strtolower($call->outcome))) }}</span>
-                                @endif
-                            </td>
-                            <td class="mono" style="font-size: 12px; font-weight: 600; color: #475569;">
-                                {{ sprintf('%02d:%02d', floor($call->duration_seconds / 60), $call->duration_seconds % 60) }}
-                            </td>
-                            <td style="font-size: 12px; color: #334155; max-width: 240px;">
-                                {{ $call->call_notes ?? 'Client interested in our services. Requested for price details.' }}
-                            </td>
-                            <td style="font-size: 11.5px; color: #64748B; white-space: nowrap;">
-                                {{ $call->created_at ? $call->created_at->format('M d, h:i A') : 'Today, 10:42 AM' }}
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td>
-                                <div class="prospect-info">
-                                    <div class="avatar-initials avatar-purple">RK</div>
-                                    <div>
-                                        <div class="prospect-name">Rajesh Kumar</div>
-                                        <div class="prospect-company">Priya Telecaller</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span class="badge-outcome-interested">Interested</span></td>
-                            <td class="mono" style="font-size: 12px; font-weight: 600; color: #475569;">03:42</td>
-                            <td style="font-size: 12px; color: #334155;">Client interested in our services. Requested for price details.</td>
-                            <td style="font-size: 11.5px; color: #64748B;">Today, 10:42 AM</td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <div class="prospect-info">
-                                    <div class="avatar-initials avatar-green">AR</div>
-                                    <div>
-                                        <div class="prospect-name">Anitha Ramesh</div>
-                                        <div class="prospect-company">Priya Telecaller</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span class="badge-outcome-callback">Callback</span></td>
-                            <td class="mono" style="font-size: 12px; font-weight: 600; color: #475569;">02:18</td>
-                            <td style="font-size: 12px; color: #334155;">Busy with meeting. Will call back tomorrow between 11 AM - 12 PM.</td>
-                            <td style="font-size: 11.5px; color: #64748B;">Today, 09:15 AM</td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <div class="prospect-info">
-                                    <div class="avatar-initials avatar-orange">VS</div>
-                                    <div>
-                                        <div class="prospect-name">Vikram Singh</div>
-                                        <div class="prospect-company">Suresh Telecaller</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span class="badge-outcome-not-interested">Not Interested</span></td>
-                            <td class="mono" style="font-size: 12px; font-weight: 600; color: #475569;">01:21</td>
-                            <td style="font-size: 12px; color: #334155;">Not looking for the service right now.</td>
-                            <td style="font-size: 11.5px; color: #64748B;">Yesterday, 04:35 PM</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
         </div>
+
+        <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
+        @if(isset($assignedLeads) && method_exists($assignedLeads, 'links'))
+        <div id="teleQueuePagination" class="doxa-table-pagination-outside" style="margin-top: 14px;">
+            {{ $assignedLeads->links() }}
+        </div>
+        @endif
     </div>
 
-    <!-- Right Column: Follow-up Calendar, Quick Actions, Dialer Status -->
+    <!-- Right Column: Quick Dialer Companion & Shortcuts -->
     <div>
-        <!-- Panel: Follow-up Calendar -->
-        <div class="tele-panel">
-            <div class="tele-panel-header">
-                <div class="tele-panel-title">
-                    <i class="fa-regular fa-calendar-check" style="color: #F59E0B;"></i> Follow-up Calendar
+        <!-- Quick Direct Dialer Box -->
+        <div class="tele-quick-dial-box">
+            <div class="tele-agent-pill">
+                <div class="tele-agent-pill-info">
+                    <i class="fa-solid fa-user-check" style="color: #4F46E5;"></i>
+                    <span>{{ Auth::user()->name ?? 'Priya Telecaller' }}</span>
                 </div>
-                <span class="badge-warm" style="font-size: 10.5px;">{{ $followUps->count() }} Scheduled</span>
-            </div>
-
-            <div class="followup-empty-box">
-                <div class="followup-icon-large">
-                    <i class="fa-regular fa-calendar-check"></i>
-                </div>
-                <div class="followup-empty-title">No pending follow-ups scheduled.</div>
-                <div class="followup-empty-sub">You're all caught up! Great job.</div>
-                <button type="button" class="btn-schedule-followup" onclick="alert('Select a lead to schedule next follow-up call.')">Schedule New Follow-up</button>
-            </div>
-        </div>
-
-        <!-- Panel: Quick Actions (2x2 Grid) -->
-        <div class="tele-panel">
-            <div class="tele-panel-header">
-                <div class="tele-panel-title">
-                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #8B5CF6;"></i> Quick Actions
-                </div>
-            </div>
-
-            <div class="quick-actions-2x2">
-                <a href="https://web.whatsapp.com" target="_blank" class="quick-action-tile tile-green">
-                    <i class="fa-brands fa-whatsapp"></i>
-                    <span>WhatsApp Message</span>
-                </a>
-
-                <a href="{{ route('admin.leads.create') }}" class="quick-action-tile tile-purple">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <span>Add New Lead</span>
-                </a>
-
-                <a href="{{ route('admin.leads.index') }}" class="quick-action-tile tile-blue">
-                    <i class="fa-solid fa-file-import"></i>
-                    <span>Import Leads</span>
-                </a>
-
-                <a href="javascript:void(0)" onclick="openDialer('', 'Quick Dialer', '')" class="quick-action-tile tile-orange">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Call Settings</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Panel: Dialer Status -->
-        <div class="tele-panel">
-            <div class="tele-panel-header">
-                <div class="tele-panel-title">
-                    <i class="fa-solid fa-wave-square" style="color: #6366F1;"></i> Dialer Status
-                </div>
-                <div class="dialer-online-pill">
+                <div class="tele-agent-pill-status">
                     <span class="dialer-online-dot"></span> Online
                 </div>
             </div>
 
-            <div class="dialer-status-body">
-                <div class="dialer-agent-meta">
-                    <div>Agent: <strong>● {{ Auth::user()->name ?? 'Priya Telecaller' }}</strong></div>
-                    <div>Extension: <strong>1001</strong></div>
+            <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
+                Direct Web Dialer
+            </div>
+            
+            <div class="tele-quick-dial-input-group">
+                <input type="tel" id="quickDialInput" class="tele-quick-dial-input" placeholder="Type phone number..." onkeydown="if(event.key === 'Enter') handleQuickDial()">
+                <button type="button" class="btn-quick-call" onclick="handleQuickDial()">
+                    <i class="fa-solid fa-phone"></i> Dial
+                </button>
+            </div>
+
+            <button type="button" onclick="openDialer('', 'Manual Dialpad', '')" style="margin-top: 10px; width: 100%; padding: 7px 12px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Plus Jakarta Sans', sans-serif;">
+                <i class="fa-solid fa-calculator"></i> Open Full Dialpad
+            </button>
+        </div>
+
+        <!-- Today's Callbacks Box (Compact) -->
+        <div class="tele-panel" style="margin-bottom: 18px;">
+            <div class="tele-panel-header">
+                <div class="tele-panel-title">
+                    <i class="fa-regular fa-calendar-check"></i> Upcoming Callbacks
                 </div>
-                <button type="button" class="btn-change-agent" onclick="alert('Agent extension is active and synced with telephony server.')">Change Agent</button>
+                <span class="panel-header-badge">{{ $followUps->count() }}</span>
+            </div>
+
+            @if($followUps->count() > 0)
+                <div>
+                    @foreach($followUps->take(4) as $fu)
+                    <div class="tele-compact-callback">
+                        <div>
+                            <div class="tele-cc-lead">{{ $fu->lead->name ?? 'Prospect #' . $fu->lead_id }}</div>
+                            <div class="tele-cc-time">
+                                <i class="fa-regular fa-clock"></i>
+                                {{ \Carbon\Carbon::parse($fu->scheduled_at)->format('h:i A') }}
+                            </div>
+                        </div>
+                        <div class="tele-cc-actions">
+                            @if($fu->lead)
+                            <button type="button" class="btn-cc-call" title="Call Now" onclick="openDialer('{{ $fu->lead->phone }}', '{{ addslashes($fu->lead->name) }}', '{{ $fu->lead->id }}')">
+                                <i class="fa-solid fa-phone"></i>
+                            </button>
+                            @endif
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            @else
+                <div style="padding: 18px 16px; text-align: center; color: #94A3B8; font-size: 12px;">
+                    <i class="fa-regular fa-circle-check" style="color: #10B981; font-size: 16px; margin-bottom: 4px; display: block;"></i>
+                    No callbacks pending for today.
+                    <div style="margin-top: 8px;">
+                        <button type="button" class="btn-schedule-followup" style="padding: 5px 12px; font-size: 11.5px;" onclick="openFollowupModal('{{ $assignedLeads->first()->id ?? '' }}', '{{ addslashes($assignedLeads->first()->name ?? 'Prospect') }}')">
+                            + Schedule Follow-up
+                        </button>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <!-- Quick Shortcuts List -->
+        <div class="tele-panel">
+            <div class="tele-panel-header">
+                <div class="tele-panel-title">
+                    <i class="fa-solid fa-bolt"></i> Quick Shortcuts
+                </div>
+            </div>
+            <div class="quick-actions-list">
+                <a href="https://web.whatsapp.com" target="_blank" class="quick-action-row">
+                    <div class="qa-icon-wrap"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div class="qa-content">
+                        <span class="qa-name">WhatsApp Web</span>
+                        <span class="qa-desc">Open chat interface</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square qa-arrow" style="font-size: 10px;"></i>
+                </a>
+
+                <a href="{{ route('admin.leads.create') }}" class="quick-action-row">
+                    <div class="qa-icon-wrap"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="qa-content">
+                        <span class="qa-name">Add Prospect Lead</span>
+                        <span class="qa-desc">Create lead record</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </a>
+
+                <a href="{{ route('admin.leads.index') }}" class="quick-action-row">
+                    <div class="qa-icon-wrap"><i class="fa-solid fa-file-import"></i></div>
+                    <div class="qa-content">
+                        <span class="qa-name">All Leads Pipeline</span>
+                        <span class="qa-desc">View entire CRM database</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right qa-arrow"></i>
+                </a>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Modal: Schedule Follow-up Modal -->
+<div id="teleFollowupModal" class="tele-modal-backdrop" style="display: none;">
+    <div class="tele-modal-dialog">
+        <div class="tele-modal-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-regular fa-calendar-plus"></i>
+                </div>
+                <div>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif;">Schedule Follow-up Call</h3>
+                    <p id="followupLeadName" style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">For lead</p>
+                </div>
+            </div>
+            <button type="button" class="btn-tele-modal-close" onclick="closeFollowupModal()">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('admin.followups.store') }}">
+            @csrf
+            <input type="hidden" name="lead_id" id="modal_lead_id" value="">
+            <div style="padding: 18px 22px;">
+                <div style="margin-bottom: 14px;">
+                    <label class="form-label-custom">Follow-up Date &amp; Time <span style="color: #EF4444;">*</span></label>
+                    <input type="datetime-local" name="scheduled_at" id="modal_scheduled_at" class="form-control-custom" required>
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label class="form-label-custom">Reminder Alert Before</label>
+                    <select name="remind_before_minutes" class="form-select-custom">
+                        <option value="5">5 Minutes Before</option>
+                        <option value="15" selected>15 Minutes Before</option>
+                        <option value="30">30 Minutes Before</option>
+                        <option value="60">1 Hour Before</option>
+                        <option value="1440">1 Day Before</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 4px;">
+                    <label class="form-label-custom">Discussion Agenda / Notes <span style="color: #EF4444;">*</span></label>
+                    <textarea name="note" class="form-textarea-custom" rows="3" placeholder="e.g., Client requested quotation discussion and demo call..." required></textarea>
+                </div>
+            </div>
+            <div style="padding: 14px 22px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; background: #F8FAFC;">
+                <button type="button" class="btn-tele-cancel" onclick="closeFollowupModal()">Cancel</button>
+                <button type="submit" class="btn-tele-primary">Save Schedule</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Toggle Telecalling Three-Dots Dropdown
+function toggleTeleDropdown(e, menuId) {
+    e.stopPropagation();
+    const targetMenu = document.getElementById(menuId);
+    if (!targetMenu) return;
+    
+    const isOpen = targetMenu.classList.contains('show');
+    
+    // Close all open dropdowns first
+    document.querySelectorAll('.tele-dropdown-menu').forEach(m => m.classList.remove('show'));
+    
+    if (!isOpen) {
+        targetMenu.classList.add('show');
+    }
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.tele-dropdown-wrap')) {
+        document.querySelectorAll('.tele-dropdown-menu').forEach(m => m.classList.remove('show'));
+    }
+});
+
+// Close dropdown on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.tele-dropdown-menu').forEach(m => m.classList.remove('show'));
+        closeFollowupModal();
+    }
+});
+
+// Copy Phone Number
+function copyLeadPhone(phone) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(phone).then(() => {
+            alert('Copied phone number to clipboard: ' + phone);
+        });
+    } else {
+        const temp = document.createElement('input');
+        temp.value = phone;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        alert('Copied phone number: ' + phone);
+    }
+}
+
+// Open Follow-up Modal
+function openFollowupModal(leadId, leadName) {
+    if (!leadId) {
+        alert('Please select a lead first.');
+        return;
+    }
+    document.getElementById('modal_lead_id').value = leadId;
+    document.getElementById('followupLeadName').innerText = 'For lead: ' + leadName;
+    
+    // Set default date to tomorrow at 11:00 AM
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(11, 0, 0, 0);
+    const tzOffset = tomorrow.getTimezoneOffset() * 60000;
+    const localISOTime = (new Date(tomorrow.getTime() - tzOffset)).toISOString().slice(0, 16);
+    document.getElementById('modal_scheduled_at').value = localISOTime;
+    document.getElementById('modal_scheduled_at').min = (new Date(Date.now() - tzOffset)).toISOString().slice(0, 16);
+    
+    document.getElementById('teleFollowupModal').style.display = 'flex';
+}
+
+function closeFollowupModal() {
+    const modal = document.getElementById('teleFollowupModal');
+    if (modal) modal.style.display = 'none';
+}
+
+// Switch Master Tabs
+function switchTeleTab(tabName, btn) {
+    document.querySelectorAll('.tele-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tele-tab-pane').forEach(p => p.classList.remove('active'));
+    
+    if (btn) btn.classList.add('active');
+    const targetPane = document.getElementById('tab-pane-' + tabName);
+    if (targetPane) targetPane.classList.add('active');
+
+    const queuePagination = document.getElementById('teleQueuePagination');
+    if (queuePagination) {
+        queuePagination.style.display = (tabName === 'queue') ? 'flex' : 'none';
+    }
+}
+
+// Live Queue Filter (by name, phone, or company)
+function filterTeleQueue(keyword) {
+    const filter = keyword.toLowerCase().trim();
+    const rows = document.querySelectorAll('.queue-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const name = row.getAttribute('data-name') || '';
+        const phone = row.getAttribute('data-phone') || '';
+        const company = row.getAttribute('data-company') || '';
+        
+        if (!filter || name.includes(filter) || phone.includes(filter) || company.includes(filter)) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    const emptyRow = document.getElementById('emptyQueueRow');
+    if (emptyRow) {
+        emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+    }
+}
+
+// Quick Dial from Companion Box
+function handleQuickDial() {
+    const input = document.getElementById('quickDialInput');
+    const phone = input.value.trim();
+    if (!phone) {
+        alert('Please enter a phone number to dial.');
+        input.focus();
+        return;
+    }
+    openDialer(phone, 'Quick Dial Lead', '');
+}
+</script>
 @endsection
