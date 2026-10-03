@@ -1,0 +1,234 @@
+# 📱 DoxaOS — Enterprise REST API Documentation (v1)
+
+> **DoxaOS (Business Operating System)**-க்கான முழுமையான RESTful API ஆவணம். இந்த API-களைப் பயன்படுத்தி **Flutter, React Native, iOS, Android அல்லது Electron Desktop App** போன்ற எந்தவொரு OS App-ஐயும் எளிதாக உருவாக்க முடியும்.
+
+---
+
+## 📑 பொருளடக்கம் (Table of Contents)
+
+1. [🔑 Authentication & Security Headers](#1--authentication--security-headers)
+2. [👤 Auth & User Profile APIs](#2--auth--user-profile-apis)
+3. [📊 Dashboard & Attendance Matrix APIs](#3--dashboard--attendance-matrix-apis)
+4. [👥 Leads & Telecalling CRM APIs](#4--leads--telecalling-crm-apis)
+5. [🏢 Clients Directory APIs](#5--clients-directory-apis)
+6. [📑 Quotations & IT Proposals APIs](#6--quotations--it-proposals-apis)
+7. [🧾 Invoices & Client Payments APIs](#7--invoices--client-payments-apis)
+8. [🚀 Projects, Kanban & Milestones APIs](#8--projects-kanban--milestones-apis)
+9. [🐞 QA Defect & Bug Tracker APIs](#9--qa-defect--bug-tracker-apis)
+10. [🎧 Client Support & SLA Tickets APIs](#10--client-support--sla-tickets-apis)
+11. [🔄 Maintenance Assets & Renewals APIs](#11--maintenance-assets--renewals-apis)
+12. [📢 Campaigns & Social Media Scheduler APIs](#12--campaigns--social-media-scheduler-apis)
+13. [⏰ Follow-ups & Reminders APIs](#13--follow-ups--reminders-apis)
+14. [🎓 Intern Training & Organization APIs](#14--intern-training--organization-apis)
+15. [🌐 Inbound Webhook Endpoints](#15--inbound-webhook-endpoints)
+
+---
+
+## 1. 🔑 Authentication & Security Headers
+
+அனைத்து பாதுகாக்கப்பட்ட API-களுக்கும் (Protected Endpoints) `Authorization` Header வழியாக **Laravel Sanctum Bearer Token** அனுப்பப்பட வேண்டும்:
+
+```http
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <your_access_token_here>
+```
+
+---
+
+## 2. 👤 Auth & User Profile APIs
+
+### 2.1 Login
+- **Endpoint:** `POST /api/v1/auth/login`
+- **Request Body:**
+```json
+{
+  "username": "swethamary22022005@gmail.com", // phone or email
+  "password": "YourPassword123",
+  "fcm_token": "optional_firebase_token"
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "status": "success",
+  "token": "1|qW8eR9tY0uI1oP2...",
+  "user": {
+    "id": 1,
+    "name": "Swetha",
+    "phone": "+919876543210",
+    "email": "swethamary22022005@gmail.com",
+    "role": "super_admin",
+    "business_id": 1
+  },
+  "permissions": [
+    "dashboard.view", "lead.view", "project.view", "invoice.view"
+  ]
+}
+```
+
+### 2.2 Get User Profile & Permissions
+- **Endpoint:** `GET /api/v1/auth/user`
+- **Response (200 OK):** Current user object with business, teams, profile, and permissions.
+
+### 2.3 Logout (with Daily Report Gatekeeper)
+- **Endpoint:** `POST /api/v1/auth/logout`
+- **Response (200 OK):** `{"status": "success", "message": "Logged out successfully."}`
+- **Response (423 Locked):** If daily report not submitted: `{"status": "locked", "message": "Logout Locked: Submit Daily Work Report first."}`
+
+### 2.4 Forgot Password Flow
+1. `POST /api/v1/auth/forgot-password/send-otp` -> `{"email": "user@example.com"}`
+2. `POST /api/v1/auth/forgot-password/verify-otp` -> `{"email": "user@example.com", "otp": "123456"}`
+3. `POST /api/v1/auth/forgot-password/reset-password` -> `{"reset_token": "xxx", "password": "newpass", "password_confirmation": "newpass"}`
+
+---
+
+## 3. 📊 Dashboard & Attendance Matrix APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/dashboard/summary` | Today active hours, pending tasks count, assigned leads count, attendance status. |
+| `GET` | `/api/v1/attendance/today` | Today login time, punch-out time, active seconds, breaks. |
+| `POST` | `/api/v1/attendance/heartbeat` | 30-sec background ping to record real-time staff activity & idle time. |
+
+---
+
+## 4. 👥 Leads & Telecalling CRM APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/leads` | Paginated lead list with stage, temperature, source, and assigned telecaller. |
+| `POST` | `/api/v1/leads` | Create/ingest new lead manually or from mobile. |
+| `POST` | `/api/v1/leads/{id}/call` | Log telecalling dialer outcome (duration, notes, next follow-up). |
+
+---
+
+## 5. 🏢 Clients Directory APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/clients` | List all corporate and individual clients with search. |
+| `GET` | `/api/v1/clients/{id}` | Client detail with history of invoices, proposals, and projects. |
+| `POST` | `/api/v1/clients` | Onboard new client (Name, Company, GSTIN, Phone, Address). |
+
+---
+
+## 6. 📑 Quotations & IT Proposals APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/quotations` | List all proposals with status and values. |
+| `GET` | `/api/v1/quotations/{id}` | Proposal details with scope of work, deliverables, tech stack, and items. |
+| `POST` | `/api/v1/quotations` | Create new commercial quotation with line items and GST. |
+| `POST` | `/api/v1/quotations/{id}/convert-invoice` | 1-click convert quotation into Tax Invoice! |
+
+---
+
+## 7. 🧾 Invoices & Client Payments APIs
+
+### 7.1 Invoices
+- `GET /api/v1/invoices` — List tax invoices (Filter by `status`, `client_id`, `search`).
+- `GET /api/v1/invoices/{id}` — Invoice breakdown with line items, tax breakdown, and payments.
+- `POST /api/v1/invoices` — Create GST tax invoice.
+- `POST /api/v1/invoices/{id}/dispatch` — 1-click dispatch invoice via **WhatsApp** or **Email** to client's phone/inbox with bank payment instructions.
+
+### 7.2 Payments
+- `GET /api/v1/payments` — Payment transactions history with receipt numbers.
+- `POST /api/v1/payments` — Record client payment (`invoice_id`, `amount`, `payment_mode`: UPI, NEFT, CASH, CHEQUE). Auto-generates receipt!
+
+---
+
+## 8. 🚀 Projects, Kanban & Milestones APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/projects` | List projects with progress percentage and deadlines. |
+| `GET` | `/api/v1/projects/{id}` | Full project dashboard (milestones, Kanban tasks, bugs, credentials). |
+| `POST` | `/api/v1/projects` | Create new project (Automatically creates 5 default IT lifecycle milestones). |
+| `POST` | `/api/v1/projects/{id}/tasks` | Add task with priority (`LOW`, `MEDIUM`, `HIGH`, `URGENT`) and assigned developer. |
+| `POST` | `/api/v1/projects/{id}/milestones` | Add custom milestone. |
+| `PATCH` | `/api/v1/projects/{id}/milestones/{milestone_id}` | Update milestone status (`in_progress`, `completed`, `approved`) and optionally trigger Tax Invoice! |
+| `POST` | `/api/v1/projects/{id}/credentials` | Store encrypted database/server/repository credentials in Project Vault. |
+
+---
+
+## 9. 🐞 QA Defect & Bug Tracker APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/bugs` | List bugs filtered by `project_id`, `severity` (`low`, `medium`, `high`, `critical`), and `status`. |
+| `POST` | `/api/v1/bugs` | Report bug with steps to reproduce, screenshot link, and severity. |
+| `PATCH` | `/api/v1/bugs/{id}/status` | Update bug lifecycle (`reported` -> `in_progress` -> `resolved` -> `closed`). |
+
+---
+
+## 10. 🎧 Client Support & SLA Tickets APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/tickets` | List support tickets with priority and SLA status. |
+| `GET` | `/api/v1/tickets/{id}` | View ticket with full threaded replies. |
+| `POST` | `/api/v1/tickets` | Create support ticket. |
+| `POST` | `/api/v1/tickets/{id}/reply` | Post message reply to ticket thread. |
+| `PATCH` | `/api/v1/tickets/{id}/status` | Update status (`open`, `in_progress`, `waiting_on_client`, `resolved`, `closed`). |
+
+---
+
+## 11. 🔄 Maintenance Assets & Renewals APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/renewals` | List Domain, Hosting, SSL, AMC assets with expiring counts (30 days / expired). |
+| `POST` | `/api/v1/renewals` | Track new asset with expiry date and renewal fee. |
+| `POST` | `/api/v1/renewals/scan` | Trigger automated renewal scan and dispatch alerts. |
+| `POST` | `/api/v1/renewals/{id}/invoice` | 1-click generate renewal Tax Invoice for the client. |
+
+---
+
+## 12. 📢 Campaigns & Social Media Scheduler APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/campaigns` | List ad campaigns (Meta, Google, etc.) with spend vs leads count. |
+| `POST` | `/api/v1/campaigns` | Create marketing campaign. |
+| `GET` | `/api/v1/campaigns/{id}/performance` | Detailed metrics: Reach, Impressions, Clicks, Cost Per Lead (CPL), CTR %. |
+| `GET` | `/api/v1/social-media` | List social media posts (Facebook, Instagram, LinkedIn, X). |
+| `POST` | `/api/v1/social-media` | Create / schedule social media post. |
+
+---
+
+## 13. ⏰ Follow-ups & Reminders APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/followups` | List CRM follow-ups (Query: `?status=TODAY` / `OVERDUE` / `PENDING`). |
+| `POST` | `/api/v1/followups` | Schedule follow-up with lead and date. |
+| `PATCH` | `/api/v1/followups/{id}` | Mark follow-up completed or cancelled. |
+| `GET` | `/api/v1/reminders` | User's reminder notifications. |
+| `POST` | `/api/v1/reminders` | Create reminder with priority and alert date. |
+| `PATCH` | `/api/v1/reminders/{id}` | Mark reminder done. |
+
+---
+
+## 14. 🎓 Intern Training & Organization APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/trainings` | Intern upskilling sessions with module name, trainer, and score. |
+| `POST` | `/api/v1/trainings` | Schedule new training module. |
+| `GET` | `/api/v1/organization/teams` | List organization teams / departments with members. |
+| `GET` | `/api/v1/organization/staff` | List staff & interns with real-time `is_online` status. |
+| `GET` | `/api/v1/partner/profile` | Digital partner commission earnings and referrals. |
+
+---
+
+## 15. 🌐 Inbound Webhook Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET/POST` | `/api/webhook/meta-leads` | Real-time Facebook & Instagram Instant Lead Ads auto-import. |
+| `POST` | `/api/v1/webhooks/landing-lead` | External website landing page contact form lead submission. |
+| `POST` | `/api/v1/webhooks/google-lead` | Google Search Ads webhook ingestion. |
+
+---
+*DoxaOS REST API Architecture — Ready for Flutter / React Native / Electron App Integration.*
