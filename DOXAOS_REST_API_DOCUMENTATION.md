@@ -152,6 +152,24 @@ Authorization: Bearer <your_access_token_here>
 
 ---
 
+## 8.5 💼 Staff & Interns Daily Work Reports & Approvals APIs
+
+இந்த API-கள் மூலம் பணியாளர்கள் (Staff) மற்றும் பயிற்சியாளர்கள் (Interns) தங்களின் தினசரி பணிகளைப் பார்க்கவும், மாலை வேலை அறிக்கையைச் சமர்ப்பிக்கவும், குழுத் தலைவர்கள் (Heads/Managers) அதை Approve/Reject செய்யவும் முடியும்:
+
+| Method | Endpoint | யார் பயன்படுத்தலாம் (Target Role) | விளக்கம் (Description) |
+|---|---|---|---|
+| `GET` | `/api/v1/tasks` | Staff & Interns | தனக்கு ஒதுக்கப்பட்ட பணிகள் (Assigned Tasks). பணி எதுவும் ஒதுக்கப்படவில்லையெனில், Project Sprint-ல் உள்ள நடப்புப் பணிகளைத் தரும். |
+| `GET` | `/api/v1/tasks/{id}` | Staff & Interns | குறிப்பிட்ட பணியின் முழு விவரம், முந்தைய Worklogs, மற்றும் Client விவரங்கள். |
+| `PATCH` | `/api/v1/tasks/{id}/status` | Staff & Interns | பணியின் நிலையை மாற்றுதல் (`TODO`, `IN_PROGRESS`, `REVIEW`, `DONE`). |
+| `GET` | `/api/v1/worklogs/today-status` | Staff & Interns | **Logout Lock Status:** இன்றைய தினசரி வேலை அறிக்கை சமர்ப்பிக்கப்பட்டுவிட்டதா? Logout அன்லாக் ஆகிவிட்டதா என்பதைத் தரும். |
+| `POST` | `/api/v1/worklogs` | Staff & Interns | மாலை தினசரி வேலை அறிக்கை சமர்ப்பித்தல் (Task ID, Completion %, Completed Summary, Tomorrow Plan, Screenshots/Staging URL). சமர்ப்பித்தவுடன் Logout அன்லாக் ஆகும்! |
+| `GET` | `/api/v1/worklogs` | Staff & Interns | தன்னுடைய முந்தைய வேலை அறிக்கைகளின் வரலாறு மற்றும் Reviewer-ன் கருத்துகள் (Feedback). |
+| `GET` | `/api/v1/worklogs/approvals` | Team Heads / Admin | ஊழியர்கள் மற்றும் இன்டர்ன்கள் சமர்ப்பித்த வேலை அறிக்கைகளை Review செய்ய எடுக்கும் பட்டியல். |
+| `POST` | `/api/v1/worklogs/{id}/decision` | Team Heads / Admin | வேலை அறிக்கையை **Approve** அல்லது **Rework/Revision** செய்தல் (`APPROVED`, `REWORK_REQUESTED`). |
+| `POST` | `/api/v1/tasks/quick-assign` | Team Heads / Admin | மொபைல் ஆப்பிலிருந்தே ஒரு குறிப்பிட்ட இன்டர்ன் அல்லது ஊழியருக்கு உடனடியாக புதிய பணியை ஒதுக்குதல். |
+
+---
+
 ## 9. 🐞 QA Defect & Bug Tracker APIs
 
 | Method | Endpoint | Description |

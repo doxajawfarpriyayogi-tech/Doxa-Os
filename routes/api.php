@@ -110,9 +110,17 @@ Route::prefix('v1')->group(function () {
         Route::patch('projects/{project}/milestones/{milestone}', [ProjectApiController::class, 'updateMilestoneStatus']);
         Route::post('projects/{project}/credentials', [ProjectApiController::class, 'storeCredential']);
 
+        // Tasks, Daily Work Reports & Approvals (Staff & Interns)
         Route::get('tasks', [TaskApiController::class, 'index']);
+        Route::get('tasks/{task}', [TaskApiController::class, 'show']);
         Route::patch('tasks/{task}/status', [TaskApiController::class, 'updateStatus']);
+        Route::post('tasks/quick-assign', [WorkLogUploadApiController::class, 'quickAssign']);
+
+        Route::get('worklogs', [WorkLogUploadApiController::class, 'index']);
+        Route::get('worklogs/today-status', [WorkLogUploadApiController::class, 'todayStatus']);
         Route::post('worklogs', [WorkLogUploadApiController::class, 'submit']);
+        Route::get('worklogs/approvals', [WorkLogUploadApiController::class, 'pendingApprovals']);
+        Route::post('worklogs/{workLog}/decision', [WorkLogUploadApiController::class, 'decide']);
 
         // QA Defect & Bug Tracker
         Route::get('bugs', [BugApiController::class, 'index']);
