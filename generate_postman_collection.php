@@ -126,6 +126,52 @@ $authFolder = [
 ];
 
 // -------------------------------------------------------------
+// Dedicated Staff & Intern Mobile & Desktop App Suite
+// -------------------------------------------------------------
+$dedicatedStaffAppFolder = [
+    'name' => '📱 00. Dedicated Staff & Intern Mobile & Desktop App Suite',
+    'item' => [
+        req('Staff App Home Dashboard (Single Fast Call)', 'GET', 'staff/dashboard', null, true, 'Unified home screen payload: profile, today attendance, daily report status, logout lock gate, and assigned tasks.'),
+        req('Get Detailed Staff Profile', 'GET', 'staff/profile', null, true, 'Detailed profile including employee code, department, designation, emergency contacts, and team assignments.'),
+        req('Update Profile (Phone & Emergency Contact)', 'PUT', 'staff/profile', [
+            'phone'             => '9876543210',
+            'personal_email'    => 'staff.personal@gmail.com',
+            'emergency_contact' => '+91 9988776655 (Father)',
+        ], true, 'Update personal and emergency contact information from mobile app.'),
+        req('Morning Punch-In (Check-In)', 'POST', 'staff/attendance/check-in', [
+            'device_name' => 'Staff Mobile App (Samsung Galaxy S24)',
+        ], true, 'Morning punch-in: records login timestamp, device info, IP address, and initializes logout lock.'),
+        req('Evening Punch-Out (Zero-Trust Gate Check)', 'POST', 'staff/attendance/check-out', null, true, 'Evening punch-out: Zero-trust gate automatically verifies daily report submission. Returns 403 Forbidden if work report is pending!'),
+        req('Monthly Attendance Calendar History', 'GET', 'staff/attendance/history', null, true, 'Returns monthly attendance history with login/logout times, active seconds, and daily status (supports ?month=10&year=2026).'),
+        req('Active/Idle Heartbeat Ping', 'POST', 'staff/attendance/heartbeat', [
+            'is_active' => true,
+            'window'    => 'Staff Mobile App / IDE',
+        ], true, 'Periodic background heartbeat tracking active vs idle duration.'),
+        req('My Assigned Tasks (Kanban / List)', 'GET', 'staff/tasks', null, true, 'Returns tasks assigned to the authenticated staff member with project details and deadline. Filterable by ?status=TODO,IN_PROGRESS,REVIEW,DONE.'),
+        req('Update Task Status', 'PATCH', 'staff/tasks/1/status', [
+            'status' => 'IN_PROGRESS',
+        ], true, 'Quickly update task progress: TODO -> IN_PROGRESS -> REVIEW -> DONE.'),
+        req('Check Today Work Report & Checkout Status', 'GET', 'staff/worklogs/today-status', null, true, 'Quick status check: submitted_today, can_logout, and lock status message.'),
+        req('Submit Evening Daily Work Report', 'POST', 'staff/worklogs', [
+            'task_id'           => 1,
+            'work_date'         => date('Y-m-d'),
+            'completion_pct'    => 100,
+            'completed_summary' => 'Developed responsive staff app screens and completed Sanctum auth integration.',
+            'pending_summary'   => 'None. All modules verified.',
+            'tomorrow_plan'     => 'Start offline data synchronization and background push notifications.',
+            'staging_url'       => 'https://staging.doxaos.com/build-preview/v1',
+            'media_type'        => 'STAGING_LINK',
+        ], true, 'Staff & Intern submit their daily work report with proof/link to unlock logout and evening checkout!'),
+        req('My Past Daily Work Reports', 'GET', 'staff/worklogs', null, true, 'History of past daily work logs with supervisor approvals and rework notes.'),
+        req('Intern Training Curriculum & Lessons', 'GET', 'staff/trainings', null, true, 'For Interns: view assigned training modules, video lectures, and assignments.'),
+        req('Submit Intern Training Assignment', 'POST', 'staff/trainings/1/submit', [
+            'submission_url' => 'https://github.com/intern/doxaos-assignment-solution',
+            'notes'          => 'Implemented all required endpoints with unit tests.',
+        ], true, 'For Interns: submit assignment solution repo or document URL for mentor review.'),
+    ],
+];
+
+// -------------------------------------------------------------
 // 2. Dashboard & Attendance
 // -------------------------------------------------------------
 $dashboardFolder = [
@@ -525,6 +571,7 @@ $webhooksFolder = [
 // Assemble collection
 $collection['item'] = [
     $authFolder,
+    $dedicatedStaffAppFolder,
     $dashboardFolder,
     $staffInternFolder,
     $internTrainingFolder,

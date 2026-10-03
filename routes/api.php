@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\QuotationApiController;
 use App\Http\Controllers\Api\V1\ReminderApiController;
 use App\Http\Controllers\Api\V1\RenewalApiController;
 use App\Http\Controllers\Api\V1\SocialMediaApiController;
+use App\Http\Controllers\Api\V1\StaffAppApiController;
 use App\Http\Controllers\Api\V1\SupportTicketApiController;
 use App\Http\Controllers\Api\V1\TaskApiController;
 use App\Http\Controllers\Api\V1\WorkLogUploadApiController;
@@ -54,6 +55,26 @@ Route::prefix('v1')->group(function () {
         // Auth & Profile
         Route::get('auth/user', [AuthApiController::class, 'profile']);
         Route::post('auth/logout', [AuthApiController::class, 'logout']);
+
+        // -------------------------------------------------------------------------
+        // Dedicated Staff & Intern Mobile / Desktop Application Suite
+        // -------------------------------------------------------------------------
+        Route::prefix('staff')->group(function () {
+            Route::get('dashboard', [StaffAppApiController::class, 'dashboard']);
+            Route::get('profile', [StaffAppApiController::class, 'profile']);
+            Route::put('profile', [StaffAppApiController::class, 'updateProfile']);
+            Route::post('attendance/check-in', [StaffAppApiController::class, 'checkIn']);
+            Route::post('attendance/check-out', [StaffAppApiController::class, 'checkOut']);
+            Route::get('attendance/history', [StaffAppApiController::class, 'attendanceHistory']);
+            Route::post('attendance/heartbeat', [StaffAppApiController::class, 'heartbeat']);
+            Route::get('tasks', [StaffAppApiController::class, 'tasks']);
+            Route::patch('tasks/{task}/status', [StaffAppApiController::class, 'updateTaskStatus']);
+            Route::get('worklogs/today-status', [StaffAppApiController::class, 'todayWorkStatus']);
+            Route::post('worklogs', [StaffAppApiController::class, 'submitWorkLog']);
+            Route::get('worklogs', [StaffAppApiController::class, 'workLogHistory']);
+            Route::get('trainings', [StaffAppApiController::class, 'trainings']);
+            Route::post('trainings/{training}/submit', [StaffAppApiController::class, 'submitTrainingAssignment']);
+        });
 
         // Dashboard & Real-Time Attendance
         Route::get('dashboard/summary', [DashboardApiController::class, 'summary']);

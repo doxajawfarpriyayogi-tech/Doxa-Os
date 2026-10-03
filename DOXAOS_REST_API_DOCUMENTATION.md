@@ -8,6 +8,7 @@
 
 1. [🔑 Authentication & Security Headers](#1--authentication--security-headers)
 2. [👤 Auth & User Profile APIs](#2--auth--user-profile-apis)
+   - 📱 [Dedicated Staff & Intern Mobile / Desktop App Suite](#25--dedicated-staff--intern-mobile--desktop-app-suite-apiv1staff)
 3. [📊 Dashboard & Attendance Matrix APIs](#3--dashboard--attendance-matrix-apis)
 4. [👥 Leads & Telecalling CRM APIs](#4--leads--telecalling-crm-apis)
 5. [🏢 Clients Directory APIs](#5--clients-directory-apis)
@@ -80,6 +81,29 @@ Authorization: Bearer <your_access_token_here>
 1. `POST /api/v1/auth/forgot-password/send-otp` -> `{"email": "user@example.com"}`
 2. `POST /api/v1/auth/forgot-password/verify-otp` -> `{"email": "user@example.com", "otp": "123456"}`
 3. `POST /api/v1/auth/forgot-password/reset-password` -> `{"reset_token": "xxx", "password": "newpass", "password_confirmation": "newpass"}`
+
+---
+
+## 2.5 📱 Dedicated Staff & Intern Mobile / Desktop App Suite (`/api/v1/staff/*`)
+
+> Staff மற்றும் Intern-களுக்கான பிரத்யேக மொபைல் (Flutter/React Native) அல்லது டெஸ்க்டாப் (Electron) ஆப் உருவாக்குவதற்காக வடிவமைக்கப்பட்ட பிரத்யேக Endpoints:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/staff/dashboard` | **Unified Single Call:** Profile, Today Attendance, Daily Report Status, Logout Lock Gate, and Assigned Tasks in 1 network roundtrip. |
+| `GET` | `/api/v1/staff/profile` | Detailed Staff Profile (Employee Code, Department, Designation, Emergency Contact, Team). |
+| `PUT` | `/api/v1/staff/profile` | Update Staff personal info (Phone, Personal Email, Emergency Contact). |
+| `POST` | `/api/v1/staff/attendance/check-in` | **Morning Punch-In:** Logs device, IP, login timestamp, and initializes daily lock. |
+| `POST` | `/api/v1/staff/attendance/check-out` | **Evening Punch-Out:** Zero-Trust Gate. Returns `403 Forbidden` if daily report is not submitted. Unlocks upon report submission! |
+| `GET` | `/api/v1/staff/attendance/history` | Monthly Attendance Calendar (`?month=10&year=2026`). |
+| `POST` | `/api/v1/staff/attendance/heartbeat` | Background active/idle duration heartbeat tracker. |
+| `GET` | `/api/v1/staff/tasks` | Assigned Tasks Kanban (`TODO`, `IN_PROGRESS`, `REVIEW`, `DONE`). |
+| `PATCH` | `/api/v1/staff/tasks/{id}/status` | 1-click update task status (`TODO` ➔ `IN_PROGRESS` ➔ `REVIEW` ➔ `DONE`). |
+| `GET` | `/api/v1/staff/worklogs/today-status` | Check if today report is submitted & if checkout is unlocked. |
+| `POST` | `/api/v1/staff/worklogs` | **Submit Evening Daily Work Report** (Summary, Proof Screenshot/Video, Staging URL, Tomorrow Plan). Unlocks checkout immediately! |
+| `GET` | `/api/v1/staff/worklogs` | Past Work Reports and Team Lead approvals/rework notes. |
+| `GET` | `/api/v1/staff/trainings` | Intern training curriculum, video lectures, and assignments. |
+| `POST` | `/api/v1/staff/trainings/{id}/submit` | Submit intern assignment URL/repo for mentor evaluation. |
 
 ---
 

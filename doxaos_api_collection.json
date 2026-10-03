@@ -267,6 +267,440 @@
             ]
         },
         {
+            "name": "\ud83d\udcf1 00. Dedicated Staff & Intern Mobile & Desktop App Suite",
+            "item": [
+                {
+                    "name": "Staff App Home Dashboard (Single Fast Call)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/dashboard",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "dashboard"
+                            ]
+                        },
+                        "description": "Unified home screen payload: profile, today attendance, daily report status, logout lock gate, and assigned tasks."
+                    }
+                },
+                {
+                    "name": "Get Detailed Staff Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "profile"
+                            ]
+                        },
+                        "description": "Detailed profile including employee code, department, designation, emergency contacts, and team assignments."
+                    }
+                },
+                {
+                    "name": "Update Profile (Phone & Emergency Contact)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "profile"
+                            ]
+                        },
+                        "description": "Update personal and emergency contact information from mobile app.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"9876543210\",\n    \"personal_email\": \"staff.personal@gmail.com\",\n    \"emergency_contact\": \"+91 9988776655 (Father)\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Morning Punch-In (Check-In)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/attendance/check-in",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "attendance",
+                                "check-in"
+                            ]
+                        },
+                        "description": "Morning punch-in: records login timestamp, device info, IP address, and initializes logout lock.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"device_name\": \"Staff Mobile App (Samsung Galaxy S24)\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Evening Punch-Out (Zero-Trust Gate Check)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/attendance/check-out",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "attendance",
+                                "check-out"
+                            ]
+                        },
+                        "description": "Evening punch-out: Zero-trust gate automatically verifies daily report submission. Returns 403 Forbidden if work report is pending!"
+                    }
+                },
+                {
+                    "name": "Monthly Attendance Calendar History",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/attendance/history",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "attendance",
+                                "history"
+                            ]
+                        },
+                        "description": "Returns monthly attendance history with login/logout times, active seconds, and daily status (supports ?month=10&year=2026)."
+                    }
+                },
+                {
+                    "name": "Active/Idle Heartbeat Ping",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/attendance/heartbeat",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "attendance",
+                                "heartbeat"
+                            ]
+                        },
+                        "description": "Periodic background heartbeat tracking active vs idle duration.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"is_active\": true,\n    \"window\": \"Staff Mobile App / IDE\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "My Assigned Tasks (Kanban / List)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/tasks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "tasks"
+                            ]
+                        },
+                        "description": "Returns tasks assigned to the authenticated staff member with project details and deadline. Filterable by ?status=TODO,IN_PROGRESS,REVIEW,DONE."
+                    }
+                },
+                {
+                    "name": "Update Task Status",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/tasks/1/status",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "tasks",
+                                "1",
+                                "status"
+                            ]
+                        },
+                        "description": "Quickly update task progress: TODO -> IN_PROGRESS -> REVIEW -> DONE.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"IN_PROGRESS\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Check Today Work Report & Checkout Status",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/worklogs/today-status",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "worklogs",
+                                "today-status"
+                            ]
+                        },
+                        "description": "Quick status check: submitted_today, can_logout, and lock status message."
+                    }
+                },
+                {
+                    "name": "Submit Evening Daily Work Report",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/worklogs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "worklogs"
+                            ]
+                        },
+                        "description": "Staff & Intern submit their daily work report with proof/link to unlock logout and evening checkout!",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-03\",\n    \"completion_pct\": 100,\n    \"completed_summary\": \"Developed responsive staff app screens and completed Sanctum auth integration.\",\n    \"pending_summary\": \"None. All modules verified.\",\n    \"tomorrow_plan\": \"Start offline data synchronization and background push notifications.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "My Past Daily Work Reports",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/worklogs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "worklogs"
+                            ]
+                        },
+                        "description": "History of past daily work logs with supervisor approvals and rework notes."
+                    }
+                },
+                {
+                    "name": "Intern Training Curriculum & Lessons",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/trainings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "trainings"
+                            ]
+                        },
+                        "description": "For Interns: view assigned training modules, video lectures, and assignments."
+                    }
+                },
+                {
+                    "name": "Submit Intern Training Assignment",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/staff/trainings/1/submit",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "staff",
+                                "trainings",
+                                "1",
+                                "submit"
+                            ]
+                        },
+                        "description": "For Interns: submit assignment solution repo or document URL for mentor review.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"submission_url\": \"https://github.com/intern/doxaos-assignment-solution\",\n    \"notes\": \"Implemented all required endpoints with unit tests.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
             "name": "\ud83d\udcca 02. Dashboard & Attendance",
             "item": [
                 {
@@ -992,7 +1426,7 @@
                         "description": "Create personal alarm/notification reminder.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-03 13:01:07\",\n    \"priority\": \"HIGH\"\n}",
+                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-03 14:17:27\",\n    \"priority\": \"HIGH\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2416,7 +2850,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791014467,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791014467\n                    }\n                }\n            ]\n        }\n    ]\n}",
+                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791019047,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791019047\n                    }\n                }\n            ]\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
