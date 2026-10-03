@@ -88,4 +88,9 @@ class QuotationController extends Controller
         return redirect()->route('admin.invoices.show', $invoice)
             ->with('success', "Quotation converted into Tax Invoice #{$invoice->invoice_number}!");
     }
+
+    public function edit(Quotation $quotation)
+    {
+        return redirect()->route('admin.quotations.show', $quotation);
+    }
 }

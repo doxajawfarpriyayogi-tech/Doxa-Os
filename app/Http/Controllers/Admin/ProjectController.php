@@ -30,6 +30,7 @@ class ProjectController extends Controller
         $projects = $this->projectRepository->getPaginatedProjects($request->all());
         $clients = Client::where('is_active', true)->get();
         $devRoles = ['backend_head', 'frontend_head', 'testing_head', 'backend_staff', 'frontend_staff', 'testing_staff', 'developer', 'admin', 'super_admin'];
+        $developers = User::whereIn('role', $devRoles)->where('is_active', true)->get();
         return view('admin.projects.index', compact('projects', 'clients', 'developers'));
     }
 
@@ -262,5 +263,10 @@ class ProjectController extends Controller
     {
         $credential->delete();
         return back()->with('success', 'Credential entry deleted.');
+    }
+
+    public function edit(Project $project)
+    {
+        return redirect()->route('admin.projects.show', $project);
     }
 }

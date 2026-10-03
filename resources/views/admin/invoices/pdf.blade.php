@@ -117,8 +117,12 @@
 
     <!-- Amount in Words -->
     @php
-        $formatter = new \NumberFormatter("en_IN", \NumberFormatter::SPELLOUT);
-        $amountInWords = ucwords($formatter->format($invoice->total_amount)) . " Rupees Only";
+        if (class_exists(\NumberFormatter::class)) {
+            $formatter = new \NumberFormatter("en_IN", \NumberFormatter::SPELLOUT);
+            $amountInWords = ucwords($formatter->format($invoice->total_amount)) . " Rupees Only";
+        } else {
+            $amountInWords = number_format($invoice->total_amount, 2) . " Rupees Only";
+        }
     @endphp
     <div class="amount-words">
         Total in Words: <em>INR {{ $amountInWords }}</em>

@@ -85,4 +85,9 @@ class InvoiceController extends Controller
             return back()->with('success', "Invoice dispatched via Email to {$invoice->client->email}.");
         }
     }
+
+    public function edit(Invoice $invoice)
+    {
+        return redirect()->route('admin.invoices.show', $invoice);
+    }
 }
