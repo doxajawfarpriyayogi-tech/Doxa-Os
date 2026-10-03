@@ -50,4 +50,18 @@ return [
         'default_business_id' => env('META_DEFAULT_BUSINESS_ID', 1),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | WhatsApp Cloud & Gateway Integration
+    |--------------------------------------------------------------------------
+    */
+    'whatsapp' => [
+        'provider'          => env('WHATSAPP_PROVIDER', 'log'), // 'log', 'meta_cloud', 'ultramsg', 'generic'
+        'meta_phone_id'     => env('WHATSAPP_META_PHONE_ID'),
+        'meta_access_token' => env('WHATSAPP_META_ACCESS_TOKEN'),
+        'api_url'           => env('WHATSAPP_API_URL'),
+        'api_token'         => env('WHATSAPP_API_TOKEN'),
+        'instance_id'       => env('WHATSAPP_INSTANCE_ID'),
+    ],
+
 ];

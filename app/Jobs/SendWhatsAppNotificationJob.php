@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Services\WhatsApp\WhatsAppService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,8 +20,9 @@ class SendWhatsAppNotificationJob implements ShouldQueue
         protected array $params = []
     ) {}
 
-    public function handle(): void
+    public function handle(WhatsAppService $whatsAppService): void
     {
-        Log::info("WhatsApp message dispatched to {$this->phone}: {$this->message}");
+        Log::info("Handling SendWhatsAppNotificationJob for {$this->phone}");
+        $whatsAppService->sendMessage($this->phone, $this->message);
     }
 }
