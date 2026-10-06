@@ -59,6 +59,27 @@ class CampaignApiController extends Controller
         $user = $request->user();
         $businessId = $user->business_id ?? 1;
 
+        $platform = strtolower(trim((string)$request->input('platform', 'facebook')));
+        if ($platform === 'meta') {
+            $platform = 'facebook';
+        }
+        if (!in_array($platform, ['facebook', 'instagram', 'google', 'manual'])) {
+            $platform = 'facebook';
+        }
+
+        $status = ucfirst(strtolower(trim((string)($request->input('status') ?? 'Active'))));
+        if (!in_array($status, ['Draft', 'Active', 'Paused', 'Completed', 'Cancelled'])) {
+            $status = 'Active';
+        }
+
+        $type = $request->input('type') ?? $request->input('objective');
+
+        $request->merge([
+            'platform' => $platform,
+            'status'   => $status,
+            'type'     => $type,
+        ]);
+
         $validated = $request->validate([
             'name'             => 'required|string|max:191',
             'platform'         => 'required|in:facebook,instagram,google,manual',

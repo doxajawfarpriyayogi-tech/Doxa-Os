@@ -14,6 +14,9 @@ class LandingPageLeadApiController extends Controller
 
     public function submit(Request $request): JsonResponse
     {
+        $requirement = $request->input('requirement') ?? $request->input('message') ?? 'General Website Inquiry';
+        $request->merge(['requirement' => $requirement]);
+
         $validated = $request->validate([
             'business_id' => 'nullable|integer',
             'name' => 'required|string|max:191',

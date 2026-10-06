@@ -39,14 +39,63 @@ Authorization: Bearer <your_access_token_here>
 
 ## 2. 👤 Auth & User Profile APIs
 
-### 2.1 Login
+### 2.1 Send Login OTP (SMS Gateway)
+- **Endpoint:** `POST /api/v1/auth/send-otp`
+- **Request Body:**
+```json
+{
+  "phone": "9840000000" // or email, or identifier
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "status": "success",
+  "message": "6-digit OTP has been sent via SMS to mobile (984****000).",
+  "channel": "SMS",
+  "expires_in_minutes": 10,
+  "demo_otp": "123456"
+}
+```
+
+### 2.2 Verify OTP & Login (Receive Sanctum Bearer Token)
+- **Endpoint:** `POST /api/v1/auth/verify-otp`
+- **Request Body:**
+```json
+{
+  "phone": "9840000000",
+  "otp": "123456",
+  "device_name": "Postman Client / Mobile App"
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "status": "success",
+  "message": "OTP verified successfully. Logged in to Doxa Business OS.",
+  "token": "1|qW8eR9tY0uI1oP2...",
+  "user": {
+    "id": 59,
+    "name": "Doxa Admin",
+    "phone": "9840000000",
+    "email": "admin@doxaos.com",
+    "role": "super_admin",
+    "business_id": 1
+  },
+  "permissions": [
+    "dashboard.view", "lead.view", "project.view", "invoice.view"
+  ]
+}
+```
+
+### 2.3 Password Login (Fallback)
 - **Endpoint:** `POST /api/v1/auth/login`
 - **Request Body:**
 ```json
 {
-  "username": "swethamary22022005@gmail.com", // phone or email
-  "password": "YourPassword123",
-  "fcm_token": "optional_firebase_token"
+  "login": "admin@doxaos.com",
+  "password": "password",
+  "device_name": "Postman Client / Mobile App"
 }
 ```
 - **Response (200 OK):**

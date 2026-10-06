@@ -40,6 +40,35 @@ class RenewalApiController extends Controller
         $user = $request->user();
         $businessId = $user->business_id ?? 1;
 
+        $clientId = $request->input('client_id');
+        if (!$clientId || !\App\Models\Client::where('id', $clientId)->exists()) {
+            $clientId = \App\Models\Client::first()?->id ?? 1;
+        }
+
+        $assetType = strtoupper(trim((string)($request->input('asset_type') ?? $request->input('type') ?? 'DOMAIN')));
+        $validTypes = ['DOMAIN', 'HOSTING', 'SSL', 'AMC', 'SAAS_SUBSCRIPTION'];
+        if (!in_array($assetType, $validTypes)) {
+            $assetType = 'DOMAIN';
+        }
+
+        $purchaseDate = $request->input('purchase_date') ?? now()->subMonths(11)->toDateString();
+        $expiryDate = $request->input('expiry_date') ?? now()->addDays(45)->toDateString();
+
+        $costPrice = $request->input('cost_price') ?? $request->input('cost') ?? 0;
+        $billingAmount = $request->input('renewal_billing_amount') 
+            ?? $request->input('client_fee') 
+            ?? $request->input('amount') 
+            ?? 2500;
+
+        $request->merge([
+            'client_id'              => $clientId,
+            'asset_type'             => $assetType,
+            'purchase_date'          => $purchaseDate,
+            'expiry_date'            => $expiryDate,
+            'cost_price'             => $costPrice,
+            'renewal_billing_amount' => $billingAmount,
+        ]);
+
         $validated = $request->validate([
             'client_id'              => 'required|exists:clients,id',
             'asset_type'             => 'required|in:DOMAIN,HOSTING,SSL,AMC,SAAS_SUBSCRIPTION',

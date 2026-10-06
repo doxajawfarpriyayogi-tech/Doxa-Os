@@ -61,18 +61,52 @@ class InvoiceApiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        // Normalize invoice_date
+        $invoiceDate = $request->input('invoice_date') ?? $request->input('date') ?? now()->toDateString();
+
+        // Normalize due_date
+        $dueDate = $request->input('due_date') ?? \Carbon\Carbon::parse($invoiceDate)->addDays(15)->toDateString();
+
+        // Fallback tax_rate from root payload
+        $defaultGstRate = (float)($request->input('tax_rate') ?? $request->input('gst_rate') ?? 18);
+
+        // Normalize items
+        $items = $request->input('items', []);
+        if (is_array($items)) {
+            foreach ($items as $k => $item) {
+                if (!isset($item['gst_rate']) && !isset($item['tax_rate'])) {
+                    $items[$k]['gst_rate'] = $defaultGstRate;
+                } elseif (isset($item['tax_rate']) && !isset($item['gst_rate'])) {
+                    $items[$k]['gst_rate'] = (float)$item['tax_rate'];
+                }
+                if (!isset($item['quantity'])) {
+                    $items[$k]['quantity'] = 1;
+                }
+                if (!isset($item['unit_price'])) {
+                    $items[$k]['unit_price'] = (float)($item['price'] ?? $item['rate'] ?? $item['amount'] ?? 0);
+                }
+            }
+        }
+
+        $request->merge([
+            'invoice_date' => $invoiceDate,
+            'due_date'     => $dueDate,
+            'items'        => $items,
+        ]);
+
         $validated = $request->validate([
-            'client_id'       => 'required|exists:clients,id',
-            'quotation_id'    => 'nullable|exists:quotations,id',
-            'invoice_date'    => 'required|date',
-            'due_date'        => 'required|date|after_or_equal:invoice_date',
-            'items'           => 'required|array|min:1',
+            'client_id'            => 'required|exists:clients,id',
+            'quotation_id'         => 'nullable|exists:quotations,id',
+            'invoice_date'         => 'required|date',
+            'due_date'             => 'required|date',
+            'items'                => 'required|array|min:1',
             'items.*.description'  => 'required|string|max:255',
             'items.*.quantity'     => 'required|numeric|min:0.01',
             'items.*.unit_price'   => 'required|numeric|min:0',
-            'items.*.gst_rate'     => 'required|numeric|in:0,5,12,18,28',
-            'discount_amount' => 'nullable|numeric|min:0',
-            'notes'           => 'nullable|string',
+            'items.*.gst_rate'     => 'nullable|numeric|in:0,5,12,18,28',
+            'discount_amount'      => 'nullable|numeric|min:0',
+            'notes'                => 'nullable|string',
         ]);
 
         $businessId = $user->business_id ?? 1;
@@ -80,7 +114,7 @@ class InvoiceApiController extends Controller
         $dto = new InvoiceDTO(
             businessId: $businessId,
             clientId: (int)$validated['client_id'],
-            quotationId: $validated['quotation_id'] ?? null,
+            quotationId: !empty($validated['quotation_id']) ? (int)$validated['quotation_id'] : null,
             invoiceDate: $validated['invoice_date'],
             dueDate: $validated['due_date'],
             items: $validated['items'],

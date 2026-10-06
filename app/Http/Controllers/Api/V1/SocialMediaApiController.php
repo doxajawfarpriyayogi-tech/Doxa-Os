@@ -32,6 +32,36 @@ class SocialMediaApiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        $caption = $request->input('caption') ?? $request->input('content') ?? 'New Post';
+        $title = $request->input('title') ?? substr($caption, 0, 50);
+        $content = $request->input('content') ?? $caption;
+        $platform = strtolower(trim((string)$request->input('platform', 'instagram')));
+        $validPlatforms = ['facebook', 'instagram', 'linkedin', 'x', 'youtube'];
+        if (!in_array($platform, $validPlatforms)) {
+            $platform = 'instagram';
+        }
+
+        $postType = strtolower(trim((string)($request->input('post_type') ?? ($request->filled('media_url') ? 'image' : 'text'))));
+        $validTypes = ['image', 'video', 'carousel', 'text', 'reel'];
+        if (!in_array($postType, $validTypes)) {
+            $postType = 'image';
+        }
+
+        $status = ucfirst(strtolower(trim((string)($request->input('status') ?? ($request->filled('scheduled_at') ? 'Scheduled' : 'Draft')))));
+        $validStatuses = ['Draft', 'Scheduled', 'Published', 'Failed'];
+        if (!in_array($status, $validStatuses)) {
+            $status = 'Draft';
+        }
+
+        $request->merge([
+            'title'     => $title,
+            'content'   => $content,
+            'platform'  => $platform,
+            'post_type' => $postType,
+            'status'    => $status,
+        ]);
+
         $validated = $request->validate([
             'campaign_id'  => 'nullable|exists:campaigns,id',
             'title'        => 'required|string|max:191',

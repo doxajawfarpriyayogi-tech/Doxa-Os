@@ -9,6 +9,14 @@
 <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DoxaOS">
+<meta name="theme-color" content="#090D16">
+<meta name="pwa-sw-url" content="{{ asset('sw.js') }}">
+<meta name="pwa-icon-url" content="{{ asset('android-chrome-192x192.png') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/pwa.css') }}?v={{ time() }}">
 
 <!-- Dark Mode: Apply BEFORE paint to prevent flash -->
 <script>
@@ -38,6 +46,8 @@
 <link rel="stylesheet" href="{{ asset('assets/css/social.css') }}?v={{ time() }}">
 <link rel="stylesheet" href="{{ asset('assets/css/meta.css') }}?v={{ time() }}">
 <link rel="stylesheet" href="{{ asset('assets/css/system-config.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/mobile.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/form-validator.css') }}?v={{ time() }}">
 
 @stack('styles')
 @yield('styles')

@@ -25,6 +25,16 @@ return [
             'is_standalone' => true,
         ],
 
+        // 2. Daily Report (Direct Standalone - Accessible for All Roles: Heads, Staff, Interns, Admin)
+        [
+            'id'            => 'daily_report',
+            'title'         => 'Daily Report',
+            'icon'          => 'fa-solid fa-file-pen',
+            'route'         => 'admin.staff.worklog.create',
+            'pattern'       => 'admin.staff.worklog.*',
+            'is_standalone' => true,
+        ],
+
         // 2. Organization (Dedicated Real Sub-pages)
         [
             'id'         => 'organization',
@@ -179,11 +189,11 @@ return [
                     'permission' => 'marketing.report.view',
                 ],
                 [
-                    'title'      => 'Staff Work Reports',
+                    'title'      => 'Daily Work Reports',
                     'icon'       => 'fa-solid fa-chart-column',
                     'route'      => 'admin.staff.reports',
                     'pattern'    => 'admin.staff.reports',
-                    'permission' => 'staff-tracking.view',
+                    'permission' => 'report.view',
                 ],
             ],
         ],
@@ -300,14 +310,13 @@ return [
                     'permission' => 'staff-tracking.view',
                 ],
                 [
-                    'title'      => 'Daily Work Submission',
+                    'title'      => 'Daily Report Submission',
                     'icon'       => 'fa-solid fa-business-time',
                     'route'      => 'admin.staff.worklog.create',
                     'pattern'    => 'admin.staff.worklog.*',
-                    'permission' => 'staff-tracking.view',
                 ],
                 [
-                    'title'      => 'Staff Work Reports',
+                    'title'      => 'Daily Work Reports',
                     'icon'       => 'fa-solid fa-chart-column',
                     'route'      => 'admin.staff.reports',
                     'pattern'    => 'admin.staff.reports',

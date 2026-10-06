@@ -41,6 +41,10 @@ class TaskApprovalController extends Controller
 
     public function quickAssign(Request $request)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Tasks can only be assigned by Team Heads and System Administrators.');
+        }
+
         $validated = $request->validate([
             'project_id'      => 'required|exists:projects,id',
             'assigned_to'     => 'required|exists:users,id',
@@ -68,6 +72,10 @@ class TaskApprovalController extends Controller
 
     public function decide(Request $request, TaskWorkLog $workLog)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Work logs can only be approved by Team Heads and System Administrators.');
+        }
+
         $validated = $request->validate([
             'decision' => 'required|in:APPROVED,REWORK_REQUESTED',
             'rework_notes' => 'nullable|string',

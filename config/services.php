@@ -64,4 +64,18 @@ return [
         'instance_id'       => env('WHATSAPP_INSTANCE_ID'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SMS Gateway Integration (Fast2SMS / Twilio / MSG91 / Simulator)
+    |--------------------------------------------------------------------------
+    */
+    'sms' => [
+        'provider'    => env('SMS_PROVIDER', 'log'), // 'log', 'fast2sms', 'msg91', 'twilio', 'generic'
+        'api_key'     => env('SMS_API_KEY'),
+        'sender_id'   => env('SMS_SENDER_ID', 'DOXAOS'),
+        'entity_id'   => env('SMS_ENTITY_ID'),
+        'template_id' => env('SMS_TEMPLATE_ID'),
+        'api_url'     => env('SMS_API_URL'),
+    ],
+
 ];

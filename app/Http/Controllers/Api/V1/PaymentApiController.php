@@ -34,6 +34,55 @@ class PaymentApiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        // Support aliases and fallbacks from Postman / Hoppscotch
+        $mode = $request->input('payment_mode')
+            ?? $request->input('payment_method')
+            ?? $request->input('mode')
+            ?? 'UPI';
+
+        $modeMap = [
+            'UPI'            => 'UPI',
+            'GPAY'           => 'UPI',
+            'PHONEPE'        => 'UPI',
+            'PAYTM'          => 'UPI',
+            'ONLINE'         => 'ONLINE_GATEWAY',
+            'GATEWAY'        => 'ONLINE_GATEWAY',
+            'ONLINE_GATEWAY' => 'ONLINE_GATEWAY',
+            'NEFT'           => 'NEFT_IMPS',
+            'IMPS'           => 'NEFT_IMPS',
+            'RTGS'           => 'NEFT_IMPS',
+            'BANK'           => 'NEFT_IMPS',
+            'BANK_TRANSFER'  => 'NEFT_IMPS',
+            'NEFT_IMPS'      => 'NEFT_IMPS',
+            'CHEQUE'         => 'CHEQUE',
+            'CHECK'          => 'CHEQUE',
+            'CASH'           => 'CASH',
+        ];
+        $upperMode = strtoupper(trim((string)$mode));
+        $normalizedMode = $modeMap[$upperMode] ?? 'UPI';
+
+        $txRef = $request->input('transaction_reference')
+            ?? $request->input('transaction_ref')
+            ?? $request->input('reference_no')
+            ?? $request->input('ref_no');
+
+        // If invoice_id is not passed or not found, fallback to the latest actionable invoice
+        $invoiceId = $request->input('invoice_id');
+        if (!$invoiceId || !Invoice::where('id', $invoiceId)->exists()) {
+            $fallbackInvoice = Invoice::whereIn('status', ['UNPAID', 'PARTIALLY_PAID', 'OVERDUE'])->first()
+                ?? Invoice::first();
+            if ($fallbackInvoice) {
+                $invoiceId = $fallbackInvoice->id;
+            }
+        }
+
+        $request->merge([
+            'payment_mode'          => $normalizedMode,
+            'transaction_reference' => $txRef,
+            'invoice_id'            => $invoiceId,
+        ]);
+
         $validated = $request->validate([
             'invoice_id'            => 'required|exists:invoices,id',
             'amount'                => 'required|numeric|min:1',

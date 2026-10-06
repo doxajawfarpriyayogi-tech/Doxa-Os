@@ -10,7 +10,7 @@ $collection = [
     'variable' => [
         [
             'key'   => 'baseUrl',
-            'value' => 'http://127.0.0.1:8000/api/v1',
+            'value' => 'http://localhost/DoxaOs/public/api/v1',
             'type'  => 'string',
         ],
         [
@@ -95,33 +95,27 @@ $authLoginScript = [
 ];
 
 $authFolder = [
-    'name' => '🔐 01. Authentication & Password Reset',
+    'name' => '🔐 01. Authentication & OTP Login (SMS Gateway)',
     'item' => [
-        req('Login (Staff / Intern / Admin)', 'POST', 'auth/login', [
-            'login'    => 'admin@doxaos.com',
-            'password' => 'password',
+        req('1. Send Login OTP (SMS Gateway)', 'POST', 'auth/send-otp', [
+            'phone' => '9840000000',
+        ], false, 'Dispatch 6-digit Login OTP to registered Mobile number via SMS Gateway (or Simulator). Returns demo OTP in debug mode.', null),
+
+        req('2. Verify OTP & Login (Receive Bearer Token)', 'POST', 'auth/verify-otp', [
+            'phone'       => '9840000000',
+            'otp'         => '123456',
             'device_name' => 'Postman Client / Mobile App',
-        ], false, 'Authenticate user with Email or Phone and obtain Sanctum Bearer Token.', $authLoginScript),
+        ], false, 'Verify 6-digit SMS OTP, authenticate user, auto punch in attendance, and store Sanctum Bearer Token.', $authLoginScript),
 
-        req('Get Authenticated User & Permissions', 'GET', 'auth/user', null, true, 'Retrieve current authenticated profile, role, business ID, and permission matrix.'),
+        req('3. Password Login (Optional Fallback)', 'POST', 'auth/login', [
+            'login'       => 'admin@doxaos.com',
+            'password'    => 'password',
+            'device_name' => 'Postman Client / Mobile App',
+        ], false, 'Authenticate user with Email/Phone and Password, obtain Sanctum Bearer Token.', $authLoginScript),
 
-        req('Logout', 'POST', 'auth/logout', null, true, 'Revoke current Sanctum Bearer Token.'),
+        req('4. Get Authenticated User & Permissions', 'GET', 'auth/user', null, true, 'Retrieve current authenticated profile, role, business ID, and permission matrix.'),
 
-        req('Send Forgot Password OTP', 'POST', 'auth/forgot-password/send-otp', [
-            'identifier' => 'admin@doxaos.com',
-        ], false, 'Trigger 6-digit OTP code to registered Email or WhatsApp.'),
-
-        req('Verify Forgot Password OTP', 'POST', 'auth/forgot-password/verify-otp', [
-            'identifier' => 'admin@doxaos.com',
-            'otp'        => '123456',
-        ], false, 'Verify received 6-digit OTP code.'),
-
-        req('Reset Password with Verified OTP', 'POST', 'auth/forgot-password/reset-password', [
-            'identifier'            => 'admin@doxaos.com',
-            'otp'                   => '123456',
-            'password'              => 'NewSecurePass@2026',
-            'password_confirmation' => 'NewSecurePass@2026',
-        ], false, 'Set new account password with verified OTP.'),
+        req('5. Logout', 'POST', 'auth/logout', null, true, 'Revoke current Sanctum Bearer Token.'),
     ],
 ];
 
@@ -271,11 +265,10 @@ $leadsFolder = [
             'notes'         => 'Interested in cloud ERP with WhatsApp notification integration.',
         ], true, 'Create manual lead into the CRM pipeline.'),
         req('Log Telecalling Call Record', 'POST', 'leads/1/call', [
-            'call_status'  => 'CONNECTED',
-            'duration'     => 185,
-            'notes'        => 'Client answered warmly. Requested quotation and demo for 5 team members.',
-            'next_action'  => 'SEND_QUOTATION',
-            'followup_date'=> date('Y-m-d', strtotime('+1 day')),
+            'outcome'          => 'INTERESTED',
+            'duration_seconds' => 185,
+            'call_notes'       => 'Client answered warmly. Requested quotation and demo for 5 team members.',
+            'next_follow_up'   => date('Y-m-d H:i:s', strtotime('+1 day')),
         ], true, 'Log call outcome directly from mobile dialer.'),
     ],
 ];
@@ -289,9 +282,9 @@ $followupFolder = [
         req('List Follow-ups', 'GET', 'followups', null, true, 'List scheduled follow-ups with leads or active clients.'),
         req('Schedule Follow-up', 'POST', 'followups', [
             'lead_id'        => 1,
-            'followup_date'  => date('Y-m-d H:i:s', strtotime('+1 day 11:00')),
+            'scheduled_at'   => date('Y-m-d H:i:s', strtotime('+1 day 11:00')),
             'channel'        => 'PHONE',
-            'notes'          => 'Follow up regarding quotation discounts.',
+            'note'           => 'Follow up regarding quotation discounts.',
         ], true, 'Schedule a CRM follow-up.'),
         req('Update Follow-up Status', 'PATCH', 'followups/1', [
             'status'         => 'COMPLETED',
@@ -340,6 +333,7 @@ $quotationFolder = [
         req('Create Quotation', 'POST', 'quotations', [
             'client_id'      => 1,
             'subject'        => 'Proposal for Enterprise Logistics Management System',
+            'quotation_date' => date('Y-m-d'),
             'valid_until'    => date('Y-m-d', strtotime('+30 days')),
             'tax_rate'       => 18.00,
             'notes'          => 'Includes 6 months warranty, cloud deployment, and WhatsApp API setup.',
@@ -362,11 +356,12 @@ $invoiceFolder = [
         req('List Tax Invoices', 'GET', 'invoices', null, true, 'List invoices filtered by status: DRAFT, SENT, PAID, PARTIAL, OVERDUE.'),
         req('Get Invoice Details', 'GET', 'invoices/1', null, true, 'Invoice breakdown, balance due, and payment history.'),
         req('Create Tax Invoice', 'POST', 'invoices', [
-            'client_id' => 1,
-            'due_date'  => date('Y-m-d', strtotime('+15 days')),
-            'tax_rate'  => 18.00,
-            'notes'     => 'Payment due within 15 days of invoice date.',
-            'items'     => [
+            'client_id'    => 1,
+            'invoice_date' => date('Y-m-d'),
+            'due_date'     => date('Y-m-d', strtotime('+15 days')),
+            'tax_rate'     => 18.00,
+            'notes'        => 'Payment due within 15 days of invoice date.',
+            'items'        => [
                 ['description' => 'Milestone 1: UI/UX & Architecture Signoff', 'quantity' => 1, 'unit_price' => 50000],
             ],
         ], true, 'Issue GST tax invoice.'),
@@ -375,12 +370,12 @@ $invoiceFolder = [
         ], true, 'Send instant PDF invoice link & UPI QR to client via WhatsApp or Email.'),
         req('List Payments', 'GET', 'payments', null, true, 'List recorded receipts and transactions.'),
         req('Record Payment / Partial Collection', 'POST', 'payments', [
-            'invoice_id'       => 1,
-            'amount'           => 25000,
-            'payment_date'     => date('Y-m-d'),
-            'payment_method'   => 'UPI',
-            'transaction_ref'  => 'UPI/20261003/998811',
-            'notes'            => 'Received via GPay business account.',
+            'invoice_id'            => 1,
+            'amount'                => 25000,
+            'payment_date'          => date('Y-m-d'),
+            'payment_mode'          => 'UPI',
+            'transaction_reference' => 'UPI/20261003/998811',
+            'notes'                 => 'Received via GPay business account.',
         ], true, 'Record partial or full invoice collection.'),
     ],
 ];
@@ -601,7 +596,7 @@ $environment = [
     'values' => [
         [
             'key'     => 'baseUrl',
-            'value'   => 'http://127.0.0.1:8000/api/v1',
+            'value'   => 'http://localhost/DoxaOs/public/api/v1',
             'type'    => 'default',
             'enabled' => true,
         ],

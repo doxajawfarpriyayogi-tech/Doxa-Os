@@ -18,10 +18,12 @@ class Client extends Model
         'lead_id',
         'client_code',
         'name',
+        'contact_person',
         'company_name',
         'phone',
         'email',
         'address',
+        'website',
         'city',
         'state',
         'state_code',
@@ -33,6 +35,26 @@ class Client extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Client $client) {
+            if (empty($client->client_code)) {
+                $count = static::withoutGlobalScopes()->count() + 1;
+                $code = 'CLI-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+                while (static::withoutGlobalScopes()->where('client_code', $code)->exists()) {
+                    $code = 'CLI-' . strtoupper(substr(uniqid(), -6));
+                }
+                $client->client_code = $code;
+            }
+            if (empty($client->state)) {
+                $client->state = 'Tamil Nadu';
+            }
+            if (empty($client->state_code)) {
+                $client->state_code = '33';
+            }
+        });
+    }
 
     public function lead(): BelongsTo
     {

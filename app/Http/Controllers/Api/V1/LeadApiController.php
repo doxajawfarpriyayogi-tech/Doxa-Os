@@ -63,22 +63,51 @@ class LeadApiController extends Controller
     public function logCall(Request $request, Lead $lead): JsonResponse
     {
         $user = $request->user();
-        $validated = $request->validate([
-            'outcome' => 'required|string',
-            'duration_seconds' => 'required|integer|min:0',
-            'call_notes' => 'nullable|string',
-            'next_follow_up' => 'nullable|date',
-        ]);
+
+        // Support aliases: outcome / call_status / status
+        $rawOutcome = $request->input('outcome') 
+            ?? $request->input('call_status') 
+            ?? $request->input('status') 
+            ?? 'INTERESTED';
+
+        // Support aliases: duration_seconds / duration
+        $duration = (int) ($request->input('duration_seconds') ?? $request->input('duration') ?? 0);
+
+        // Support aliases: call_notes / notes / remark
+        $callNotes = $request->input('call_notes') ?? $request->input('notes') ?? $request->input('remark');
+
+        // Support aliases: next_follow_up / followup_date / follow_up_date
+        $nextFollowUp = $request->input('next_follow_up') 
+            ?? $request->input('followup_date') 
+            ?? $request->input('follow_up_date');
+
+        // Normalize outcome mapping
+        $outcomeUpper = strtoupper(trim((string) $rawOutcome));
+        $mappedOutcome = match ($outcomeUpper) {
+            'CONNECTED', 'ANSWERED' => !empty($nextFollowUp) ? 'FOLLOW_UP_SCHEDULED' : 'INTERESTED',
+            'QUOTATION', 'SEND_QUOTATION' => 'QUOTATION_REQUESTED',
+            'BUSY' => 'BUSY_CALL_LATER',
+            'UNREACHABLE', 'NO_ANSWER' => 'NOT_REACHABLE',
+            'INVALID' => 'WRONG_NUMBER',
+            'REJECTED' => 'NOT_INTERESTED',
+            'WON' => 'CONVERTED',
+            default => $outcomeUpper ?: 'INTERESTED'
+        };
 
         $callLog = $this->telecallingService->logCall(
             lead: $lead,
             userId: $user->id,
-            outcome: $validated['outcome'],
-            durationSeconds: (int)$validated['duration_seconds'],
-            callNotes: $validated['call_notes'] ?? null,
-            nextFollowUp: $validated['next_follow_up'] ?? null
+            outcome: $mappedOutcome,
+            durationSeconds: $duration,
+            callNotes: $callNotes,
+            recordingPath: $request->input('recording_file_path') ?? $request->input('recording_url'),
+            nextFollowUp: $nextFollowUp
         );
 
-        return response()->json(['status' => 'success', 'call_log' => $callLog]);
+        return response()->json([
+            'status'   => 'success',
+            'message'  => 'Call log recorded successfully.',
+            'call_log' => $callLog
+        ]);
     }
 }

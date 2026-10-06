@@ -45,8 +45,12 @@
                         <select name="client_id" id="client_id" class="form-select-custom" required>
                             <option value="" disabled selected>-- Select Billed Client --</option>
                             @foreach($clients as $c)
-                                <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>
-                                    {{ $c->name }} ({{ $c->company_name ?? $c->client_code }})
+                                @php
+                                    $hasDifferentCompany = !empty($c->company_name) && strtolower(trim($c->company_name)) !== strtolower(trim($c->name));
+                                    $clientLabel = $hasDifferentCompany ? "{$c->name} ({$c->company_name})" : ($c->company_name ?: $c->name);
+                                @endphp
+                                <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }} title="{{ $clientLabel }}">
+                                    {{ \Illuminate\Support\Str::limit($clientLabel, 38) }}
                                 </option>
                             @endforeach
                         </select>

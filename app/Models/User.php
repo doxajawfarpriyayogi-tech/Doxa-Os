@@ -105,4 +105,21 @@ class User extends Authenticatable
     {
         return $this->hasMany(TeamHeadAssignment::class);
     }
+
+    public function isStaff(): bool
+    {
+        if ($this->isSuperAdmin() || $this->isTeamHead()) {
+            return false;
+        }
+
+        return str_ends_with((string)$this->role, '_staff')
+            || $this->role === 'staff'
+            || $this->hasRole('staff')
+            || $this->hasRole('Staff');
+    }
+
+    public function isIntern(): bool
+    {
+        return $this->role === 'intern' || $this->hasRole('intern') || $this->hasRole('Intern');
+    }
 }

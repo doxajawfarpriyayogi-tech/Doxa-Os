@@ -179,7 +179,7 @@
                     <th data-col="location">City / State</th>
                     <th data-col="stage_temp">Stage &amp; Temp</th>
                     <th data-col="staff">Assigned Staff</th>
-                    <th data-col="actions">Actions</th>
+                    <th data-col="actions" style="text-align: right; padding-right: 20px; width: 120px; min-width: 120px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -253,8 +253,8 @@
                             <span>{{ $lead->assignedUser->name ?? 'Unassigned' }}</span>
                         </div>
                     </td>
-                    <td data-col="actions">
-                        <div class="table-actions-cell">
+                    <td data-col="actions" style="text-align: right; padding-right: 20px; width: 120px; min-width: 120px;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; min-width: 104px; flex-shrink: 0;">
                             <a href="https://wa.me/91{{ $cleanPhone }}?text=Hello%20{{ urlencode($lead->name) }}" target="_blank" class="btn-table-wa" title="WhatsApp Message">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>

@@ -13,11 +13,13 @@
             <h1 class="form-main-title">Project Lifecycle &amp; Milestones</h1>
         </div>
     </div>
+    @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
     <div class="form-header-actions">
         <a href="{{ route('admin.projects.create') }}" class="btn-form-submit" style="text-decoration: none !important;">
             <i class="fa-solid fa-plus"></i> New Project
         </a>
     </div>
+    @endif
 </div>
 
 <!-- Table Search, Filter & Column Adjust Toolbar -->

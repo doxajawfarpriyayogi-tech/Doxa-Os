@@ -55,10 +55,12 @@ trait HasPermissions
 
         // Base universal permissions granted to all active staff, interns, and department heads
         if (in_array($permission, [
+            'dashboard.view',
             'reminder.view',
             'reminder.create',
             'reminder.edit',
             'reminder.complete',
+            'training.view',
         ], true)) {
             return true;
         }
@@ -237,6 +239,7 @@ trait HasPermissions
                 'telecaller',
                 'developer',
                 'accountant',
+                'intern',
             ]),
             'leads' => [
                 'super_admin',

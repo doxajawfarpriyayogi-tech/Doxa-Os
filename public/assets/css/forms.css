@@ -742,8 +742,10 @@
 /* Ensure inputs with left icon have proper left padding so text never overlaps icon */
 .input-with-icon-wrap .form-control-custom,
 .input-with-icon-wrap .form-select-custom,
+.select-with-icon-wrap .form-select-custom,
 .input-with-icon-wrap input,
-.input-with-icon-wrap select {
+.input-with-icon-wrap select,
+.select-with-icon-wrap select {
     padding-left: 38px !important;
 }
 

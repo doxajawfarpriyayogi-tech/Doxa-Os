@@ -18,7 +18,7 @@ class StoreLeadRequest extends FormRequest
             'phone' => 'required|string|max:30',
             'email' => 'nullable|email|max:191',
             'company_name' => 'nullable|string|max:191',
-            'source' => 'required|string|in:META_ADS,GOOGLE_ADS,WHATSAPP_BUSINESS,WEBSITE_LANDING_PAGE,FIELD_MANUAL,REFERRAL,DIGITAL_PARTNER,EXCEL_CSV,MANUAL_LEAD',
+            'source' => 'required|string|max:100',
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
             'requirement_notes' => 'nullable|string',

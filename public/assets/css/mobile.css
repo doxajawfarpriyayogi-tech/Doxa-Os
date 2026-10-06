@@ -1,0 +1,420 @@
+/* ==========================================================================
+   DOXA OS — ULTIMATE MOBILE RESPONSIVE ADAPTATION SYSTEM (mobile.css)
+   Pixel-Perfect Adaptation for Every Mobile Screen (320px - 991px)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. GLOBAL MOBILE VIEWPORT & TOUCH RESETS
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  html, body {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    position: relative;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-container {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  .main-wrapper {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  /* Padding adjustments for mobile main content */
+  .content-body {
+    padding: 14px 12px 85px 12px !important; /* Extra bottom space for Mobile Nav Bar */
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. MOBILE TOPBAR / HEADER OPTIMIZATIONS
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  .topbar {
+    height: 54px !important;
+    padding: 0 12px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 999 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+  }
+
+  html[data-theme="dark"] .topbar {
+    background: rgba(11, 15, 25, 0.92) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-hamburger-btn {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 16px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .topbar-actions {
+    gap: 8px !important;
+  }
+
+  /* Hide long username and role subtitle text on mobile; keep avatar orb */
+  .user-profile-meta > div:first-child {
+    display: none !important;
+  }
+
+  .user-avatar-orb {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  /* Hide "Install App" topbar button text on mobile; icon only */
+  .btn-pwa-install {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+  .btn-pwa-install span {
+    display: none !important;
+  }
+
+  /* Compact quick buttons */
+  .theme-toggle-btn,
+  .notification-bell-btn {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 13px !important;
+  }
+
+  /* Logout button on mobile: icon only to save screen space */
+  .topbar-actions form button.btn-glass-pill {
+    padding: 6px 10px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .topbar-actions form button.btn-glass-pill span {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. UNIVERSAL INLINE GRID COLLAPSE (Fixes all 2fr 1fr, 1fr 1fr etc.)
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  /* Automatically collapses any inline grid that was designed for desktop */
+  [style*="grid-template-columns: 2fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr 1fr"],
+  [style*="grid-template-columns: repeat(3, 1fr)"],
+  [style*="grid-template-columns: repeat(4, 1fr)"],
+  [style*="grid-template-columns: 360px 1fr"],
+  [style*="grid-template-columns: 380px 1fr"],
+  [style*="grid-template-columns: 240px 1fr"],
+  [style*="grid-template-columns: 1fr 340px"] {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Form Grids & Dashboard Grids */
+  .dashboard-main-grid,
+  .form-3col-grid,
+  .form-2col-grid,
+  .form-2col-grid-1-2 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. DASHBOARD HERO BANNERS & KPI CARDS
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .momentum-cosmic-card {
+    padding: 16px 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .momentum-cosmic-card h2 {
+    font-size: 17px !important;
+  }
+
+  /* KPI Grids on Mobile */
+  .kpi-grid-5,
+  .kpi-grid-4,
+  .crm-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .kpi-glass-card {
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    min-height: auto !important;
+  }
+
+  .kpi-card-val {
+    font-size: 18px !important;
+  }
+
+  .kpi-card-title {
+    font-size: 10px !important;
+  }
+
+  .dashboard-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .dashboard-title {
+    font-size: 19px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* On very small phones, KPI cards stack or stay 2-columns comfortably */
+  .kpi-grid-5,
+  .crm-kpi-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .kpi-card-header {
+    margin-bottom: 6px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. DATA TABLES & HORIZONTAL OVERFLOW RESILIENCE
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  /* Ensure all table containers scroll smoothly on mobile */
+  .glass-panel,
+  .form-glass-card,
+  .table-responsive,
+  .form-items-table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .glass-panel-header,
+  .form-card-header {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* Tables maintain minimum legible width while horizontally scrolling */
+  table.glass-table,
+  table.form-items-table,
+  table.doxa-table {
+    min-width: 600px !important;
+  }
+
+  /* Table search/filter bars on mobile */
+  .table-toolbar,
+  .table-filters-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .table-search-input {
+    width: 100% !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. FORMS & INPUTS ON MOBILE
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .form-page-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .form-header-actions {
+    width: 100% !important;
+    display: flex !important;
+    gap: 8px !important;
+  }
+
+  .form-header-actions .btn-form-submit,
+  .form-header-actions .btn-form-cancel {
+    flex: 1 !important;
+    justify-content: center !important;
+  }
+
+  .form-card-body {
+    padding: 14px 12px !important;
+    gap: 12px !important;
+  }
+
+  .form-control-custom,
+  .form-select-custom,
+  .form-textarea-custom {
+    font-size: 14px !important; /* Prevents auto-zoom on iOS Safari */
+    min-height: 42px !important;
+  }
+
+  .form-bottom-actions {
+    flex-direction: column-reverse !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .form-bottom-actions button,
+  .form-bottom-actions a {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. MODALS ON MOBILE (App-Like Bottom Sheet)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .modal-dialog {
+    margin: auto 0 0 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+
+  .modal-content {
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. MOBILE BOTTOM NAVIGATION DOCK (Native App Feel)
+   -------------------------------------------------------------------------- */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 991px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    z-index: 1000;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 4px;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  html[data-theme="dark"] .mobile-bottom-nav {
+    background: rgba(13, 17, 28, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #64748B;
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    flex: 1;
+    height: 100%;
+    padding: 4px 0;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .mobile-nav-item i {
+    font-size: 18px;
+    transition: transform 0.2s ease;
+  }
+
+  .mobile-nav-item.active,
+  .mobile-nav-item:hover {
+    color: #4F46E5;
+  }
+
+  html[data-theme="dark"] .mobile-nav-item.active,
+  html[data-theme="dark"] .mobile-nav-item:hover {
+    color: #818CF8;
+  }
+
+  .mobile-nav-item.active i {
+    transform: translateY(-2px);
+  }
+
+  /* Center Action Button (Punch in / Worklog / Highlights) */
+  .mobile-nav-item.highlight-nav {
+    position: relative;
+    top: -12px;
+  }
+
+  .mobile-nav-item.highlight-nav .highlight-orb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
+    border: 3px solid #FFFFFF;
+  }
+
+  html[data-theme="dark"] .mobile-nav-item.highlight-nav .highlight-orb {
+    border-color: #0D111C;
+  }
+
+  .mobile-nav-item.highlight-nav .highlight-orb i {
+    font-size: 18px;
+  }
+}

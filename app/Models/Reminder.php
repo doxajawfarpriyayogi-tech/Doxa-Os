@@ -17,6 +17,7 @@ class Reminder extends Model
         'lead_id',
         'title',
         'type',
+        'priority',
         'remind_at',
         'notes',
         'status',

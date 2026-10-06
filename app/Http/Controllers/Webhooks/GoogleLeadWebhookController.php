@@ -17,9 +17,9 @@ class GoogleLeadWebhookController extends Controller
     {
         Log::info('Google Lead Webhook Payload: ' . json_encode($request->all()));
 
-        $name = $request->input('user_column_data.FULL_NAME', 'Google Ads Lead');
-        $phone = $request->input('user_column_data.PHONE_NUMBER', '');
-        $email = $request->input('user_column_data.EMAIL', null);
+        $name = $request->input('user_column_data.FULL_NAME') ?? $request->input('full_name') ?? $request->input('name') ?? 'Google Ads Lead';
+        $phone = $request->input('user_column_data.PHONE_NUMBER') ?? $request->input('phone') ?? '';
+        $email = $request->input('user_column_data.EMAIL') ?? $request->input('email');
 
         if (!empty($phone)) {
             $dto = new CreateLeadDTO(

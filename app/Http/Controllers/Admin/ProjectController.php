@@ -36,12 +36,20 @@ class ProjectController extends Controller
 
     public function create()
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Projects can only be created by Department Heads and System Administrators.');
+        }
+
         $clients = Client::where('is_active', true)->orderBy('name')->get();
         return view('admin.projects.create', compact('clients'));
     }
 
     public function store(Request $request)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Projects can only be created by Department Heads and System Administrators.');
+        }
+
         $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $validated = $request->validate([
             'client_id' => 'required|exists:clients,id',
@@ -106,6 +114,10 @@ class ProjectController extends Controller
 
     public function storeTask(Request $request, Project $project)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Tasks can only be created by Team Heads and System Administrators.');
+        }
+
         $validated = $request->validate([
             'assigned_to' => 'required|exists:users,id',
             'title' => 'required|string|max:191',
@@ -136,6 +148,10 @@ class ProjectController extends Controller
      */
     public function storeMilestone(Request $request, Project $project)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Milestones can only be created by Team Heads and System Administrators.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'phase_order' => 'required|integer|min:1',

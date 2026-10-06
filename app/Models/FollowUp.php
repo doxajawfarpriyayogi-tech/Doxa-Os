@@ -16,8 +16,10 @@ class FollowUp extends Model
         'lead_id',
         'user_id',
         'scheduled_at',
+        'channel',
         'remind_before_minutes',
         'note',
+        'remarks',
         'status',
         'completed_at',
     ];

@@ -45,20 +45,55 @@ class FollowUpApiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        // Support field aliases for scheduled_at
+        $scheduledAt = $request->input('scheduled_at') 
+            ?? $request->input('followup_date') 
+            ?? $request->input('scheduled_date') 
+            ?? $request->input('date');
+
+        // Support field aliases for note / remarks / notes
+        $note = $request->input('note') 
+            ?? $request->input('notes') 
+            ?? $request->input('remarks') 
+            ?? $request->input('comment') 
+            ?? 'Follow-up scheduled';
+
+        $mergeData = [];
+        if ($scheduledAt && !$request->has('scheduled_at')) {
+            $mergeData['scheduled_at'] = $scheduledAt;
+        }
+        if (!$request->has('note')) {
+            $mergeData['note'] = $note;
+        }
+        if (!$request->has('remarks')) {
+            $mergeData['remarks'] = $note;
+        }
+        if (!empty($mergeData)) {
+            $request->merge($mergeData);
+        }
+
         $validated = $request->validate([
-            'lead_id'      => 'required|exists:leads,id',
-            'scheduled_at' => 'required|date',
-            'remarks'      => 'nullable|string',
-            'channel'      => 'nullable|string',
+            'lead_id'                => 'required|exists:leads,id',
+            'scheduled_at'           => 'required|date',
+            'note'                   => 'nullable|string',
+            'remarks'                => 'nullable|string',
+            'channel'                => 'nullable|string|max:50',
+            'remind_before_minutes'  => 'nullable|integer|min:0|max:1440',
         ]);
 
+        $lead = Lead::findOrFail($validated['lead_id']);
+
         $followUp = FollowUp::create([
-            'lead_id'      => $validated['lead_id'],
-            'user_id'      => $user->id,
-            'scheduled_at' => $validated['scheduled_at'],
-            'remarks'      => $validated['remarks'] ?? null,
-            'channel'      => $validated['channel'] ?? 'CALL',
-            'status'       => 'PENDING',
+            'business_id'           => $user->business_id ?? $lead->business_id ?? 1,
+            'lead_id'               => $lead->id,
+            'user_id'               => $user->id,
+            'scheduled_at'          => $validated['scheduled_at'],
+            'channel'               => strtoupper($validated['channel'] ?? 'CALL'),
+            'remind_before_minutes' => $validated['remind_before_minutes'] ?? 15,
+            'note'                  => $validated['note'] ?? $note,
+            'remarks'               => $validated['remarks'] ?? $note,
+            'status'                => 'PENDING',
         ]);
 
         return response()->json([
@@ -71,20 +106,48 @@ class FollowUpApiController extends Controller
     public function update(Request $request, FollowUp $followup): JsonResponse
     {
         $validated = $request->validate([
-            'status'  => 'required|in:PENDING,COMPLETED,CANCELLED',
-            'remarks' => 'nullable|string',
+            'status'                => 'nullable|in:PENDING,COMPLETED,CANCELLED,MISSED_ESCALATED',
+            'remarks'               => 'nullable|string',
+            'note'                  => 'nullable|string',
+            'notes'                 => 'nullable|string',
+            'scheduled_at'          => 'nullable|date',
+            'followup_date'         => 'nullable|date',
+            'remind_before_minutes' => 'nullable|integer|min:0|max:1440',
+            'channel'               => 'nullable|string|max:50',
         ]);
 
-        $followup->status = $validated['status'];
-        if (!empty($validated['remarks'])) {
-            $followup->remarks = $validated['remarks'];
+        if (!empty($validated['status'])) {
+            $followup->status = $validated['status'];
+            if ($validated['status'] === 'COMPLETED' && empty($followup->completed_at)) {
+                $followup->completed_at = now();
+            }
         }
+
+        $note = $request->input('note') ?? $request->input('notes') ?? $request->input('remarks');
+        if ($note !== null) {
+            $followup->note = $note;
+            $followup->remarks = $note;
+        }
+
+        $scheduledAt = $request->input('scheduled_at') ?? $request->input('followup_date');
+        if ($scheduledAt !== null) {
+            $followup->scheduled_at = $scheduledAt;
+        }
+
+        if ($request->has('remind_before_minutes')) {
+            $followup->remind_before_minutes = (int)$request->input('remind_before_minutes');
+        }
+
+        if ($request->has('channel')) {
+            $followup->channel = strtoupper($request->input('channel'));
+        }
+
         $followup->save();
 
         return response()->json([
             'status'    => 'success',
             'message'   => 'Follow-up status updated.',
-            'follow_up' => $followup,
+            'follow_up' => $followup->load('lead'),
         ]);
     }
 }

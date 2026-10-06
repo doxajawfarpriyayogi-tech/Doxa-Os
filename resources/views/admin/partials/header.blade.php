@@ -11,7 +11,17 @@
             <div>
                 <div class="user-name-text">{{ Auth::user()->name }}</div>
                 <div class="user-role-badge">
-                    {{ str_replace('_', ' ', Auth::user()->role) }}
+                    @if(Auth::user()->isSuperAdmin())
+                        👑 Super Admin
+                    @elseif(Auth::user()->isTeamHead())
+                        👔 {{ ucwords(str_replace(['_', '-'], ' ', Auth::user()->role)) }}
+                    @elseif(Auth::user()->isStaff())
+                        💼 {{ ucwords(str_replace(['_', '-'], ' ', Auth::user()->role)) }}
+                    @elseif(Auth::user()->isIntern())
+                        🎓 Intern
+                    @else
+                        {{ ucwords(str_replace(['_', '-'], ' ', Auth::user()->role)) }}
+                    @endif
                 </div>
             </div>
             <div class="user-avatar-orb" title="{{ Auth::user()->name }}">
@@ -20,6 +30,12 @@
                 </div>
             </div>
         </div>
+
+        <!-- 💻 Desktop & Mobile PWA 1-Click Install Button -->
+        <button type="button" class="btn-pwa-install" id="topbarInstallBtn" onclick="triggerPWAInstall()" title="Install DOXA OS as Desktop Application">
+            <i class="fa-solid fa-laptop-code" id="topbarInstallIcon"></i>
+            <span id="topbarInstallLabel">Desktop App</span>
+        </button>
 
         <!-- ⚡ 1-Click Smart Cache Clear -->
         @if(Auth::user()->isSuperAdmin())

@@ -8,7 +8,7 @@
     "variable": [
         {
             "key": "baseUrl",
-            "value": "http://127.0.0.1:8000/api/v1",
+            "value": "http://localhost/DoxaOs/public/api/v1",
             "type": "string"
         },
         {
@@ -29,10 +29,110 @@
     },
     "item": [
         {
-            "name": "\ud83d\udd10 01. Authentication & Password Reset",
+            "name": "\ud83d\udd10 01. Authentication & OTP Login (SMS Gateway)",
             "item": [
                 {
-                    "name": "Login (Staff / Intern / Admin)",
+                    "name": "1. Send Login OTP (SMS Gateway)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/send-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "send-otp"
+                            ]
+                        },
+                        "description": "Dispatch 6-digit Login OTP to registered Mobile number via SMS Gateway (or Simulator). Returns demo OTP in debug mode.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"9840000000\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "2. Verify OTP & Login (Receive Bearer Token)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/verify-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-otp"
+                            ]
+                        },
+                        "description": "Verify 6-digit SMS OTP, authenticate user, auto punch in attendance, and store Sanctum Bearer Token.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"9840000000\",\n    \"otp\": \"123456\",\n    \"device_name\": \"Postman Client / Mobile App\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    if (res.token) {",
+                                    "        pm.collectionVariables.set(\"bearerToken\", res.token);",
+                                    "        if (pm.environment) pm.environment.set(\"bearerToken\", res.token);",
+                                    "        console.log(\"Token stored successfully: \" + res.token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "3. Password Login (Optional Fallback)",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -57,7 +157,7 @@
                                 "login"
                             ]
                         },
-                        "description": "Authenticate user with Email or Phone and obtain Sanctum Bearer Token.",
+                        "description": "Authenticate user with Email/Phone and Password, obtain Sanctum Bearer Token.",
                         "auth": {
                             "type": "noauth"
                         },
@@ -91,7 +191,7 @@
                     ]
                 },
                 {
-                    "name": "Get Authenticated User & Permissions",
+                    "name": "4. Get Authenticated User & Permissions",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -115,7 +215,7 @@
                     }
                 },
                 {
-                    "name": "Logout",
+                    "name": "5. Logout",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -136,132 +236,6 @@
                             ]
                         },
                         "description": "Revoke current Sanctum Bearer Token."
-                    }
-                },
-                {
-                    "name": "Send Forgot Password OTP",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json",
-                                "type": "text"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json",
-                                "type": "text"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/auth/forgot-password/send-otp",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "auth",
-                                "forgot-password",
-                                "send-otp"
-                            ]
-                        },
-                        "description": "Trigger 6-digit OTP code to registered Email or WhatsApp.",
-                        "auth": {
-                            "type": "noauth"
-                        },
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"identifier\": \"admin@doxaos.com\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "Verify Forgot Password OTP",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json",
-                                "type": "text"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json",
-                                "type": "text"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/auth/forgot-password/verify-otp",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "auth",
-                                "forgot-password",
-                                "verify-otp"
-                            ]
-                        },
-                        "description": "Verify received 6-digit OTP code.",
-                        "auth": {
-                            "type": "noauth"
-                        },
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"identifier\": \"admin@doxaos.com\",\n    \"otp\": \"123456\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "Reset Password with Verified OTP",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json",
-                                "type": "text"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json",
-                                "type": "text"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/auth/forgot-password/reset-password",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "auth",
-                                "forgot-password",
-                                "reset-password"
-                            ]
-                        },
-                        "description": "Set new account password with verified OTP.",
-                        "auth": {
-                            "type": "noauth"
-                        },
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"identifier\": \"admin@doxaos.com\",\n    \"otp\": \"123456\",\n    \"password\": \"NewSecurePass@2026\",\n    \"password_confirmation\": \"NewSecurePass@2026\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        }
                     }
                 }
             ]
@@ -601,7 +575,7 @@
                         "description": "Staff & Intern submit their daily work report with proof/link to unlock logout and evening checkout!",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-03\",\n    \"completion_pct\": 100,\n    \"completed_summary\": \"Developed responsive staff app screens and completed Sanctum auth integration.\",\n    \"pending_summary\": \"None. All modules verified.\",\n    \"tomorrow_plan\": \"Start offline data synchronization and background push notifications.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-05\",\n    \"completion_pct\": 100,\n    \"completed_summary\": \"Developed responsive staff app screens and completed Sanctum auth integration.\",\n    \"pending_summary\": \"None. All modules verified.\",\n    \"tomorrow_plan\": \"Start offline data synchronization and background push notifications.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -932,7 +906,7 @@
                         "description": "Staff & Intern submit their daily work report with proof/link to unlock logout.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-03\",\n    \"completion_pct\": 85,\n    \"completed_summary\": \"Completed frontend responsive navbar, added Sanctum API authentication, and tested API endpoints.\",\n    \"pending_summary\": \"Need to finalize Swagger / Postman export tomorrow.\",\n    \"tomorrow_plan\": \"Implement biometric login in mobile app and start client testing.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-05\",\n    \"completion_pct\": 85,\n    \"completed_summary\": \"Completed frontend responsive navbar, added Sanctum API authentication, and tested API endpoints.\",\n    \"pending_summary\": \"Need to finalize Swagger / Postman export tomorrow.\",\n    \"tomorrow_plan\": \"Implement biometric login in mobile app and start client testing.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1056,7 +1030,7 @@
                         "description": "Manager / TL directly dispatches new task to a developer or intern.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"project_id\": 1,\n    \"assigned_to\": 1,\n    \"title\": \"Fix API response serialization on mobile client\",\n    \"description\": \"Ensure null values are correctly transformed to empty objects in Flutter model.\",\n    \"priority\": \"HIGH\",\n    \"estimated_hours\": 3.5,\n    \"due_date\": \"2026-10-05\"\n}",
+                            "raw": "{\n    \"project_id\": 1,\n    \"assigned_to\": 1,\n    \"title\": \"Fix API response serialization on mobile client\",\n    \"description\": \"Ensure null values are correctly transformed to empty objects in Flutter model.\",\n    \"priority\": \"HIGH\",\n    \"estimated_hours\": 3.5,\n    \"due_date\": \"2026-10-07\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1263,7 +1237,7 @@
                         "description": "Log call outcome directly from mobile dialer.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"call_status\": \"CONNECTED\",\n    \"duration\": 185,\n    \"notes\": \"Client answered warmly. Requested quotation and demo for 5 team members.\",\n    \"next_action\": \"SEND_QUOTATION\",\n    \"followup_date\": \"2026-10-04\"\n}",
+                            "raw": "{\n    \"outcome\": \"INTERESTED\",\n    \"duration_seconds\": 185,\n    \"call_notes\": \"Client answered warmly. Requested quotation and demo for 5 team members.\",\n    \"next_follow_up\": \"2026-10-06 09:28:11\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1328,7 +1302,7 @@
                         "description": "Schedule a CRM follow-up.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"lead_id\": 1,\n    \"followup_date\": \"2026-10-04 11:00:00\",\n    \"channel\": \"PHONE\",\n    \"notes\": \"Follow up regarding quotation discounts.\"\n}",
+                            "raw": "{\n    \"lead_id\": 1,\n    \"scheduled_at\": \"2026-10-06 11:00:00\",\n    \"channel\": \"PHONE\",\n    \"note\": \"Follow up regarding quotation discounts.\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1426,7 +1400,7 @@
                         "description": "Create personal alarm/notification reminder.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-03 14:17:27\",\n    \"priority\": \"HIGH\"\n}",
+                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-05 12:28:11\",\n    \"priority\": \"HIGH\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1666,7 +1640,7 @@
                         "description": "Create quotation with line items.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"subject\": \"Proposal for Enterprise Logistics Management System\",\n    \"valid_until\": \"2026-11-02\",\n    \"tax_rate\": 18,\n    \"notes\": \"Includes 6 months warranty, cloud deployment, and WhatsApp API setup.\",\n    \"items\": [\n        {\n            \"description\": \"Custom Android & iOS Driver App\",\n            \"quantity\": 1,\n            \"unit_price\": 85000\n        },\n        {\n            \"description\": \"Real-Time Dispatch Admin Panel\",\n            \"quantity\": 1,\n            \"unit_price\": 65000\n        },\n        {\n            \"description\": \"Cloud Server Setup & SSL\",\n            \"quantity\": 1,\n            \"unit_price\": 15000\n        }\n    ]\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"subject\": \"Proposal for Enterprise Logistics Management System\",\n    \"quotation_date\": \"2026-10-05\",\n    \"valid_until\": \"2026-11-04\",\n    \"tax_rate\": 18,\n    \"notes\": \"Includes 6 months warranty, cloud deployment, and WhatsApp API setup.\",\n    \"items\": [\n        {\n            \"description\": \"Custom Android & iOS Driver App\",\n            \"quantity\": 1,\n            \"unit_price\": 85000\n        },\n        {\n            \"description\": \"Real-Time Dispatch Admin Panel\",\n            \"quantity\": 1,\n            \"unit_price\": 65000\n        },\n        {\n            \"description\": \"Cloud Server Setup & SSL\",\n            \"quantity\": 1,\n            \"unit_price\": 15000\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1780,7 +1754,7 @@
                         "description": "Issue GST tax invoice.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"due_date\": \"2026-10-18\",\n    \"tax_rate\": 18,\n    \"notes\": \"Payment due within 15 days of invoice date.\",\n    \"items\": [\n        {\n            \"description\": \"Milestone 1: UI/UX & Architecture Signoff\",\n            \"quantity\": 1,\n            \"unit_price\": 50000\n        }\n    ]\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"invoice_date\": \"2026-10-05\",\n    \"due_date\": \"2026-10-20\",\n    \"tax_rate\": 18,\n    \"notes\": \"Payment due within 15 days of invoice date.\",\n    \"items\": [\n        {\n            \"description\": \"Milestone 1: UI/UX & Architecture Signoff\",\n            \"quantity\": 1,\n            \"unit_price\": 50000\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1879,7 +1853,7 @@
                         "description": "Record partial or full invoice collection.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"invoice_id\": 1,\n    \"amount\": 25000,\n    \"payment_date\": \"2026-10-03\",\n    \"payment_method\": \"UPI\",\n    \"transaction_ref\": \"UPI/20261003/998811\",\n    \"notes\": \"Received via GPay business account.\"\n}",
+                            "raw": "{\n    \"invoice_id\": 1,\n    \"amount\": 25000,\n    \"payment_date\": \"2026-10-05\",\n    \"payment_mode\": \"UPI\",\n    \"transaction_reference\": \"UPI/20261003/998811\",\n    \"notes\": \"Received via GPay business account.\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1968,7 +1942,7 @@
                         "description": "Initialize project.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"Logistics Tracking Cloud Platform\",\n    \"description\": \"End-to-end logistics platform with live GPS tracking.\",\n    \"status\": \"IN_PROGRESS\",\n    \"start_date\": \"2026-10-03\",\n    \"deadline\": \"2027-01-01\",\n    \"budget\": 165000\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"Logistics Tracking Cloud Platform\",\n    \"description\": \"End-to-end logistics platform with live GPS tracking.\",\n    \"status\": \"IN_PROGRESS\",\n    \"start_date\": \"2026-10-05\",\n    \"deadline\": \"2027-01-03\",\n    \"budget\": 165000\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2007,7 +1981,7 @@
                         "description": "Define billing or sprint milestone.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"title\": \"Milestone 1: Backend Architecture & Core API\",\n    \"due_date\": \"2026-10-23\",\n    \"amount\": 50000,\n    \"status\": \"PENDING\"\n}",
+                            "raw": "{\n    \"title\": \"Milestone 1: Backend Architecture & Core API\",\n    \"due_date\": \"2026-10-25\",\n    \"amount\": 50000,\n    \"status\": \"PENDING\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2446,7 +2420,7 @@
                         "description": "Track client digital asset for automated expiry alerts.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"apexlogistics.in (Domain & DNS)\",\n    \"type\": \"DOMAIN\",\n    \"provider\": \"GoDaddy\",\n    \"cost\": 1200,\n    \"client_fee\": 2500,\n    \"expiry_date\": \"2026-11-17\",\n    \"auto_renew\": false\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"apexlogistics.in (Domain & DNS)\",\n    \"type\": \"DOMAIN\",\n    \"provider\": \"GoDaddy\",\n    \"cost\": 1200,\n    \"client_fee\": 2500,\n    \"expiry_date\": \"2026-11-19\",\n    \"auto_renew\": false\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2585,7 +2559,7 @@
                         "description": "Register marketing campaign.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"name\": \"Q4 Logistics SaaS Promo\",\n    \"platform\": \"META\",\n    \"budget\": 25000,\n    \"start_date\": \"2026-10-03\",\n    \"end_date\": \"2026-11-02\",\n    \"objective\": \"LEAD_GENERATION\"\n}",
+                            "raw": "{\n    \"name\": \"Q4 Logistics SaaS Promo\",\n    \"platform\": \"META\",\n    \"budget\": 25000,\n    \"start_date\": \"2026-10-05\",\n    \"end_date\": \"2026-11-04\",\n    \"objective\": \"LEAD_GENERATION\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2645,7 +2619,7 @@
                         "description": "Schedule post for social media publishing.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"platform\": \"INSTAGRAM\",\n    \"scheduled_at\": \"2026-10-04 18:00:00\",\n    \"caption\": \"Streamline your enterprise operations with DoxaOS cloud intelligence! \\ud83d\\ude80 #ERP #Logistics\",\n    \"media_url\": \"https://doxaos.com/assets/promo-poster.jpg\"\n}",
+                            "raw": "{\n    \"platform\": \"INSTAGRAM\",\n    \"scheduled_at\": \"2026-10-06 18:00:00\",\n    \"caption\": \"Streamline your enterprise operations with DoxaOS cloud intelligence! \\ud83d\\ude80 #ERP #Logistics\",\n    \"media_url\": \"https://doxaos.com/assets/promo-poster.jpg\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2850,7 +2824,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791019047,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791019047\n                    }\n                }\n            ]\n        }\n    ]\n}",
+                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791185291,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791185291\n                    }\n                }\n            ]\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"

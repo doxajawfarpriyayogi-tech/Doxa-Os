@@ -80,9 +80,11 @@
         <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
             <i class="fa-solid fa-timeline" style="color: #6366F1;"></i> IT Lifecycle Milestones &amp; Stage Releases
         </h3>
+        @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
         <button type="button" class="btn btn-primary" onclick="document.getElementById('add-milestone-modal').style.display='flex'">
             <i class="fa-solid fa-plus"></i> Add Custom Milestone
         </button>
+        @endif
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 30px;">
@@ -173,6 +175,7 @@
 
 <!-- TAB 2: SPRINT TASKS -->
 <div id="tab-tasks" class="project-tab-content" style="display: none;">
+    @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
     <!-- Task Creation Form Card -->
     <div class="form-glass-card" style="margin-bottom: 22px;">
         <div class="form-card-header">
@@ -237,6 +240,7 @@
             </form>
         </div>
     </div>
+    @endif
 
     <!-- Tasks Table -->
     <div class="doxa-table-container">

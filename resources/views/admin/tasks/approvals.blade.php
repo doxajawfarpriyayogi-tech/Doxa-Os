@@ -18,9 +18,11 @@
 
     <!-- Actions -->
     <div style="display: flex; align-items: center; gap: 8px;">
+        @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
         <button type="button" onclick="openQuickAssignModal()" style="background: #4F46E5; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);">
             <i class="fa-solid fa-plus" style="font-size: 11px;"></i> Assign Task
         </button>
+        @endif
 
         <a href="{{ route('admin.staff.worklog.create') }}" style="background: #FFFFFF; color: #0F172A; border: 1px solid #E2E8F0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-cloud-arrow-up" style="color: #6366F1; font-size: 11px;"></i> Submit Work
@@ -117,19 +119,45 @@
     </div>
 </form>
 
+<style>
+.approvals-table-wrap {
+    width: 100%;
+    overflow-x: hidden;
+}
+#approvals-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+#approvals-table th, 
+#approvals-table td {
+    box-sizing: border-box !important;
+}
+@media (max-width: 991px) {
+    .approvals-table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    #approvals-table {
+        min-width: 820px !important;
+    }
+}
+</style>
+
 <!-- Master Task Approvals Table -->
-<div class="doxa-table-container">
-    <div class="table-responsive-wrapper">
+<div class="doxa-table-container" style="overflow: hidden; width: 100%;">
+    <div class="approvals-table-wrap">
         <table class="doxa-table" id="approvals-table">
             <thead>
                 <tr>
-                    <th data-col="developer">STAFF DEVELOPER</th>
-                    <th data-col="task">TASK &amp; PROJECT</th>
-                    <th data-col="progress" style="text-align: center;">PROGRESS</th>
-                    <th data-col="deliverable">WORK DELIVERABLE</th>
-                    <th data-col="proof" style="text-align: center;">PROOF</th>
-                    <th data-col="date">WORK DATE</th>
-                    <th data-col="decision" style="text-align: right; min-width: 260px;">REVIEW &amp; ACTION</th>
+                    <th data-col="developer" style="width: 17%; padding: 10px 8px 10px 14px;">STAFF DEVELOPER</th>
+                    <th data-col="task" style="width: 18%; padding: 10px 8px;">TASK &amp; PROJECT</th>
+                    <th data-col="progress" style="width: 7%; text-align: center; padding: 10px 4px;">PROGRESS</th>
+                    <th data-col="deliverable" style="width: 27%; padding: 10px 8px;">WORK DELIVERABLE</th>
+                    <th data-col="proof" style="width: 6%; text-align: center; padding: 10px 4px;">PROOF</th>
+                    <th data-col="date" style="width: 9%; padding: 10px 6px;">WORK DATE</th>
+                    <th data-col="decision" style="width: 16%; text-align: right; padding: 10px 14px 10px 4px;">REVIEW &amp; ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -141,100 +169,109 @@
                 @endphp
                 <tr>
                     <!-- Developer -->
-                    <td data-col="developer">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border: 1px solid #C7D2FE; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; flex-shrink: 0;">
+                    <td data-col="developer" style="padding: 10px 8px 10px 14px; overflow: hidden;">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border: 1px solid #C7D2FE; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">
                                 {{ $initials }}
                             </div>
-                            <div>
-                                <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px;">{{ $devName }}</strong>
-                                <div style="font-size: 11px; color: #64748B;">{{ $devRole }}</div>
+                            <div style="min-width: 0; flex: 1; overflow: hidden;">
+                                <strong style="display: block; color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $devName }}">{{ $devName }}</strong>
+                                <div style="font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $devRole }}">{{ $devRole }}</div>
                             </div>
                         </div>
                     </td>
 
                     <!-- Task & Project -->
-                    <td data-col="task">
-                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #0F172A; max-width: 260px; line-height: 1.35;">
+                    <td data-col="task" style="padding: 10px 8px; overflow: hidden;">
+                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; color: #0F172A; line-height: 1.3; overflow-wrap: break-word; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="{{ $log->task->title ?? 'Sprint Deliverable' }}">
                             {{ $log->task->title ?? 'Sprint Deliverable' }}
                         </div>
-                        <div style="display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;">
-                            <span class="badge-pill badge-pill-blue" style="font-size: 10.5px; padding: 2px 8px;">
-                                <i class="fa-solid fa-folder-tree"></i> {{ $log->task->project->name ?? 'General' }}
+                        <div style="margin-top: 3px; overflow: hidden;">
+                            <span class="badge-pill badge-pill-blue" style="font-size: 9.5px; padding: 2px 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 4px;" title="{{ $log->task->project->name ?? 'General' }}">
+                                <i class="fa-solid fa-folder-tree" style="flex-shrink: 0; font-size: 9px;"></i> 
+                                <span style="overflow: hidden; text-overflow: ellipsis;">{{ $log->task->project->name ?? 'General' }}</span>
                             </span>
                         </div>
                     </td>
 
                     <!-- Progress -->
-                    <td data-col="progress" style="text-align: center;">
-                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 4px;">
-                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #4F46E5;">
+                    <td data-col="progress" style="text-align: center; padding: 10px 4px;">
+                        <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 3px;">
+                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 800; color: #4F46E5;">
                                 {{ $log->completion_pct }}%
                             </span>
-                            <div style="width: 60px; height: 5px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                            <div style="width: 44px; height: 4px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
                                 <div style="width: {{ $log->completion_pct }}%; height: 100%; background: #4F46E5; border-radius: 999px;"></div>
                             </div>
                         </div>
                     </td>
 
                     <!-- Work Deliverable -->
-                    <td data-col="deliverable" style="max-width: 320px;">
-                        <div style="font-size: 12px; color: #1E293B; line-height: 1.45;">
+                    <td data-col="deliverable" style="padding: 10px 8px; overflow: hidden; word-break: break-word; overflow-wrap: anywhere;">
+                        <div style="font-size: 11.5px; color: #1E293B; line-height: 1.35; word-break: break-word; overflow-wrap: anywhere;">
                             <strong style="color: #15803D;"><i class="fa-solid fa-circle-check"></i> Done:</strong> 
-                            {{ Str::limit($log->completed_summary, 85) }}
+                            <span>{{ Str::limit($log->completed_summary, 75) }}</span>
                         </div>
                         @if($log->pending_summary)
-                        <div style="font-size: 11.5px; color: #B91C1C; margin-top: 3px; line-height: 1.35;">
+                        <div style="font-size: 11px; color: #B91C1C; margin-top: 2px; line-height: 1.3; word-break: break-word; overflow-wrap: anywhere;">
                             <strong><i class="fa-solid fa-triangle-exclamation"></i> Blockers:</strong> 
-                            {{ Str::limit($log->pending_summary, 65) }}
+                            <span>{{ Str::limit($log->pending_summary, 55) }}</span>
                         </div>
                         @endif
                         @if($log->tomorrow_plan)
-                        <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
+                        <div style="font-size: 10.5px; color: #64748B; margin-top: 2px; line-height: 1.25; word-break: break-word; overflow-wrap: anywhere;">
                             <strong style="color: #4F46E5;">Next:</strong> 
-                            {{ Str::limit($log->tomorrow_plan, 65) }}
+                            <span>{{ Str::limit($log->tomorrow_plan, 55) }}</span>
                         </div>
                         @endif
                     </td>
 
                     <!-- Proof / Attachments -->
-                    <td data-col="proof" style="text-align: center;">
+                    <td data-col="proof" style="text-align: center; padding: 10px 4px;">
                         @if($log->media->isNotEmpty())
-                            <div style="display: inline-flex; flex-direction: column; gap: 4px; align-items: center;">
+                            <div style="display: inline-flex; flex-direction: column; gap: 3px; align-items: center;">
                             @foreach($log->media as $m)
                                 @if($m->media_type === 'STAGING_LINK')
-                                    <a href="{{ $m->file_path_or_url }}" target="_blank" class="badge-pill badge-pill-blue" style="text-decoration: none; padding: 3px 8px; font-size: 10.5px;" title="Live Demo">
-                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Demo
+                                    <a href="{{ $m->file_path_or_url }}" target="_blank" class="badge-pill badge-pill-blue" style="text-decoration: none; padding: 2px 6px; font-size: 9.5px; white-space: nowrap;" title="Live Demo">
+                                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 8.5px;"></i> Demo
                                     </a>
                                 @else
-                                    <a href="{{ asset('storage/' . $m->file_path_or_url) }}" target="_blank" class="badge-pill badge-pill-purple" style="text-decoration: none; padding: 3px 8px; font-size: 10.5px;" title="View Attachment">
-                                        <i class="fa-solid fa-paperclip"></i> Proof
+                                    <a href="{{ asset('storage/' . $m->file_path_or_url) }}" target="_blank" class="badge-pill badge-pill-purple" style="text-decoration: none; padding: 2px 6px; font-size: 9.5px; white-space: nowrap;" title="View Attachment">
+                                        <i class="fa-solid fa-paperclip" style="font-size: 8.5px;"></i> Proof
                                     </a>
                                 @endif
                             @endforeach
                             </div>
                         @else
-                            <span style="color: #CBD5E1; font-size: 12px;">—</span>
+                            <span style="color: #CBD5E1; font-size: 11px;">—</span>
                         @endif
                     </td>
 
                     <!-- Date -->
-                    <td data-col="date" style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #475569; white-space: nowrap;">
+                    <td data-col="date" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569; white-space: nowrap; padding: 10px 6px;">
                         {{ \Carbon\Carbon::parse($log->work_date)->format('M d, Y') }}
                     </td>
 
                     <!-- Review Decision Actions -->
-                    <td data-col="decision" style="text-align: right;">
-                        <form method="POST" action="{{ route('admin.tasks.worklogs.decide', $log) }}" style="display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap;">
+                    <td data-col="decision" style="text-align: right; padding: 10px 14px 10px 4px; overflow: hidden;">
+                        @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
+                        <form method="POST" action="{{ route('admin.tasks.worklogs.decide', $log) }}" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; width: 100%;">
                             @csrf
-                            <input type="text" name="rework_notes" placeholder="Optional note..." style="width: 110px; border: 1px solid #CBD5E1; border-radius: 7px; padding: 6px 8px; font-size: 11px; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif;">
-                            <button type="submit" name="decision" value="APPROVED" style="background: #10B981; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; font-weight: 700; border: none; border-radius: 7px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.2);">
-                                <i class="fa-solid fa-check"></i> Approve
-                            </button>
-                            <button type="submit" name="decision" value="REWORK_REQUESTED" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
-                                <i class="fa-solid fa-rotate-left"></i> Rework
-                            </button>
+                            <div style="display: flex; gap: 4px; justify-content: flex-end; width: 100%;">
+                                <button type="submit" name="decision" value="APPROVED" style="background: #10B981; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 700; border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.2);" title="Approve Work">
+                                    <i class="fa-solid fa-check"></i> Approve
+                                </button>
+                                <button type="submit" name="decision" value="REWORK_REQUESTED" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 4px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;" title="Request Rework">
+                                    <i class="fa-solid fa-rotate-left"></i> Rework
+                                </button>
+                            </div>
+                            <input type="text" name="rework_notes" placeholder="Optional note..." style="width: 100%; max-width: 125px; border: 1px solid #CBD5E1; border-radius: 5px; padding: 3px 6px; font-size: 10px; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif;">
                         </form>
+                        @else
+                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #64748B; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 3px 7px; border-radius: 6px; white-space: nowrap; font-weight: 600;">
+                            <i class="fa-solid fa-clock" style="color: #F59E0B; font-size: 9.5px;"></i> Awaiting Review
+                        </span>
+                        @endif
                     </td>
                 </tr>
                 @empty

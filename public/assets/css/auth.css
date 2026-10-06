@@ -339,3 +339,33 @@ body.auth-body {
     color: #34D399;
 }
 
+@media (max-width: 480px) {
+    body.auth-body {
+        padding: 12px 10px;
+    }
+    .login-glass-card {
+        padding: 20px 16px 16px 16px;
+        border-radius: 16px;
+    }
+    .login-brand-logo {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 6px;
+    }
+    .login-title {
+        font-size: 16.5px;
+    }
+    .login-subtitle {
+        font-size: 11px;
+    }
+    .otp-inputs {
+        gap: 6px;
+    }
+    .otp-digit {
+        height: 48px;
+        font-size: 20px;
+        border-radius: 10px;
+    }
+}
+
+

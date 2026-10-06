@@ -35,12 +35,18 @@ Route::post('webhook/meta-leads', [MetaWebhookController::class, 'handle']);
 // Mobile / Desktop / External OS REST API Suite (V1)
 Route::prefix('v1')->group(function () {
     // -------------------------------------------------------------------------
-    // 1. Guest Authentication & Public Webhooks
+    // 1. Guest Authentication (SMS OTP Login & Password Fallback) & Webhooks
     // -------------------------------------------------------------------------
+    // SMS OTP Direct Login Suite (Send OTP -> Verify OTP & Login)
+    Route::post('auth/send-otp', [AuthApiController::class, 'sendOtp']);
+    Route::post('auth/verify-otp', [AuthApiController::class, 'verifyOtp']);
+    Route::post('auth/otp/send', [AuthApiController::class, 'sendOtp']);
+    Route::post('auth/otp/verify', [AuthApiController::class, 'verifyOtp']);
+    Route::post('auth/login/send-otp', [AuthApiController::class, 'sendOtp']);
+    Route::post('auth/login/verify-otp', [AuthApiController::class, 'verifyOtp']);
+
+    // Password Login (Fallback)
     Route::post('auth/login', [AuthApiController::class, 'login']);
-    Route::post('auth/forgot-password/send-otp', [AuthApiController::class, 'sendForgotPasswordOtp']);
-    Route::post('auth/forgot-password/verify-otp', [AuthApiController::class, 'verifyForgotPasswordOtp']);
-    Route::post('auth/forgot-password/reset-password', [AuthApiController::class, 'resetPasswordWithOtp']);
 
     // Public Inbound Lead Webhooks
     Route::post('webhooks/landing-lead', [LandingPageLeadApiController::class, 'submit']);
@@ -145,16 +151,16 @@ Route::prefix('v1')->group(function () {
 
         // QA Defect & Bug Tracker
         Route::get('bugs', [BugApiController::class, 'index']);
-        Route::get('bugs/{bug}', [BugApiController::class, 'show']);
+        Route::get('bugs/{id}', [BugApiController::class, 'show']);
         Route::post('bugs', [BugApiController::class, 'store']);
-        Route::patch('bugs/{bug}/status', [BugApiController::class, 'updateStatus']);
+        Route::patch('bugs/{id}/status', [BugApiController::class, 'updateStatus']);
 
         // Client Support & SLA Tickets
         Route::get('tickets', [SupportTicketApiController::class, 'index']);
-        Route::get('tickets/{ticket}', [SupportTicketApiController::class, 'show']);
+        Route::get('tickets/{id}', [SupportTicketApiController::class, 'show']);
         Route::post('tickets', [SupportTicketApiController::class, 'store']);
-        Route::post('tickets/{ticket}/reply', [SupportTicketApiController::class, 'reply']);
-        Route::patch('tickets/{ticket}/status', [SupportTicketApiController::class, 'updateStatus']);
+        Route::post('tickets/{id}/reply', [SupportTicketApiController::class, 'reply']);
+        Route::patch('tickets/{id}/status', [SupportTicketApiController::class, 'updateStatus']);
 
         // Maintenance Assets & Renewals (Domain, Hosting, SSL, AMC)
         Route::get('renewals', [RenewalApiController::class, 'index']);

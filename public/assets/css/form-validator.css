@@ -1,0 +1,82 @@
+/* ==========================================================================
+   DOXA OS — MASTER FRONTEND FORM VALIDATION SYSTEM (form-validator.css)
+   Clean, Real-Time Interactive Validation Feedback
+   ========================================================================== */
+
+/* Invalid Input State */
+.is-invalid-field,
+.input-with-icon-wrap.is-invalid-field,
+.input-with-icon-wrap.is-invalid-field .form-control-custom,
+.input-with-icon-wrap.is-invalid-field .form-select-custom,
+.select-with-icon-wrap.is-invalid-field,
+.select-with-icon-wrap.is-invalid-field .form-select-custom,
+.phone-composite-wrap.is-invalid-field {
+    border-color: #EF4444 !important;
+    background-color: rgba(239, 68, 68, 0.03) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+}
+
+html[data-theme="dark"] .is-invalid-field,
+html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field,
+html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field .form-control-custom,
+html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field .form-select-custom,
+html[data-theme="dark"] .select-with-icon-wrap.is-invalid-field,
+html[data-theme="dark"] .select-with-icon-wrap.is-invalid-field .form-select-custom,
+html[data-theme="dark"] .phone-composite-wrap.is-invalid-field {
+    border-color: #F87171 !important;
+    background-color: rgba(239, 68, 68, 0.08) !important;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2) !important;
+}
+
+/* Valid Input State */
+.is-valid-field:not(:placeholder-shown):focus,
+.input-with-icon-wrap.is-valid-field .form-control-custom:focus {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Shake Animation for Attention */
+@keyframes shakeFieldAnimation {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+}
+
+.shake-field {
+    animation: shakeFieldAnimation 0.35s ease-in-out !important;
+}
+
+/* Inline Error Message */
+.field-validation-error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #DC2626;
+    margin-top: 4px;
+    line-height: 1.3;
+    animation: errorSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html[data-theme="dark"] .field-validation-error {
+    color: #F87171;
+}
+
+.field-validation-error i {
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+@keyframes errorSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

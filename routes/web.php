@@ -28,10 +28,12 @@ use App\Http\Controllers\Webhooks\MetaLeadWebhookController;
 use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
-// Guest Authentication Routes
+// Guest Authentication Routes (SMS OTP Direct Sign-In & Password Fallback)
 Route::get('/', [AuthController::class, 'showLogin'])->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login/send-otp', [AuthController::class, 'sendOtp'])->name('login.send-otp');
+Route::post('/login/verify-otp', [AuthController::class, 'verifyOtp'])->name('login.verify-otp');
 
 // Forgot Password — 3-Step Dedicated OTP Flow
 use App\Http\Controllers\Admin\ForgotPasswordController;
@@ -247,6 +249,16 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::put('/staff/{user}', [StaffController::class, 'update'])->name('staff.update');
         Route::patch('/staff/{user}/toggle-status', [StaffController::class, 'toggleStatus'])->name('staff.toggleStatus');
         Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->name('staff.destroy');
+    });
+
+    // Intern Training & Upskilling Hub
+    Route::middleware('permission:training.view')->group(function () {
+        Route::resource('trainings', InternTrainingController::class);
+    });
+
+    // Reminders & Personal Alerts
+    Route::middleware('permission:reminder.view')->group(function () {
+        Route::resource('reminders', ReminderController::class);
     });
 
     // Super Admin: Team Heads Management

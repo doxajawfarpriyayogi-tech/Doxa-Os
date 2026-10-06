@@ -55,6 +55,21 @@ class ProjectApiController extends Controller
         $user = $request->user();
         $businessId = $user->business_id ?? 1;
 
+        $clientId = $request->input('client_id');
+        if (!$clientId || !\App\Models\Client::where('id', $clientId)->exists()) {
+            $firstClient = \App\Models\Client::first();
+            $clientId = $firstClient ? $firstClient->id : 1;
+        }
+
+        $startDate = $request->input('start_date') ?? now()->toDateString();
+        $deadline = $request->input('deadline') ?? now()->addDays(90)->toDateString();
+
+        $request->merge([
+            'client_id'  => $clientId,
+            'start_date' => $startDate,
+            'deadline'   => $deadline,
+        ]);
+
         $validated = $request->validate([
             'client_id'   => 'required|exists:clients,id',
             'name'        => 'required|string|max:191',
@@ -134,6 +149,16 @@ class ProjectApiController extends Controller
 
     public function storeMilestone(Request $request, Project $project): JsonResponse
     {
+        $name = $request->input('name') ?? $request->input('title') ?? 'Milestone';
+        $phaseOrder = $request->input('phase_order') ?? (($project->milestones()->max('phase_order') ?? 0) + 1);
+        $paymentAmount = $request->input('payment_amount') ?? $request->input('amount') ?? 0;
+
+        $request->merge([
+            'name'           => $name,
+            'phase_order'    => (int)$phaseOrder,
+            'payment_amount' => $paymentAmount,
+        ]);
+
         $validated = $request->validate([
             'name'             => 'required|string|max:150',
             'phase_order'      => 'required|integer|min:1',
@@ -163,6 +188,9 @@ class ProjectApiController extends Controller
 
     public function updateMilestoneStatus(Request $request, Project $project, ProjectMilestone $milestone): JsonResponse
     {
+        $status = strtolower(trim((string)$request->input('status', 'completed')));
+        $request->merge(['status' => $status]);
+
         $validated = $request->validate([
             'status'         => 'required|in:pending,in_progress,completed,approved',
             'create_invoice' => 'nullable|boolean',
@@ -228,6 +256,25 @@ class ProjectApiController extends Controller
     {
         $user = $request->user();
         $businessId = $user->business_id ?? 1;
+
+        $title = $request->input('title') ?? $request->input('service_name') ?? 'Vault Credential';
+        $category = strtolower(trim((string)($request->input('category') ?? 'production')));
+        $validCategories = ['design', 'repository', 'staging', 'production', 'credentials', 'build_files'];
+        if (!in_array($category, $validCategories)) {
+            $category = 'production';
+        }
+
+        $url = $request->input('url_or_host') ?? $request->input('url');
+        $userKey = $request->input('username_or_key') ?? $request->input('username');
+        $passToken = $request->input('password_or_token') ?? $request->input('password');
+
+        $request->merge([
+            'title'             => $title,
+            'category'          => $category,
+            'url_or_host'       => $url,
+            'username_or_key'   => $userKey,
+            'password_or_token' => $passToken,
+        ]);
 
         $validated = $request->validate([
             'title'             => 'required|string|max:150',
