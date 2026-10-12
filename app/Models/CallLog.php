@@ -29,6 +29,41 @@ class CallLog extends Model
         'duration_seconds' => 'integer',
     ];
 
+    protected $appends = [
+        'recording_url',
+        'recorder_name',
+        'recorded_time_formatted',
+        'duration_formatted',
+    ];
+
+    public function getRecordingUrlAttribute(): ?string
+    {
+        if (empty($this->recording_file_path)) {
+            return null;
+        }
+        if (str_starts_with($this->recording_file_path, 'http://') || str_starts_with($this->recording_file_path, 'https://')) {
+            return $this->recording_file_path;
+        }
+        return asset('storage/' . ltrim($this->recording_file_path, '/'));
+    }
+
+    public function getRecorderNameAttribute(): string
+    {
+        return $this->user?->name ?? 'Telecalling Agent';
+    }
+
+    public function getRecordedTimeFormattedAttribute(): string
+    {
+        return $this->created_at ? $this->created_at->format('d M Y, h:i A') : 'N/A';
+    }
+
+    public function getDurationFormattedAttribute(): string
+    {
+        $mins = floor(($this->duration_seconds ?? 0) / 60);
+        $secs = ($this->duration_seconds ?? 0) % 60;
+        return sprintf('%02d:%02d', $mins, $secs);
+    }
+
     public function lead(): BelongsTo
     {
         return $this->belongsTo(Lead::class);

@@ -24,6 +24,19 @@ Artisan::command('doxa:list-clients', function () {
     }
 });
 
+Artisan::command('doxa:list-recordings', function () {
+    $this->info("=== DOXA OS — CALL RECORDINGS ARCHIVE ===");
+    $calls = \App\Models\CallLog::with(['lead', 'user'])->latest('start_time')->get();
+    foreach ($calls as $c) {
+        $leadName = $c->lead->name ?? ('Prospect #' . $c->lead_id);
+        $recorder = $c->user->name ?? 'Unassigned';
+        $time = $c->created_at ? $c->created_at->format('d M Y, h:i A') : 'N/A';
+        $duration = sprintf('%02d:%02d mins', floor($c->duration_seconds / 60), $c->duration_seconds % 60);
+        $recording = $c->recording_url ?? 'No Audio';
+        $this->line("Call #{$c->id} | Lead: {$leadName} | Recorder: {$recorder} | Time: {$time} ({$duration}) | Recording: {$recording}");
+    }
+});
+
 // 1. Check server/domain renewals daily at 08:00 AM
 Schedule::command('nexus:check-renewals')->dailyAt('08:00');
 

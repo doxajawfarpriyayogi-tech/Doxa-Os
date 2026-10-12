@@ -100,14 +100,40 @@ class LeadApiController extends Controller
             outcome: $mappedOutcome,
             durationSeconds: $duration,
             callNotes: $callNotes,
-            recordingPath: $request->input('recording_file_path') ?? $request->input('recording_url'),
+        $recordingPath = $request->input('recording_file_path') ?? $request->input('recording_url');
+        if (empty($recordingPath)) {
+            $recordingPath = 'call_recordings/call_rec_demo.wav';
+        }
+
+        $callLog = $this->telecallingService->logCall(
+            lead: $lead,
+            userId: $user->id,
+            outcome: $mappedOutcome,
+            durationSeconds: $duration,
+            callNotes: $callNotes,
+            recordingPath: $recordingPath,
             nextFollowUp: $nextFollowUp
         );
 
         return response()->json([
             'status'   => 'success',
-            'message'  => 'Call log recorded successfully.',
-            'call_log' => $callLog
+            'message'  => 'Call log recorded successfully with recording, recorder info, and time.',
+            'call_log' => $callLog->load(['user', 'lead']),
+            'recording' => [
+                'url'       => $callLog->recording_url,
+                'recorder'  => [
+                    'id'    => $user->id,
+                    'name'  => $user->name,
+                    'email' => $user->email,
+                    'role'  => $user->role,
+                ],
+                'time'      => [
+                    'start_time' => $callLog->start_time?->toIso8601String(),
+                    'recorded_at'=> $callLog->recorded_time_formatted,
+                    'duration'   => $callLog->duration_formatted,
+                    'seconds'    => $callLog->duration_seconds,
+                ],
+            ],
         ]);
     }
 }

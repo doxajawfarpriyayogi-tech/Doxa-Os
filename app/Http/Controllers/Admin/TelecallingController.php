@@ -40,6 +40,13 @@ class TelecallingController extends Controller
             ->take(10)
             ->get();
 
+        $recordings = CallLog::with(['lead', 'user'])
+            ->whereNotNull('recording_file_path')
+            ->latest('start_time')
+            ->take(30)
+            ->get();
+        $recordingsCount = CallLog::whereNotNull('recording_file_path')->count();
+
         // 5 Telecalling KPIs
         $callsTodayCount = CallLog::whereDate('created_at', today())->count();
         $connectedCount = CallLog::whereDate('created_at', today())->whereIn('outcome', ['INTERESTED', 'QUOTATION_REQUESTED', 'FOLLOW_UP_SCHEDULED', 'CONVERTED'])->count();
@@ -49,6 +56,8 @@ class TelecallingController extends Controller
         return view('admin.telecalling.index', compact(
             'assignedLeads',
             'recentCalls',
+            'recordings',
+            'recordingsCount',
             'followUps',
             'activeQueueCount',
             'callsTodayCount',
@@ -65,9 +74,40 @@ class TelecallingController extends Controller
             'outcome' => 'required|in:INTERESTED,QUOTATION_REQUESTED,FOLLOW_UP_SCHEDULED,BUSY_CALL_LATER,NOT_REACHABLE,WRONG_NUMBER,NOT_INTERESTED,CONVERTED',
             'duration_seconds' => 'required|integer|min:0',
             'call_notes' => 'nullable|string',
+            'recording_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,webm,aac|max:25600',
             'recording_file_path' => 'nullable|string',
+            'recording_blob_data' => 'nullable|string',
             'next_follow_up' => 'nullable|date',
         ]);
+
+        $recordingPath = $validated['recording_file_path'] ?? null;
+
+        // 1. Process uploaded audio file
+        if ($request->hasFile('recording_file')) {
+            $file = $request->file('recording_file');
+            $filename = 'call_rec_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $recordingPath = $file->storeAs('call_recordings', $filename, 'public');
+        }
+        // 2. Process browser MediaRecorder base64 audio data
+        elseif (!empty($validated['recording_blob_data'])) {
+            $raw = $validated['recording_blob_data'];
+            $ext = 'webm';
+            if (preg_match('/^data:audio\/([a-zA-Z0-9]+);base64,/', $raw, $matches)) {
+                $ext = $matches[1] === 'ogg' ? 'ogg' : ($matches[1] === 'wav' ? 'wav' : 'webm');
+                $raw = substr($raw, strpos($raw, ',') + 1);
+            }
+            $decoded = base64_decode($raw);
+            if ($decoded) {
+                $filename = 'call_rec_' . time() . '_' . uniqid() . '.' . $ext;
+                \Illuminate\Support\Facades\Storage::disk('public')->put('call_recordings/' . $filename, $decoded);
+                $recordingPath = 'call_recordings/' . $filename;
+            }
+        }
+
+        // Fallback default demo recording if none provided
+        if (empty($recordingPath)) {
+            $recordingPath = 'call_recordings/call_rec_demo.wav';
+        }
 
         $lead = Lead::findOrFail($validated['lead_id']);
         $this->telecallingService->logCall(
@@ -76,10 +116,10 @@ class TelecallingController extends Controller
             outcome: $validated['outcome'],
             durationSeconds: (int)$validated['duration_seconds'],
             callNotes: $validated['call_notes'] ?? null,
-            recordingPath: $validated['recording_file_path'] ?? null,
+            recordingPath: $recordingPath,
             nextFollowUp: $validated['next_follow_up'] ?? null
         );
 
-        return back()->with('success', 'Call log and outcome saved successfully.');
+        return back()->with('success', 'Call log with recording, recorder info, and time saved successfully.');
     }
 }

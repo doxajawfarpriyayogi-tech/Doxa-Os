@@ -86,6 +86,11 @@
                         <span>Recent History</span>
                         <span class="tele-tab-badge">{{ $recentCalls->count() }}</span>
                     </button>
+                    <button type="button" class="tele-tab-btn" onclick="switchTeleTab('recordings', this)">
+                        <i class="fa-solid fa-microphone-lines" style="color: #6366F1;"></i>
+                        <span>Call Recordings</span>
+                        <span class="tele-tab-badge" style="background: rgba(99, 102, 241, 0.15); color: #6366F1;">{{ $recordingsCount ?? $recentCalls->whereNotNull('recording_file_path')->count() }}</span>
+                    </button>
                     <button type="button" class="tele-tab-btn" onclick="switchTeleTab('followups', this)">
                         <i class="fa-regular fa-calendar-check"></i>
                         <span>Scheduled Callbacks</span>
@@ -219,11 +224,12 @@
                     <table class="tele-table">
                         <thead>
                             <tr>
-                                <th>Prospect &amp; Agent</th>
+                                <th>Prospect</th>
+                                <th>Call Recording &amp; Audio</th>
+                                <th>Recorder (Staff)</th>
+                                <th>Call Time &amp; Duration</th>
                                 <th>Outcome</th>
-                                <th>Duration</th>
                                 <th>Discussion Notes</th>
-                                <th>Time</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -231,6 +237,8 @@
                             @php
                                 $name = $call->lead->name ?? 'Prospect #' . $call->lead_id;
                                 $initials = collect(explode(' ', $name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                                $agentName = $call->user->name ?? 'Telecalling Agent';
+                                $agentInitials = collect(explode(' ', $agentName))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                             @endphp
                             <tr>
                                 <td>
@@ -238,8 +246,45 @@
                                         <div class="avatar-initials">{{ $initials ?: 'PR' }}</div>
                                         <div>
                                             <div class="prospect-name">{{ $name }}</div>
-                                            <div class="prospect-company">{{ $call->user->name ?? 'Telecalling Agent' }}</div>
+                                            <div class="prospect-company">{{ $call->lead->company_name ?? 'Individual Prospect' }}</div>
                                         </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($call->recording_url)
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <audio controls preload="none" src="{{ $call->recording_url }}" style="height: 30px; max-width: 190px; outline: none; border-radius: 20px;"></audio>
+                                            <a href="{{ $call->recording_url }}" download class="btn-action-icon" style="width: 28px; height: 28px; border-radius: 50%; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; text-decoration: none;" title="Download Call Recording">
+                                                <i class="fa-solid fa-download"></i>
+                                            </a>
+                                        </div>
+                                    @else
+                                        <span style="font-size: 11px; color: #94A3B8; display: inline-flex; align-items: center; gap: 5px;">
+                                            <i class="fa-solid fa-microphone-slash"></i> Live Session Only
+                                        </span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 26px; height: 26px; border-radius: 50%; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; border: 1px solid rgba(99, 102, 241, 0.2);">
+                                            {{ $agentInitials ?: 'AG' }}
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12px; font-weight: 700; color: #0F172A;">{{ $agentName }}</div>
+                                            <div style="font-size: 10.5px; color: #64748B;">{{ ucfirst(str_replace('_', ' ', $call->user->role ?? 'Telecaller')) }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 12px; font-weight: 700; color: #0F172A;">
+                                        {{ $call->created_at ? $call->created_at->format('d M Y, h:i A') : 'Today' }}
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                                        <span class="font-mono" style="font-size: 10.5px; font-weight: 700; color: #2563EB; background: #EFF6FF; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">
+                                            <i class="fa-regular fa-clock" style="font-size: 9.5px;"></i>
+                                            {{ sprintf('%02d:%02d', floor($call->duration_seconds / 60), $call->duration_seconds % 60) }}
+                                        </span>
+                                        <span style="font-size: 10.5px; color: #94A3B8;">{{ $call->created_at ? $call->created_at->diffForHumans() : '' }}</span>
                                     </div>
                                 </td>
                                 <td>
@@ -251,21 +296,109 @@
                                         <span class="badge-outcome badge-outcome-not-interested">{{ ucwords(strtolower(str_replace('_', ' ', $call->outcome))) }}</span>
                                     @endif
                                 </td>
-                                <td class="font-mono" style="font-size: 12px; font-weight: 500; color: #475569;">
-                                    {{ sprintf('%02d:%02d', floor($call->duration_seconds / 60), $call->duration_seconds % 60) }}
-                                </td>
-                                <td style="font-size: 12px; color: #334155; max-width: 240px; line-height: 1.4;">
+                                <td style="font-size: 12px; color: #334155; max-width: 200px; line-height: 1.4;">
                                     {{ $call->call_notes ?? 'No discussion notes logged.' }}
-                                </td>
-                                <td style="font-size: 11.5px; color: #64748B; white-space: nowrap;">
-                                    {{ $call->created_at ? $call->created_at->format('M d, h:i A') : 'Today' }}
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" style="text-align: center; color: #94A3B8; padding: 32px 18px;">
+                                <td colspan="6" style="text-align: center; color: #94A3B8; padding: 32px 18px;">
                                     <i class="fa-regular fa-clock" style="font-size: 24px; color: #94A3B8; display: block; margin-bottom: 8px;"></i>
                                     No calls logged yet today.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Dedicated Call Recordings Archive -->
+            <div id="tab-pane-recordings" class="tele-tab-pane">
+                <div class="table-responsive">
+                    <table class="tele-table">
+                        <thead>
+                            <tr>
+                                <th>Prospect &amp; Contact</th>
+                                <th>Call Recording Playback</th>
+                                <th>Recorder (Staff)</th>
+                                <th>Recorded Date &amp; Time</th>
+                                <th>Duration</th>
+                                <th>Outcome</th>
+                                <th style="text-align: right;">Quick Redial</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($recordings as $rec)
+                            @php
+                                $rName = $rec->lead->name ?? 'Prospect #' . $rec->lead_id;
+                                $rInitials = collect(explode(' ', $rName))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                                $rAgent = $rec->user->name ?? 'Telecalling Agent';
+                                $rAgentInit = collect(explode(' ', $rAgent))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="prospect-info">
+                                        <div class="avatar-initials">{{ $rInitials ?: 'PR' }}</div>
+                                        <div>
+                                            <div class="prospect-name">{{ $rName }}</div>
+                                            <div class="prospect-company">{{ $rec->lead->phone ?? 'No Phone' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <audio controls preload="none" src="{{ $rec->recording_url }}" style="height: 32px; max-width: 210px; outline: none; border-radius: 20px;"></audio>
+                                        <a href="{{ $rec->recording_url }}" download class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 50%; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none;" title="Download Recording">
+                                            <i class="fa-solid fa-download"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 28px; height: 28px; border-radius: 50%; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; border: 1px solid rgba(99, 102, 241, 0.2);">
+                                            {{ $rAgentInit ?: 'AG' }}
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12.5px; font-weight: 700; color: #0F172A;">{{ $rAgent }}</div>
+                                            <div style="font-size: 10.5px; color: #64748B;">{{ ucfirst(str_replace('_', ' ', $rec->user->role ?? 'Telecaller')) }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 12px; font-weight: 700; color: #0F172A;">
+                                        {{ $rec->created_at ? $rec->created_at->format('d M Y, h:i A') : 'Today' }}
+                                    </div>
+                                    <div style="font-size: 10.5px; color: #64748B;">
+                                        {{ $rec->created_at ? $rec->created_at->diffForHumans() : '' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="font-mono" style="font-size: 11px; font-weight: 700; color: #047857; background: #ECFDF5; padding: 2px 7px; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <i class="fa-regular fa-clock"></i>
+                                        {{ sprintf('%02d:%02d', floor($rec->duration_seconds / 60), $rec->duration_seconds % 60) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if(in_array($rec->outcome, ['INTERESTED', 'CONVERTED']))
+                                        <span class="badge-outcome badge-outcome-interested">Interested</span>
+                                    @elseif(in_array($rec->outcome, ['FOLLOW_UP_SCHEDULED', 'BUSY_CALL_LATER']))
+                                        <span class="badge-outcome badge-outcome-callback">Callback</span>
+                                    @else
+                                        <span class="badge-outcome badge-outcome-not-interested">{{ ucwords(strtolower(str_replace('_', ' ', $rec->outcome))) }}</span>
+                                    @endif
+                                </td>
+                                <td style="text-align: right;">
+                                    <button class="btn-call-action" onclick="openDialer('{{ $rec->lead?->phone }}', '{{ addslashes($rec->lead?->name ?? 'Lead') }}', '{{ $rec->lead_id }}')" title="Redial Lead">
+                                        <i class="fa-solid fa-phone"></i> Redial
+                                    </button>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: #94A3B8; padding: 36px 18px;">
+                                    <i class="fa-solid fa-microphone-slash" style="font-size: 26px; color: #94A3B8; display: block; margin-bottom: 8px;"></i>
+                                    No recorded calls available yet. Use the Web Dialer to make recorded calls.
                                 </td>
                             </tr>
                             @endforelse
