@@ -1056,7 +1056,39 @@ html[data-theme="dark"] .btn-tele-primary:hover {
   gap: 12px;
   flex: 1;
   min-width: 140px;
-  padding: 6px 14px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  text-decoration: none !important;
+  color: inherit;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  font: inherit;
+  text-align: left;
+}
+
+.stat-item:hover {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  transform: translateY(-1px);
+}
+
+.stat-item.active {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+}
+
+html[data-theme="dark"] .stat-item:hover {
+  background: #1E293B;
+  border-color: #334155;
+}
+
+html[data-theme="dark"] .stat-item.active {
+  background: rgba(49, 46, 129, 0.4);
+  border-color: #4F46E5;
 }
 
 .stat-item-icon {

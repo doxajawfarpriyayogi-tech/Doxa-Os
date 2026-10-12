@@ -180,8 +180,8 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::delete('projects/{project}/credentials/{credential}', [ProjectController::class, 'deleteCredential'])->name('projects.credentials.destroy');
     });
 
-    // 8. Bug & Issue Tracker (QA Defect Management)
-    Route::middleware('permission:bug.view')->group(function () {
+    // 8. Bug & Issue Tracker (QA Defect Management - Testing Team Head Only)
+    Route::middleware('permission:testing.view')->group(function () {
         Route::resource('bugs', BugController::class);
         Route::patch('bugs/{bug}/status', [BugController::class, 'updateStatus'])->name('bugs.status');
     });

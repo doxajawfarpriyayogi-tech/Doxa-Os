@@ -8,6 +8,22 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+Artisan::command('doxa:seed-clients', function () {
+    require_once database_path('seeders/ClientProjectSeeder.php');
+    (new \Database\Seeders\ClientProjectSeeder())->run();
+    $this->info('Clients & Projects seeded successfully!');
+});
+
+Artisan::command('doxa:list-clients', function () {
+    foreach (\App\Models\Client::all() as $c) {
+        $this->line("Client #{$c->id}: {$c->name} | Company: {$c->company_name}");
+    }
+    $this->info("--- Projects ---");
+    foreach (\App\Models\Project::with('client')->get() as $p) {
+        $this->line("Project #{$p->id}: {$p->name} | Client: " . ($p->client->name ?? 'None'));
+    }
+});
+
 // 1. Check server/domain renewals daily at 08:00 AM
 Schedule::command('nexus:check-renewals')->dailyAt('08:00');
 

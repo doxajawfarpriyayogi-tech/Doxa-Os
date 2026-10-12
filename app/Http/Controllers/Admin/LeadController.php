@@ -39,7 +39,7 @@ class LeadController extends Controller
         // 5 Top KPI Metrics
         $totalLeads = Lead::count();
         $newLeads = Lead::where('stage', 'NEW')->count();
-        $inProgressLeads = Lead::whereIn('stage', ['CONTACTED', 'REQUIREMENT_COLLECTED', 'QUOTATION_SENT', 'NEGOTIATION'])->count();
+        $inProgressLeads = Lead::whereIn('stage', ['CONTACTED', 'REQUIREMENT_COLLECTED', 'QUOTATION_SENT', 'NEGOTIATION', 'IN_PROGRESS'])->count();
         $hotLeads = Lead::where('temperature', 'HOT')->count();
         $wonLeads = Lead::where('stage', 'CONVERTED_WON')->count();
         $sources = Lead::select('source')->distinct()->pluck('source')->filter()->values();

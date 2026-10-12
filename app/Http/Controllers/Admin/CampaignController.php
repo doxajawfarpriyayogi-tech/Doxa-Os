@@ -42,6 +42,15 @@ class CampaignController extends Controller
             $query->where('status', $status);
         }
 
+        $sort = $request->query('sort');
+        if ($sort === 'budget') {
+            $query->reorder('budget', 'desc');
+        } elseif ($sort === 'leads') {
+            $query->reorder('leads_count', 'desc');
+        } elseif ($sort === 'reach') {
+            $query->reorder('reach', 'desc');
+        }
+
         $campaigns = $query->paginate(10)->withQueryString();
 
         // 5 KPI Metrics
@@ -66,6 +75,7 @@ class CampaignController extends Controller
             'search',
             'platform',
             'status',
+            'sort',
             'platforms',
             'statuses'
         ));

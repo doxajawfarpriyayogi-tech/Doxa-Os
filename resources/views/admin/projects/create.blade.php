@@ -2,6 +2,35 @@
 
 @section('title', 'Create New Project — Doxa Business OS')
 
+@push('styles')
+<style>
+    .form-group-custom {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 14px;
+    }
+    .form-label-custom {
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        margin-bottom: 2px !important;
+        letter-spacing: 0.01em;
+    }
+    .form-control-custom,
+    .form-select-custom {
+        height: 40px !important;
+        min-height: 40px !important;
+        font-size: 13px !important;
+        border-radius: 8px !important;
+    }
+    .select-with-icon-wrap .form-select-custom,
+    .input-with-icon-wrap .form-control-custom {
+        padding-left: 38px !important;
+    }
+</style>
+@endpush
+
 @section('content')
 <!-- Page Header -->
 <div class="form-page-header">
@@ -52,14 +81,14 @@
             <div class="form-card-body">
                 <!-- Select Client -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="client_id">Assign Client <span class="required-star">*</span></label>
+                    <label class="form-label-custom" for="client_id">Client <span class="required-star">*</span></label>
                     <div class="select-with-icon-wrap">
                         <i class="fa-regular fa-building input-icon-left"></i>
                         <select name="client_id" id="client_id" class="form-select-custom" required autofocus>
                             <option value="">-- Choose Client --</option>
                             @foreach($clients as $client)
                                 <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                                    {{ $client->name }} {{ $client->company_name ? "({$client->company_name})" : '' }}
+                                    {{ $client->name }}{{ $client->company_name && trim(strtolower($client->company_name)) !== trim(strtolower($client->name)) ? " ({$client->company_name})" : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -69,7 +98,7 @@
 
                 <!-- Project Name -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="project_name">Project Title <span class="required-star">*</span></label>
+                    <label class="form-label-custom" for="project_name">Project Name <span class="required-star">*</span></label>
                     <div class="input-with-icon-wrap">
                         <i class="fa-solid fa-folder-open input-icon-left"></i>
                         <input type="text" name="name" id="project_name" class="form-control-custom"
@@ -90,7 +119,7 @@
             <div class="form-card-body">
                 <!-- Start Date -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="start_date">Project Kickoff Date <span class="required-star">*</span></label>
+                    <label class="form-label-custom" for="start_date">Start Date <span class="required-star">*</span></label>
                     <div class="input-with-icon-wrap">
                         <i class="fa-regular fa-calendar input-icon-left"></i>
                         <input type="date" name="start_date" id="start_date" class="form-control-custom font-mono"
@@ -100,7 +129,7 @@
 
                 <!-- Delivery Deadline -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="deadline">Target Delivery Deadline <span class="required-star">*</span></label>
+                    <label class="form-label-custom" for="deadline">Deadline <span class="required-star">*</span></label>
                     <div class="input-with-icon-wrap">
                         <i class="fa-regular fa-calendar-check input-icon-left"></i>
                         <input type="date" name="deadline" id="deadline" class="form-control-custom font-mono"
@@ -110,11 +139,11 @@
 
                 <!-- Automated Milestone Notice -->
                 <div style="margin-top: 10px; padding: 12px 14px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;">
-                    <div style="font-size: 11.5px; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 6px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-wand-magic-sparkles" style="color: #6366F1;"></i> Auto Milestones Initialized
                     </div>
                     <p style="font-size: 11px; color: #64748B; margin: 4px 0 0 0; line-height: 1.4;">
-                        4 standard delivery milestones (Architecture, UI/UX, QA Testing & Deployment) will be automatically created.
+                        5 standard delivery milestones (UI/UX, Backend, Frontend, QA, Deployment) will be automatically created.
                     </p>
                 </div>
             </div>
@@ -131,9 +160,9 @@
             <div class="form-card-body">
                 <!-- Description -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="description">Project Summary &amp; Scope</label>
+                    <label class="form-label-custom" for="description">Scope &amp; Description</label>
                     <textarea name="description" id="description" class="form-textarea-custom" rows="6"
-                        placeholder="Detail the technical specifications, requirements, objectives, deliverables, or client notes...">{{ old('description') }}</textarea>
+                        placeholder="Detail technical specifications, requirements, objectives, deliverables, or client notes...">{{ old('description') }}</textarea>
                 </div>
             </div>
         </div>

@@ -320,9 +320,14 @@
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
                 <div>
-                    <label style="display: block; font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 4px;">
-                        Project <span style="color: #EF4444;">*</span>
-                    </label>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <label style="font-size: 11.5px; font-weight: 600; color: #334155; margin: 0;">
+                            Project <span style="color: #EF4444;">*</span>
+                        </label>
+                        <a href="{{ route('admin.projects.create') }}" target="_blank" title="Create a new project (opens in new tab)" style="background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 5px; color: #4F46E5; font-size: 10.5px; font-weight: 700; padding: 1px 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;">
+                            + New Project
+                        </a>
+                    </div>
                     <select name="project_id" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 7px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF;">
                         @foreach($projects as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->client->name ?? 'Direct' }})</option>

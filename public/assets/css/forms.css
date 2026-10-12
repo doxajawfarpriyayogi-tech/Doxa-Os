@@ -703,19 +703,23 @@
    CUSTOM FORM CONTROLS & LABELS
    ========================================================================== */
 .form-label-custom {
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 600 !important;
     color: #475569 !important;
-    margin-bottom: 4px !important;
-    letter-spacing: 0.02em;
-    display: block;
+    margin-bottom: 5px !important;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.3;
 }
 
 .form-select-custom,
-.form-control-custom,
-.form-textarea-custom {
+.form-control-custom {
     width: 100% !important;
-    font-size: 12.5px !important;
+    font-size: 13px !important;
+    height: 40px !important;
+    min-height: 40px !important;
     border: 1px solid #CBD5E1 !important;
     border-radius: 8px !important;
     padding: 8px 12px !important;
@@ -726,17 +730,27 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
-.form-select-custom:focus,
-.form-control-custom:focus,
-.form-textarea-custom:focus {
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
-}
-
 .form-textarea-custom {
+    width: 100% !important;
+    font-size: 13px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    outline: none !important;
+    box-sizing: border-box !important;
     resize: vertical;
     font-family: inherit;
     line-height: 1.45;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.form-select-custom:focus,
+.form-control-custom:focus,
+.form-textarea-custom:focus {
+    border-color: #6366F1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
 }
 
 /* Ensure inputs with left icon have proper left padding so text never overlaps icon */
@@ -747,6 +761,11 @@
 .input-with-icon-wrap select,
 .select-with-icon-wrap select {
     padding-left: 38px !important;
+}
+
+.select-with-icon-wrap .form-select-custom,
+.select-with-icon-wrap select {
+    padding-right: 32px !important;
 }
 
 .input-with-icon-wrap input[type="date"],

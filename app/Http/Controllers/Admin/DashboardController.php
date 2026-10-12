@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditTrail;
+use App\Models\Bug;
 use App\Models\Lead;
 use App\Models\MaintenanceAsset;
 use App\Models\Project;
@@ -190,6 +191,26 @@ class DashboardController extends Controller
 
         $recentCampaigns = Campaign::with('creator')->latest()->take(5)->get();
 
+        $techMetrics = [
+            'active_projects'   => Project::whereIn('status', ['PLANNING', 'IN_PROGRESS'])->count(),
+            'pending_approvals' => TaskWorkLog::where('status', 'SUBMITTED')->count(),
+            'open_bugs'         => Bug::whereIn('status', ['OPEN', 'IN_PROGRESS'])->count(),
+            'pending_tasks'     => Task::whereIn('status', ['TODO', 'IN_PROGRESS'])->count(),
+            'online_devs'       => collect($attendanceMatrix)->filter(fn($r) => !empty($r['login_time']))->count(),
+        ];
+
+        $pendingApprovalsList = TaskWorkLog::with(['task.project', 'user'])
+            ->where('status', 'SUBMITTED')
+            ->latest('work_date')
+            ->take(5)
+            ->get();
+
+        $recentBugs = Bug::with(['project', 'assignee'])
+            ->whereIn('status', ['OPEN', 'IN_PROGRESS'])
+            ->latest()
+            ->take(5)
+            ->get();
+
         return view('admin.dashboard', compact(
             'metrics',
             'attendanceMatrix',
@@ -198,7 +219,10 @@ class DashboardController extends Controller
             'expiringAssets',
             'recentAudit',
             'marketingMetrics',
-            'recentCampaigns'
+            'recentCampaigns',
+            'techMetrics',
+            'pendingApprovalsList',
+            'recentBugs'
         ));
     }
 }

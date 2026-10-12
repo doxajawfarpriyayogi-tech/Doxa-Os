@@ -83,12 +83,11 @@ class MetaIntegrationController extends Controller
             $query->where('campaign_id', $campaignFilter);
         }
 
-        if (!empty($staffFilter)) {
-            if ($staffFilter === 'unassigned') {
-                $query->whereNull('assigned_to');
-            } else {
-                $query->where('assigned_to', $staffFilter);
-            }
+        $filter = $request->query('filter');
+        if ($filter === 'today') {
+            $query->whereDate('created_at', today());
+        } elseif ($filter === 'assigned') {
+            $query->whereNotNull('assigned_to');
         }
 
         $recentLeads = $query
@@ -112,7 +111,8 @@ class MetaIntegrationController extends Controller
             'recentLeads',
             'search',
             'campaignFilter',
-            'staffFilter'
+            'staffFilter',
+            'filter'
         ));
     }
 

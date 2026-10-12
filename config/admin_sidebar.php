@@ -25,15 +25,6 @@ return [
             'is_standalone' => true,
         ],
 
-        // 2. Daily Report (Direct Standalone - Accessible for All Roles: Heads, Staff, Interns, Admin)
-        [
-            'id'            => 'daily_report',
-            'title'         => 'Daily Report',
-            'icon'          => 'fa-solid fa-file-pen',
-            'route'         => 'admin.staff.worklog.create',
-            'pattern'       => 'admin.staff.worklog.*',
-            'is_standalone' => true,
-        ],
 
         // 2. Organization (Dedicated Real Sub-pages)
         [
@@ -174,12 +165,12 @@ return [
             'is_standalone' => true,
         ],
 
-        // 9. Reports & Analytics (Collapsible Group)
+        // Reports & Analytics (Collapsible Group)
         [
             'id'         => 'reports',
             'title'      => 'Reports & Analytics',
             'icon'       => 'fa-solid fa-chart-line',
-            'permission' => 'report.view',
+            'permission' => 'marketing.report.view',
             'items'      => [
                 [
                     'title'      => 'Marketing Reports',
@@ -187,13 +178,6 @@ return [
                     'route'      => 'admin.marketing.reports.index',
                     'pattern'    => 'admin.marketing.reports.*',
                     'permission' => 'marketing.report.view',
-                ],
-                [
-                    'title'      => 'Daily Work Reports',
-                    'icon'       => 'fa-solid fa-chart-column',
-                    'route'      => 'admin.staff.reports',
-                    'pattern'    => 'admin.staff.reports',
-                    'permission' => 'report.view',
                 ],
             ],
         ],
@@ -251,14 +235,14 @@ return [
             'is_standalone' => true,
         ],
 
-        // 10. Testing & Bug Tracker (Direct Standalone)
+        // 10. Testing & Bug Tracker (Direct Standalone - Testing Team Head Only)
         [
             'id'            => 'testing',
             'title'         => 'Bug Tracker / QA',
             'icon'          => 'fa-solid fa-bug',
             'route'         => 'admin.bugs.index',
             'pattern'       => 'admin.bugs.*',
-            'permission'    => 'bug.view',
+            'permission'    => 'testing.view',
             'is_standalone' => true,
         ],
 

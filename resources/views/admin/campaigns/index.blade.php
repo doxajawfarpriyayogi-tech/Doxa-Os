@@ -24,8 +24,16 @@
 </div>
 
 <!-- 5 Top KPI Metrics -->
+<!-- 5 Top KPI Metrics (Clickable Buttons) -->
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
-    <div class="crm-kpi-card" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    @php
+        $isTotalActive = empty($status) && empty($sort);
+        $isActiveStatus = ($status ?? '') === 'Active';
+    @endphp
+    <a href="{{ $isActiveStatus ? route('admin.campaigns.index') : route('admin.campaigns.index', ['status' => 'Active']) }}" 
+       class="crm-kpi-card {{ $isTotalActive || $isActiveStatus ? 'active-kpi-total' : '' }}" 
+       style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
+       title="{{ $isActiveStatus ? 'Click to show all campaigns' : 'Click to filter Active Campaigns (' . $activeCampaigns . ')' }}">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-rectangle-ad"></i>
@@ -36,9 +44,12 @@
                 <div style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $activeCampaigns }} Active Now</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <a href="{{ ($sort ?? '') === 'budget' ? route('admin.campaigns.index') : route('admin.campaigns.index', ['sort' => 'budget']) }}" 
+       class="crm-kpi-card {{ ($sort ?? '') === 'budget' ? 'active-kpi-progress' : '' }}" 
+       style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
+       title="Sort campaigns by budget">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-indian-rupee-sign"></i>
@@ -49,9 +60,12 @@
                 <div style="font-size: 11px; color: #64748B;">Spent: ₹{{ number_format($totalCost, 2) }}</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <a href="{{ ($sort ?? '') === 'leads' ? route('admin.campaigns.index') : route('admin.campaigns.index', ['sort' => 'leads']) }}" 
+       class="crm-kpi-card {{ ($sort ?? '') === 'leads' ? 'active-kpi-hot' : '' }}" 
+       style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
+       title="Sort campaigns by leads generated">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(236, 72, 153, 0.12); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-users-viewfinder"></i>
@@ -62,9 +76,12 @@
                 <div style="font-size: 11px; color: #6366F1; font-weight: 600;">Direct Pipeline Ingested</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <a href="{{ ($sort ?? '') === 'reach' ? route('admin.campaigns.index') : route('admin.campaigns.index', ['sort' => 'reach']) }}" 
+       class="crm-kpi-card {{ ($sort ?? '') === 'reach' ? 'active-kpi-new' : '' }}" 
+       style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
+       title="Sort campaigns by impressions / reach">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-eye"></i>
@@ -75,7 +92,7 @@
                 <div style="font-size: 11px; color: #64748B;">Impressions across channels</div>
             </div>
         </div>
-    </div>
+    </a>
 </div>
 
 <!-- Table Search, Filter & Toolbar (Exact Leads Style) -->

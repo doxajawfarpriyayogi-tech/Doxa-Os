@@ -30,7 +30,7 @@
 <!-- ============================================================ -->
 <div class="meta-kpi-grid">
     <!-- Metric 1: Total Leads -->
-    <div class="meta-kpi-card">
+    <a href="{{ route('admin.meta-integration.index') }}" class="meta-kpi-card {{ empty($filter) ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Show All Ingested Meta Leads">
         <div class="kpi-avatar-box" style="background: rgba(0, 129, 251, 0.1); color: #0081FB; border: 1px solid rgba(0, 129, 251, 0.15);">
             <i class="fa-brands fa-meta"></i>
         </div>
@@ -41,10 +41,10 @@
             </div>
             <div style="font-size: 11.5px; color: #64748B;">Total FB &amp; IG enquiries</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 2: Today's Inbound -->
-    <div class="meta-kpi-card">
+    <a href="{{ route('admin.meta-integration.index', ['filter' => 'today']) }}" class="meta-kpi-card {{ ($filter ?? '') === 'today' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Filter Leads Ingested Today">
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-calendar-day"></i>
         </div>
@@ -55,10 +55,10 @@
             </div>
             <div style="font-size: 11.5px; color: #10B981; font-weight: 600;">Ingested today</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 3: Auto-Assigned Staff -->
-    <div class="meta-kpi-card">
+    <a href="{{ route('admin.meta-integration.index', ['filter' => 'assigned']) }}" class="meta-kpi-card {{ ($filter ?? '') === 'assigned' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Filter Assigned Meta Leads">
         <div class="kpi-avatar-box kpi-avatar-purple">
             <i class="fa-solid fa-arrows-spin"></i>
         </div>
@@ -69,7 +69,7 @@
             </div>
             <div style="font-size: 11.5px; color: #64748B;">Round-robin distributed</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 4: Webhook Gateway -->
     <div class="meta-kpi-card" style="cursor: pointer;" onclick="openMetaConfigModal()" title="Click to view Webhook URL & Verify Token">
@@ -315,13 +315,13 @@
                         <div style="font-size: 11.5px; color: #1E293B; font-weight: 700;">{{ $lead->created_at->format('d M Y') }}</div>
                         <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">{{ $lead->created_at->format('h:i A') }}</div>
                         
-                        <div style="display: inline-flex; align-items: center; gap: 6px;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
                             @if(!empty($lead->phone))
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" style="background: #ECFDF5; border: 1px solid #10B981; color: #059669; font-size: 11px; border-radius: 6px; padding: 4px 8px; text-decoration: none;" title="Send WhatsApp">
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" class="btn-table-wa" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none;" title="Send WhatsApp">
                                     <i class="fa-brands fa-whatsapp"></i>
                                 </a>
                             @endif
-                            <a href="{{ route('admin.leads.edit', $lead) }}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 9px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Edit Lead">
+                            <a href="{{ route('admin.leads.edit', $lead) }}" class="btn-table-action" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none;" title="Edit Lead">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
                         </div>

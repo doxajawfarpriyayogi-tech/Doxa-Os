@@ -25,46 +25,47 @@
 </div>
 
 <!-- Streamlined Modern Stats Ribbon (Single compact bar) -->
+<!-- Streamlined Modern Stats Ribbon (Clickable Buttons) -->
 <div class="tele-stats-ribbon">
-    <div class="stat-item">
+    <button type="button" class="stat-item active" onclick="switchTeleTab('queue', document.querySelector('.tele-nav-tabs .tele-tab-btn:nth-child(1)')); highlightStatItem(this);" title="View Active Calling Queue">
         <div class="stat-item-icon"><i class="fa-solid fa-headset" style="color: #4F46E5;"></i></div>
         <div class="stat-item-content">
             <span class="stat-item-num">{{ $activeQueueCount ?? $assignedLeads->count() }}</span>
             <span class="stat-item-label">In Calling Queue</span>
         </div>
-    </div>
+    </button>
     <div class="stat-divider"></div>
-    <div class="stat-item">
+    <button type="button" class="stat-item" onclick="switchTeleTab('history', document.querySelector('.tele-nav-tabs .tele-tab-btn:nth-child(2)')); highlightStatItem(this);" title="View Today's Call Logs">
         <div class="stat-item-icon"><i class="fa-solid fa-phone" style="color: #0EA5E9;"></i></div>
         <div class="stat-item-content">
             <span class="stat-item-num">{{ $callsTodayCount ?? 0 }}</span>
             <span class="stat-item-label">Calls Today</span>
         </div>
-    </div>
+    </button>
     <div class="stat-divider"></div>
-    <div class="stat-item">
+    <button type="button" class="stat-item" onclick="switchTeleTab('history', document.querySelector('.tele-nav-tabs .tele-tab-btn:nth-child(2)')); filterCallHistoryTable('connected'); highlightStatItem(this);" title="View Connected Calls">
         <div class="stat-item-icon"><i class="fa-solid fa-phone-volume" style="color: #10B981;"></i></div>
         <div class="stat-item-content">
             <span class="stat-item-num">{{ $connectedCount ?? 0 }}</span>
             <span class="stat-item-label">Connected</span>
         </div>
-    </div>
+    </button>
     <div class="stat-divider"></div>
-    <div class="stat-item">
+    <button type="button" class="stat-item" onclick="switchTeleTab('history', document.querySelector('.tele-nav-tabs .tele-tab-btn:nth-child(2)')); filterCallHistoryTable('discussion'); highlightStatItem(this);" title="View In-Discussion Calls">
         <div class="stat-item-icon"><i class="fa-regular fa-comments" style="color: #F59E0B;"></i></div>
         <div class="stat-item-content">
             <span class="stat-item-num">{{ $conversationsCount ?? 0 }}</span>
             <span class="stat-item-label">In Discussion</span>
         </div>
-    </div>
+    </button>
     <div class="stat-divider"></div>
-    <div class="stat-item">
+    <button type="button" class="stat-item" onclick="switchTeleTab('followups', document.querySelector('.tele-nav-tabs .tele-tab-btn:nth-child(3)')); highlightStatItem(this);" title="View Scheduled Callbacks">
         <div class="stat-item-icon"><i class="fa-regular fa-calendar-check" style="color: #8B5CF6;"></i></div>
         <div class="stat-item-content">
             <span class="stat-item-num">{{ $followUpsCount ?? $followUps->count() }}</span>
             <span class="stat-item-label">Follow-ups</span>
         </div>
-    </div>
+    </button>
 </div>
 
 <!-- Main 2-Column Workspace Grid -->
@@ -607,16 +608,34 @@ function filterTeleQueue(keyword) {
     }
 }
 
-// Quick Dial from Companion Box
-function handleQuickDial() {
-    const input = document.getElementById('quickDialInput');
-    const phone = input.value.trim();
-    if (!phone) {
-        alert('Please enter a phone number to dial.');
-        input.focus();
-        return;
-    }
-    openDialer(phone, 'Quick Dial Lead', '');
+// Highlight active stat item in ribbon
+function highlightStatItem(btn) {
+    document.querySelectorAll('.tele-stats-ribbon .stat-item').forEach(item => item.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+}
+
+// Filter Call History rows by outcome or discussion
+function filterCallHistoryTable(type) {
+    const historyRows = document.querySelectorAll('#tab-pane-history tr');
+    historyRows.forEach(row => {
+        if (row.closest('thead')) return;
+        const text = row.innerText.toLowerCase();
+        if (type === 'connected') {
+            if (text.includes('interested') || text.includes('quotation') || text.includes('scheduled') || text.includes('connected')) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        } else if (type === 'discussion') {
+            if (text.includes('discussion') || text.includes('interested') || text.includes('quotation')) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        } else {
+            row.style.display = '';
+        }
+    });
 }
 </script>
 @endsection

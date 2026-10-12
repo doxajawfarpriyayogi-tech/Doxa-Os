@@ -423,6 +423,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             TeamStaffAndInternSeeder::class,
+            ClientProjectSeeder::class,
         ]);
     }
 }

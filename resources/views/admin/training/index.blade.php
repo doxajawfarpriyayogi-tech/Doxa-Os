@@ -22,7 +22,8 @@
 
 <!-- 4 Top KPI Cards -->
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <!-- Metric 1: Training Modules -->
+    <a href="{{ route('admin.trainings.index') }}" class="crm-kpi-card {{ empty($status) ? 'active-kpi-total' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Show All Modules">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-book-open"></i>
@@ -33,9 +34,10 @@
                 <div style="font-size: 11px; color: #6366F1;">Curriculum Sessions</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <!-- Metric 2: Active Interns -->
+    <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="crm-kpi-card {{ ($status ?? '') === 'Scheduled' ? 'active-kpi-new' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Scheduled Interns">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-user-graduate"></i>
@@ -46,9 +48,10 @@
                 <div style="font-size: 11px; color: #0EA5E9;">In Training</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <!-- Metric 3: In Progress -->
+    <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="crm-kpi-card {{ ($status ?? '') === 'In Progress' ? 'active-kpi-progress' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter In Progress Trainings">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-spinner"></i>
@@ -59,9 +62,10 @@
                 <div style="font-size: 11px; color: #F59E0B;">Under Review</div>
             </div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <!-- Metric 4: Completed -->
+    <a href="{{ route('admin.trainings.index') }}?status=Completed" class="crm-kpi-card {{ ($status ?? '') === 'Completed' ? 'active-kpi-won' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Completed Trainings">
         <div style="display: flex; align-items: center; gap: 12px;">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                 <i class="fa-solid fa-award"></i>
@@ -72,7 +76,7 @@
                 <div style="font-size: 11px; color: #10B981;">Passed Evaluation</div>
             </div>
         </div>
-    </div>
+    </a>
 </div>
 
 <!-- Primary Hero: Full-Width Table View Only -->

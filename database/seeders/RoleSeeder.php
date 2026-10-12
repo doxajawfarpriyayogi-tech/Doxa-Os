@@ -96,7 +96,6 @@ class RoleSeeder extends Seeder
                     'project.view', 'project.create', 'project.edit', 'project.assign', 'project.progress',
                     'task.view', 'task.create', 'task.edit', 'task.assign',
                     'feature-sheet.view', 'feature-sheet.create', 'feature-sheet.edit',
-                    'bug.view', 'bug.update',
                     'report.view', 'report.export',
                     'reminder.view', 'notification.view',
                 ],

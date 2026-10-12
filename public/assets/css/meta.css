@@ -95,18 +95,33 @@
 
 .meta-kpi-card {
     background: #FFFFFF;
-    border: 1px solid rgba(226, 232, 240, 0.9);
+    border: 1.5px solid rgba(226, 232, 240, 0.9);
     border-radius: 16px;
     padding: 18px 20px;
     display: flex;
     align-items: center;
     gap: 14px;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    user-select: none;
 }
 .meta-kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+.meta-kpi-card.active {
+    border-color: #0081FB !important;
+    background: linear-gradient(135deg, rgba(239, 246, 255, 0.95), rgba(255, 255, 255, 0.98)) !important;
+    box-shadow: 0 6px 20px rgba(0, 129, 251, 0.18) !important;
+}
+html[data-theme="dark"] .meta-kpi-card {
+    background: #111827;
+    border-color: #1F2937;
+}
+html[data-theme="dark"] .meta-kpi-card.active {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.6), rgba(17, 24, 39, 0.95)) !important;
+    border-color: #3B82F6 !important;
 }
 
 .meta-input-label {

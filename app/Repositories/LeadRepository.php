@@ -12,8 +12,39 @@ class LeadRepository
     {
         $query = Lead::with(['assignedUser', 'partner']);
 
-        if (!empty($filters['stage'])) {
-            $query->where('stage', $filters['stage']);
+        // Handle KPI card filter
+        if (!empty($filters['kpi'])) {
+            switch (strtolower($filters['kpi'])) {
+                case 'new':
+                    $query->where('stage', 'NEW');
+                    break;
+                case 'in_progress':
+                case 'progress':
+                    $query->whereIn('stage', ['CONTACTED', 'REQUIREMENT_COLLECTED', 'QUOTATION_SENT', 'NEGOTIATION', 'IN_PROGRESS']);
+                    break;
+                case 'hot':
+                    if (empty($filters['temperature'])) {
+                        $query->where('temperature', 'HOT');
+                    }
+                    break;
+                case 'won':
+                case 'converted':
+                case 'converted_won':
+                    $query->where('stage', 'CONVERTED_WON');
+                    break;
+                case 'total':
+                case 'all':
+                    // All leads
+                    break;
+            }
+        }
+
+        if (!empty($filters['stage']) && empty($filters['kpi'])) {
+            if (in_array(strtoupper($filters['stage']), ['IN_PROGRESS', 'PROGRESS'])) {
+                $query->whereIn('stage', ['CONTACTED', 'REQUIREMENT_COLLECTED', 'QUOTATION_SENT', 'NEGOTIATION', 'IN_PROGRESS']);
+            } else {
+                $query->where('stage', $filters['stage']);
+            }
         }
         if (!empty($filters['source'])) {
             $query->where('source', $filters['source']);
@@ -35,7 +66,7 @@ class LeadRepository
             });
         }
 
-        return $query->latest()->paginate($perPage);
+        return $query->latest()->paginate($perPage)->withQueryString();
     }
 
     public function getLeadsGroupedByStage(): array

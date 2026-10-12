@@ -311,11 +311,6 @@ trait HasPermissions
                 'admin',
                 'testing_head',
                 'testing_staff',
-                'backend_head',
-                'frontend_head',
-                'backend_staff',
-                'frontend_staff',
-                'developer',
             ],
             'tickets' => [
                 'super_admin',

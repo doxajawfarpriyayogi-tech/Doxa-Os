@@ -37,7 +37,7 @@
 <!-- ============================================================ -->
 <div class="social-kpi-grid">
     <!-- Metric 1: Total Posts -->
-    <div class="social-kpi-card">
+    <a href="{{ route('admin.social-media.index') }}" class="social-kpi-card {{ empty($status) && !request('sort') ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Show All Posts">
         <div class="kpi-avatar-box" style="background: rgba(99, 102, 241, 0.12); color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18);">
             <i class="fa-solid fa-signs-post"></i>
         </div>
@@ -48,10 +48,10 @@
             </div>
             <div style="font-size: 11.5px; color: #10B981; font-weight: 600;">{{ $publishedCount }} Published</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 2: Scheduled Posts -->
-    <div class="social-kpi-card">
+    <a href="{{ route('admin.social-media.index') }}?status=Scheduled" class="social-kpi-card {{ ($status ?? '') === 'Scheduled' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Filter Scheduled Posts">
         <div class="kpi-avatar-box" style="background: rgba(99, 102, 241, 0.12); color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18);">
             <i class="fa-regular fa-clock"></i>
         </div>
@@ -62,10 +62,10 @@
             </div>
             <div style="font-size: 11.5px; color: #64748B;">In Pipeline</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 3: Total Reach -->
-    <div class="social-kpi-card">
+    <a href="{{ route('admin.social-media.index') }}?status=Published" class="social-kpi-card {{ ($status ?? '') === 'Published' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Filter Published Posts (Total Reach)">
         <div class="kpi-avatar-box" style="background: rgba(14, 165, 233, 0.12); color: #0EA5E9; border: 1px solid rgba(14, 165, 233, 0.18);">
             <i class="fa-solid fa-users"></i>
         </div>
@@ -76,10 +76,10 @@
             </div>
             <div style="font-size: 11.5px; color: #64748B;">Organic Views</div>
         </div>
-    </div>
+    </a>
 
     <!-- Metric 4: Total Engagement -->
-    <div class="social-kpi-card">
+    <a href="{{ route('admin.social-media.index') }}?sort=engagement" class="social-kpi-card {{ request('sort') === 'engagement' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Sort by Engagement (Likes + Comments + Shares)">
         <div class="kpi-avatar-box" style="background: rgba(245, 158, 11, 0.12); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.18);">
             <i class="fa-solid fa-heart"></i>
         </div>
@@ -90,7 +90,7 @@
             </div>
             <div style="font-size: 11.5px; color: #64748B;">Likes + Comments + Shares</div>
         </div>
-    </div>
+    </a>
 </div>
 
 <!-- ============================================================ -->
