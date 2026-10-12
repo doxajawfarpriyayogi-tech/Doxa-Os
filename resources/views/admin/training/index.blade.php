@@ -112,34 +112,34 @@
         </div>
     </div>
 
-    <div class="table-responsive-wrapper">
-        <table class="doxa-table" id="trainings-table">
+    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; width: 100%;">
+        <table class="doxa-table training-table" id="trainings-table" style="width: 100% !important; table-layout: fixed !important;">
             <thead>
                 <tr>
-                    <th style="width: 28%;">TOPIC &amp; NOTES</th>
+                    <th style="width: 26%;">TOPIC &amp; NOTES</th>
                     <th style="width: 18%;">INTERN</th>
-                    <th style="width: 16%;">TRAINER</th>
+                    <th style="width: 15%;">TRAINER</th>
                     <th style="width: 12%;">DATE</th>
                     <th style="width: 12%;">PROGRESS</th>
                     <th style="width: 10%;">STATUS</th>
-                    <th style="width: 4%; text-align: right;">ACTION</th>
+                    <th style="width: 7%; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($trainings as $tr)
                 <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
-                    <td>
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif;">{{ $tr->topic }}</strong>
-                        <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">{{ $tr->notes ?? 'No notes added.' }}</div>
+                    <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->topic }}</strong>
+                        <div style="font-size: 11.5px; color: #64748B; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->notes ?? 'No notes added.' }}</div>
                     </td>
-                    <td>
-                        <strong style="color: #0F172A;">{{ $tr->intern?->name }}</strong>
-                        <div style="font-size: 11px; color: #64748B;">{{ $tr->intern?->email }}</div>
+                    <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <strong style="color: #0F172A; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->name }}</strong>
+                        <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->email }}</div>
                     </td>
-                    <td style="color: #475569;">
+                    <td style="color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         {{ $tr->trainer?->name ?? 'Head of Marketing' }}
                     </td>
-                    <td style="font-size: 12px; color: #64748B;">
+                    <td style="font-size: 12px; color: #64748B; white-space: nowrap;">
                         {{ $tr->training_date->format('d M Y') }}
                     </td>
                     <td>
@@ -150,7 +150,7 @@
                             <span style="font-size: 11px; font-weight: 700; color: #334155;">{{ $tr->progress_percent }}%</span>
                         </div>
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         @if($tr->status === 'Completed')
                             <span class="badge-pill badge-pill-green" style="font-size: 11px;">Completed</span>
                         @elseif($tr->status === 'In Progress')
@@ -159,7 +159,7 @@
                             <span class="badge-pill badge-pill-blue" style="font-size: 11px;">{{ $tr->status }}</span>
                         @endif
                     </td>
-                    <td style="text-align: right;">
+                    <td style="text-align: right; white-space: nowrap;">
                         <form method="POST" action="{{ route('admin.trainings.destroy', $tr) }}" style="display: inline;" onsubmit="return confirm('Delete training record?');">
                             @csrf
                             @method('DELETE')

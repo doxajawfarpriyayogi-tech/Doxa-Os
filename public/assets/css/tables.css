@@ -972,32 +972,32 @@ html[data-theme="dark"] .btn-table-reset:hover {
 .table-responsive-wrapper {
     width: 100% !important;
     max-width: 100% !important;
-    overflow-x: auto !important;
+    overflow-x: hidden !important;
     overflow-y: visible !important;
     box-sizing: border-box !important;
-    scrollbar-width: thin !important;
-    scrollbar-color: #CBD5E1 #F8FAFC !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
     -webkit-overflow-scrolling: touch;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar {
-    display: block !important;
-    height: 5px !important;
-    width: 5px !important;
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-track {
-    background: #F8FAFC !important;
-    border-radius: 4px !important;
+    display: none !important;
+    background: transparent !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-thumb {
-    background: #CBD5E1 !important;
-    border-radius: 4px !important;
+    display: none !important;
+    background: transparent !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8 !important;
+    display: none !important;
 }
 
 /* Specific sizing for Leads table to prevent right edge cut off */
@@ -1058,6 +1058,7 @@ html[data-theme="dark"] .btn-table-reset:hover {
 .partners-table th, .partners-table td,
 .reminders-table th, .reminders-table td,
 .training-table th, .training-table td,
+#trainings-table th, #trainings-table td,
 .social-table th, .social-table td,
 .meta-table th, .meta-table td,
 .marketing-table th, .marketing-table td,

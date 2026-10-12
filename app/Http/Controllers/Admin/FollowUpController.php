@@ -32,8 +32,10 @@ class FollowUpController extends Controller
             $query->where('status', 'PENDING')->whereDate('scheduled_at', Carbon::today());
         } elseif ($status === 'COMPLETED') {
             $query->where('status', 'COMPLETED');
-        } elseif ($status === 'PENDING') {
+        } elseif ($status === 'UPCOMING') {
             $query->where('status', 'PENDING')->where('scheduled_at', '>=', $now);
+        } elseif ($status === 'PENDING') {
+            $query->where('status', 'PENDING');
         }
 
         $followUps = $query->paginate(10)->withQueryString();
