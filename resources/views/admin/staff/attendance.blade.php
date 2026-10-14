@@ -15,13 +15,21 @@
             <h1 class="form-main-title">Staff Attendance &amp; Active vs Idle Time</h1>
         </div>
     </div>
-    <div class="form-header-actions">
+    <div class="form-header-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <form method="GET" action="{{ route('admin.staff.attendance') }}" style="display: flex; gap: 10px; align-items: center;">
             <div class="input-with-icon-wrap">
                 <i class="fa-regular fa-calendar input-icon-left"></i>
                 <input type="date" name="date" class="form-control-custom font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="padding-left: 38px !important; padding-top: 7px; padding-bottom: 7px;">
             </div>
         </form>
+        <a href="{{ route('admin.staff.attendance.report') }}" class="btn-custom btn-secondary" style="display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-calendar-days" style="color: #6366F1;"></i>
+            <span>Monthly Report</span>
+        </a>
+        <a href="{{ route('admin.salaries.index') }}" class="btn-custom btn-primary" style="display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-money-check-dollar"></i>
+            <span>Salary &amp; Payroll</span>
+        </a>
     </div>
 </div>
 

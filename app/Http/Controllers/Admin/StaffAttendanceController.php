@@ -117,7 +117,7 @@ class StaffAttendanceController extends Controller
 
         $overallRate = $totalPossibleAttendance > 0 ? round(($totalPresentAggregate / $totalPossibleAttendance) * 100, 1) : 0;
         $totalActiveCompanyHrs = round($totalActiveCompanySecs / 3600, 1);
-        $teams = Team::where('is_active', true)->get();
+        $teams = Team::where('status', 'active')->get();
 
         // Month options for dropdown
         $monthOptions = [];

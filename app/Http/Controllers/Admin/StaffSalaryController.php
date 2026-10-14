@@ -25,7 +25,7 @@ class StaffSalaryController extends Controller
         $query = StaffSalary::with(['user.staffProfile', 'user.teams', 'processor'])
             ->where('salary_month', $selectedMonth);
 
-        if ($status && in_month_statuses($status)) {
+        if ($status && in_array($status, ['PENDING', 'APPROVED', 'PAID'])) {
             $query->where('payment_status', $status);
         }
 
@@ -60,7 +60,7 @@ class StaffSalaryController extends Controller
         $staffCount = $allMonthSalaries->count();
         $paidCount = $allMonthSalaries->where('payment_status', 'PAID')->count();
 
-        $teams = Team::where('is_active', true)->get();
+        $teams = Team::where('status', 'active')->get();
 
         // Month options for dropdown (last 12 months)
         $monthOptions = [];
@@ -240,6 +240,3 @@ class StaffSalaryController extends Controller
     }
 }
 
-function in_month_statuses($status): bool {
-    return in_array($status, ['PENDING', 'APPROVED', 'PAID']);
-}
