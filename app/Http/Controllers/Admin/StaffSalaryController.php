@@ -20,6 +20,7 @@ class StaffSalaryController extends Controller
         $selectedMonth = $request->get('month', Carbon::now()->format('Y-m'));
         $status = $request->get('status');
         $search = $request->get('search');
+        $department = $request->get('department');
         $teamId = $request->get('team_id');
 
         $query = StaffSalary::with(['user.staffProfile', 'user.teams', 'processor'])
@@ -27,6 +28,12 @@ class StaffSalaryController extends Controller
 
         if ($status && in_array($status, ['PENDING', 'APPROVED', 'PAID'])) {
             $query->where('payment_status', $status);
+        }
+
+        if ($department) {
+            $query->whereHas('user.staffProfile', function ($sp) use ($department) {
+                $sp->where('department', $department);
+            });
         }
 
         if ($search) {
@@ -61,6 +68,11 @@ class StaffSalaryController extends Controller
         $paidCount = $allMonthSalaries->where('payment_status', 'PAID')->count();
 
         $teams = Team::where('status', 'active')->get();
+        $departments = \App\Models\StaffProfile::whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->orderBy('department')
+            ->pluck('department');
 
         // Month options for dropdown (last 12 months)
         $monthOptions = [];
@@ -74,6 +86,8 @@ class StaffSalaryController extends Controller
             'selectedMonth',
             'status',
             'search',
+            'department',
+            'departments',
             'teamId',
             'totalGross',
             'totalNet',
