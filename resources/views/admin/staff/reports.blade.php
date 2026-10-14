@@ -15,6 +15,9 @@
     </div>
     <div class="form-header-actions">
         <form method="GET" action="{{ route('admin.staff.reports') }}" style="display: flex; gap: 10px; align-items: center;">
+            <input type="hidden" name="role" value="{{ $roleFilter }}">
+            <input type="hidden" name="user_id" value="{{ $userId }}">
+            <input type="hidden" name="search" value="{{ $search }}">
             <div class="input-with-icon-wrap">
                 <i class="fa-regular fa-calendar input-icon-left"></i>
                 <input type="date" name="date" class="form-control-custom font-mono" value="{{ $date }}" onchange="this.form.submit()" style="padding-left: 38px !important; padding-top: 7px; padding-bottom: 7px;">
@@ -31,7 +34,7 @@
         </div>
         <div>
             <div class="kpi-info-label">Total Submissions</div>
-            <div class="kpi-info-value" style="color: #2563EB;">{{ $staffReports->count() }}</div>
+            <div class="kpi-info-value" style="color: #2563EB;">{{ $staffReports->total() ?? $staffReports->count() }}</div>
             <div class="kpi-info-sub">Reports filed on {{ $date }}</div>
         </div>
     </div>
@@ -58,6 +61,54 @@
         </div>
     </div>
 </div>
+
+<!-- Table Search, Filter & Toolbar (Matching Leads / Staff Design) -->
+<form method="GET" action="{{ route('admin.staff.reports') }}" class="doxa-table-toolbar" style="margin-bottom: 20px;">
+    <input type="hidden" name="date" value="{{ $date }}">
+
+    <div class="table-toolbar-left">
+        <!-- Live Search Box -->
+        <div class="table-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="reportLiveSearch" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search employee or task title..." autocomplete="off">
+        </div>
+
+        <!-- Role Tier Filter -->
+        <select name="role" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Tiers (Head, Staff, Intern)</option>
+            <option value="head" {{ $roleFilter === 'head' ? 'selected' : '' }}>👑 Team Heads</option>
+            <option value="staff" {{ $roleFilter === 'staff' ? 'selected' : '' }}>💼 Full-Time Staff</option>
+            <option value="intern" {{ $roleFilter === 'intern' ? 'selected' : '' }}>🎓 Interns</option>
+        </select>
+
+        <!-- Employee Specific Filter -->
+        <select name="user_id" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Employees</option>
+            @foreach($allStaff as $u)
+                <option value="{{ $u->id }}" {{ $userId == $u->id ? 'selected' : '' }}>
+                    {{ $u->name }} ({{ strtoupper(str_replace('_', ' ', $u->role)) }})
+                </option>
+            @endforeach
+        </select>
+
+        <button type="submit" class="btn-table-filter">
+            <i class="fa-solid fa-filter"></i> Apply
+        </button>
+
+        @if($search || $roleFilter || $userId)
+            <a href="{{ route('admin.staff.reports', ['date' => $date]) }}" class="btn-table-reset" title="Reset all filters">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
+        @endif
+    </div>
+
+    <div class="table-toolbar-right" style="display: flex; gap: 10px; align-items: center;">
+        <span style="background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1);">
+            <i class="fa-solid fa-clipboard-check" style="font-size: 11px;"></i>
+            <span>{{ $staffReports->total() ?? $staffReports->count() }} Reports</span>
+        </span>
+    </div>
+</form>
 
 <!-- Table Container -->
 <div class="doxa-table-container">
@@ -143,4 +194,24 @@
     {{ $staffReports->links() }}
 </div>
 @endif
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('reportLiveSearch');
+    const tableBody = document.querySelector('.doxa-table tbody');
+    if (!searchInput || !tableBody) return;
+
+    searchInput.addEventListener('keyup', function (e) {
+        if (e.key === 'Enter') return; // let form submit
+        const term = this.value.toLowerCase().trim();
+        const rows = tableBody.querySelectorAll('tr:not(.table-empty-row)');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(term) ? '' : 'none';
+        });
+    });
+});
+</script>
 @endsection
+

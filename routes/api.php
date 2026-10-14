@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AttendanceApiController;
 use App\Http\Controllers\Api\V1\AuthApiController;
 use App\Http\Controllers\Api\V1\BugApiController;
+use App\Http\Controllers\Api\V1\CallLogApiController;
 use App\Http\Controllers\Api\V1\CampaignApiController;
 use App\Http\Controllers\Api\V1\ClientApiController;
 use App\Http\Controllers\Api\V1\DashboardApiController;
@@ -85,12 +86,19 @@ Route::prefix('v1')->group(function () {
         // Dashboard & Real-Time Attendance
         Route::get('dashboard/summary', [DashboardApiController::class, 'summary']);
         Route::get('attendance/today', [AttendanceApiController::class, 'today']);
+        Route::get('attendance/daily', [AttendanceApiController::class, 'daily']);
+        Route::get('attendance/report', [AttendanceApiController::class, 'report']);
+        Route::post('attendance/mark', [AttendanceApiController::class, 'mark']);
         Route::post('attendance/heartbeat', [AttendanceApiController::class, 'heartbeat']);
 
-        // Leads Engine & Telecalling
+        // Leads Engine, Telecalling & Call Recordings
         Route::get('leads', [LeadApiController::class, 'index']);
         Route::post('leads', [LeadApiController::class, 'store']);
         Route::post('leads/{lead}/call', [LeadApiController::class, 'logCall']);
+        Route::get('call-logs/stats', [CallLogApiController::class, 'stats']);
+        Route::get('call-logs', [CallLogApiController::class, 'index']);
+        Route::get('call-logs/{id}', [CallLogApiController::class, 'show']);
+        Route::post('call-logs', [CallLogApiController::class, 'store']);
 
         // Follow-ups & Reminders
         Route::get('followups', [FollowUpApiController::class, 'index']);
@@ -119,6 +127,8 @@ Route::prefix('v1')->group(function () {
         Route::post('invoices', [InvoiceApiController::class, 'store']);
         Route::post('invoices/{invoice}/dispatch', [InvoiceApiController::class, 'dispatchChannel']);
 
+        Route::get('payments/report', [PaymentApiController::class, 'report']);
+        Route::get('payments/summary', [PaymentApiController::class, 'summary']);
         Route::get('payments', [PaymentApiController::class, 'index']);
         Route::get('payments/{payment}', [PaymentApiController::class, 'show']);
         Route::post('payments', [PaymentApiController::class, 'store']);
@@ -143,6 +153,7 @@ Route::prefix('v1')->group(function () {
         Route::patch('tasks/{task}/status', [TaskApiController::class, 'updateStatus']);
         Route::post('tasks/quick-assign', [WorkLogUploadApiController::class, 'quickAssign']);
 
+        Route::get('worklogs/report', [WorkLogUploadApiController::class, 'report']);
         Route::get('worklogs', [WorkLogUploadApiController::class, 'index']);
         Route::get('worklogs/today-status', [WorkLogUploadApiController::class, 'todayStatus']);
         Route::post('worklogs', [WorkLogUploadApiController::class, 'submit']);

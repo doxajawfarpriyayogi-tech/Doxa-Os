@@ -213,4 +213,82 @@ class WorkLogUploadApiController extends Controller
             'task'    => $task->load(['project', 'assignedUser']),
         ], 201);
     }
+
+    /**
+     * Daily / Monthly Work Report API (Across Team Heads, Full-Time Staff, and Interns)
+     */
+    public function report(Request $request): JsonResponse
+    {
+        $date = $request->get('date', Carbon::today()->toDateString());
+        $roleFilter = $request->get('role'); // 'head', 'staff', 'intern'
+        $userId = $request->get('user_id');
+        $status = $request->get('status');
+        $search = $request->get('search');
+
+        $query = TaskWorkLog::with(['task.project', 'user.staffProfile', 'media', 'approval.reviewer'])
+            ->whereDate('work_date', $date)
+            ->latest('id');
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        if ($roleFilter === 'head') {
+            $query->whereHas('user', function ($uq) {
+                $uq->where('role', 'like', '%_head')->orWhere('role', 'team_lead');
+            });
+        } elseif ($roleFilter === 'intern') {
+            $query->whereHas('user', function ($uq) {
+                $uq->where('role', 'intern');
+            });
+        } elseif ($roleFilter === 'staff') {
+            $query->whereHas('user', function ($uq) {
+                $uq->where('role', 'not like', '%_head')
+                   ->whereNotIn('role', ['intern', 'super_admin']);
+            });
+        }
+
+        if ($search) {
+            $trimmedSearch = trim($search);
+            $query->where(function ($q) use ($trimmedSearch) {
+                $q->where('completed_summary', 'like', "%{$trimmedSearch}%")
+                  ->orWhere('pending_summary', 'like', "%{$trimmedSearch}%")
+                  ->orWhereHas('user', function ($uq) use ($trimmedSearch) {
+                      $uq->where('name', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('email', 'like', "%{$trimmedSearch}%");
+                  })
+                  ->orWhereHas('task', function ($tq) use ($trimmedSearch) {
+                      $tq->where('title', 'like', "%{$trimmedSearch}%");
+                  });
+            });
+        }
+
+        $allReportsForDate = (clone $query)->get();
+        $totalSubmissions = $allReportsForDate->count();
+        $approvedCount = $allReportsForDate->where('status', 'APPROVED')->count();
+        $pendingCount = $allReportsForDate->where('status', 'SUBMITTED')->count();
+        $reworkCount = $allReportsForDate->where('status', 'REWORK_REQUESTED')->count();
+        $avgCompletion = $totalSubmissions > 0 ? round($allReportsForDate->avg('completion_pct'), 1) : 0;
+
+        $perPage = min((int)$request->get('per_page', 15), 100);
+        $paginated = $query->paginate($perPage);
+
+        return response()->json([
+            'status' => 'success',
+            'date'   => $date,
+            'summary' => [
+                'total_submissions' => $totalSubmissions,
+                'approved_count'    => $approvedCount,
+                'pending_count'     => $pendingCount,
+                'rework_count'      => $reworkCount,
+                'avg_completion_pct'=> $avgCompletion,
+            ],
+            'data'   => $paginated,
+        ]);
+    }
 }
+

@@ -13,26 +13,64 @@ class StaffReportController extends Controller
     public function index(Request $request)
     {
         $date = $request->get('date', Carbon::today()->toDateString());
-        $staffReports = TaskWorkLog::with(['user.staffProfile', 'task.project', 'media', 'approval.reviewer'])
-            ->whereDate('work_date', $date)
-            ->latest('submitted_at')
-            ->paginate(10)
+        $roleFilter = $request->get('role'); // 'head', 'staff', 'intern'
+        $userId = $request->get('user_id');
+        $search = $request->get('search');
+
+        $query = TaskWorkLog::with(['user.staffProfile', 'task.project', 'media', 'approval.reviewer'])
+            ->whereDate('work_date', $date);
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        if ($roleFilter === 'head') {
+            $query->whereHas('user', function ($u) {
+                $u->where('role', 'like', '%_head%');
+            });
+        } elseif ($roleFilter === 'staff') {
+            $query->whereHas('user', function ($u) {
+                $u->where('role', 'like', '%_staff%')->orWhereIn('role', ['developer', 'telecaller']);
+            });
+        } elseif ($roleFilter === 'intern') {
+            $query->whereHas('user', function ($u) {
+                $u->where('role', 'intern');
+            });
+        }
+
+        if ($search) {
+            $trimmed = trim($search);
+            $query->where(function ($q) use ($trimmed) {
+                $q->whereHas('user', function ($u) use ($trimmed) {
+                    $u->where('name', 'like', "%{$trimmed}%")
+                      ->orWhere('email', 'like', "%{$trimmed}%");
+                })->orWhereHas('task', function ($t) use ($trimmed) {
+                    $t->where('title', 'like', "%{$trimmed}%");
+                });
+            });
+        }
+
+        $staffReports = $query->latest('submitted_at')
+            ->paginate(15)
             ->withQueryString();
 
-        $staffRoles = [
-            'digital_marketing_staff',
-            'telecalling_staff',
-            'backend_staff',
-            'frontend_staff',
-            'accounts_staff',
-            'testing_staff',
-            'sales_staff',
-            'support_staff',
-            'developer',
-            'telecaller'
-        ];
-        $allStaff = User::whereIn('role', $staffRoles)->where('is_active', true)->get();
+        $allStaff = User::where('is_active', true)
+            ->where(function ($q) {
+                $q->where('role', 'like', '%_head%')
+                  ->orWhere('role', 'like', '%_staff%')
+                  ->orWhere('role', 'intern')
+                  ->orWhereHas('staffProfile');
+            })
+            ->orderBy('name')
+            ->get();
 
-        return view('admin.staff.reports', compact('staffReports', 'date', 'allStaff'));
+        return view('admin.staff.reports', compact(
+            'staffReports',
+            'date',
+            'allStaff',
+            'roleFilter',
+            'userId',
+            'search'
+        ));
     }
 }
