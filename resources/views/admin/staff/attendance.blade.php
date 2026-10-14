@@ -15,19 +15,24 @@
             <h1 class="form-main-title">Staff Attendance &amp; Active vs Idle Time</h1>
         </div>
     </div>
-    <div class="form-header-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <form method="GET" action="{{ route('admin.staff.attendance') }}" style="display: flex; gap: 10px; align-items: center;">
-            <div class="input-with-icon-wrap">
-                <i class="fa-regular fa-calendar input-icon-left"></i>
-                <input type="date" name="date" class="form-control-custom font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="padding-left: 38px !important; padding-top: 7px; padding-bottom: 7px;">
+    <div class="form-header-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <!-- Date Selector Input Button -->
+        <form method="GET" action="{{ route('admin.staff.attendance') }}" style="display: flex; margin: 0;">
+            <div class="input-with-icon-wrap" style="position: relative; display: flex; align-items: center;">
+                <i class="fa-regular fa-calendar" style="position: absolute; left: 14px; color: #64748B; font-size: 13px; pointer-events: none; z-index: 2;"></i>
+                <input type="date" name="date" class="font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="height: 38px; line-height: 38px; padding-left: 36px !important; padding-right: 12px; border: 1px solid #CBD5E1; border-radius: 9px; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #0F172A; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); outline: none;">
             </div>
         </form>
-        <a href="{{ route('admin.staff.attendance.report') }}" class="btn-custom btn-secondary" style="display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 13px; font-weight: 600;">
-            <i class="fa-solid fa-calendar-days" style="color: #6366F1;"></i>
+
+        <!-- Monthly Attendance Report Button (Matching Date Button Size) -->
+        <a href="{{ route('admin.staff.attendance.report') }}" style="height: 38px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 9px; background: #FFFFFF; color: #1E293B; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.2s ease;">
+            <i class="fa-solid fa-calendar-days" style="color: #6366F1; font-size: 14px;"></i>
             <span>Monthly Report</span>
         </a>
-        <a href="{{ route('admin.salaries.index') }}" class="btn-custom btn-primary" style="display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 13px; font-weight: 600;">
-            <i class="fa-solid fa-money-check-dollar"></i>
+
+        <!-- Salary & Payroll Button (Matching Date Button Size) -->
+        <a href="{{ route('admin.salaries.index') }}" style="height: 38px; padding: 0 16px; border: 1px solid #4F46E5; border-radius: 9px; background: #4F46E5; color: #FFFFFF; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25); transition: all 0.2s ease;">
+            <i class="fa-solid fa-money-check-dollar" style="color: #FFFFFF; font-size: 14px;"></i>
             <span>Salary &amp; Payroll</span>
         </a>
     </div>
@@ -85,55 +90,55 @@
         </h3>
     </div>
 
-    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; overflow-y: hidden; width: 100%;">
-        <table class="doxa-table" id="attendance-matrix-table" style="width: 100%; table-layout: auto;">
+    <div class="table-responsive-wrapper" style="overflow-x: auto; width: 100%;">
+        <table class="doxa-table" id="attendance-matrix-table" style="width: 100%; min-width: 860px; table-layout: auto;">
             <thead>
                 <tr>
-                    <th style="width: 22%;">STAFF MEMBER</th>
-                    <th style="width: 20%;">DEPT &amp; ROLE</th>
-                    <th style="width: 12%;">PUNCH IN</th>
-                    <th style="width: 11%;">ACTIVE</th>
-                    <th style="width: 11%;">IDLE</th>
-                    <th style="width: 10%;">TOTAL</th>
-                    <th style="width: 8%;">STATUS</th>
-                    <th style="width: 6%; text-align: right;">REPORT GATE</th>
+                    <th style="min-width: 200px; white-space: nowrap;">STAFF MEMBER</th>
+                    <th style="min-width: 150px; white-space: nowrap;">DEPT &amp; ROLE</th>
+                    <th style="min-width: 95px; white-space: nowrap;">PUNCH IN</th>
+                    <th style="min-width: 90px; white-space: nowrap;">ACTIVE</th>
+                    <th style="min-width: 90px; white-space: nowrap;">IDLE</th>
+                    <th style="min-width: 90px; white-space: nowrap;">TOTAL</th>
+                    <th style="min-width: 95px; white-space: nowrap;">STATUS</th>
+                    <th style="min-width: 125px; white-space: nowrap; text-align: right;">REPORT GATE</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($attendances as $att)
                 <tr>
-                    <td>
+                    <td style="white-space: nowrap;">
                         <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif;">{{ $att->user->name }}</strong>
                         <div style="font-size: 11.5px; color: #64748B;">{{ $att->user->email }}</div>
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         <div style="font-weight: 600; color: #1E293B;">{{ $att->user->staffProfile->department ?? 'Operations' }}</div>
                         <div style="font-size: 11px; color: #6366F1; text-transform: uppercase; font-weight: 600;">{{ $att->user->role }}</div>
                     </td>
-                    <td class="font-mono" style="color: #475569;">
+                    <td class="font-mono" style="color: #475569; white-space: nowrap;">
                         {{ $att->login_time ? $att->login_time->format('h:i A') : '--:--' }}
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         <span class="badge-custom badge-green font-mono" style="font-size: 12px;">
                             {{ round($att->total_active_seconds / 3600, 2) }} hrs
                         </span>
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         <span class="badge-custom badge-orange font-mono" style="font-size: 12px;">
                             {{ round($att->total_idle_seconds / 3600, 2) }} hrs
                         </span>
                     </td>
-                    <td class="font-mono" style="font-weight: 700; color: #0F172A;">
+                    <td class="font-mono" style="font-weight: 700; color: #0F172A; white-space: nowrap;">
                         {{ round(($att->total_active_seconds + $att->total_idle_seconds) / 3600, 2) }} hrs
                     </td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         <span class="badge-custom badge-green">{{ $att->status }}</span>
                     </td>
-                    <td style="text-align: right;">
+                    <td style="text-align: right; white-space: nowrap;">
                         @if($att->is_logout_locked)
-                            <span class="badge-custom badge-red"><i class="fa-solid fa-lock" style="font-size: 10px; margin-right: 3px;"></i> Locked</span>
+                            <span class="badge-custom badge-red" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock" style="font-size: 10px;"></i> Locked</span>
                         @else
-                            <span class="badge-custom badge-green"><i class="fa-solid fa-lock-open" style="font-size: 10px; margin-right: 3px;"></i> Unlocked</span>
+                            <span class="badge-custom badge-green" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock-open" style="font-size: 10px;"></i> Unlocked</span>
                         @endif
                     </td>
                 </tr>
