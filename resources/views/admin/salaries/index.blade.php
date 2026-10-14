@@ -20,6 +20,10 @@
         <div class="form-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <!-- Month Filter -->
             <form method="GET" action="{{ route('admin.salaries.index') }}" id="monthFilterForm" style="display: flex; gap: 6px; align-items: center;">
+                <input type="hidden" name="search" value="{{ $search }}">
+                <input type="hidden" name="status" value="{{ $status }}">
+                <input type="hidden" name="department" value="{{ $department }}">
+                <input type="hidden" name="team_id" value="{{ $teamId }}">
                 <select name="month" class="form-select-custom font-mono" onchange="this.form.submit()" style="height: 38px; padding: 4px 32px 4px 12px; font-weight: 700; color: #0F172A;">
                     @foreach($monthOptions as $mVal => $mLabel)
                         <option value="{{ $mVal }}" {{ $selectedMonth === $mVal ? 'selected' : '' }}>
@@ -113,11 +117,11 @@
             <!-- Search -->
             <div class="table-search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code...">
+                <input type="text" id="salaryLiveSearch" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code..." autocomplete="off">
             </div>
 
             <!-- Status Filter -->
-            <select name="status" class="table-filter-select">
+            <select name="status" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Statuses</option>
                 <option value="PENDING" {{ $status === 'PENDING' ? 'selected' : '' }}>Pending</option>
                 <option value="APPROVED" {{ $status === 'APPROVED' ? 'selected' : '' }}>Approved</option>
@@ -125,7 +129,7 @@
             </select>
 
             <!-- Department Filter -->
-            <select name="department" class="table-filter-select">
+            <select name="department" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Departments</option>
                 @foreach($departments as $dept)
                     <option value="{{ $dept }}" {{ (isset($department) && $department === $dept) ? 'selected' : '' }}>
@@ -135,7 +139,7 @@
             </select>
 
             <!-- Team Filter -->
-            <select name="team_id" class="table-filter-select">
+            <select name="team_id" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Teams</option>
                 @foreach($teams as $team)
                     <option value="{{ $team->id }}" {{ $teamId == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
@@ -592,5 +596,28 @@
     function closeBulkPayModal() {
         document.getElementById('bulkPayModal').style.display = 'none';
     }
+
+    // Instant client-side search across salaries table
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('salaryLiveSearch');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.doxa-table tbody tr');
+
+            rows.forEach(function(row) {
+                if (row.cells.length <= 1) return;
+                const staffNameEl = row.querySelector('.font-bold');
+                const empCodeEl = row.querySelector('.text-xs');
+                const text = ((staffNameEl ? staffNameEl.textContent : '') + ' ' + (empCodeEl ? empCodeEl.textContent : '')).toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
 </script>
 @endsection

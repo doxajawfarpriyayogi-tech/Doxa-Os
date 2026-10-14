@@ -36,6 +36,7 @@ class StaffAttendanceController extends Controller
         $selectedMonth = $request->get('month', Carbon::now()->format('Y-m'));
         $teamId = $request->get('team_id');
         $department = $request->get('department');
+        $status = $request->get('status');
         $search = $request->get('search');
 
         $carbonMonth = Carbon::createFromFormat('Y-m', $selectedMonth);
@@ -59,13 +60,33 @@ class StaffAttendanceController extends Controller
             });
         }
 
+        if ($status === 'PRESENT') {
+            $staffQuery->whereHas('attendance', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate])->whereIn('status', ['PRESENT', 'HALF_DAY']);
+            });
+        } elseif ($status === 'HALF_DAY') {
+            $staffQuery->whereHas('attendance', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate])->where('status', 'HALF_DAY');
+            });
+        } elseif ($status === 'ON_LEAVE') {
+            $staffQuery->whereHas('attendance', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate])->where('status', 'ON_LEAVE');
+            });
+        } elseif ($status === 'ABSENT') {
+            $staffQuery->whereDoesntHave('attendance', function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('date', [$startDate, $endDate])->whereIn('status', ['PRESENT', 'HALF_DAY']);
+            });
+        }
+
         if ($search) {
-            $staffQuery->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhereHas('staffProfile', function ($sp) use ($search) {
-                      $sp->where('employee_code', 'like', "%{$search}%")
-                         ->orWhere('department', 'like', "%{$search}%");
+            $trimmedSearch = trim($search);
+            $staffQuery->where(function ($q) use ($trimmedSearch) {
+                $q->where('name', 'like', "%{$trimmedSearch}%")
+                  ->orWhere('email', 'like', "%{$trimmedSearch}%")
+                  ->orWhereHas('staffProfile', function ($sp) use ($trimmedSearch) {
+                      $sp->where('employee_code', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('department', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('designation', 'like', "%{$trimmedSearch}%");
                   });
             });
         }
@@ -152,6 +173,7 @@ class StaffAttendanceController extends Controller
             'teamId',
             'department',
             'departments',
+            'status',
             'search',
             'teams',
             'monthOptions'

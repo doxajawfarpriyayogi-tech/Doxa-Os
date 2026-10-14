@@ -29,6 +29,10 @@
 
             <!-- Month Filter -->
             <form method="GET" action="{{ route('admin.staff.attendance.report') }}" style="display: flex; gap: 6px; align-items: center;">
+                <input type="hidden" name="search" value="{{ $search }}">
+                <input type="hidden" name="department" value="{{ $department }}">
+                <input type="hidden" name="team_id" value="{{ $teamId }}">
+                <input type="hidden" name="status" value="{{ $status }}">
                 <select name="month" class="form-select-custom font-mono" onchange="this.form.submit()" style="height: 38px; padding: 4px 32px 4px 12px; font-weight: 700; color: #0F172A;">
                     @foreach($monthOptions as $mVal => $mLabel)
                         <option value="{{ $mVal }}" {{ $selectedMonth === $mVal ? 'selected' : '' }}>
@@ -46,7 +50,7 @@
 
     <!-- 4 KPI Metrics Grid -->
     <div class="crm-kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 22px;">
-        <div class="crm-kpi-card">
+        <a href="{{ route('admin.staff.attendance.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'PRESENT' ? null : 'PRESENT'])) }}" class="crm-kpi-card" style="text-decoration: none; cursor: pointer; transition: all 0.2s ease; border: 1.5px solid {{ $status === 'PRESENT' ? '#10B981' : 'transparent' }}; background: {{ $status === 'PRESENT' ? '#F0FDF4' : '#FFFFFF' }};" title="Click to filter Present Staff">
             <div class="kpi-avatar-box kpi-avatar-green">
                 <i class="fa-solid fa-user-check"></i>
             </div>
@@ -55,7 +59,7 @@
                 <div class="kpi-info-value font-mono" style="color: #10B981;">{{ $overallRate }}%</div>
                 <div class="kpi-info-sub">Across all teams for {{ $carbonMonth->format('F Y') }}</div>
             </div>
-        </div>
+        </a>
 
         <div class="crm-kpi-card">
             <div class="kpi-avatar-box kpi-avatar-blue">
@@ -68,7 +72,7 @@
             </div>
         </div>
 
-        <div class="crm-kpi-card">
+        <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" class="crm-kpi-card" style="text-decoration: none; cursor: pointer; transition: all 0.2s ease; border: 1.5px solid {{ empty($status) && empty($department) && empty($teamId) && empty($search) ? '#9333EA' : 'transparent' }}; background: {{ empty($status) && empty($department) && empty($teamId) && empty($search) ? '#FAF5FF' : '#FFFFFF' }};" title="Click to view all staff (reset filters)">
             <div class="kpi-avatar-box" style="background: #F3E8FF; color: #9333EA;">
                 <i class="fa-solid fa-users"></i>
             </div>
@@ -77,7 +81,7 @@
                 <div class="kpi-info-value font-mono" style="color: #9333EA;">{{ $staffList->count() }} Staff</div>
                 <div class="kpi-info-sub">Full-time and intern rosters</div>
             </div>
-        </div>
+        </a>
 
         <div class="crm-kpi-card">
             <div class="kpi-avatar-box kpi-avatar-orange">
@@ -92,18 +96,27 @@
     </div>
 
     <!-- Table Search, Filter & Legend Toolbar (Matching Staff Directory Design) -->
-    <form method="GET" action="{{ route('admin.staff.attendance.report') }}" class="doxa-table-toolbar">
+    <form method="GET" action="{{ route('admin.staff.attendance.report') }}" id="reportFilterForm" class="doxa-table-toolbar">
         <input type="hidden" name="month" value="{{ $selectedMonth }}">
 
         <div class="table-toolbar-left">
-            <!-- Search -->
+            <!-- Live Search -->
             <div class="table-search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code...">
+                <input type="text" id="staffLiveSearch" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code..." autocomplete="off">
             </div>
 
+            <!-- Status Filter Dropdown -->
+            <select name="status" class="table-filter-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="PRESENT" {{ $status === 'PRESENT' ? 'selected' : '' }}>🟢 Present (Attended)</option>
+                <option value="HALF_DAY" {{ $status === 'HALF_DAY' ? 'selected' : '' }}>🟡 Half Day</option>
+                <option value="ON_LEAVE" {{ $status === 'ON_LEAVE' ? 'selected' : '' }}>🔵 On Leave</option>
+                <option value="ABSENT" {{ $status === 'ABSENT' ? 'selected' : '' }}>🔴 Absent</option>
+            </select>
+
             <!-- Department Filter -->
-            <select name="department" class="table-filter-select">
+            <select name="department" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Departments</option>
                 @foreach($departments as $dept)
                     <option value="{{ $dept }}" {{ (isset($department) && $department === $dept) ? 'selected' : '' }}>
@@ -113,7 +126,7 @@
             </select>
 
             <!-- Team Filter -->
-            <select name="team_id" class="table-filter-select">
+            <select name="team_id" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Teams</option>
                 @foreach($teams as $team)
                     <option value="{{ $team->id }}" {{ $teamId == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
@@ -124,37 +137,37 @@
                 <i class="fa-solid fa-filter"></i> Apply
             </button>
 
-            @if($search || $department || $teamId)
+            @if($search || $department || $teamId || $status)
                 <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" class="btn-table-reset">
                     <i class="fa-solid fa-rotate-left"></i> Reset
                 </a>
             @endif
         </div>
 
-        <!-- Legend & Counter Toolbar Right -->
+        <!-- Legend & Quick Filter Toolbar Right -->
         <div class="table-toolbar-right" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-            <div style="display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: #475569; background: #F8FAFC; padding: 6px 12px; border-radius: 9px; border: 1px solid #E2E8F0;">
-                <span style="display: flex; align-items: center; gap: 4px;">
+            <div style="display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: #475569; background: #F8FAFC; padding: 4px 8px; border-radius: 9px; border: 1px solid #E2E8F0;">
+                <a href="{{ route('admin.staff.attendance.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'PRESENT' ? null : 'PRESENT'])) }}" title="Filter Present Staff" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; background: {{ $status === 'PRESENT' ? '#DCFCE7' : 'transparent' }}; border: 1px solid {{ $status === 'PRESENT' ? '#10B981' : 'transparent' }}; cursor: pointer;">
                     <span style="display: inline-block; width: 14px; height: 14px; background: #10B981; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">P</span> Present
-                </span>
-                <span style="display: flex; align-items: center; gap: 4px;">
+                </a>
+                <a href="{{ route('admin.staff.attendance.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'HALF_DAY' ? null : 'HALF_DAY'])) }}" title="Filter Half Day Staff" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; background: {{ $status === 'HALF_DAY' ? '#FEF3C7' : 'transparent' }}; border: 1px solid {{ $status === 'HALF_DAY' ? '#F59E0B' : 'transparent' }}; cursor: pointer;">
                     <span style="display: inline-block; width: 14px; height: 14px; background: #F59E0B; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">H</span> Half Day
-                </span>
-                <span style="display: flex; align-items: center; gap: 4px;">
+                </a>
+                <a href="{{ route('admin.staff.attendance.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'ON_LEAVE' ? null : 'ON_LEAVE'])) }}" title="Filter On Leave Staff" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; background: {{ $status === 'ON_LEAVE' ? '#DBEAFE' : 'transparent' }}; border: 1px solid {{ $status === 'ON_LEAVE' ? '#3B82F6' : 'transparent' }}; cursor: pointer;">
                     <span style="display: inline-block; width: 14px; height: 14px; background: #3B82F6; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">L</span> Leave
-                </span>
-                <span style="display: flex; align-items: center; gap: 4px;">
+                </a>
+                <a href="{{ route('admin.staff.attendance.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'ABSENT' ? null : 'ABSENT'])) }}" title="Filter Absent Staff" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; background: {{ $status === 'ABSENT' ? '#FEE2E2' : 'transparent' }}; border: 1px solid {{ $status === 'ABSENT' ? '#EF4444' : 'transparent' }}; cursor: pointer;">
                     <span style="display: inline-block; width: 14px; height: 14px; background: #EF4444; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">A</span> Absent
-                </span>
-                <span style="display: flex; align-items: center; gap: 4px;">
+                </a>
+                <span style="display: flex; align-items: center; gap: 4px; padding: 3px 4px; color: #94A3B8;">
                     <span style="display: inline-block; width: 14px; height: 14px; background: #CBD5E1; border-radius: 3px; color: #475569; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">-</span> Off
                 </span>
             </div>
 
-            <span style="background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1);">
+            <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" title="View All Staff" style="text-decoration: none; background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1); cursor: pointer;">
                 <i class="fa-solid fa-users" style="font-size: 11px;"></i>
                 <span>{{ $staffList->count() }} Staff</span>
-            </span>
+            </a>
         </div>
     </form>
 
@@ -217,16 +230,16 @@
                                 $dayCarbon = $carbonMonth->copy()->day($d);
                                 $isWeekend = $dayCarbon->isWeekend();
                                 $dayInfo = $userDays[$d] ?? null;
-                                $status = $dayInfo ? $dayInfo['status'] : ($isWeekend ? 'WEEKEND' : 'OFF');
+                                $dayStatus = $dayInfo ? $dayInfo['status'] : ($isWeekend ? 'WEEKEND' : 'OFF');
                             @endphp
                             <td style="text-align: center; padding: 4px 2px;">
-                                @if($status === 'PRESENT')
+                                @if($dayStatus === 'PRESENT')
                                     <span title="Present ({{ $dayInfo['active_hrs'] }} hrs active)" style="display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #10B981; color: #FFFFFF; font-size: 9.5px; font-weight: 800; line-height: 18px; cursor: default;">P</span>
-                                @elseif($status === 'HALF_DAY')
+                                @elseif($dayStatus === 'HALF_DAY')
                                     <span title="Half Day ({{ $dayInfo['active_hrs'] }} hrs active)" style="display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #F59E0B; color: #FFFFFF; font-size: 9.5px; font-weight: 800; line-height: 18px; cursor: default;">H</span>
-                                @elseif($status === 'ON_LEAVE')
+                                @elseif($dayStatus === 'ON_LEAVE')
                                     <span title="Approved Leave" style="display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #3B82F6; color: #FFFFFF; font-size: 9.5px; font-weight: 800; line-height: 18px; cursor: default;">L</span>
-                                @elseif($status === 'ABSENT')
+                                @elseif($dayStatus === 'ABSENT')
                                     <span title="Absent / Not Checked In" style="display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #EF4444; color: #FFFFFF; font-size: 9.5px; font-weight: 800; line-height: 18px; cursor: default;">A</span>
                                 @elseif($isWeekend)
                                     <span title="Weekend Off" style="display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #F1F5F9; color: #94A3B8; font-size: 9px; line-height: 18px;">-</span>
@@ -363,5 +376,29 @@
     function closeMarkAttendanceModal() {
         document.getElementById('markAttendanceModal').style.display = 'none';
     }
+
+    // Instant client-side search across table rows
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('staffLiveSearch');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.doxa-table tbody tr');
+
+            rows.forEach(function(row) {
+                // If it's the empty placeholder row, skip
+                if (row.cells.length <= 1) return;
+                const staffNameEl = row.querySelector('div[style*="font-weight: 700"]');
+                const empCodeEl = row.querySelector('div[style*="font-size: 10.5px"]');
+                const text = ((staffNameEl ? staffNameEl.textContent : '') + ' ' + (empCodeEl ? empCodeEl.textContent : '')).toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
 </script>
 @endsection
