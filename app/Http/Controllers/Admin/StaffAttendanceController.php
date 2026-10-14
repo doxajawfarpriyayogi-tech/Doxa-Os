@@ -20,15 +20,79 @@ class StaffAttendanceController extends Controller
     public function index(Request $request)
     {
         $selectedDate = $request->get('date', Carbon::today()->toDateString());
-        $attendances = StaffAttendance::with(['user.staffProfile'])
-            ->whereDate('date', $selectedDate)
-            ->paginate(10)
-            ->withQueryString();
+        $filter = $request->get('filter'); // 'punched_in', 'active', 'idle'
+        $department = $request->get('department');
+        $status = $request->get('status');
+        $search = $request->get('search');
+
+        // Totals across all records for the selected date
+        $baseDateQuery = StaffAttendance::whereDate('date', $selectedDate);
+        $totalPunchedIn = (clone $baseDateQuery)->count();
+        $totalActiveSecs = (clone $baseDateQuery)->sum('total_active_seconds');
+        $totalIdleSecs = (clone $baseDateQuery)->sum('total_idle_seconds');
+        $activeHrs = round($totalActiveSecs / 3600, 1);
+        $idleHrs = round($totalIdleSecs / 3600, 1);
+
+        $query = StaffAttendance::with(['user.staffProfile', 'user.teams'])
+            ->whereDate('date', $selectedDate);
+
+        // Filter based on clicked KPI box
+        if ($filter === 'active') {
+            $query->where('total_active_seconds', '>', 0);
+        } elseif ($filter === 'idle') {
+            $query->where('total_idle_seconds', '>', 0);
+        } elseif ($filter === 'punched_in') {
+            $query->whereNotNull('login_time');
+        }
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        if ($department) {
+            $query->whereHas('user.staffProfile', function ($sp) use ($department) {
+                $sp->where('department', $department);
+            });
+        }
+
+        if ($search) {
+            $trimmedSearch = trim($search);
+            $query->whereHas('user', function ($u) use ($trimmedSearch) {
+                $u->where('name', 'like', "%{$trimmedSearch}%")
+                  ->orWhere('email', 'like', "%{$trimmedSearch}%")
+                  ->orWhereHas('staffProfile', function ($sp) use ($trimmedSearch) {
+                      $sp->where('employee_code', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('department', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('designation', 'like', "%{$trimmedSearch}%");
+                  });
+            });
+        }
+
+        $attendances = $query->paginate(15)->withQueryString();
+
+        $departments = \App\Models\StaffProfile::whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->orderBy('department')
+            ->pluck('department');
 
         $activeStaff = User::where('last_heartbeat_at', '>=', now()->subMinutes(3))->get();
         $recentPings = StaffActivityLog::with('user')->latest('ping_time')->take(20)->get();
 
-        return view('admin.staff.attendance', compact('attendances', 'selectedDate', 'activeStaff', 'recentPings'));
+        return view('admin.staff.attendance', compact(
+            'attendances',
+            'selectedDate',
+            'activeStaff',
+            'recentPings',
+            'filter',
+            'totalPunchedIn',
+            'activeHrs',
+            'idleHrs',
+            'department',
+            'departments',
+            'status',
+            'search'
+        ));
     }
 
     public function report(Request $request)

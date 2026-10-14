@@ -18,6 +18,10 @@
     <div class="form-header-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <!-- Date Selector Input Button -->
         <form method="GET" action="{{ route('admin.staff.attendance') }}" style="display: flex; margin: 0;">
+            <input type="hidden" name="filter" value="{{ $filter }}">
+            <input type="hidden" name="department" value="{{ $department }}">
+            <input type="hidden" name="status" value="{{ $status }}">
+            <input type="hidden" name="search" value="{{ $search }}">
             <div class="input-with-icon-wrap" style="position: relative; display: flex; align-items: center;">
                 <i class="fa-regular fa-calendar" style="position: absolute; left: 14px; color: #64748B; font-size: 13px; pointer-events: none; z-index: 2;"></i>
                 <input type="date" name="date" class="font-mono" value="{{ $selectedDate }}" onchange="this.form.submit()" style="height: 38px; line-height: 38px; padding-left: 36px !important; padding-right: 12px; border: 1px solid #CBD5E1; border-radius: 9px; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #0F172A; cursor: pointer; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); outline: none;">
@@ -38,47 +42,127 @@
     </div>
 </div>
 
-<!-- 3 KPI Stats Cards -->
-@php
-    $totalActiveSecs = $attendances->sum('total_active_seconds');
-    $totalIdleSecs = $attendances->sum('total_idle_seconds');
-    $activeHrs = round($totalActiveSecs / 3600, 1);
-    $idleHrs = round($totalIdleSecs / 3600, 1);
-@endphp
+<!-- 3 Clickable KPI Stats Cards for Filtering -->
 <div class="crm-kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 22px;">
-    <div class="crm-kpi-card">
+    <!-- Box 1: Punched-In Staff -->
+    <a href="{{ route('admin.staff.attendance', array_merge(request()->except(['filter', 'page']), ['filter' => $filter === 'punched_in' ? null : 'punched_in'])) }}"
+       class="crm-kpi-card"
+       style="text-decoration: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid {{ $filter === 'punched_in' ? '#2563EB' : 'transparent' }}; background: {{ $filter === 'punched_in' ? '#EFF6FF' : '#FFFFFF' }};"
+       title="Click to filter Punched-In Staff">
         <div class="kpi-avatar-box kpi-avatar-blue">
             <i class="fa-solid fa-users"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Punched-In Staff</div>
-            <div class="kpi-info-value" style="color: #2563EB;">{{ $attendances->count() }}</div>
-            <div class="kpi-info-sub">Active login sessions today</div>
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div class="kpi-info-label">Punched-In Staff</div>
+                @if($filter === 'punched_in')
+                    <span style="font-size: 10px; font-weight: 800; background: #2563EB; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                @endif
+            </div>
+            <div class="kpi-info-value" style="color: #2563EB;">{{ $totalPunchedIn }}</div>
+            <div class="kpi-info-sub">Active login sessions today &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'punched_in' ? 'Click to clear' : 'Click to filter' }}</span></div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card">
+    <!-- Box 2: Productive Active Hours -->
+    <a href="{{ route('admin.staff.attendance', array_merge(request()->except(['filter', 'page']), ['filter' => $filter === 'active' ? null : 'active'])) }}"
+       class="crm-kpi-card"
+       style="text-decoration: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid {{ $filter === 'active' ? '#10B981' : 'transparent' }}; background: {{ $filter === 'active' ? '#F0FDF4' : '#FFFFFF' }};"
+       title="Click to filter staff with Active Hours (> 0 hrs)">
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-chart-simple"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Productive Active Hours</div>
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div class="kpi-info-label">Productive Active Hours</div>
+                @if($filter === 'active')
+                    <span style="font-size: 10px; font-weight: 800; background: #10B981; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                @endif
+            </div>
             <div class="kpi-info-value" style="color: #10B981;">{{ $activeHrs }} hrs</div>
-            <div class="kpi-info-sub">Aggregated keyboard/mouse activity</div>
+            <div class="kpi-info-sub">Aggregated keyboard/mouse &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'active' ? 'Click to clear' : 'Click to filter' }}</span></div>
         </div>
-    </div>
+    </a>
 
-    <div class="crm-kpi-card">
+    <!-- Box 3: Idle / Inactive Time -->
+    <a href="{{ route('admin.staff.attendance', array_merge(request()->except(['filter', 'page']), ['filter' => $filter === 'idle' ? null : 'idle'])) }}"
+       class="crm-kpi-card"
+       style="text-decoration: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid {{ $filter === 'idle' ? '#F59E0B' : 'transparent' }}; background: {{ $filter === 'idle' ? '#FFFBEB' : '#FFFFFF' }};"
+       title="Click to filter staff with Idle Time (> 0 hrs)">
         <div class="kpi-avatar-box kpi-avatar-orange">
             <i class="fa-solid fa-mug-hot"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Idle / Inactive Time</div>
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div class="kpi-info-label">Idle / Inactive Time</div>
+                @if($filter === 'idle')
+                    <span style="font-size: 10px; font-weight: 800; background: #F59E0B; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                @endif
+            </div>
             <div class="kpi-info-value" style="color: #F59E0B;">{{ $idleHrs }} hrs</div>
-            <div class="kpi-info-sub">Break &amp; away periods</div>
+            <div class="kpi-info-sub">Break &amp; away periods &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'idle' ? 'Click to clear' : 'Click to filter' }}</span></div>
         </div>
-    </div>
+    </a>
 </div>
+
+<!-- Table Search, Filter & Toolbar (Matching Staff Directory Design) -->
+<form method="GET" action="{{ route('admin.staff.attendance') }}" class="doxa-table-toolbar" style="margin-bottom: 20px;">
+    <input type="hidden" name="date" value="{{ $selectedDate }}">
+    @if($filter)
+        <input type="hidden" name="filter" value="{{ $filter }}">
+    @endif
+
+    <div class="table-toolbar-left">
+        <!-- Live Search -->
+        <div class="table-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="attendanceLiveSearch" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code..." autocomplete="off">
+        </div>
+
+        <!-- Department Filter -->
+        <select name="department" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Departments</option>
+            @foreach($departments as $dept)
+                <option value="{{ $dept }}" {{ (isset($department) && $department === $dept) ? 'selected' : '' }}>
+                    {{ $dept }}
+                </option>
+            @endforeach
+        </select>
+
+        <!-- Status Filter -->
+        <select name="status" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            <option value="PRESENT" {{ $status === 'PRESENT' ? 'selected' : '' }}>🟢 Present</option>
+            <option value="HALF_DAY" {{ $status === 'HALF_DAY' ? 'selected' : '' }}>🟡 Half Day</option>
+            <option value="ON_LEAVE" {{ $status === 'ON_LEAVE' ? 'selected' : '' }}>🔵 On Leave</option>
+            <option value="ABSENT" {{ $status === 'ABSENT' ? 'selected' : '' }}>🔴 Absent</option>
+        </select>
+
+        <button type="submit" class="btn-table-filter">
+            <i class="fa-solid fa-filter"></i> Apply
+        </button>
+
+        @if($search || $department || $status || $filter)
+            <a href="{{ route('admin.staff.attendance', ['date' => $selectedDate]) }}" class="btn-table-reset">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
+        @endif
+    </div>
+
+    <div class="table-toolbar-right" style="display: flex; gap: 10px; align-items: center;">
+        @if($filter)
+            <span style="font-size: 11.5px; font-weight: 700; color: #475569; background: #F1F5F9; padding: 5px 11px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #E2E8F0;">
+                <span>Filtered: <strong style="color: #0F172A;">{{ $filter === 'active' ? 'Active > 0 hrs' : ($filter === 'idle' ? 'Idle > 0 hrs' : 'Punched-In Staff') }}</strong></span>
+                <a href="{{ route('admin.staff.attendance', array_merge(request()->except(['filter', 'page']))) }}" title="Clear card filter" style="color: #EF4444; text-decoration: none; font-size: 14px; font-weight: 900; line-height: 1;">&times;</a>
+            </span>
+        @endif
+
+        <span style="background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1);">
+            <i class="fa-solid fa-users" style="font-size: 11px;"></i>
+            <span>{{ $attendances->total() }} Records</span>
+        </span>
+    </div>
+</form>
 
 <!-- Table Container -->
 <div class="doxa-table-container">
@@ -167,4 +251,28 @@
     {{ $attendances->links() }}
 </div>
 @endif
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('attendanceLiveSearch');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#attendance-matrix-table tbody tr');
+
+            rows.forEach(function(row) {
+                if (row.cells.length <= 1) return;
+                const staffCell = row.cells[0];
+                const deptCell = row.cells[1];
+                const text = ((staffCell ? staffCell.textContent : '') + ' ' + (deptCell ? deptCell.textContent : '')).toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
 @endsection
