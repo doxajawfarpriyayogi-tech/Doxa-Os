@@ -1,0 +1,940 @@
+{
+    "info": {
+        "_postman_id": "doxaos-new-apis-v1",
+        "name": "DoxaOS - New APIs (Call Recordings, Attendance, Payments, Work Reports)",
+        "description": "Collection containing all newly converted and enhanced RESTful APIs for DoxaOS:\n1. 🎙️ Call Recordings & Telecalling Logs API\n2. 📅 Staff Attendance, Monthly Heatmap & Punch Management API\n3. 💳 Payment Collection Reports & Cashflow Summary API\n4. 📝 Head, Staff & Intern Daily Work Reports & Approval Flow API\n\nCompatible with Postman, Hoppscotch, Thunder Client, and Insomnia.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost/DoxaOs/public/api/v1",
+            "type": "string"
+        },
+        {
+            "key": "bearerToken",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{bearerToken}}",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "🔐 00. Authentication (Get Bearer Token)",
+            "item": [
+                {
+                    "name": "1. Login with Password (Get Bearer Token)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    if (res.token) {",
+                                    "        pm.collectionVariables.set('bearerToken', res.token);",
+                                    "        if (pm.environment) pm.environment.set('bearerToken', res.token);",
+                                    "        console.log('Bearer Token saved successfully: ' + res.token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"login\": \"admin@doxaos.com\",\n    \"password\": \"password\",\n    \"device_name\": \"Postman / Desktop Client\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Authenticate as Admin or Staff, returns Sanctum Bearer Token and automatically sets it in the collection variable."
+                    }
+                },
+                {
+                    "name": "2. Verify OTP & Login (SMS Gateway / Simulator)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    if (res.token) {",
+                                    "        pm.collectionVariables.set('bearerToken', res.token);",
+                                    "        if (pm.environment) pm.environment.set('bearerToken', res.token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"9840000000\",\n    \"otp\": \"123456\",\n    \"device_name\": \"Staff Mobile App\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/verify-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-otp"
+                            ]
+                        },
+                        "description": "Login via Mobile OTP, returns Sanctum Bearer Token."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "🎙️ 01. Call Recordings & Telecalling Logs API",
+            "item": [
+                {
+                    "name": "1. List Call Logs & Audio Recordings",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs?has_recording=true&per_page=15",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "has_recording",
+                                    "value": "true",
+                                    "description": "Filter only calls that have audio recordings attached"
+                                },
+                                {
+                                    "key": "lead_id",
+                                    "value": "1",
+                                    "disabled": true,
+                                    "description": "Filter by Lead ID"
+                                },
+                                {
+                                    "key": "outcome",
+                                    "value": "INTERESTED",
+                                    "disabled": true,
+                                    "description": "Filter: INTERESTED, NOT_INTERESTED, FOLLOW_UP_SCHEDULED, etc."
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Search by Lead Name, Phone, Company, or Notes"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Fetches paginated telecalling call logs with audio recording playback URLs (`recording_url`), duration (`duration_formatted`), agent name (`recorder_name`), and lead info."
+                    }
+                },
+                {
+                    "name": "2. Call Analytics & Recording Statistics",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs/stats",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs",
+                                "stats"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2026-10-14",
+                                    "disabled": true,
+                                    "description": "Daily stats (YYYY-MM-DD)"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "2026-10",
+                                    "disabled": true,
+                                    "description": "Monthly stats (YYYY-MM)"
+                                }
+                            ]
+                        },
+                        "description": "Returns aggregate telecalling analytics: total calls made, total talk time (e.g. 0h 08m), count of calls with audio recordings, and breakdown by outcome."
+                    }
+                },
+                {
+                    "name": "3. Get Single Call Log Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs/1",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs",
+                                "1"
+                            ]
+                        },
+                        "description": "View full details and audio streaming URL for a specific call log ID."
+                    }
+                },
+                {
+                    "name": "4. Store Call Log with Audio Recording",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"lead_id\": 1,\n    \"outcome\": \"INTERESTED\",\n    \"duration_seconds\": 185,\n    \"call_notes\": \"Client is interested in Mobile App + ERP. Scheduled demo.\",\n    \"recording_file_path\": \"call_recordings/call_rec_demo.wav\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs"
+                            ]
+                        },
+                        "description": "Create a new telecalling log. Supports sending an audio file path or multipart file upload (`recording_file`). Automatically updates lead's `last_contacted_at`."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "📅 02. Staff Attendance & Monthly Reports API",
+            "item": [
+                {
+                    "name": "1. Daily Staff Attendance List (KPIs & Filters)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/daily?per_page=15",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "daily"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2026-10-14",
+                                    "disabled": true,
+                                    "description": "Filter by date (defaults to today)"
+                                },
+                                {
+                                    "key": "department",
+                                    "value": "Web Development",
+                                    "disabled": true,
+                                    "description": "Filter by Department"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "PRESENT",
+                                    "disabled": true,
+                                    "description": "Filter: PRESENT, HALF_DAY, ABSENT, ON_LEAVE"
+                                },
+                                {
+                                    "key": "filter",
+                                    "value": "active",
+                                    "disabled": true,
+                                    "description": "KPI filter: active, idle, punched_in"
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Search employee name, email, employee code"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Daily attendance list across all staff members. Includes total punched in count, total active hours, total idle hours, and paginated records."
+                    }
+                },
+                {
+                    "name": "2. Monthly Attendance Matrix & Analytics Report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/report?month=2026-10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "report"
+                            ],
+                            "query": [
+                                {
+                                    "key": "month",
+                                    "value": "2026-10",
+                                    "description": "Month in YYYY-MM format"
+                                },
+                                {
+                                    "key": "department",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "Full monthly heatmap matrix for all staff. Returns each employee's present days, half days, leave days, absent days, active hours, attendance rate %, and day-by-day status breakdown."
+                    }
+                },
+                {
+                    "name": "3. Mark Attendance (Single Staff or All)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"date\": \"2026-10-14\",\n    \"status\": \"PRESENT\",\n    \"user_id\": \"all\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/mark",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "mark"
+                            ]
+                        },
+                        "description": "Allows Admin or Team Head to mark attendance for a specific employee ID or for all active staff by passing `user_id: \"all\"`. Status options: PRESENT, HALF_DAY, ABSENT, ON_LEAVE."
+                    }
+                },
+                {
+                    "name": "4. Today Attendance Status (Logged-in User)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/today",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "today"
+                            ]
+                        },
+                        "description": "Returns today's punch-in status, login time, logout time, active seconds, and idle seconds for the authenticated staff."
+                    }
+                },
+                {
+                    "name": "5. Presence Heartbeat Ping",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"is_active\": true,\n    \"window\": \"VS Code / DoxaOS IDE\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/heartbeat",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "heartbeat"
+                            ]
+                        },
+                        "description": "Sent periodically from mobile or desktop app to track active vs idle time."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "💳 03. Payment Reports & Financial Summary API",
+            "item": [
+                {
+                    "name": "1. Financial Collection & Payment Report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments/report?per_page=15",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments",
+                                "report"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2026-10-14",
+                                    "disabled": true,
+                                    "description": "Daily report (YYYY-MM-DD)"
+                                },
+                                {
+                                    "key": "month",
+                                    "value": "2026-10",
+                                    "disabled": true,
+                                    "description": "Monthly report (YYYY-MM)"
+                                },
+                                {
+                                    "key": "payment_mode",
+                                    "value": "UPI",
+                                    "disabled": true,
+                                    "description": "Filter mode: UPI, NEFT_IMPS, CASH, CHEQUE, ONLINE_GATEWAY"
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Search by receipt number, reference, invoice, or client name"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Comprehensive payment collection report with total collected amount, breakdown by payment modes (UPI, Cash, NEFT, etc.), and paginated transaction receipts."
+                    }
+                },
+                {
+                    "name": "2. Quick Payment & Cashflow KPI Summary",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments/summary",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments",
+                                "summary"
+                            ]
+                        },
+                        "description": "Quick cashflow overview: today collected, this week collected, this month collected, total outstanding pending balance, and count of unpaid invoices."
+                    }
+                },
+                {
+                    "name": "3. List All Payments",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments"
+                            ]
+                        },
+                        "description": "Paginated list of payments along with list of currently unpaid / overdue invoices."
+                    }
+                },
+                {
+                    "name": "4. Record New Payment / Collection",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"invoice_id\": 1,\n    \"amount\": 25000,\n    \"payment_mode\": \"UPI\",\n    \"transaction_reference\": \"UPI/20261014/998811\",\n    \"notes\": \"Received via GPay business account.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/payments",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments"
+                            ]
+                        },
+                        "description": "Records invoice partial or full payment. Automatically generates receipt number and updates invoice balance and status."
+                    }
+                },
+                {
+                    "name": "5. View Payment Receipt Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments/1",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments",
+                                "1"
+                            ]
+                        },
+                        "description": "View receipt details, invoice, client, and receiver info."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "📝 04. Head, Staff & Intern Daily Work Reports API",
+            "item": [
+                {
+                    "name": "1. Daily Work Reports Matrix (Head, Staff, Intern)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs/report?per_page=15",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs",
+                                "report"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2026-10-14",
+                                    "disabled": true,
+                                    "description": "Date (defaults to today)"
+                                },
+                                {
+                                    "key": "role",
+                                    "value": "head",
+                                    "disabled": true,
+                                    "description": "Role tier: 'head', 'staff', 'intern'"
+                                },
+                                {
+                                    "key": "user_id",
+                                    "value": "2",
+                                    "disabled": true,
+                                    "description": "Filter specific user"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "APPROVED",
+                                    "disabled": true,
+                                    "description": "Status: APPROVED, SUBMITTED, REWORK_REQUESTED"
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Search employee or task title"
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        },
+                        "description": "Aggregated daily work reports across all 3 tiers (Team Heads, Full-Time Staff, and Interns). Includes total submissions, approved count, pending count, rework count, and average completion %."
+                    }
+                },
+                {
+                    "name": "2. Check Today Work Report & Logout Status",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs/today-status",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs",
+                                "today-status"
+                            ]
+                        },
+                        "description": "Zero-Trust Logout Gate: Checks if today report is submitted. Returns `can_logout: true/false` and lock message."
+                    }
+                },
+                {
+                    "name": "3. Submit Daily Work Report (Staff & Interns)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"task_id\": 52,\n    \"work_date\": \"2026-10-14\",\n    \"completion_pct\": 90,\n    \"completed_summary\": \"Verified 35 inbound CRM leads, verified client contact details, and documented 4 maintenance domains.\",\n    \"pending_summary\": \"Awaiting SSL expiration confirmation on 1 domain.\",\n    \"tomorrow_plan\": \"Complete maintenance asset checklist and assist telecalling team.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs"
+                            ]
+                        },
+                        "description": "Staff or Intern submits daily report with task ID, completion %, summaries, tomorrow plan, and staging proof or screenshot."
+                    }
+                },
+                {
+                    "name": "4. List Pending Approvals Queue (Team Heads / Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs/approvals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs",
+                                "approvals"
+                            ]
+                        },
+                        "description": "Team Heads and Managers view daily work reports submitted by their staff and interns awaiting sign-off."
+                    }
+                },
+                {
+                    "name": "5. Approve or Request Rework on Work Report",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"decision\": \"APPROVED\",\n    \"rework_notes\": \"Task completed with high accuracy. Ready for production deployment.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs/8/decision",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs",
+                                "8",
+                                "decision"
+                            ]
+                        },
+                        "description": "Team Head or Super Admin marks work submission as APPROVED or REWORK_REQUESTED with reviewer feedback."
+                    }
+                },
+                {
+                    "name": "6. Quick Assign Task to Head / Staff / Intern",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"project_id\": 1,\n    \"assigned_to\": 14,\n    \"title\": \"Daily Inbound CRM Leads Verification & Maintenance Asset Documentation\",\n    \"description\": \"Verify newly ingested leads, validate phone numbers, and cross-check renewal dates.\",\n    \"priority\": \"HIGH\",\n    \"estimated_hours\": 4,\n    \"due_date\": \"2026-10-15\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/quick-assign",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "tasks",
+                                "quick-assign"
+                            ]
+                        },
+                        "description": "Directly assigns a new task to any team member (Head, Staff, or Intern)."
+                    }
+                },
+                {
+                    "name": "7. List Assigned Tasks",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks?status=IN_PROGRESS",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "tasks"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "IN_PROGRESS",
+                                    "description": "Filter: TODO, IN_PROGRESS, REVIEW, DONE"
+                                }
+                            ]
+                        },
+                        "description": "List tasks assigned to current user or all tasks for managers."
+                    }
+                }
+            ]
+        }
+    ]
+}

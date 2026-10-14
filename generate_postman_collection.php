@@ -172,6 +172,13 @@ $dashboardFolder = [
     'name' => '📊 02. Dashboard & Attendance',
     'item' => [
         req('Get Dashboard KPI Summary', 'GET', 'dashboard/summary', null, true, 'High-level business KPIs: active projects, revenue, pending tasks, lead pipeline.'),
+        req('Daily Staff Attendance List (KPIs & Filters)', 'GET', 'attendance/daily', null, true, 'Daily attendance across all staff with punch-in counts, active/idle hours, search, and department filter. Query: ?date=YYYY-MM-DD&department=General&filter=active'),
+        req('Monthly Attendance Matrix & Analytics Report', 'GET', 'attendance/report', null, true, 'Full monthly heatmap matrix, attendance %, present/half/leave days per staff. Query: ?month=YYYY-MM'),
+        req('Mark Staff Attendance (Single or All)', 'POST', 'attendance/mark', [
+            'date'    => date('Y-m-d'),
+            'status'  => 'PRESENT',
+            'user_id' => 'all',
+        ], true, 'Mark attendance as PRESENT, HALF_DAY, ABSENT, or ON_LEAVE for user_id or all active staff.'),
         req('Get Today Attendance Status', 'GET', 'attendance/today', null, true, 'Check check-in time, active hours, and today punch logs.'),
         req('Send Attendance Heartbeat / Punch', 'POST', 'attendance/heartbeat', [
             'latitude'    => 13.0827,
@@ -205,6 +212,7 @@ $staffInternFolder = [
             'media_type'        => 'STAGING_LINK',
         ], true, 'Staff & Intern submit their daily work report with proof/link to unlock logout.'),
         req('My Past Work Reports History', 'GET', 'worklogs', null, true, 'List all daily work submissions of the logged in user with approval statuses.'),
+        req('Daily Work Reports Matrix (Head, Staff, Intern)', 'GET', 'worklogs/report', null, true, 'Aggregated daily work reports across role tiers. Supports ?date=YYYY-MM-DD, ?role=head|staff|intern, ?user_id=1, ?status=APPROVED|SUBMITTED'),
         req('Review Pending Work Submissions (TL / Manager)', 'GET', 'worklogs/approvals', null, true, 'Team Leads / Managers view pending reports submitted by team staff and interns.'),
         req('Approve or Request Rework (TL / Manager)', 'POST', 'worklogs/1/decision', [
             'decision'     => 'APPROVED',
@@ -264,6 +272,16 @@ $leadsFolder = [
             'budget'        => 150000,
             'notes'         => 'Interested in cloud ERP with WhatsApp notification integration.',
         ], true, 'Create manual lead into the CRM pipeline.'),
+        req('List Call Logs & Recordings', 'GET', 'call-logs', null, true, 'Paginated telecalling logs with streaming audio URLs (recording_url), agent name, lead details, and filters: ?has_recording=true, ?outcome=INTERESTED, ?date=YYYY-MM-DD, ?search='),
+        req('Call Analytics & Recording Stats', 'GET', 'call-logs/stats', null, true, 'Aggregate statistics: total calls, total talk time (formatted), calls with audio, and outcomes breakdown. ?date=YYYY-MM-DD or ?month=YYYY-MM'),
+        req('Get Call Log Details', 'GET', 'call-logs/1', null, true, 'View single call log with audio recording player URL.'),
+        req('Create Call Log with Audio Recording', 'POST', 'call-logs', [
+            'lead_id'             => 1,
+            'outcome'             => 'INTERESTED',
+            'duration_seconds'    => 185,
+            'call_notes'          => 'Client answered warmly. Requested quotation and demo for 5 team members.',
+            'recording_file_path' => 'call_recordings/call_rec_demo.wav',
+        ], true, 'Log telecalling call outcome with audio recording file or path.'),
         req('Log Telecalling Call Record', 'POST', 'leads/1/call', [
             'outcome'          => 'INTERESTED',
             'duration_seconds' => 185,
@@ -368,6 +386,8 @@ $invoiceFolder = [
         req('Dispatch Invoice via WhatsApp / Email', 'POST', 'invoices/1/dispatch', [
             'channel' => 'WHATSAPP',
         ], true, 'Send instant PDF invoice link & UPI QR to client via WhatsApp or Email.'),
+        req('Financial Collection & Payment Report', 'GET', 'payments/report', null, true, 'Payment collection report filtered by date, month, or payment_mode. Includes UPI/Cash/Bank breakdown, transaction count, average ticket size. ?date=YYYY-MM-DD or ?month=YYYY-MM'),
+        req('Quick Payment KPI Summary', 'GET', 'payments/summary', null, true, 'Quick cashflow overview: today collected, this week collected, this month collected, and outstanding unpaid balance.'),
         req('List Payments', 'GET', 'payments', null, true, 'List recorded receipts and transactions.'),
         req('Record Payment / Partial Collection', 'POST', 'payments', [
             'invoice_id'            => 1,

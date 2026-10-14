@@ -575,7 +575,7 @@
                         "description": "Staff & Intern submit their daily work report with proof/link to unlock logout and evening checkout!",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-05\",\n    \"completion_pct\": 100,\n    \"completed_summary\": \"Developed responsive staff app screens and completed Sanctum auth integration.\",\n    \"pending_summary\": \"None. All modules verified.\",\n    \"tomorrow_plan\": \"Start offline data synchronization and background push notifications.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-14\",\n    \"completion_pct\": 100,\n    \"completed_summary\": \"Developed responsive staff app screens and completed Sanctum auth integration.\",\n    \"pending_summary\": \"None. All modules verified.\",\n    \"tomorrow_plan\": \"Start offline data synchronization and background push notifications.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -699,6 +699,92 @@
                             ]
                         },
                         "description": "High-level business KPIs: active projects, revenue, pending tasks, lead pipeline."
+                    }
+                },
+                {
+                    "name": "Daily Staff Attendance List (KPIs & Filters)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/daily",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "daily"
+                            ]
+                        },
+                        "description": "Daily attendance across all staff with punch-in counts, active/idle hours, search, and department filter. Query: ?date=YYYY-MM-DD&department=General&filter=active"
+                    }
+                },
+                {
+                    "name": "Monthly Attendance Matrix & Analytics Report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/report",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "report"
+                            ]
+                        },
+                        "description": "Full monthly heatmap matrix, attendance %, present/half/leave days per staff. Query: ?month=YYYY-MM"
+                    }
+                },
+                {
+                    "name": "Mark Staff Attendance (Single or All)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/attendance/mark",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "attendance",
+                                "mark"
+                            ]
+                        },
+                        "description": "Mark attendance as PRESENT, HALF_DAY, ABSENT, or ON_LEAVE for user_id or all active staff.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"date\": \"2026-10-14\",\n    \"status\": \"PRESENT\",\n    \"user_id\": \"all\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
                     }
                 },
                 {
@@ -906,7 +992,7 @@
                         "description": "Staff & Intern submit their daily work report with proof/link to unlock logout.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-05\",\n    \"completion_pct\": 85,\n    \"completed_summary\": \"Completed frontend responsive navbar, added Sanctum API authentication, and tested API endpoints.\",\n    \"pending_summary\": \"Need to finalize Swagger / Postman export tomorrow.\",\n    \"tomorrow_plan\": \"Implement biometric login in mobile app and start client testing.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
+                            "raw": "{\n    \"task_id\": 1,\n    \"work_date\": \"2026-10-14\",\n    \"completion_pct\": 85,\n    \"completed_summary\": \"Completed frontend responsive navbar, added Sanctum API authentication, and tested API endpoints.\",\n    \"pending_summary\": \"Need to finalize Swagger / Postman export tomorrow.\",\n    \"tomorrow_plan\": \"Implement biometric login in mobile app and start client testing.\",\n    \"staging_url\": \"https://staging.doxaos.com/build-preview/v1\",\n    \"media_type\": \"STAGING_LINK\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -936,6 +1022,30 @@
                             ]
                         },
                         "description": "List all daily work submissions of the logged in user with approval statuses."
+                    }
+                },
+                {
+                    "name": "Daily Work Reports Matrix (Head, Staff, Intern)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/worklogs/report",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "worklogs",
+                                "report"
+                            ]
+                        },
+                        "description": "Aggregated daily work reports across role tiers. Supports ?date=YYYY-MM-DD, ?role=head|staff|intern, ?user_id=1, ?status=APPROVED|SUBMITTED"
                     }
                 },
                 {
@@ -1030,7 +1140,7 @@
                         "description": "Manager / TL directly dispatches new task to a developer or intern.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"project_id\": 1,\n    \"assigned_to\": 1,\n    \"title\": \"Fix API response serialization on mobile client\",\n    \"description\": \"Ensure null values are correctly transformed to empty objects in Flutter model.\",\n    \"priority\": \"HIGH\",\n    \"estimated_hours\": 3.5,\n    \"due_date\": \"2026-10-07\"\n}",
+                            "raw": "{\n    \"project_id\": 1,\n    \"assigned_to\": 1,\n    \"title\": \"Fix API response serialization on mobile client\",\n    \"description\": \"Ensure null values are correctly transformed to empty objects in Flutter model.\",\n    \"priority\": \"HIGH\",\n    \"estimated_hours\": 3.5,\n    \"due_date\": \"2026-10-16\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1208,6 +1318,114 @@
                     }
                 },
                 {
+                    "name": "List Call Logs & Recordings",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs"
+                            ]
+                        },
+                        "description": "Paginated telecalling logs with streaming audio URLs (recording_url), agent name, lead details, and filters: ?has_recording=true, ?outcome=INTERESTED, ?date=YYYY-MM-DD, ?search="
+                    }
+                },
+                {
+                    "name": "Call Analytics & Recording Stats",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs/stats",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs",
+                                "stats"
+                            ]
+                        },
+                        "description": "Aggregate statistics: total calls, total talk time (formatted), calls with audio, and outcomes breakdown. ?date=YYYY-MM-DD or ?month=YYYY-MM"
+                    }
+                },
+                {
+                    "name": "Get Call Log Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs/1",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs",
+                                "1"
+                            ]
+                        },
+                        "description": "View single call log with audio recording player URL."
+                    }
+                },
+                {
+                    "name": "Create Call Log with Audio Recording",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/call-logs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "call-logs"
+                            ]
+                        },
+                        "description": "Log telecalling call outcome with audio recording file or path.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"lead_id\": 1,\n    \"outcome\": \"INTERESTED\",\n    \"duration_seconds\": 185,\n    \"call_notes\": \"Client answered warmly. Requested quotation and demo for 5 team members.\",\n    \"recording_file_path\": \"call_recordings/call_rec_demo.wav\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "Log Telecalling Call Record",
                     "request": {
                         "method": "POST",
@@ -1237,7 +1455,7 @@
                         "description": "Log call outcome directly from mobile dialer.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"outcome\": \"INTERESTED\",\n    \"duration_seconds\": 185,\n    \"call_notes\": \"Client answered warmly. Requested quotation and demo for 5 team members.\",\n    \"next_follow_up\": \"2026-10-06 09:28:11\"\n}",
+                            "raw": "{\n    \"outcome\": \"INTERESTED\",\n    \"duration_seconds\": 185,\n    \"call_notes\": \"Client answered warmly. Requested quotation and demo for 5 team members.\",\n    \"next_follow_up\": \"2026-10-15 12:12:08\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1302,7 +1520,7 @@
                         "description": "Schedule a CRM follow-up.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"lead_id\": 1,\n    \"scheduled_at\": \"2026-10-06 11:00:00\",\n    \"channel\": \"PHONE\",\n    \"note\": \"Follow up regarding quotation discounts.\"\n}",
+                            "raw": "{\n    \"lead_id\": 1,\n    \"scheduled_at\": \"2026-10-15 11:00:00\",\n    \"channel\": \"PHONE\",\n    \"note\": \"Follow up regarding quotation discounts.\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1400,7 +1618,7 @@
                         "description": "Create personal alarm/notification reminder.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-05 12:28:11\",\n    \"priority\": \"HIGH\"\n}",
+                            "raw": "{\n    \"title\": \"Call Mr. Sundar for Domain Renewal\",\n    \"remind_at\": \"2026-10-14 15:12:08\",\n    \"priority\": \"HIGH\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1640,7 +1858,7 @@
                         "description": "Create quotation with line items.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"subject\": \"Proposal for Enterprise Logistics Management System\",\n    \"quotation_date\": \"2026-10-05\",\n    \"valid_until\": \"2026-11-04\",\n    \"tax_rate\": 18,\n    \"notes\": \"Includes 6 months warranty, cloud deployment, and WhatsApp API setup.\",\n    \"items\": [\n        {\n            \"description\": \"Custom Android & iOS Driver App\",\n            \"quantity\": 1,\n            \"unit_price\": 85000\n        },\n        {\n            \"description\": \"Real-Time Dispatch Admin Panel\",\n            \"quantity\": 1,\n            \"unit_price\": 65000\n        },\n        {\n            \"description\": \"Cloud Server Setup & SSL\",\n            \"quantity\": 1,\n            \"unit_price\": 15000\n        }\n    ]\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"subject\": \"Proposal for Enterprise Logistics Management System\",\n    \"quotation_date\": \"2026-10-14\",\n    \"valid_until\": \"2026-11-13\",\n    \"tax_rate\": 18,\n    \"notes\": \"Includes 6 months warranty, cloud deployment, and WhatsApp API setup.\",\n    \"items\": [\n        {\n            \"description\": \"Custom Android & iOS Driver App\",\n            \"quantity\": 1,\n            \"unit_price\": 85000\n        },\n        {\n            \"description\": \"Real-Time Dispatch Admin Panel\",\n            \"quantity\": 1,\n            \"unit_price\": 65000\n        },\n        {\n            \"description\": \"Cloud Server Setup & SSL\",\n            \"quantity\": 1,\n            \"unit_price\": 15000\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1754,7 +1972,7 @@
                         "description": "Issue GST tax invoice.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"invoice_date\": \"2026-10-05\",\n    \"due_date\": \"2026-10-20\",\n    \"tax_rate\": 18,\n    \"notes\": \"Payment due within 15 days of invoice date.\",\n    \"items\": [\n        {\n            \"description\": \"Milestone 1: UI/UX & Architecture Signoff\",\n            \"quantity\": 1,\n            \"unit_price\": 50000\n        }\n    ]\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"invoice_date\": \"2026-10-14\",\n    \"due_date\": \"2026-10-29\",\n    \"tax_rate\": 18,\n    \"notes\": \"Payment due within 15 days of invoice date.\",\n    \"items\": [\n        {\n            \"description\": \"Milestone 1: UI/UX & Architecture Signoff\",\n            \"quantity\": 1,\n            \"unit_price\": 50000\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1800,6 +2018,54 @@
                                 }
                             }
                         }
+                    }
+                },
+                {
+                    "name": "Financial Collection & Payment Report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments/report",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments",
+                                "report"
+                            ]
+                        },
+                        "description": "Payment collection report filtered by date, month, or payment_mode. Includes UPI/Cash/Bank breakdown, transaction count, average ticket size. ?date=YYYY-MM-DD or ?month=YYYY-MM"
+                    }
+                },
+                {
+                    "name": "Quick Payment KPI Summary",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/payments/summary",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "payments",
+                                "summary"
+                            ]
+                        },
+                        "description": "Quick cashflow overview: today collected, this week collected, this month collected, and outstanding unpaid balance."
                     }
                 },
                 {
@@ -1853,7 +2119,7 @@
                         "description": "Record partial or full invoice collection.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"invoice_id\": 1,\n    \"amount\": 25000,\n    \"payment_date\": \"2026-10-05\",\n    \"payment_mode\": \"UPI\",\n    \"transaction_reference\": \"UPI/20261003/998811\",\n    \"notes\": \"Received via GPay business account.\"\n}",
+                            "raw": "{\n    \"invoice_id\": 1,\n    \"amount\": 25000,\n    \"payment_date\": \"2026-10-14\",\n    \"payment_mode\": \"UPI\",\n    \"transaction_reference\": \"UPI/20261003/998811\",\n    \"notes\": \"Received via GPay business account.\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1942,7 +2208,7 @@
                         "description": "Initialize project.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"Logistics Tracking Cloud Platform\",\n    \"description\": \"End-to-end logistics platform with live GPS tracking.\",\n    \"status\": \"IN_PROGRESS\",\n    \"start_date\": \"2026-10-05\",\n    \"deadline\": \"2027-01-03\",\n    \"budget\": 165000\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"Logistics Tracking Cloud Platform\",\n    \"description\": \"End-to-end logistics platform with live GPS tracking.\",\n    \"status\": \"IN_PROGRESS\",\n    \"start_date\": \"2026-10-14\",\n    \"deadline\": \"2027-01-12\",\n    \"budget\": 165000\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -1981,7 +2247,7 @@
                         "description": "Define billing or sprint milestone.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"title\": \"Milestone 1: Backend Architecture & Core API\",\n    \"due_date\": \"2026-10-25\",\n    \"amount\": 50000,\n    \"status\": \"PENDING\"\n}",
+                            "raw": "{\n    \"title\": \"Milestone 1: Backend Architecture & Core API\",\n    \"due_date\": \"2026-11-03\",\n    \"amount\": 50000,\n    \"status\": \"PENDING\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2420,7 +2686,7 @@
                         "description": "Track client digital asset for automated expiry alerts.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"apexlogistics.in (Domain & DNS)\",\n    \"type\": \"DOMAIN\",\n    \"provider\": \"GoDaddy\",\n    \"cost\": 1200,\n    \"client_fee\": 2500,\n    \"expiry_date\": \"2026-11-19\",\n    \"auto_renew\": false\n}",
+                            "raw": "{\n    \"client_id\": 1,\n    \"name\": \"apexlogistics.in (Domain & DNS)\",\n    \"type\": \"DOMAIN\",\n    \"provider\": \"GoDaddy\",\n    \"cost\": 1200,\n    \"client_fee\": 2500,\n    \"expiry_date\": \"2026-11-28\",\n    \"auto_renew\": false\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2559,7 +2825,7 @@
                         "description": "Register marketing campaign.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"name\": \"Q4 Logistics SaaS Promo\",\n    \"platform\": \"META\",\n    \"budget\": 25000,\n    \"start_date\": \"2026-10-05\",\n    \"end_date\": \"2026-11-04\",\n    \"objective\": \"LEAD_GENERATION\"\n}",
+                            "raw": "{\n    \"name\": \"Q4 Logistics SaaS Promo\",\n    \"platform\": \"META\",\n    \"budget\": 25000,\n    \"start_date\": \"2026-10-14\",\n    \"end_date\": \"2026-11-13\",\n    \"objective\": \"LEAD_GENERATION\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2619,7 +2885,7 @@
                         "description": "Schedule post for social media publishing.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"platform\": \"INSTAGRAM\",\n    \"scheduled_at\": \"2026-10-06 18:00:00\",\n    \"caption\": \"Streamline your enterprise operations with DoxaOS cloud intelligence! \\ud83d\\ude80 #ERP #Logistics\",\n    \"media_url\": \"https://doxaos.com/assets/promo-poster.jpg\"\n}",
+                            "raw": "{\n    \"platform\": \"INSTAGRAM\",\n    \"scheduled_at\": \"2026-10-15 18:00:00\",\n    \"caption\": \"Streamline your enterprise operations with DoxaOS cloud intelligence! \\ud83d\\ude80 #ERP #Logistics\",\n    \"media_url\": \"https://doxaos.com/assets/promo-poster.jpg\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -2824,7 +3090,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791185291,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791185291\n                    }\n                }\n            ]\n        }\n    ]\n}",
+                            "raw": "{\n    \"entry\": [\n        {\n            \"id\": \"1029384756\",\n            \"time\": 1791972728,\n            \"changes\": [\n                {\n                    \"field\": \"leadgen\",\n                    \"value\": {\n                        \"leadgen_id\": \"LEAD_99887766\",\n                        \"page_id\": \"PAGE_112233\",\n                        \"form_id\": \"FORM_445566\",\n                        \"created_time\": 1791972728\n                    }\n                }\n            ]\n        }\n    ]\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
