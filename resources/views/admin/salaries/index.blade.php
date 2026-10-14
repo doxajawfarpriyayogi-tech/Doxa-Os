@@ -1,0 +1,473 @@
+@extends('layouts.admin')
+
+@section('title', 'Staff Salary Maintenance & Payroll')
+
+@section('content')
+<div class="animate-fade-in">
+    <!-- Page Header -->
+    <div class="form-page-header" style="margin-bottom: 20px;">
+        <div class="form-header-left">
+            <div class="page-title-icon" style="background: #EEF2FF; color: #4F46E5; border-color: #C7D2FE;">
+                <i class="fa-solid fa-money-check-dollar"></i>
+            </div>
+            <div class="form-title-wrap">
+                <h1 class="form-main-title">Staff Salary Maintenance &amp; Payroll Register</h1>
+                <p style="font-size: 12.5px; color: #64748B; margin: 2px 0 0 0;">
+                    Automated attendance-based salary computations, deductions, allowances &amp; payouts.
+                </p>
+            </div>
+        </div>
+        <div class="form-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <!-- Month Filter -->
+            <form method="GET" action="{{ route('admin.salaries.index') }}" id="monthFilterForm" style="display: flex; gap: 6px; align-items: center;">
+                <select name="month" class="form-select-custom font-mono" onchange="this.form.submit()" style="height: 38px; padding: 4px 32px 4px 12px; font-weight: 700; color: #0F172A;">
+                    @foreach($monthOptions as $mVal => $mLabel)
+                        <option value="{{ $mVal }}" {{ $selectedMonth === $mVal ? 'selected' : '' }}>
+                            {{ $mLabel }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+
+            <!-- Auto Calculate Month Payroll -->
+            <form method="POST" action="{{ route('admin.salaries.generate') }}" style="display: inline;">
+                @csrf
+                <input type="hidden" name="month" value="{{ $selectedMonth }}">
+                <button type="submit" class="btn btn-primary" style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #4F46E5; border: none; padding: 0 16px; border-radius: 8px; color: #fff;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Calculate Payroll
+                </button>
+            </form>
+
+            <button type="button" class="btn btn-success" onclick="openBulkPayModal()" style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #10B981; border: none; padding: 0 16px; border-radius: 8px; color: #fff;">
+                <i class="fa-solid fa-circle-check"></i> Bulk Disburse
+            </button>
+
+            <button type="button" class="btn btn-dark" onclick="window.print()" style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #0F172A; border: none; padding: 0 14px; border-radius: 8px; color: #fff;">
+                <i class="fa-solid fa-print"></i> Print Register
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 KPI Metrics Grid -->
+    <div class="crm-kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 22px;">
+        <div class="crm-kpi-card">
+            <div class="kpi-avatar-box kpi-avatar-blue">
+                <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+            <div>
+                <div class="kpi-info-label">Total Gross Salary</div>
+                <div class="kpi-info-value font-mono" style="color: #2563EB;">₹{{ number_format($totalGross, 2) }}</div>
+                <div class="kpi-info-sub">Base contractual payroll</div>
+            </div>
+        </div>
+
+        <div class="crm-kpi-card">
+            <div class="kpi-avatar-box kpi-avatar-green">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div>
+                <div class="kpi-info-label">Net Disbursed (Paid)</div>
+                <div class="kpi-info-value font-mono" style="color: #10B981;">₹{{ number_format($totalPaid, 2) }}</div>
+                <div class="kpi-info-sub">{{ $paidCount }} of {{ $staffCount }} staff paid</div>
+            </div>
+        </div>
+
+        <div class="crm-kpi-card">
+            <div class="kpi-avatar-box kpi-avatar-orange">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div>
+                <div class="kpi-info-label">Pending Payout Balance</div>
+                <div class="kpi-info-value font-mono" style="color: #EF4444;">₹{{ number_format($totalPending, 2) }}</div>
+                <div class="kpi-info-sub">{{ $staffCount - $paidCount }} pending payouts</div>
+            </div>
+        </div>
+
+        <div class="crm-kpi-card">
+            <div class="kpi-avatar-box" style="background: #F3E8FF; color: #9333EA;">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div>
+                <div class="kpi-info-label">Payroll Coverage</div>
+                <div class="kpi-info-value" style="color: #9333EA;">{{ $staffCount }} Staff</div>
+                <div class="kpi-info-sub">For {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Strip -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <form method="GET" action="{{ route('admin.salaries.index') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="hidden" name="month" value="{{ $selectedMonth }}">
+            
+            <div class="input-with-icon-wrap" style="width: 240px;">
+                <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
+                <input type="text" name="search" class="form-control-custom" placeholder="Search staff name / code..." value="{{ $search }}" style="height: 38px;">
+            </div>
+
+            <select name="status" class="form-select-custom" style="height: 38px; width: 140px;" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="PENDING" {{ $status === 'PENDING' ? 'selected' : '' }}>Pending</option>
+                <option value="APPROVED" {{ $status === 'APPROVED' ? 'selected' : '' }}>Approved</option>
+                <option value="PAID" {{ $status === 'PAID' ? 'selected' : '' }}>Paid</option>
+            </select>
+
+            <select name="team_id" class="form-select-custom" style="height: 38px; width: 170px;" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                @foreach($teams as $team)
+                    <option value="{{ $team->id }}" {{ $teamId == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
+                @endforeach
+            </select>
+
+            <button type="submit" class="btn btn-secondary" style="height: 38px; padding: 0 14px; border-radius: 8px;">
+                Filter
+            </button>
+            @if($search || $status || $teamId)
+                <a href="{{ route('admin.salaries.index', ['month' => $selectedMonth]) }}" class="btn btn-outline" style="height: 38px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; color: #64748B;">
+                    Clear
+                </a>
+            @endif
+        </form>
+
+        <div style="font-size: 12.5px; color: #64748B;">
+            Showing <strong style="color: #0F172A;">{{ $salaries->total() }}</strong> records
+        </div>
+    </div>
+
+    <!-- Salaries Register Table -->
+    <div class="doxa-table-container">
+        <div style="padding: 14px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6);">
+            <h3 style="font-size: 14px; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-file-invoice-dollar" style="color: #4F46E5;"></i>
+                <span>Salary Register for {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</span>
+            </h3>
+        </div>
+
+        <div class="table-responsive-wrapper" style="overflow-x: auto; width: 100%;">
+            <table class="doxa-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">STAFF MEMBER</th>
+                        <th style="width: 14%; text-align: center;">ATTENDANCE</th>
+                        <th style="width: 11%; text-align: right;">BASE PAY (₹)</th>
+                        <th style="width: 10%; text-align: right;">ALLOWANCE</th>
+                        <th style="width: 10%; text-align: right;">DEDUCTION</th>
+                        <th style="width: 13%; text-align: right;">NET PAYABLE (₹)</th>
+                        <th style="width: 10%; text-align: center;">STATUS</th>
+                        <th style="width: 10%; text-align: right;">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($salaries as $sal)
+                    @php
+                        $profile = $sal->user->staffProfile;
+                        $initials = strtoupper(substr($sal->user->name, 0, 2));
+                    @endphp
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;">
+                                    {{ $initials }}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: #0F172A;">{{ $sal->user->name }}</div>
+                                    <div style="font-size: 11.5px; color: #64748B;">
+                                        <span class="font-mono">{{ $profile->employee_code ?? 'EMP-' . $sal->user->id }}</span>
+                                        @if($profile && $profile->department)
+                                            &bull; {{ $profile->department }}
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td style="text-align: center;">
+                            <div style="font-size: 12px; font-weight: 700; color: #0F172A;">
+                                <span style="color: #10B981;">{{ $sal->present_days }} P</span> / 
+                                <span style="color: #EF4444;">{{ $sal->absent_days }} A</span>
+                            </div>
+                            <div style="font-size: 11px; color: #64748B;">
+                                of {{ $sal->working_days }} Days
+                            </div>
+                        </td>
+
+                        <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #334155;">
+                            ₹{{ number_format($sal->base_salary, 2) }}
+                        </td>
+
+                        <td style="text-align: right; font-family: 'JetBrains Mono', monospace; color: #10B981;">
+                            @if(($sal->allowances + $sal->bonus) > 0)
+                                +₹{{ number_format($sal->allowances + $sal->bonus, 2) }}
+                            @else
+                                <span style="color: #94A3B8;">₹0.00</span>
+                            @endif
+                        </td>
+
+                        <td style="text-align: right; font-family: 'JetBrains Mono', monospace; color: #EF4444;">
+                            @if($sal->deductions > 0)
+                                -₹{{ number_format($sal->deductions, 2) }}
+                            @else
+                                <span style="color: #94A3B8;">₹0.00</span>
+                            @endif
+                        </td>
+
+                        <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 14px; color: #0F172A;">
+                            ₹{{ number_format($sal->net_salary, 2) }}
+                        </td>
+
+                        <td style="text-align: center;">
+                            @if($sal->payment_status === 'PAID')
+                                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0;">
+                                    <i class="fa-solid fa-check"></i> PAID
+                                </span>
+                            @elseif($sal->payment_status === 'APPROVED')
+                                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE;">
+                                    <i class="fa-solid fa-thumbs-up"></i> APPROVED
+                                </span>
+                            @else
+                                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;">
+                                    <i class="fa-solid fa-clock"></i> PENDING
+                                </span>
+                            @endif
+                        </td>
+
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                                @if($sal->payment_status !== 'PAID')
+                                    <button type="button" class="btn btn-sm" onclick="openPayModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->net_salary }})" title="Disburse Salary" style="background: #10B981; color: #fff; padding: 5px 10px; font-size: 11.5px; border-radius: 6px; border: none; font-weight: 700;">
+                                        <i class="fa-solid fa-check"></i> Pay
+                                    </button>
+                                @endif
+
+                                <button type="button" class="btn btn-sm" onclick="openEditModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->base_salary }}, {{ $sal->allowances }}, {{ $sal->bonus }}, {{ $sal->deductions }}, '{{ $sal->payment_status }}', '{{ addslashes($sal->notes ?? '') }}')" title="Adjust Allowances/Deductions" style="background: #F1F5F9; color: #334155; padding: 5px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid #CBD5E1;">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+
+                                <a href="{{ route('admin.salaries.payslip', $sal) }}" target="_blank" class="btn btn-sm" title="View / Print Salary Slip" style="background: #EEF2FF; color: #4338CA; padding: 5px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid #C7D2FE;">
+                                    <i class="fa-solid fa-file-invoice"></i> Slip
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 48px 16px;">
+                            <div style="font-size: 42px; color: #CBD5E1; margin-bottom: 12px;"><i class="fa-solid fa-calculator"></i></div>
+                            <h4 style="font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 6px;">No Salary Records for {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</h4>
+                            <p style="font-size: 13px; color: #64748B; max-width: 440px; margin: 0 auto 16px auto;">
+                                Click the button below to automatically generate attendance-based payroll computations for all active staff members.
+                            </p>
+                            <form method="POST" action="{{ route('admin.salaries.generate') }}">
+                                @csrf
+                                <input type="hidden" name="month" value="{{ $selectedMonth }}">
+                                <button type="submit" class="btn btn-primary" style="background: #4F46E5; font-weight: 700; padding: 10px 20px; border-radius: 8px;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }} Payroll
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($salaries->hasPages())
+        <div style="padding: 14px 20px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end;">
+            {{ $salaries->links() }}
+        </div>
+        @endif
+    </div>
+</div>
+
+<!-- Modal 1: Quick Disburse / Pay Modal -->
+<div id="payModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #FFFFFF; border-radius: 14px; width: 100%; max-width: 480px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-money-bill-transfer" style="color: #10B981;"></i> Record Salary Disbursement
+            </h3>
+            <button type="button" onclick="closePayModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer;">&times;</button>
+        </div>
+
+        <form method="POST" id="payForm" action="">
+            @csrf
+            <div style="margin-bottom: 14px;">
+                <div style="font-size: 12px; color: #64748B;">Staff Recipient:</div>
+                <div style="font-size: 15px; font-weight: 700; color: #0F172A;" id="payModalStaffName"></div>
+                <div style="font-size: 18px; font-weight: 800; color: #10B981; font-family: 'JetBrains Mono', monospace; margin-top: 2px;" id="payModalAmount"></div>
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 12px;">
+                <label class="form-label-custom">Payment Mode <span style="color: #EF4444;">*</span></label>
+                <select name="payment_method" class="form-select-custom" required style="height: 38px;">
+                    <option value="BANK_TRANSFER" selected>Bank Direct Transfer (NEFT/IMPS)</option>
+                    <option value="UPI">UPI / QR Payment</option>
+                    <option value="CASH">Cash in Hand</option>
+                    <option value="CHEQUE">Company Cheque</option>
+                </select>
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 12px;">
+                <label class="form-label-custom">Payment Date <span style="color: #EF4444;">*</span></label>
+                <input type="date" name="payment_date" class="form-control-custom" value="{{ date('Y-m-d') }}" required style="height: 38px;">
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 12px;">
+                <label class="form-label-custom">Transaction / UTR Reference No</label>
+                <input type="text" name="transaction_reference" class="form-control-custom font-mono" placeholder="e.g. UTR12984712093" style="height: 38px;">
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 16px;">
+                <label class="form-label-custom">Notes / Remarks</label>
+                <textarea name="notes" class="form-textarea-custom" rows="2" placeholder="Optional notes..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closePayModal()" style="height: 38px;">Cancel</button>
+                <button type="submit" class="btn btn-success" style="height: 38px; background: #10B981; color: #fff; font-weight: 700; border: none; border-radius: 8px; padding: 0 18px;">
+                    <i class="fa-solid fa-check"></i> Confirm Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 2: Adjust Allowances & Deductions Modal -->
+<div id="editModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #FFFFFF; border-radius: 14px; width: 100%; max-width: 500px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-sliders" style="color: #4F46E5;"></i> Salary Adjustments (+ / -)
+            </h3>
+            <button type="button" onclick="closeEditModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer;">&times;</button>
+        </div>
+
+        <form method="POST" id="editForm" action="">
+            @csrf
+            @method('PUT')
+            <div style="margin-bottom: 14px;">
+                <div style="font-size: 12px; color: #64748B;">Staff:</div>
+                <div style="font-size: 15px; font-weight: 700; color: #0F172A;" id="editModalStaffName"></div>
+                <div style="font-size: 13px; color: #64748B;">Base Contract Pay: <strong class="font-mono" id="editModalBasePay" style="color: #0F172A;"></strong></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Special Allowances (₹)</label>
+                    <input type="number" step="0.01" name="allowances" id="editAllowances" class="form-control-custom font-mono" min="0" style="height: 38px;">
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Performance Bonus (₹)</label>
+                    <input type="number" step="0.01" name="bonus" id="editBonus" class="form-control-custom font-mono" min="0" style="height: 38px;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Total Deductions (₹)</label>
+                    <input type="number" step="0.01" name="deductions" id="editDeductions" class="form-control-custom font-mono" min="0" style="height: 38px;">
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Status</label>
+                    <select name="payment_status" id="editStatus" class="form-select-custom" style="height: 38px;">
+                        <option value="PENDING">PENDING</option>
+                        <option value="APPROVED">APPROVED</option>
+                        <option value="PAID">PAID</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 16px;">
+                <label class="form-label-custom">Adjustment Notes / Justification</label>
+                <textarea name="notes" id="editNotes" class="form-textarea-custom" rows="2" placeholder="Reason for additions/deductions..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()" style="height: 38px;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="height: 38px; background: #4F46E5; color: #fff; font-weight: 700; border: none; border-radius: 8px; padding: 0 18px;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 3: Bulk Pay Modal -->
+<div id="bulkPayModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #FFFFFF; border-radius: 14px; width: 100%; max-width: 460px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-users" style="color: #10B981;"></i> Bulk Disburse Payroll
+            </h3>
+            <button type="button" onclick="closeBulkPayModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer;">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.salaries.bulk-pay') }}">
+            @csrf
+            <input type="hidden" name="month" value="{{ $selectedMonth }}">
+
+            <p style="font-size: 13px; color: #475569; margin-bottom: 14px;">
+                Mark all pending salaries for <strong style="color: #0F172A;">{{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</strong> as <strong>PAID</strong>.
+            </p>
+
+            <div class="form-group-custom" style="margin-bottom: 12px;">
+                <label class="form-label-custom">Payment Mode</label>
+                <select name="payment_method" class="form-select-custom" style="height: 38px;">
+                    <option value="BANK_TRANSFER" selected>Bank Direct Transfer (NEFT/IMPS)</option>
+                    <option value="UPI">UPI / Company QR</option>
+                    <option value="CASH">Cash in Hand</option>
+                </select>
+            </div>
+
+            <div class="form-group-custom" style="margin-bottom: 16px;">
+                <label class="form-label-custom">Payment Date</label>
+                <input type="date" name="payment_date" class="form-control-custom" value="{{ date('Y-m-d') }}" style="height: 38px;">
+            </div>
+
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeBulkPayModal()" style="height: 38px;">Cancel</button>
+                <button type="submit" class="btn btn-success" style="height: 38px; background: #10B981; color: #fff; font-weight: 700; border: none; border-radius: 8px; padding: 0 18px;">
+                    <i class="fa-solid fa-check"></i> Disburse All
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openPayModal(id, name, amount) {
+        document.getElementById('payModalStaffName').innerText = name;
+        document.getElementById('payModalAmount').innerText = '₹' + parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('payForm').action = '/admin/salaries/' + id + '/pay';
+        document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function closePayModal() {
+        document.getElementById('payModal').style.display = 'none';
+    }
+
+    function openEditModal(id, name, base, allowances, bonus, deductions, status, notes) {
+        document.getElementById('editModalStaffName').innerText = name;
+        document.getElementById('editModalBasePay').innerText = '₹' + parseFloat(base).toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('editAllowances').value = allowances;
+        document.getElementById('editBonus').value = bonus;
+        document.getElementById('editDeductions').value = deductions;
+        document.getElementById('editStatus').value = status;
+        document.getElementById('editNotes').value = notes;
+        document.getElementById('editForm').action = '/admin/salaries/' + id;
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function openBulkPayModal() {
+        document.getElementById('bulkPayModal').style.display = 'flex';
+    }
+
+    function closeBulkPayModal() {
+        document.getElementById('bulkPayModal').style.display = 'none';
+    }
+</script>
+@endsection

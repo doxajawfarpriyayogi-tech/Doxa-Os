@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\BugController;
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\TaskApprovalController;
 use App\Http\Controllers\Admin\StaffWorkLogController;
+use App\Http\Controllers\Admin\StaffSalaryController;
+use App\Http\Controllers\Admin\ReportHubController;
 use App\Http\Controllers\Admin\StaffAttendanceController;
 use App\Http\Controllers\Admin\StaffReportController;
 use App\Http\Controllers\Admin\MaintenanceAssetController;
@@ -170,6 +172,16 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/expenses/categories', [ExpenseController::class, 'storeCategory'])->name('expenses.categories.store');
     });
 
+    // 6.1 Staff Salary Maintenance & Payroll
+    Route::middleware('permission:accounts.view')->group(function () {
+        Route::get('/salaries', [StaffSalaryController::class, 'index'])->name('salaries.index');
+        Route::post('/salaries/generate', [StaffSalaryController::class, 'generate'])->name('salaries.generate');
+        Route::put('/salaries/{salary}', [StaffSalaryController::class, 'update'])->name('salaries.update');
+        Route::post('/salaries/{salary}/pay', [StaffSalaryController::class, 'pay'])->name('salaries.pay');
+        Route::post('/salaries/bulk-pay', [StaffSalaryController::class, 'bulkPay'])->name('salaries.bulk-pay');
+        Route::get('/salaries/{salary}/payslip', [StaffSalaryController::class, 'payslip'])->name('salaries.payslip');
+    });
+
     // 7. Projects & Tasks Kanban
     Route::middleware('permission:project.view')->group(function () {
         Route::resource('projects', ProjectController::class);
@@ -207,15 +219,18 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     // 12. Staff Attendance & Reports Matrix
     Route::middleware('permission:staff-tracking.view')->group(function () {
         Route::get('/staff/attendance', [StaffAttendanceController::class, 'index'])->name('staff.attendance');
+        Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');
     });
 
     Route::middleware('permission:report.view')->group(function () {
+        Route::get('/reports', [ReportHubController::class, 'index'])->name('reports.index');
         Route::get('/staff/reports', [StaffReportController::class, 'index'])->name('staff.reports');
     });
 
     // 13. Maintenance Assets & Renewals (Domain, Server, SSL, AMC)
     Route::middleware('permission:renewal.view')->group(function () {
         Route::get('/renewals', [MaintenanceAssetController::class, 'index'])->name('renewals.index');
+        Route::get('/renewals/report', [MaintenanceAssetController::class, 'report'])->name('renewals.report');
         Route::post('/renewals', [MaintenanceAssetController::class, 'store'])->name('renewals.store');
         Route::post('/renewals/scan', [MaintenanceAssetController::class, 'runScan'])->name('renewals.scan');
         Route::post('/renewals/{asset}/invoice', [MaintenanceAssetController::class, 'generateInvoice'])->name('renewals.invoice');

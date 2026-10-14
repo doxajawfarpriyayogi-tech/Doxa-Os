@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+-01<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -26,10 +26,49 @@
         .footer { border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; color: #64748B; }
         @media print { .no-print { display: none; } }
     </style>
+
+    @php
+        $selectedTmpl = request('template', 'modern');
+    @endphp
+    @if($selectedTmpl === 'corporate')
+        <style>
+            .tax-invoice-header { border-bottom: 3px solid #1E3A8A; }
+            .company-name { color: #1E3A8A; }
+            .invoice-title { color: #1E3A8A; }
+            .invoice-number { color: #1E3A8A; }
+            th { background: #1E3A8A; color: #FFFFFF; border-color: #1E3A8A; }
+            .grand-total { color: #1E3A8A; border-top: 2px solid #1E3A8A !important; }
+        </style>
+    @elseif($selectedTmpl === 'emerald')
+        <style>
+            .tax-invoice-header { border-bottom: 3px solid #059669; }
+            .company-name { color: #064E3B; }
+            .invoice-title { color: #059669; }
+            .invoice-number { color: #059669; }
+            th { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+            .grand-total { color: #059669; border-top: 2px solid #059669 !important; }
+        </style>
+    @elseif($selectedTmpl === 'minimal')
+        <style>
+            .tax-invoice-header { border-bottom: 1px solid #0F172A; }
+            th { background: #FFFFFF; color: #0F172A; border-bottom: 1px solid #0F172A; border-left: none; border-right: none; }
+            td { border-left: none; border-right: none; }
+            .grand-total { color: #0F172A; border-top: 1px solid #0F172A !important; }
+        </style>
+    @endif
 </head>
 <body>
-    <div class="no-print" style="background: #0F172A; color: #fff; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <span>GST Tax Invoice: <strong>{{ $invoice->invoice_number }}</strong></span>
+    <div class="no-print" style="background: #0F172A; color: #fff; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span>GST Tax Invoice: <strong>{{ $invoice->invoice_number }}</strong></span>
+            <div style="display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 4px;">
+                <span style="font-size: 11px; color: #94A3B8;">Model:</span>
+                <a href="?template=modern" style="color: {{ $selectedTmpl == 'modern' ? '#818CF8' : '#CBD5E1' }}; font-size: 11px; text-decoration: none; font-weight: 700;">Modern</a> |
+                <a href="?template=corporate" style="color: {{ $selectedTmpl == 'corporate' ? '#818CF8' : '#CBD5E1' }}; font-size: 11px; text-decoration: none; font-weight: 700;">Corporate</a> |
+                <a href="?template=emerald" style="color: {{ $selectedTmpl == 'emerald' ? '#818CF8' : '#CBD5E1' }}; font-size: 11px; text-decoration: none; font-weight: 700;">Emerald</a> |
+                <a href="?template=minimal" style="color: {{ $selectedTmpl == 'minimal' ? '#818CF8' : '#CBD5E1' }}; font-size: 11px; text-decoration: none; font-weight: 700;">Minimal</a>
+            </div>
+        </div>
         <button onclick="window.print()" style="background: #4F46E5; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: 700;">Print / Save PDF</button>
     </div>
 
@@ -178,9 +217,19 @@
                     <td style="color: #059669; font-weight: 700;">Paid Amount:</td>
                     <td style="text-align: right; font-family: monospace; color: #059669; font-weight: 700;">-₹{{ number_format($invoice->paid_amount, 2) }}</td>
                 </tr>
+                @endif
                 <tr style="border-top: 1px dashed #CBD5E1;">
-                    <td style="color: #DC2626; font-weight: 800;">Balance Due:</td>
-                    <td style="text-align: right; font-family: monospace; color: #DC2626; font-weight: 800;">₹{{ number_format($invoice->balance_due, 2) }}</td>
+                    <td style="color: #DC2626; font-weight: 800;">This Invoice Balance Due:</td>
+                    <td style="text-align: right; font-family: monospace; color: #DC2626; font-weight: 800;">₹{{ number_format($invoice->pending_balance, 2) }}</td>
+                </tr>
+                @if(($clientPreviousBalance ?? 0) > 0)
+                <tr>
+                    <td style="color: #B45309; font-weight: 600; font-size: 11px;">Client Previous Outstanding:</td>
+                    <td style="text-align: right; font-family: monospace; color: #B45309; font-size: 11px;">₹{{ number_format($clientPreviousBalance, 2) }}</td>
+                </tr>
+                <tr style="border-top: 2px solid #0F172A; background: #F8FAFC;">
+                    <td style="color: #0F172A; font-weight: 800; font-size: 12px; padding: 4px 6px;">Total Client Balance Payable:</td>
+                    <td style="text-align: right; font-family: monospace; color: #0F172A; font-weight: 800; font-size: 12px; padding: 4px 6px;">₹{{ number_format($clientTotalBalance ?? ($invoice->pending_balance + $clientPreviousBalance), 2) }}</td>
                 </tr>
                 @endif
             </table>

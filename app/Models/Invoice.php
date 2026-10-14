@@ -78,4 +78,9 @@ class Invoice extends Model
     {
         return $this->hasMany(InvoiceSendLog::class);
     }
+
+    public function getBalanceDueAttribute(): float
+    {
+        return (float) ($this->pending_balance ?? max(0, (float)$this->total_amount - (float)$this->paid_amount));
+    }
 }

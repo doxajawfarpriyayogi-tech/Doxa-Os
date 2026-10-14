@@ -97,4 +97,59 @@ class MaintenanceAssetController extends Controller
         $count = $this->renewalService->scanUpcomingRenewals();
         return back()->with('success', "Renewal scan complete. Dispatched {$count} alert(s).");
     }
+
+    public function report(Request $request)
+    {
+        $assetType = $request->get('asset_type');
+        $status = $request->get('status');
+        $search = $request->get('search');
+
+        $query = MaintenanceAsset::with(['client', 'alerts']);
+
+        if ($assetType) {
+            $query->where('asset_type', $assetType);
+        }
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('provider', 'like', "%{$search}%")
+                  ->orWhereHas('client', function ($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%")
+                         ->orWhere('company_name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $assets = $query->orderBy('expiry_date', 'asc')->paginate(15)->withQueryString();
+
+        // Financial KPIs
+        $allAssets = MaintenanceAsset::all();
+        $totalBillingVolume = $allAssets->sum('renewal_billing_amount');
+        $totalCostOutflow = $allAssets->sum('cost_price');
+        $netMargin = max(0, $totalBillingVolume - $totalCostOutflow);
+
+        $now = now();
+        $in30Days = now()->addDays(30);
+        $expiring30Days = $allAssets->whereBetween('expiry_date', [$now->toDateString(), $in30Days->toDateString()])->count();
+        $expiredCount = $allAssets->where('expiry_date', '<', $now->toDateString())->count();
+        $activeCount = $allAssets->where('status', 'ACTIVE')->count();
+
+        return view('admin.renewals.report', compact(
+            'assets',
+            'assetType',
+            'status',
+            'search',
+            'totalBillingVolume',
+            'totalCostOutflow',
+            'netMargin',
+            'expiring30Days',
+            'expiredCount',
+            'activeCount'
+        ));
+    }
 }

@@ -106,6 +106,11 @@ class User extends Authenticatable
         return $this->hasMany(TeamHeadAssignment::class);
     }
 
+    public function salaries(): HasMany
+    {
+        return $this->hasMany(StaffSalary::class);
+    }
+
     public function isStaff(): bool
     {
         if ($this->isSuperAdmin() || $this->isTeamHead()) {

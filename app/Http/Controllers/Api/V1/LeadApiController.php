@@ -94,12 +94,6 @@ class LeadApiController extends Controller
             default => $outcomeUpper ?: 'INTERESTED'
         };
 
-        $callLog = $this->telecallingService->logCall(
-            lead: $lead,
-            userId: $user->id,
-            outcome: $mappedOutcome,
-            durationSeconds: $duration,
-            callNotes: $callNotes,
         $recordingPath = $request->input('recording_file_path') ?? $request->input('recording_url');
         if (empty($recordingPath)) {
             $recordingPath = 'call_recordings/call_rec_demo.wav';

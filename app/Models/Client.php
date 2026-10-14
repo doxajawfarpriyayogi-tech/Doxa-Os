@@ -80,4 +80,19 @@ class Client extends Model
     {
         return $this->hasMany(MaintenanceAsset::class);
     }
+
+    public function getOutstandingBalanceAttribute(): float
+    {
+        return (float) $this->invoices()
+            ->whereIn('status', ['UNPAID', 'PARTIALLY_PAID', 'OVERDUE'])
+            ->sum('pending_balance');
+    }
+
+    public function getUnpaidInvoicesCountAttribute(): int
+    {
+        return (int) $this->invoices()
+            ->whereIn('status', ['UNPAID', 'PARTIALLY_PAID', 'OVERDUE'])
+            ->count();
+    }
 }
+

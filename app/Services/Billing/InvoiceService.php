@@ -103,6 +103,101 @@ class InvoiceService
         });
     }
 
+    public function updateInvoice(Invoice $invoice, array $data): Invoice
+    {
+        return DB::transaction(function () use ($invoice, $data) {
+            $business = Business::findOrFail($invoice->business_id);
+            $client = Client::findOrFail($invoice->client_id);
+
+            $isInterState = $client->state_code && $client->state_code !== $business->state_code;
+            $isGst = $business->gst_mode === 'GST_REGISTERED';
+
+            $subtotal = 0.0;
+            $cgstTotal = 0.0;
+            $sgstTotal = 0.0;
+            $igstTotal = 0.0;
+            $taxableTotal = 0.0;
+
+            $invoice->items()->delete();
+
+            foreach ($data['items'] as $item) {
+                $qty = (float)$item['quantity'];
+                $rate = (float)$item['unit_price'];
+                $disc = (float)($item['discount_percent'] ?? 0);
+                $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
+
+                $gross = $qty * $rate;
+                $taxable = $gross - ($gross * ($disc / 100));
+                $taxableTotal += $taxable;
+                $subtotal += $gross;
+
+                $tax = $isGst ? ($taxable * ($gstRate / 100)) : 0;
+
+                if ($isGst) {
+                    if ($isInterState) {
+                        $igstTotal += ($taxable * ($gstRate / 100));
+                    } else {
+                        $half = $gstRate / 2;
+                        $cgstTotal += ($taxable * ($half / 100));
+                        $sgstTotal += ($taxable * ($half / 100));
+                    }
+                }
+
+                InvoiceItem::create([
+                    'invoice_id' => $invoice->id,
+                    'description' => $item['description'],
+                    'hsn_sac_code' => $item['hsn_sac_code'] ?? '998314',
+                    'quantity' => $qty,
+                    'unit_price' => $rate,
+                    'discount_percent' => $disc,
+                    'taxable_value' => $taxable,
+                    'gst_rate' => $gstRate,
+                    'total' => $taxable + $tax,
+                ]);
+            }
+
+            $discountAmount = (float)($data['discount_amount'] ?? 0);
+            $taxableTotal = max(0, $taxableTotal - $discountAmount);
+            $totalAmount = $taxableTotal + $cgstTotal + $sgstTotal + $igstTotal;
+            $pendingBalance = max(0, $totalAmount - (float)$invoice->paid_amount);
+
+            $status = $invoice->status;
+            if ($pendingBalance <= 0) {
+                $status = 'PAID';
+            } elseif ($invoice->paid_amount > 0 && $pendingBalance > 0) {
+                $status = 'PARTIALLY_PAID';
+            } else {
+                $status = 'UNPAID';
+            }
+
+            $updateFields = [
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountAmount,
+                'taxable_amount' => $taxableTotal,
+                'cgst_amount' => $cgstTotal,
+                'sgst_amount' => $sgstTotal,
+                'igst_amount' => $igstTotal,
+                'total_amount' => $totalAmount,
+                'pending_balance' => $pendingBalance,
+                'status' => $status,
+            ];
+
+            if (!empty($data['invoice_date'])) {
+                $updateFields['invoice_date'] = $data['invoice_date'];
+            }
+            if (!empty($data['due_date'])) {
+                $updateFields['due_date'] = $data['due_date'];
+            }
+            if (isset($data['notes'])) {
+                $updateFields['notes'] = $data['notes'];
+            }
+
+            $invoice->update($updateFields);
+
+            return $invoice->fresh(['items', 'client', 'business']);
+        });
+    }
+
     public function convertQuotationToInvoice(Quotation $quotation): Invoice
     {
         // 1. Ensure Client exists from Lead if needed

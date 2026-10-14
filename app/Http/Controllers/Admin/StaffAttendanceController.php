@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\StaffActivityLog;
 use App\Models\StaffAttendance;
+use App\Models\Team;
 use App\Models\User;
 use App\Repositories\StaffRepository;
 use Illuminate\Http\Request;
@@ -26,5 +27,118 @@ class StaffAttendanceController extends Controller
         $recentPings = StaffActivityLog::with('user')->latest('ping_time')->take(20)->get();
 
         return view('admin.staff.attendance', compact('attendances', 'selectedDate', 'activeStaff', 'recentPings'));
+    }
+
+    public function report(Request $request)
+    {
+        $selectedMonth = $request->get('month', Carbon::now()->format('Y-m'));
+        $teamId = $request->get('team_id');
+        $search = $request->get('search');
+
+        $carbonMonth = Carbon::createFromFormat('Y-m', $selectedMonth);
+        $daysInMonth = $carbonMonth->daysInMonth;
+        $startDate = $carbonMonth->copy()->startOfMonth()->toDateString();
+        $endDate = $carbonMonth->copy()->endOfMonth()->toDateString();
+
+        $staffQuery = User::where('is_active', true)
+            ->whereHas('staffProfile')
+            ->with(['staffProfile', 'teams']);
+
+        if ($teamId) {
+            $staffQuery->whereHas('teams', function ($q) use ($teamId) {
+                $q->where('teams.id', $teamId);
+            });
+        }
+
+        if ($search) {
+            $staffQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhereHas('staffProfile', function ($sp) use ($search) {
+                      $sp->where('employee_code', 'like', "%{$search}%")
+                         ->orWhere('department', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $staffList = $staffQuery->orderBy('name', 'asc')->get();
+
+        // Get all attendance records in this month
+        $attendances = StaffAttendance::whereBetween('date', [$startDate, $endDate])
+            ->get();
+
+        // Build attendance matrix map: [userId][dayNumber] => status
+        $matrix = [];
+        $userStats = [];
+        $totalActiveCompanySecs = 0;
+        $totalPresentAggregate = 0;
+        $totalPossibleAttendance = 0;
+
+        foreach ($staffList as $staff) {
+            $userAttendances = $attendances->where('user_id', $staff->id);
+            $userDayMap = [];
+            $present = 0;
+            $half = 0;
+            $leave = 0;
+            $activeSecs = 0;
+
+            foreach ($userAttendances as $att) {
+                $dayNum = (int) Carbon::parse($att->date)->format('j');
+                $userDayMap[$dayNum] = [
+                    'status' => $att->status,
+                    'active_hrs' => round($att->total_active_seconds / 3600, 1),
+                ];
+
+                if ($att->status === 'PRESENT') $present++;
+                elseif ($att->status === 'HALF_DAY') $half++;
+                elseif ($att->status === 'ON_LEAVE') $leave++;
+
+                $activeSecs += $att->total_active_seconds;
+            }
+
+            $totalActiveCompanySecs += $activeSecs;
+            $effectivePresent = $present + ($half * 0.5);
+            $absent = max(0, $daysInMonth - ($effectivePresent + $leave));
+            $attendanceRate = $daysInMonth > 0 ? round(($effectivePresent / $daysInMonth) * 100, 1) : 0;
+
+            $totalPresentAggregate += $effectivePresent;
+            $totalPossibleAttendance += $daysInMonth;
+
+            $matrix[$staff->id] = $userDayMap;
+            $userStats[$staff->id] = [
+                'present' => $present,
+                'half' => $half,
+                'leave' => $leave,
+                'absent' => $absent,
+                'active_hours' => round($activeSecs / 3600, 1),
+                'rate' => $attendanceRate,
+            ];
+        }
+
+        $overallRate = $totalPossibleAttendance > 0 ? round(($totalPresentAggregate / $totalPossibleAttendance) * 100, 1) : 0;
+        $totalActiveCompanyHrs = round($totalActiveCompanySecs / 3600, 1);
+        $teams = Team::where('is_active', true)->get();
+
+        // Month options for dropdown
+        $monthOptions = [];
+        for ($i = 0; $i < 12; $i++) {
+            $m = Carbon::now()->subMonths($i);
+            $monthOptions[$m->format('Y-m')] = $m->format('F Y');
+        }
+
+        return view('admin.staff.attendance-report', compact(
+            'staffList',
+            'matrix',
+            'userStats',
+            'selectedMonth',
+            'daysInMonth',
+            'carbonMonth',
+            'overallRate',
+            'totalActiveCompanyHrs',
+            'teamId',
+            'search',
+            'teams',
+            'monthOptions'
+        ));
     }
 }

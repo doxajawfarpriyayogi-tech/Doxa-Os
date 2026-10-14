@@ -161,6 +161,9 @@
                             <a href="{{ route('admin.invoices.show', $inv) }}" class="btn-table-action" title="View Invoice">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
+                            <a href="{{ route('admin.invoices.edit', $inv) }}" class="btn-table-action" title="Edit & Adjust Invoice">
+                                <i class="fa-solid fa-pen-to-square" style="color: #4F46E5;"></i>
+                            </a>
                             <a href="{{ route('admin.invoices.pdf', $inv) }}" target="_blank" class="btn-table-action" title="Download PDF">
                                 <i class="fa-solid fa-file-pdf" style="color: #DC2626;"></i>
                             </a>
