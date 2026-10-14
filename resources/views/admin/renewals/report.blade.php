@@ -64,27 +64,32 @@
             </div>
         </div>
 
-        <div class="crm-kpi-card">
+        <a href="{{ route('admin.renewals.report', array_merge(request()->except(['status', 'page']), ['status' => $status === 'EXPIRING_SOON' ? null : 'EXPIRING_SOON'])) }}"
+           class="crm-kpi-card"
+           style="text-decoration: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid {{ $status === 'EXPIRING_SOON' ? '#F59E0B' : 'transparent' }}; background: {{ $status === 'EXPIRING_SOON' ? '#FFFBEB' : '#FFFFFF' }};"
+           title="Click to filter assets expiring within 30 days">
             <div class="kpi-avatar-box kpi-avatar-orange">
                 <i class="fa-solid fa-clock"></i>
             </div>
             <div>
                 <div class="kpi-info-label">Expiring in 30 Days</div>
                 <div class="kpi-info-value font-mono" style="color: #F59E0B;">{{ $expiring30Days }} Assets</div>
-                <div class="kpi-info-sub">{{ $expiredCount }} already expired</div>
+                <div class="kpi-info-sub">{{ $expiredCount }} already expired &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $status === 'EXPIRING_SOON' ? 'Click to clear' : 'Click to filter' }}</span></div>
             </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Filter Strip -->
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <form method="GET" action="{{ route('admin.renewals.report') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <div class="input-with-icon-wrap" style="width: 250px;">
-                <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
-                <input type="text" name="search" class="form-control-custom" placeholder="Search asset / client / provider..." value="{{ $search }}" style="height: 38px;">
+    <!-- Table Search, Filter & Toolbar (Matching Leads & CRM Design) -->
+    <form method="GET" action="{{ route('admin.renewals.report') }}" class="doxa-table-toolbar" style="margin-bottom: 20px;">
+        <div class="table-toolbar-left">
+            <!-- Search Box -->
+            <div class="table-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="assetLiveSearch" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search asset, client, domain, provider..." autocomplete="off">
             </div>
 
-            <select name="asset_type" class="form-select-custom" style="height: 38px; width: 170px;" onchange="this.form.submit()">
+            <!-- Asset Type Filter -->
+            <select name="asset_type" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Asset Types</option>
                 <option value="AMC" {{ $assetType === 'AMC' ? 'selected' : '' }}>AMC (Maintenance)</option>
                 <option value="DOMAIN" {{ $assetType === 'DOMAIN' ? 'selected' : '' }}>Domain Name</option>
@@ -93,28 +98,40 @@
                 <option value="SAAS_SUBSCRIPTION" {{ $assetType === 'SAAS_SUBSCRIPTION' ? 'selected' : '' }}>SaaS Subscription</option>
             </select>
 
-            <select name="status" class="form-select-custom" style="height: 38px; width: 150px;" onchange="this.form.submit()">
+            <!-- Status Filter -->
+            <select name="status" class="table-filter-select" onchange="this.form.submit()">
                 <option value="">All Statuses</option>
-                <option value="ACTIVE" {{ $status === 'ACTIVE' ? 'selected' : '' }}>Active</option>
-                <option value="EXPIRING_SOON" {{ $status === 'EXPIRING_SOON' ? 'selected' : '' }}>Expiring Soon</option>
-                <option value="EXPIRED" {{ $status === 'EXPIRED' ? 'selected' : '' }}>Expired</option>
-                <option value="RENEWED" {{ $status === 'RENEWED' ? 'selected' : '' }}>Renewed</option>
+                <option value="ACTIVE" {{ $status === 'ACTIVE' ? 'selected' : '' }}>🟢 Active</option>
+                <option value="EXPIRING_SOON" {{ $status === 'EXPIRING_SOON' ? 'selected' : '' }}>🟡 Expiring Soon</option>
+                <option value="EXPIRED" {{ $status === 'EXPIRED' ? 'selected' : '' }}>🔴 Expired</option>
+                <option value="RENEWED" {{ $status === 'RENEWED' ? 'selected' : '' }}>🔵 Renewed</option>
             </select>
 
-            <button type="submit" class="btn btn-secondary" style="height: 38px; padding: 0 14px; border-radius: 8px;">
-                Filter
+            <button type="submit" class="btn-table-filter">
+                <i class="fa-solid fa-filter"></i> Apply
             </button>
+
             @if($search || $assetType || $status)
-                <a href="{{ route('admin.renewals.report') }}" class="btn btn-outline" style="height: 38px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; color: #64748B;">
-                    Clear
+                <a href="{{ route('admin.renewals.report') }}" class="btn-table-reset" title="Reset all filters">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
                 </a>
             @endif
-        </form>
-
-        <div style="font-size: 12.5px; color: #64748B;">
-            Total <strong style="color: #0F172A;">{{ $assets->total() }}</strong> assets
         </div>
-    </div>
+
+        <div class="table-toolbar-right" style="display: flex; gap: 10px; align-items: center;">
+            @if($status || $assetType)
+                <span style="font-size: 11.5px; font-weight: 700; color: #475569; background: #F1F5F9; padding: 5px 11px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #E2E8F0;">
+                    <span>Filtered: <strong style="color: #0F172A;">{{ $status ?: $assetType }}</strong></span>
+                    <a href="{{ route('admin.renewals.report', array_merge(request()->except(['status', 'asset_type', 'page']))) }}" title="Clear filter" style="color: #EF4444; text-decoration: none; font-size: 14px; font-weight: 900; line-height: 1;">&times;</a>
+                </span>
+            @endif
+
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1);">
+                <i class="fa-solid fa-server" style="font-size: 11px;"></i>
+                <span>{{ $assets->total() }} Assets</span>
+            </span>
+        </div>
+    </form>
 
     <!-- Table Container -->
     <div class="doxa-table-container">
@@ -215,4 +232,26 @@
         @endif
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('assetLiveSearch');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.doxa-table tbody tr');
+
+            rows.forEach(function(row) {
+                if (row.cells.length <= 1) return;
+                const text = row.textContent.toLowerCase();
+                if (!query || text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
 @endsection

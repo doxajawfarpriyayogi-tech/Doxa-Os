@@ -110,17 +110,26 @@ class MaintenanceAssetController extends Controller
             $query->where('asset_type', $assetType);
         }
 
-        if ($status) {
+        if ($status === 'EXPIRING_SOON') {
+            $now = now();
+            $in30Days = now()->addDays(30);
+            $query->whereBetween('expiry_date', [$now->toDateString(), $in30Days->toDateString()]);
+        } elseif ($status === 'EXPIRED') {
+            $query->where(function ($q) {
+                $q->where('status', 'EXPIRED')->orWhere('expiry_date', '<', now()->toDateString());
+            });
+        } elseif ($status) {
             $query->where('status', $status);
         }
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('provider', 'like', "%{$search}%")
-                  ->orWhereHas('client', function ($cq) use ($search) {
-                      $cq->where('name', 'like', "%{$search}%")
-                         ->orWhere('company_name', 'like', "%{$search}%");
+            $trimmedSearch = trim($search);
+            $query->where(function ($q) use ($trimmedSearch) {
+                $q->where('name', 'like', "%{$trimmedSearch}%")
+                  ->orWhere('provider', 'like', "%{$trimmedSearch}%")
+                  ->orWhereHas('client', function ($cq) use ($trimmedSearch) {
+                      $cq->where('name', 'like', "%{$trimmedSearch}%")
+                         ->orWhere('company_name', 'like', "%{$trimmedSearch}%");
                   });
             });
         }
