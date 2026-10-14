@@ -55,13 +55,6 @@ return [
                     'permission' => 'staff-tracking.view',
                 ],
                 [
-                    'title'      => 'Attendance Report',
-                    'icon'       => 'fa-solid fa-calendar-days',
-                    'route'      => 'admin.staff.attendance.report',
-                    'pattern'    => 'admin.staff.attendance.report',
-                    'permission' => 'staff-tracking.view',
-                ],
-                [
                     'title'      => 'Interns',
                     'icon'       => 'fa-solid fa-graduation-cap',
                     'route'      => 'admin.staff.index',
