@@ -87,52 +87,72 @@
         </div>
     </div>
 
-    <!-- Filter Strip -->
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <form method="GET" action="{{ route('admin.staff.attendance.report') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <input type="hidden" name="month" value="{{ $selectedMonth }}">
-            
-            <div class="input-with-icon-wrap" style="width: 250px;">
-                <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
-                <input type="text" name="search" class="form-control-custom" placeholder="Search staff name / code..." value="{{ $search }}" style="height: 38px;">
+    <!-- Table Search, Filter & Legend Toolbar (Matching Staff Directory Design) -->
+    <form method="GET" action="{{ route('admin.staff.attendance.report') }}" class="doxa-table-toolbar">
+        <input type="hidden" name="month" value="{{ $selectedMonth }}">
+
+        <div class="table-toolbar-left">
+            <!-- Search -->
+            <div class="table-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="search" class="table-search-input" value="{{ $search }}" placeholder="Search by name, email, emp code...">
             </div>
 
-            <select name="team_id" class="form-select-custom" style="height: 38px; width: 180px;" onchange="this.form.submit()">
+            <!-- Department Filter -->
+            <select name="department" class="table-filter-select">
                 <option value="">All Departments</option>
+                @foreach($departments as $dept)
+                    <option value="{{ $dept }}" {{ (isset($department) && $department === $dept) ? 'selected' : '' }}>
+                        {{ $dept }}
+                    </option>
+                @endforeach
+            </select>
+
+            <!-- Team Filter -->
+            <select name="team_id" class="table-filter-select">
+                <option value="">All Teams</option>
                 @foreach($teams as $team)
                     <option value="{{ $team->id }}" {{ $teamId == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
                 @endforeach
             </select>
 
-            <button type="submit" class="btn btn-secondary" style="height: 38px; padding: 0 14px; border-radius: 8px;">
-                Filter
+            <button type="submit" class="btn-table-filter">
+                <i class="fa-solid fa-filter"></i> Apply
             </button>
-            @if($search || $teamId)
-                <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" class="btn btn-outline" style="height: 38px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; color: #64748B;">
-                    Clear
+
+            @if($search || $department || $teamId)
+                <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" class="btn-table-reset">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
                 </a>
             @endif
-        </form>
+        </div>
 
-        <!-- Legend -->
-        <div style="display: flex; gap: 12px; align-items: center; font-size: 11.5px; color: #475569;">
-            <span style="display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #10B981; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">P</span> Present
-            </span>
-            <span style="display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #F59E0B; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">H</span> Half Day
-            </span>
-            <span style="display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #3B82F6; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">L</span> Leave
-            </span>
-            <span style="display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #EF4444; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">A</span> Absent
-            </span>
-            <span style="display: flex; align-items: center; gap: 4px;">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #E2E8F0; border-radius: 3px; color: #64748B; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">-</span> Off / N/A
+        <!-- Legend & Counter Toolbar Right -->
+        <div class="table-toolbar-right" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: #475569; background: #F8FAFC; padding: 6px 12px; border-radius: 9px; border: 1px solid #E2E8F0;">
+                <span style="display: flex; align-items: center; gap: 4px;">
+                    <span style="display: inline-block; width: 14px; height: 14px; background: #10B981; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">P</span> Present
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px;">
+                    <span style="display: inline-block; width: 14px; height: 14px; background: #F59E0B; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">H</span> Half Day
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px;">
+                    <span style="display: inline-block; width: 14px; height: 14px; background: #3B82F6; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">L</span> Leave
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px;">
+                    <span style="display: inline-block; width: 14px; height: 14px; background: #EF4444; border-radius: 3px; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">A</span> Absent
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px;">
+                    <span style="display: inline-block; width: 14px; height: 14px; background: #CBD5E1; border-radius: 3px; color: #475569; font-size: 9px; text-align: center; line-height: 14px; font-weight: 800;">-</span> Off
+                </span>
+            </div>
+
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 800; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.1);">
+                <i class="fa-solid fa-users" style="font-size: 11px;"></i>
+                <span>{{ $staffList->count() }} Staff</span>
             </span>
         </div>
-    </div>
+    </form>
 
     <!-- Attendance Heatmap Matrix Table -->
     <div class="doxa-table-container">

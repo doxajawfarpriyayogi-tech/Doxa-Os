@@ -33,6 +33,7 @@ class StaffAttendanceController extends Controller
     {
         $selectedMonth = $request->get('month', Carbon::now()->format('Y-m'));
         $teamId = $request->get('team_id');
+        $department = $request->get('department');
         $search = $request->get('search');
 
         $carbonMonth = Carbon::createFromFormat('Y-m', $selectedMonth);
@@ -47,6 +48,12 @@ class StaffAttendanceController extends Controller
         if ($teamId) {
             $staffQuery->whereHas('teams', function ($q) use ($teamId) {
                 $q->where('teams.id', $teamId);
+            });
+        }
+
+        if ($department) {
+            $staffQuery->whereHas('staffProfile', function ($sp) use ($department) {
+                $sp->where('department', $department);
             });
         }
 
@@ -118,6 +125,11 @@ class StaffAttendanceController extends Controller
         $overallRate = $totalPossibleAttendance > 0 ? round(($totalPresentAggregate / $totalPossibleAttendance) * 100, 1) : 0;
         $totalActiveCompanyHrs = round($totalActiveCompanySecs / 3600, 1);
         $teams = Team::where('status', 'active')->get();
+        $departments = \App\Models\StaffProfile::whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->orderBy('department')
+            ->pluck('department');
 
         // Month options for dropdown
         $monthOptions = [];
@@ -136,6 +148,8 @@ class StaffAttendanceController extends Controller
             'overallRate',
             'totalActiveCompanyHrs',
             'teamId',
+            'department',
+            'departments',
             'search',
             'teams',
             'monthOptions'
