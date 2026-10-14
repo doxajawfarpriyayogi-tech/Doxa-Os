@@ -254,8 +254,10 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     // Organization Teams
     Route::middleware('permission:team.view')->group(function () {
         Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+        Route::get('/teams/{team}', [TeamController::class, 'show'])->name('teams.show');
         Route::put('/teams/{team}', [TeamController::class, 'update'])->name('teams.update');
         Route::patch('/teams/{team}/toggle-status', [TeamController::class, 'toggleStatus'])->name('teams.toggleStatus');
+        Route::delete('/teams/{team}', [TeamController::class, 'destroy'])->name('teams.destroy');
     });
 
     // Staff & Interns Directory

@@ -22,7 +22,7 @@
     <div style="display: flex; align-items: center; gap: 10px;">
         @if(auth()->user()->hasPermission('staff.create') || auth()->user()->hasPermission('staff.assign') || auth()->user()->isSuperAdmin())
         <button type="button" onclick="document.getElementById('addStaffModal').style.display='flex'" style="background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 10px; padding: 10px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3); transition: all 0.2s ease;">
-            <i class="fa-solid fa-plus"></i> {{ $type === 'intern' ? 'Add Intern' : (auth()->user()->isSuperAdmin() ? 'Add Staff Member' : 'Add Digital Marketing Staff') }}
+            <i class="fa-solid fa-plus"></i> {{ $type === 'intern' ? 'Add Intern' : 'Add Staff Member' }}
         </button>
         @endif
     </div>
@@ -163,9 +163,34 @@
                             </div>
                             <div style="min-width: 0; flex: 1;">
                                 <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #0F172A;" title="{{ $u->name }}">
-                                        {{ $u->name }}
-                                    </span>
+                                    <a href="javascript:void(0)" onclick="openViewStaffModal({{ json_encode([
+                                        'id'            => $u->id,
+                                        'name'          => $u->name,
+                                        'email'         => $u->email,
+                                        'phone'         => $u->phone,
+                                        'employee_code' => $u->staffProfile->employee_code ?? ('EMP-' . $u->id),
+                                        'department'    => $u->staffProfile->department ?? 'General',
+                                        'designation'   => $u->staffProfile->designation ?? ucwords(str_replace('_', ' ', $u->role)),
+                                        'team'          => $u->teams->first()?->name ?? 'None Assigned',
+                                        'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
+                                        'is_active'     => (bool)$u->is_active,
+                                        'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
+                                        'edit_data'     => [
+                                            'id'            => $u->id,
+                                            'name'          => $u->name,
+                                            'email'         => $u->email,
+                                            'phone'         => $u->phone,
+                                            'department'    => $u->staffProfile->department ?? '',
+                                            'designation'   => $u->staffProfile->designation ?? '',
+                                            'employee_code' => $u->staffProfile->employee_code ?? '',
+                                            'team_id'       => $u->teams->first()?->id ?? '',
+                                            'role_id'       => $u->roles->first()?->id ?? '',
+                                            'update_url'    => route('admin.staff.update', $u)
+                                        ]
+                                    ]) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $u->name }}">
+                                        <span>{{ $u->name }}</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
+                                    </a>
                                     <span style="font-family: monospace; font-size: 10.5px; background: #F1F5F9; color: #475569; padding: 1px 6px; border-radius: 4px; flex-shrink: 0;">
                                         {{ $u->staffProfile->employee_code ?? ('EMP-' . $u->id) }}
                                     </span>
@@ -303,6 +328,85 @@
 </div>
 @endif
 
+<!-- Modal: View Single Staff Member -->
+<div id="viewStaffModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Member Profile</h3>
+                    <span id="view_emp_code" style="font-family: monospace; font-size: 11px; color: #64748B;">EMP-000</span>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('viewStaffModal').style.display='none'" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer;">&times;</button>
+        </div>
+
+        <div style="padding: 24px;">
+            <!-- Profile Header Card -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div id="view_avatar" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;">
+                        M
+                    </div>
+                    <div>
+                        <div id="view_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A;">Member Name</div>
+                        <div id="view_designation" style="font-size: 12.5px; color: #475569; font-weight: 600;">Designation</div>
+                    </div>
+                </div>
+                <span id="view_status_badge" style="font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; background: #DCFCE7; color: #15803D;">
+                    ACTIVE
+                </span>
+            </div>
+
+            <!-- Detail Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">Email Address</div>
+                    <div id="view_email" style="font-size: 12.5px; font-weight: 700; color: #1E293B; word-break: break-all;">-</div>
+                </div>
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">Phone Number</div>
+                    <div id="view_phone" style="font-size: 12.5px; font-weight: 700; color: #1E293B;">-</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">Department</div>
+                    <div id="view_dept" style="font-size: 12.5px; font-weight: 700; color: #1E293B;">-</div>
+                </div>
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">Assigned Team</div>
+                    <div id="view_team" style="font-size: 12.5px; font-weight: 700; color: #1E293B;">-</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 10px;">
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">RBAC Role</div>
+                    <div id="view_role" style="font-size: 12.5px; font-weight: 700; color: #4F46E5;">-</div>
+                </div>
+                <div style="background: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 10px; padding: 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px;">Registered Date</div>
+                    <div id="view_created" style="font-size: 12.5px; font-weight: 700; color: #1E293B;">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+            <button type="button" onclick="document.getElementById('viewStaffModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                Close
+            </button>
+            <button type="button" id="view_edit_btn" style="background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 18px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-pen-to-square"></i> Edit Member
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Modal: Add Staff Member -->
 <div id="addStaffModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
     <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 540px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); overflow: hidden;">
@@ -312,7 +416,7 @@
                     <i class="fa-solid fa-user-plus"></i>
                 </div>
                 <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
-                    {{ $type === 'intern' ? (auth()->user()->isSuperAdmin() ? 'Add Intern' : 'Add Digital Marketing Intern') : (auth()->user()->isSuperAdmin() ? 'Add Staff Member' : 'Add Digital Marketing Staff') }}
+                    {{ $type === 'intern' ? 'Add Intern' : 'Add Staff Member' }}
                 </h3>
             </div>
             <button type="button" onclick="document.getElementById('addStaffModal').style.display='none'" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer;">&times;</button>
@@ -348,8 +452,7 @@
 
             @php
                 $isSuper = auth()->user()->isSuperAdmin();
-                $dmTeam = \App\Models\Team::where('slug', 'digital-marketing')->first();
-                $dmRole = \App\Models\Role::where('slug', 'digital-marketing-admin')->first();
+                $assignedTeam = $headTeam ?? auth()->user()->teams->first();
             @endphp
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
@@ -363,8 +466,8 @@
                         @endforeach
                     </select>
                     @else
-                    <input type="hidden" name="team_id" value="{{ $dmTeam ? $dmTeam->id : 2 }}">
-                    <input type="text" readonly value="{{ $dmTeam ? $dmTeam->name : 'Digital Marketing' }}" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; background: #F8FAFC; color: #475569; font-weight: 700; box-sizing: border-box;">
+                    <input type="hidden" name="team_id" value="{{ $assignedTeam ? $assignedTeam->id : 5 }}">
+                    <input type="text" readonly value="{{ $assignedTeam ? $assignedTeam->name : 'Development' }}" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; background: #F8FAFC; color: #475569; font-weight: 700; box-sizing: border-box;">
                     <span style="font-size: 10.5px; color: #64748B; margin-top: 3px; display: block;">Locked to your department</span>
                     @endif
                 </div>
@@ -379,13 +482,8 @@
                     </select>
                     @else
                     <select name="role_id" required style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; background: #FFFFFF; box-sizing: border-box;">
-                        @if($dmRole)
-                            <option value="{{ $dmRole->id }}" selected>{{ $dmRole->name }}</option>
-                        @endif
-                        @foreach($roles->where('team_id', $dmTeam ? $dmTeam->id : 2) as $r)
-                            @if(!$dmRole || $r->id !== $dmRole->id)
-                            <option value="{{ $r->id }}">{{ $r->name }}</option>
-                            @endif
+                        @foreach($roles as $r)
+                            <option value="{{ $r->id }}" {{ $loop->first ? 'selected' : '' }}>{{ $r->name }}</option>
                         @endforeach
                     </select>
                     <span style="font-size: 10.5px; color: #64748B; margin-top: 3px; display: block;">Authorized team role</span>
@@ -403,13 +501,16 @@
                         @endforeach
                     </select>
                     @else
-                    <input type="hidden" name="department" value="Digital Marketing">
-                    <input type="text" readonly value="Digital Marketing" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; background: #F8FAFC; color: #475569; font-weight: 700; box-sizing: border-box;">
+                    @php
+                        $userDept = $departments[0] ?? (auth()->user()->staffProfile?->department ?? ($assignedTeam ? $assignedTeam->name : 'Development'));
+                    @endphp
+                    <input type="hidden" name="department" value="{{ $userDept }}">
+                    <input type="text" readonly value="{{ $userDept }}" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; background: #F8FAFC; color: #475569; font-weight: 700; box-sizing: border-box;">
                     @endif
                 </div>
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Designation</label>
-                    <input type="text" name="designation" placeholder="{{ $isSuper ? 'e.g. Telecaller / Developer' : 'e.g. Ad Campaign Specialist / SEO / Intern' }}" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
+                    <input type="text" name="designation" placeholder="{{ $isSuper ? 'e.g. Telecaller / Developer' : 'e.g. Specialist / Engineer / Intern' }}" style="width: 100%; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
                 </div>
             </div>
 
@@ -513,6 +614,43 @@
 </div>
 
 <script>
+function openViewStaffModal(data) {
+    document.getElementById('view_name').innerText = data.name || 'Member Details';
+    document.getElementById('view_emp_code').innerText = data.employee_code || '';
+    document.getElementById('view_designation').innerText = data.designation || 'Staff Member';
+    document.getElementById('view_email').innerText = data.email || '-';
+    document.getElementById('view_phone').innerText = data.phone || '-';
+    document.getElementById('view_dept').innerText = data.department || 'General';
+    document.getElementById('view_team').innerText = data.team || 'None Assigned';
+    document.getElementById('view_role').innerText = data.role || 'Member';
+    document.getElementById('view_created').innerText = data.created_at || 'Recently';
+
+    if (data.name) {
+        document.getElementById('view_avatar').innerText = data.name.charAt(0).toUpperCase();
+    }
+
+    const badge = document.getElementById('view_status_badge');
+    if (data.is_active) {
+        badge.innerText = 'ACTIVE';
+        badge.style.background = '#DCFCE7';
+        badge.style.color = '#15803D';
+    } else {
+        badge.innerText = 'INACTIVE';
+        badge.style.background = '#FEE2E2';
+        badge.style.color = '#DC2626';
+    }
+
+    const editBtn = document.getElementById('view_edit_btn');
+    if (editBtn && data.edit_data) {
+        editBtn.onclick = function() {
+            document.getElementById('viewStaffModal').style.display = 'none';
+            openEditStaffModal(data.edit_data);
+        };
+    }
+
+    document.getElementById('viewStaffModal').style.display = 'flex';
+}
+
 function openEditStaffModal(data) {
     document.getElementById('editStaffForm').action = data.update_url;
     document.getElementById('edit_name').value = data.name || '';

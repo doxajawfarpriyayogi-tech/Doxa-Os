@@ -62,30 +62,55 @@
         <table style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
             <thead>
                 <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
-                    <th style="padding: 12px 12px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 30%;">TEAM / DEPARTMENT</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 25%;">DEPARTMENT HEAD</th>
+                    <th style="padding: 12px 12px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 28%;">TEAM / DEPARTMENT</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 24%;">DEPARTMENT HEAD</th>
                     <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">MEMBERS</th>
-                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">ROLES</th>
-                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 10%;">STATUS</th>
-                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 13%;">ACTIONS</th>
+                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 10%;">ROLES</th>
+                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">STATUS</th>
+                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 16%;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($teams as $team)
                 @php
                     $head = $team->activeHeadAssignment?->user;
+                    $viewData = [
+                        'id'            => $team->id,
+                        'name'          => $team->name,
+                        'slug'          => $team->slug,
+                        'description'   => $team->description ?? 'No specific department description provided.',
+                        'status'        => $team->status,
+                        'created_at'    => $team->created_at ? $team->created_at->format('M d, Y') : 'N/A',
+                        'head_name'     => $head?->name,
+                        'head_email'    => $head?->email,
+                        'head_avatar'   => $head ? strtoupper(substr($head->name, 0, 1)) : '',
+                        'members_count' => $team->users_count,
+                        'roles_count'   => $team->roles_count,
+                        'staff_url'     => route('admin.staff.index', ['team_id' => $team->id]),
+                        'roles_url'     => route('admin.roles.index', ['team_id' => $team->id]),
+                        'delete_url'    => route('admin.teams.destroy', $team),
+                        'edit_data'     => [
+                            'id'          => $team->id,
+                            'name'        => $team->name,
+                            'slug'        => $team->slug,
+                            'description' => $team->description ?? '',
+                            'status'      => $team->status,
+                            'update_url'  => route('admin.teams.update', $team)
+                        ]
+                    ];
                 @endphp
                 <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
-                    <!-- Team Info -->
+                    <!-- Team Info (Clickable Link to View Single Team Data) -->
                     <td style="padding: 11px 12px 11px 20px; overflow: hidden;">
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 34px; height: 34px; border-radius: 9px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;">
+                            <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="width: 34px; height: 34px; border-radius: 9px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; text-decoration: none; transition: transform 0.15s ease;" title="Click to view team details" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
                                 <i class="fa-solid fa-people-group"></i>
-                            </div>
+                            </a>
                             <div style="min-width: 0; flex: 1;">
-                                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    {{ $team->name }}
-                                </div>
+                                <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.15s ease; max-width: 100%;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $team->name }}">
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $team->name }}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.65; flex-shrink: 0;"></i>
+                                </a>
                                 @if($team->description)
                                 <div style="font-size: 11px; color: #94A3B8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $team->description }}">
                                     {{ $team->description }}
@@ -166,15 +191,8 @@
                     <!-- Actions -->
                     <td style="padding: 11px 20px 11px 10px; text-align: right;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                            @if(auth()->user()->isSuperAdmin())
-                            <button type="button" onclick="openEditTeamModal({{ json_encode([
-                                'id' => $team->id,
-                                'name' => $team->name,
-                                'slug' => $team->slug,
-                                'description' => $team->description ?? '',
-                                'status' => $team->status,
-                                'update_url' => route('admin.teams.update', $team)
-                            ]) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Team" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
+                            <button type="button" onclick="openEditTeamModal({{ json_encode($viewData['edit_data']) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Team" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
                                 <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
                             </button>
                             <a href="{{ route('admin.team-heads.index') }}" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Assign Head" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
@@ -187,6 +205,16 @@
                             <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Members" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
                                 <i class="fa-solid fa-users" style="font-size: 11.5px;"></i>
                             </a>
+                            @endif
+
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.delete') || auth()->user()->hasPermission('team.edit'))
+                            <form method="POST" action="{{ route('admin.teams.destroy', $team) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete the team \'{{ addslashes($team->name) }}\'? Assigned staff will be detached from this team.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Team" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                </button>
+                            </form>
                             @endif
                         </div>
                     </td>
@@ -261,7 +289,174 @@
     </div>
 </div>
 
+<!-- Modal: Single Team View (Details) -->
+<div id="viewTeamModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 540px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="padding: 20px 24px; background: linear-gradient(135deg, #F8FAFC, #EEF2FF); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);">
+                    <i class="fa-solid fa-people-group"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="view_team_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: #0F172A; margin: 0;">Team Details</h3>
+                        <span id="view_team_status_badge" style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">ACTIVE</span>
+                    </div>
+                    <span id="view_team_slug" style="font-family: monospace; font-size: 11px; color: #64748B;">slug</span>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('viewTeamModal').style.display='none'" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #64748B; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.color='#0F172A'" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B'">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 24px; max-height: 70vh; overflow-y: auto;">
+            <!-- Description Box -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;">
+                <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">
+                    Department Scope &amp; Description
+                </div>
+                <p id="view_team_desc" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.5;">
+                    Team description goes here.
+                </p>
+            </div>
+
+            <!-- Department Head Card -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="fa-solid fa-user-tie" style="color: #4F46E5; margin-right: 6px;"></i> Designated Department Head</span>
+                    <a href="{{ route('admin.team-heads.index') }}" style="font-size: 11.5px; color: #4F46E5; font-weight: 700; text-decoration: none;">Manage Heads &rarr;</a>
+                </div>
+                <div id="view_head_assigned" style="display: flex; align-items: center; gap: 12px;">
+                    <div id="view_head_avatar" style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0;">
+                        H
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div id="view_head_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Head Name</div>
+                        <div id="view_head_email" style="font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">head@example.com</div>
+                    </div>
+                </div>
+                <div id="view_head_unassigned" style="display: none; align-items: center; gap: 8px; color: #D97706; font-size: 12.5px; font-weight: 600;">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>No Department Head assigned yet to this team.</span>
+                </div>
+            </div>
+
+            <!-- Stats Grid (Members & Roles) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+                <a id="view_staff_link" href="#" style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 14px; text-decoration: none; display: block; transition: all 0.15s ease;" onmouseover="this.style.borderColor='#86EFAC'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#BBF7D0'; this.style.transform='none'">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #166534; text-transform: uppercase;">Active Members</span>
+                        <i class="fa-solid fa-users" style="color: #16A34A; font-size: 13px;"></i>
+                    </div>
+                    <div id="view_members_count" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #15803D;">0 Staff</div>
+                    <div style="font-size: 11px; color: #166534; margin-top: 4px; font-weight: 600;">View Staff Directory &rarr;</div>
+                </a>
+
+                <a id="view_roles_link" href="#" style="background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 12px; padding: 14px; text-decoration: none; display: block; transition: all 0.15s ease;" onmouseover="this.style.borderColor='#A5B4FC'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#C7D2FE'; this.style.transform='none'">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #3730A3; text-transform: uppercase;">Assigned Roles</span>
+                        <i class="fa-solid fa-shield-halved" style="color: #4F46E5; font-size: 13px;"></i>
+                    </div>
+                    <div id="view_roles_count" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #4338CA;">0 Roles</div>
+                    <div style="font-size: 11px; color: #3730A3; margin-top: 4px; font-weight: 600;">View RBAC Roles &rarr;</div>
+                </a>
+            </div>
+
+            <!-- Metadata -->
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #94A3B8; border-top: 1px solid #F1F5F9; padding-top: 14px;">
+                <span>Registered: <strong id="view_created_at" style="color: #64748B;">-</strong></span>
+                <span>Team ID: <strong id="view_team_id" style="font-family: monospace; color: #64748B;">#</strong></span>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.delete') || auth()->user()->hasPermission('team.edit'))
+                <form id="view_delete_form" method="POST" action="" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this team?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#FCA5A5'" onmouseout="this.style.background='#FEE2E2'">
+                        <i class="fa-solid fa-trash-can"></i> Delete Team
+                    </button>
+                </form>
+                @endif
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="document.getElementById('viewTeamModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                    Close
+                </button>
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
+                <button type="button" id="view_edit_btn" style="background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 18px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Team
+                </button>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+function openViewTeamModal(data) {
+    document.getElementById('view_team_name').innerText = data.name || 'Team Details';
+    document.getElementById('view_team_slug').innerText = data.slug || '';
+    document.getElementById('view_team_desc').innerText = data.description || 'No description provided.';
+    document.getElementById('view_team_id').innerText = '#' + data.id;
+    document.getElementById('view_created_at').innerText = data.created_at || 'Recently';
+
+    // Status badge
+    const badge = document.getElementById('view_team_status_badge');
+    if (data.status === 'active') {
+        badge.innerText = 'ACTIVE';
+        badge.style.background = '#DCFCE7';
+        badge.style.color = '#15803D';
+    } else {
+        badge.innerText = 'INACTIVE';
+        badge.style.background = '#FEE2E2';
+        badge.style.color = '#DC2626';
+    }
+
+    // Head assignment
+    const headAssigned = document.getElementById('view_head_assigned');
+    const headUnassigned = document.getElementById('view_head_unassigned');
+    if (data.head_name) {
+        headAssigned.style.display = 'flex';
+        headUnassigned.style.display = 'none';
+        document.getElementById('view_head_name').innerText = data.head_name;
+        document.getElementById('view_head_email').innerText = data.head_email || '';
+        document.getElementById('view_head_avatar').innerText = data.head_avatar || 'H';
+    } else {
+        headAssigned.style.display = 'none';
+        headUnassigned.style.display = 'flex';
+    }
+
+    // Counts & Links
+    document.getElementById('view_members_count').innerText = (data.members_count || 0) + ' Staff';
+    document.getElementById('view_staff_link').href = data.staff_url || '#';
+
+    document.getElementById('view_roles_count').innerText = (data.roles_count || 0) + ' Roles';
+    document.getElementById('view_roles_link').href = data.roles_url || '#';
+
+    // Delete form
+    const delForm = document.getElementById('view_delete_form');
+    if (delForm && data.delete_url) {
+        delForm.action = data.delete_url;
+    }
+
+    // Edit button trigger
+    const editBtn = document.getElementById('view_edit_btn');
+    if (editBtn && data.edit_data) {
+        editBtn.onclick = function() {
+            document.getElementById('viewTeamModal').style.display = 'none';
+            openEditTeamModal(data.edit_data);
+        };
+    }
+
+    document.getElementById('viewTeamModal').style.display = 'flex';
+}
+
 function openEditTeamModal(data) {
     document.getElementById('editTeamForm').action = data.update_url;
     document.getElementById('edit_team_name').value = data.name || '';

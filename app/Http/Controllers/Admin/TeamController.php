@@ -74,4 +74,46 @@ class TeamController extends Controller
 
         return back()->with('success', "Team '{$team->name}' status updated to {$newStatus}.");
     }
+
+    /**
+     * Display the specified team as JSON or view.
+     */
+    public function show(Team $team)
+    {
+        abort_unless(auth()->user()->hasPermission('team.view'), 403, 'Zero-Trust RBAC: Access Denied to Team Details.');
+
+        $team->load(['activeHeadAssignment.user.staffProfile', 'roles', 'users.staffProfile']);
+        $team->loadCount(['users', 'roles']);
+
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'team'   => $team,
+            ]);
+        }
+
+        return redirect()->route('admin.teams.index', ['search' => $team->name]);
+    }
+
+    /**
+     * Remove the specified team from storage.
+     */
+    public function destroy(Team $team): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(
+            auth()->user()->hasPermission('team.delete') || auth()->user()->hasPermission('team.edit') || auth()->user()->isSuperAdmin(),
+            403,
+            'Zero-Trust RBAC: Access Denied to Delete Team.'
+        );
+
+        $teamName = $team->name;
+
+        // Detach pivot memberships
+        $team->users()->detach();
+
+        // Soft delete the team
+        $team->delete();
+
+        return back()->with('success', "Team '{$teamName}' deleted successfully.");
+    }
 }
