@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Repositories\StaffRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class StaffAttendanceController extends Controller
 {
@@ -154,5 +156,78 @@ class StaffAttendanceController extends Controller
             'teams',
             'monthOptions'
         ));
+    }
+
+    public function markAttendance(Request $request)
+    {
+        $request->validate([
+            'date' => 'required|date',
+            'status' => 'required|in:PRESENT,HALF_DAY,ABSENT,ON_LEAVE',
+            'user_id' => 'required',
+        ]);
+
+        $date = $request->input('date');
+        $status = $request->input('status');
+        $userId = $request->input('user_id');
+        $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
+
+        $activeSecs = match ($status) {
+            'PRESENT' => 8 * 3600,
+            'HALF_DAY' => 4 * 3600,
+            default => 0,
+        };
+
+        $loginTime = in_array($status, ['PRESENT', 'HALF_DAY'])
+            ? Carbon::parse($date)->setTime(10, 0, 0)
+            : null;
+
+        $logoutTime = $status === 'PRESENT'
+            ? Carbon::parse($date)->setTime(18, 0, 0)
+            : ($status === 'HALF_DAY' ? Carbon::parse($date)->setTime(14, 0, 0) : null);
+
+        if ($userId === 'all') {
+            $users = User::where('is_active', true)
+                ->whereHas('staffProfile')
+                ->get();
+
+            foreach ($users as $u) {
+                StaffAttendance::updateOrCreate(
+                    [
+                        'user_id' => $u->id,
+                        'date' => $date,
+                    ],
+                    [
+                        'business_id' => $businessId,
+                        'status' => $status,
+                        'login_time' => $loginTime,
+                        'logout_time' => $logoutTime,
+                        'total_active_seconds' => $activeSecs,
+                        'total_idle_seconds' => 0,
+                        'is_logout_locked' => false,
+                    ]
+                );
+            }
+            $msg = "Attendance marked as {$status} for all " . $users->count() . " active staff for date: {$date}";
+        } else {
+            $user = User::findOrFail($userId);
+            StaffAttendance::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'date' => $date,
+                ],
+                [
+                    'business_id' => $businessId,
+                    'status' => $status,
+                    'login_time' => $loginTime,
+                    'logout_time' => $logoutTime,
+                    'total_active_seconds' => $activeSecs,
+                    'total_idle_seconds' => 0,
+                    'is_logout_locked' => false,
+                ]
+            );
+            $msg = "Attendance for {$user->name} marked as {$status} on {$date}";
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 }

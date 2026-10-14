@@ -74,6 +74,12 @@ class StaffSalaryController extends Controller
             ->orderBy('department')
             ->pluck('department');
 
+        $staffUsers = User::where('is_active', true)
+            ->whereHas('staffProfile')
+            ->with('staffProfile')
+            ->orderBy('name', 'asc')
+            ->get();
+
         // Month options for dropdown (last 12 months)
         $monthOptions = [];
         for ($i = 0; $i < 12; $i++) {
@@ -96,7 +102,8 @@ class StaffSalaryController extends Controller
             'staffCount',
             'paidCount',
             'teams',
-            'monthOptions'
+            'monthOptions',
+            'staffUsers'
         ));
     }
 

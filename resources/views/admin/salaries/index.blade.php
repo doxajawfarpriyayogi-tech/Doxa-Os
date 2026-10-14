@@ -42,6 +42,16 @@
                 <i class="fa-solid fa-circle-check"></i> Bulk Disburse
             </button>
 
+            <!-- Mark Attendance Button (Requested Header Location) -->
+            <button type="button" class="btn" onclick="openMarkAttendanceModal()" style="height: 38px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; background: linear-gradient(135deg, #0284C7, #0EA5E9); border: none; padding: 0 16px; border-radius: 8px; color: #fff; box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3); cursor: pointer; transition: all 0.2s ease;">
+                <i class="fa-solid fa-user-check"></i> Mark Attendance
+            </button>
+
+            <!-- View Monthly Attendance Matrix Link -->
+            <a href="{{ route('admin.staff.attendance.report', ['month' => $selectedMonth]) }}" class="btn" style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 0 14px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; transition: all 0.2s ease;">
+                <i class="fa-solid fa-calendar-days" style="color: #6366F1;"></i> View Attendance
+            </a>
+
             <button type="button" class="btn btn-dark" onclick="window.print()" style="height: 38px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: #0F172A; border: none; padding: 0 14px; border-radius: 8px; color: #fff;">
                 <i class="fa-solid fa-print"></i> Print Register
             </button>
@@ -451,7 +461,103 @@
     </div>
 </div>
 
+<!-- Mark Attendance Modal (Present / Absent / Half Day / Leave) -->
+<div id="markAttendanceModal" class="doxa-modal-overlay" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); overflow: hidden;">
+        <!-- Modal Header -->
+        <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #F8FAFC, #FFFFFF);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #E0F2FE; color: #0284C7; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Mark Staff Attendance</h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Record Present, Absent, Half Day or Leave status</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeMarkAttendanceModal()" style="border: none; background: transparent; font-size: 18px; color: #94A3B8; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form method="POST" action="{{ route('admin.staff.attendance.mark') }}" style="padding: 22px 24px;">
+            @csrf
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">Attendance Date <span style="color: #EF4444;">*</span></label>
+                <input type="date" name="date" class="form-control-custom" value="{{ date('Y-m-d') }}" required style="width: 100%; height: 40px;">
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">Select Staff Member <span style="color: #EF4444;">*</span></label>
+                <select name="user_id" class="form-select-custom" required style="width: 100%; height: 40px; font-weight: 600;">
+                    <option value="all">🌟 All Active Staff (Bulk Mark)</option>
+                    <optgroup label="Individual Staff Members">
+                        @foreach($staffUsers as $u)
+                            <option value="{{ $u->id }}">
+                                {{ $u->name }} ({{ $u->staffProfile->employee_code ?? 'EMP-'.$u->id }}) - {{ $u->staffProfile->department ?? 'General' }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 8px;">Attendance Status <span style="color: #EF4444;">*</span></label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                        <input type="radio" name="status" value="PRESENT" checked style="accent-color: #10B981;">
+                        <div>
+                            <div style="font-weight: 700; color: #10B981; font-size: 13px;">🟢 Present (P)</div>
+                            <div style="font-size: 11px; color: #64748B;">Full Day (8 hrs active)</div>
+                        </div>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                        <input type="radio" name="status" value="ABSENT" style="accent-color: #EF4444;">
+                        <div>
+                            <div style="font-weight: 700; color: #EF4444; font-size: 13px;">🔴 Absent (A)</div>
+                            <div style="font-size: 11px; color: #64748B;">Loss of Pay deduction</div>
+                        </div>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                        <input type="radio" name="status" value="HALF_DAY" style="accent-color: #F59E0B;">
+                        <div>
+                            <div style="font-weight: 700; color: #F59E0B; font-size: 13px;">🟡 Half Day (H)</div>
+                            <div style="font-size: 11px; color: #64748B;">0.5 Day (4 hrs active)</div>
+                        </div>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                        <input type="radio" name="status" value="ON_LEAVE" style="accent-color: #3B82F6;">
+                        <div>
+                            <div style="font-weight: 700; color: #3B82F6; font-size: 13px;">🔵 On Leave (L)</div>
+                            <div style="font-size: 11px; color: #64748B;">Approved Leave</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 18px;">
+                <button type="button" onclick="closeMarkAttendanceModal()" class="btn btn-secondary" style="height: 38px; border-radius: 8px; padding: 0 16px; font-weight: 600;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="height: 38px; border-radius: 8px; padding: 0 20px; font-weight: 700; background: linear-gradient(135deg, #0284C7, #0EA5E9); border: none; color: #fff; box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3); cursor: pointer;">
+                    <i class="fa-solid fa-check"></i> Save Attendance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+    function openMarkAttendanceModal() {
+        document.getElementById('markAttendanceModal').style.display = 'flex';
+    }
+
+    function closeMarkAttendanceModal() {
+        document.getElementById('markAttendanceModal').style.display = 'none';
+    }
+
     function openPayModal(id, name, amount) {
         document.getElementById('payModalStaffName').innerText = name;
         document.getElementById('payModalAmount').innerText = '₹' + parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});

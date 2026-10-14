@@ -220,6 +220,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     Route::middleware('permission:staff-tracking.view')->group(function () {
         Route::get('/staff/attendance', [StaffAttendanceController::class, 'index'])->name('staff.attendance');
         Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');
+        Route::post('/staff/attendance/mark', [StaffAttendanceController::class, 'markAttendance'])->name('staff.attendance.mark');
     });
 
     Route::middleware('permission:report.view')->group(function () {
