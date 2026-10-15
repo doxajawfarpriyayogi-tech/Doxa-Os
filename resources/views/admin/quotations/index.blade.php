@@ -115,8 +115,13 @@
                 @endphp
                 <tr>
                     <td data-col="quote_num">
-                        <div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A;">{{ $q->quotation_number }}</div>
-                        <div style="font-size: 11px; color: #64748B;">{{ $q->quotation_date }}</div>
+                        <div>
+                            <a href="{{ route('admin.quotations.show', $q) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view proposal {{ $q->quotation_number }}">
+                                <span>{{ $q->quotation_number }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
+                            </a>
+                        </div>
+                        <div style="font-size: 11px; color: #64748B; margin-top: 2px;">{{ $q->quotation_date }}</div>
                     </td>
                     <td data-col="client">
                         <div class="table-user-cell">
@@ -150,9 +155,12 @@
                         @endif
                     </td>
                     <td data-col="actions">
-                        <div class="table-actions-cell">
-                            <a href="{{ route('admin.quotations.show', $q) }}" class="btn-table-action" title="View & Print">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('admin.quotations.show', $q) }}" class="btn-table-action" title="View Quotation">
                                 <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ route('admin.quotations.edit', $q) }}" class="btn-table-action" title="Edit Quotation">
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </a>
                             <a href="{{ route('admin.quotations.pdf', $q) }}" target="_blank" class="btn-table-action" title="Download PDF">
                                 <i class="fa-solid fa-file-pdf" style="color: #DC2626;"></i>
@@ -160,11 +168,18 @@
                             @if($q->status !== 'CONVERTED_TO_INVOICE')
                             <form method="POST" action="{{ route('admin.quotations.convert', $q) }}" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn-table-dial" title="1-Click Convert to Invoice">
-                                    <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i> Invoice
+                                <button type="submit" class="btn-table-action" title="1-Click Convert to Invoice">
+                                    <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i>
                                 </button>
                             </form>
                             @endif
+                            <form method="POST" action="{{ route('admin.quotations.destroy', $q) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete quotation #{{ $q->quotation_number }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Quotation" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>

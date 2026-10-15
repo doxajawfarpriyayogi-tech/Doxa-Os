@@ -93,4 +93,13 @@ class QuotationController extends Controller
     {
         return redirect()->route('admin.quotations.show', $quotation);
     }
+
+    public function destroy(Quotation $quotation)
+    {
+        $quotationNumber = $quotation->quotation_number;
+        $quotation->delete();
+
+        return redirect()->route('admin.quotations.index')
+            ->with('success', "Quotation #{$quotationNumber} deleted successfully.");
+    }
 }

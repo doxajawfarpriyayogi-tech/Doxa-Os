@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\DTOs\Expense\PettyCashEntryDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Expense\StorePettyCashRequest;
+use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Repositories\ExpenseRepository;
 use App\Services\Expense\PettyCashService;
@@ -71,4 +72,14 @@ class ExpenseController extends Controller
 
         return back()->with('success', 'Expense category created.');
     }
+
+    public function destroy(Expense $expense)
+    {
+        abort_unless(auth()->user()->hasPermission('expense.delete') || auth()->user()->hasPermission('expense.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $expense->delete();
+
+        return back()->with('success', 'Petty cash expense entry deleted.');
+    }
 }
+

@@ -164,4 +164,16 @@ class SupportTicketController extends Controller
 
         return back()->with('success', "Ticket status updated to " . strtoupper(str_replace('_', ' ', $ticket->status)));
     }
+
+    /**
+     * Delete a support ticket.
+     */
+    public function destroy(SupportTicket $ticket)
+    {
+        $ticketNum = $ticket->ticket_number;
+        $ticket->replies()->delete();
+        $ticket->delete();
+
+        return back()->with('success', "Ticket #{$ticketNum} deleted successfully.");
+    }
 }

@@ -267,7 +267,7 @@
                     <th data-col="location">City / State</th>
                     <th data-col="stage_temp">Stage &amp; Temp</th>
                     <th data-col="staff">Assigned Staff</th>
-                    <th data-col="actions" style="text-align: right; padding-right: 20px; width: 120px; min-width: 120px;">Actions</th>
+                    <th data-col="actions" style="text-align: right; padding-right: 20px; width: 180px; min-width: 180px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -277,6 +277,27 @@
                     $avatarColors = ['avatar-purple-soft', 'avatar-blue-soft', 'avatar-green-soft', 'avatar-orange-soft'];
                     $colorClass = $avatarColors[$lead->id % 4];
                     $cleanPhone = preg_replace('/[^0-9]/', '', $lead->phone);
+
+                    $leadViewData = [
+                        'id'                => $lead->id,
+                        'name'              => $lead->name ?: ($lead->company_name ?: 'Lead #' . $lead->id),
+                        'company_name'      => $lead->company_name ?? '',
+                        'phone'             => $lead->phone,
+                        'clean_phone'       => $cleanPhone,
+                        'email'             => $lead->email ?? 'No email',
+                        'city'              => $lead->city ?? 'N/A',
+                        'state'             => $lead->state ?? 'Tamil Nadu',
+                        'source'            => $lead->source ?? 'Direct',
+                        'stage'             => str_replace('_', ' ', $lead->stage),
+                        'temperature'       => $lead->temperature ?? 'WARM',
+                        'inquiry_type'      => $lead->inquiry_type ?? 'General Inquiry',
+                        'requirement_notes' => $lead->requirement_notes ?? 'No additional notes provided.',
+                        'budget_estimate'   => $lead->budget_estimate ? '₹' . number_format($lead->budget_estimate, 2) : 'Not Specified',
+                        'assigned_staff'    => $lead->assignedUser->name ?? 'Unassigned',
+                        'created_at'        => $lead->created_at ? $lead->created_at->format('d M Y, h:i A') : 'N/A',
+                        'edit_url'          => route('admin.leads.edit', $lead->id),
+                        'delete_url'        => route('admin.leads.destroy', $lead->id),
+                    ];
                 @endphp
                 <tr class="table-clickable-row" data-href="{{ route('admin.leads.edit', $lead->id) }}" title="Click to view &amp; edit lead details">
                     <td data-col="name">
@@ -285,7 +306,10 @@
                                 {{ $initials }}
                             </div>
                             <div class="table-user-meta">
-                                <a href="{{ route('admin.leads.edit', $lead->id) }}" class="table-user-name" onclick="event.stopPropagation();">{{ $lead->name ?: ($lead->company_name ?: 'Lead #' . $lead->id) }}</a>
+                                <a href="javascript:void(0)" onclick="event.stopPropagation(); openViewLeadModal({{ json_encode($leadViewData) }})" class="table-user-name" title="Click to view details for {{ $lead->name }}">
+                                    <span>{{ $lead->name ?: ($lead->company_name ?: 'Lead #' . $lead->id) }}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.65; margin-left: 3px;"></i>
+                                </a>
                                 @if($lead->company_name)
                                     <span class="table-user-sub">{{ $lead->company_name }}</span>
                                 @endif
@@ -343,17 +367,32 @@
                             <span>{{ $lead->assignedUser->name ?? 'Unassigned' }}</span>
                         </div>
                     </td>
-                    <td data-col="actions" style="text-align: right; padding-right: 20px; width: 120px; min-width: 120px;">
-                        <div class="table-actions-cell" style="justify-content: flex-end; min-width: 104px; flex-shrink: 0;">
+                    <td data-col="actions" style="text-align: right; padding-right: 20px; width: 180px; min-width: 180px;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; min-width: 160px; flex-shrink: 0; gap: 5px;">
+                            <!-- View Button -->
+                            <button type="button" class="btn-table-action" onclick="event.stopPropagation(); openViewLeadModal({{ json_encode($leadViewData) }})" title="View Lead Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <!-- WhatsApp Button -->
                             <a href="https://wa.me/91{{ $cleanPhone }}?text=Hello%20{{ urlencode($lead->name) }}" target="_blank" class="btn-table-wa" title="WhatsApp Message" onclick="event.stopPropagation();">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>
+                            <!-- Call Button -->
                             <button type="button" class="btn-table-call" onclick="event.stopPropagation(); openDialer('{{ $lead->phone }}', '{{ $lead->name }}', '{{ $lead->id }}')" title="Call {{ $lead->name }}">
                                 <i class="fa-solid fa-phone"></i>
                             </button>
+                            <!-- Edit Button -->
                             <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-table-action" title="Edit Lead" onclick="event.stopPropagation();">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
+                            <!-- Delete Button -->
+                            <form method="POST" action="{{ route('admin.leads.destroy', $lead->id) }}" style="display: inline;" onclick="event.stopPropagation();" onsubmit="return confirm('Are you sure you want to permanently delete lead \'{{ addslashes($lead->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Lead" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -377,8 +416,170 @@
 </div>
 @endif
 
+<!-- Modal: Single Lead View (Details) -->
+<div id="viewLeadModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 580px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="padding: 20px 24px; background: linear-gradient(135deg, #F8FAFC, #EFF6FF); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="lead_modal_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: #0F172A; margin: 0;">Lead Details</h3>
+                        <span id="lead_modal_temp_badge" style="font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">HOT</span>
+                    </div>
+                    <span id="lead_modal_company" style="font-size: 12px; color: #64748B;">Company Name</span>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('viewLeadModal').style.display='none'" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #64748B; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.color='#0F172A'" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B'">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 24px; max-height: 70vh; overflow-y: auto;">
+            <!-- Contact & Overview Grid -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Phone Number</div>
+                    <div id="lead_modal_phone" style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-top: 2px;">+91 0000000000</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Email Address</div>
+                    <div id="lead_modal_email" style="font-size: 12.5px; color: #334155; margin-top: 2px; word-break: break-all;">email@example.com</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">City &amp; State</div>
+                    <div id="lead_modal_location" style="font-size: 12.5px; font-weight: 600; color: #1E293B; margin-top: 2px;">Chennai, Tamil Nadu</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Lead Source</div>
+                    <div id="lead_modal_source" style="font-size: 12.5px; font-weight: 700; color: #4F46E5; margin-top: 2px;">META_ADS</div>
+                </div>
+            </div>
+
+            <!-- Pipeline Status Box -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                    <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 4px;">CRM Stage</div>
+                    <div id="lead_modal_stage" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #2563EB;">NEW</div>
+                </div>
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                    <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 4px;">Assigned Staff</div>
+                    <div id="lead_modal_staff" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-regular fa-user" style="color: #6366F1;"></i> Unassigned
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget & Inquiry Type -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 12px 14px;">
+                    <div style="font-size: 10.5px; font-weight: 800; color: #166534; text-transform: uppercase;">Budget Estimate</div>
+                    <div id="lead_modal_budget" style="font-family: monospace; font-size: 15px; font-weight: 800; color: #15803D; margin-top: 3px;">₹0.00</div>
+                </div>
+                <div style="background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 12px; padding: 12px 14px;">
+                    <div style="font-size: 10.5px; font-weight: 800; color: #6B21A8; text-transform: uppercase;">Inquiry Type</div>
+                    <div id="lead_modal_inquiry" style="font-size: 13px; font-weight: 700; color: #7E22CE; margin-top: 3px;">General</div>
+                </div>
+            </div>
+
+            <!-- Requirement Notes -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;">
+                <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">
+                    Requirement &amp; Discussion Notes
+                </div>
+                <p id="lead_modal_notes" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.5; white-space: pre-wrap;">
+                    No notes provided.
+                </p>
+            </div>
+
+            <div style="font-size: 11.5px; color: #94A3B8; text-align: right;">
+                Ingested / Created: <strong id="lead_modal_created" style="color: #64748B;">-</strong>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <form id="lead_modal_delete_form" method="POST" action="" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this lead?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#FCA5A5'" onmouseout="this.style.background='#FEE2E2'">
+                        <i class="fa-solid fa-trash-can"></i> Delete Lead
+                    </button>
+                </form>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <a id="lead_modal_wa_btn" href="#" target="_blank" style="background: #25D366; color: #FFFFFF; border-radius: 8px; padding: 8px 13px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+                <button type="button" id="lead_modal_call_btn" style="background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-phone"></i> Call
+                </button>
+                <a id="lead_modal_edit_btn" href="#" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; border-radius: 8px; padding: 8px 15px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                </a>
+                <button type="button" onclick="document.getElementById('viewLeadModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
+function openViewLeadModal(data) {
+    document.getElementById('lead_modal_name').innerText = data.name || 'Lead Details';
+    document.getElementById('lead_modal_company').innerText = data.company_name ? data.company_name : ('Lead #' + data.id);
+    document.getElementById('lead_modal_phone').innerText = data.phone || 'N/A';
+    document.getElementById('lead_modal_email').innerText = data.email || 'No email';
+    document.getElementById('lead_modal_location').innerText = (data.city || 'N/A') + ', ' + (data.state || 'Tamil Nadu');
+    document.getElementById('lead_modal_source').innerText = data.source || 'Direct';
+    document.getElementById('lead_modal_stage').innerText = data.stage || 'NEW';
+    document.getElementById('lead_modal_staff').innerHTML = '<i class="fa-regular fa-user" style="color: #6366F1;"></i> ' + (data.assigned_staff || 'Unassigned');
+    document.getElementById('lead_modal_budget').innerText = data.budget_estimate || 'Not Specified';
+    document.getElementById('lead_modal_inquiry').innerText = data.inquiry_type || 'General Inquiry';
+    document.getElementById('lead_modal_notes').innerText = data.requirement_notes || 'No notes provided.';
+    document.getElementById('lead_modal_created').innerText = data.created_at || 'Recently';
+
+    // Temperature Badge
+    const tempBadge = document.getElementById('lead_modal_temp_badge');
+    tempBadge.innerText = data.temperature || 'WARM';
+    if (data.temperature === 'HOT') {
+        tempBadge.style.background = '#FEE2E2';
+        tempBadge.style.color = '#DC2626';
+    } else if (data.temperature === 'WARM') {
+        tempBadge.style.background = '#FEF3C7';
+        tempBadge.style.color = '#D97706';
+    } else {
+        tempBadge.style.background = '#EFF6FF';
+        tempBadge.style.color = '#2563EB';
+    }
+
+    // Buttons
+    document.getElementById('lead_modal_edit_btn').href = data.edit_url || '#';
+    document.getElementById('lead_modal_wa_btn').href = 'https://wa.me/91' + (data.clean_phone || '') + '?text=Hello%20' + encodeURIComponent(data.name || '');
+
+    const callBtn = document.getElementById('lead_modal_call_btn');
+    callBtn.onclick = function() {
+        if (typeof openDialer === 'function') {
+            openDialer(data.phone, data.name, data.id);
+        } else {
+            window.location.href = 'tel:' + data.phone;
+        }
+    };
+
+    const delForm = document.getElementById('lead_modal_delete_form');
+    if (delForm && data.delete_url) {
+        delForm.action = data.delete_url;
+    }
+
+    document.getElementById('viewLeadModal').style.display = 'flex';
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const clickableRows = document.querySelectorAll('.table-clickable-row');
     clickableRows.forEach(function (row) {

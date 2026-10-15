@@ -316,4 +316,14 @@ class StaffAttendanceController extends Controller
 
         return redirect()->back()->with('success', $msg);
     }
+
+    public function destroy(StaffAttendance $attendance)
+    {
+        $userName = $attendance->user->name ?? 'Staff';
+        $date = $attendance->date ? (is_string($attendance->date) ? $attendance->date : $attendance->date->format('Y-m-d')) : 'Selected Date';
+        $attendance->delete();
+
+        return redirect()->back()->with('success', "Attendance record for {$userName} on {$date} deleted successfully.");
+    }
 }
+

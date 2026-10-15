@@ -122,10 +122,10 @@ class RoleController extends Controller
      */
     public function destroy(Role $role): RedirectResponse
     {
-        abort_unless(auth()->user()->hasPermission('role.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Role.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('role.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Role.');
 
-        if ($role->is_system_role) {
-            return back()->with('error', "System Role '{$role->name}' is protected and cannot be deleted.");
+        if ($role->slug === 'super-admin') {
+            return back()->with('error', "The master 'Super Admin' role is root-protected and cannot be deleted.");
         }
 
         try {

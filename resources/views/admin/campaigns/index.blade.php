@@ -151,7 +151,12 @@
                 @endphp
                 <tr style="border-bottom: 1px solid #F1F5F9;">
                     <td style="padding: 14px 18px;">
-                        <strong style="color: #0F172A; font-size: 13.5px;">{{ $camp->name }}</strong>
+                        <div>
+                            <a href="javascript:void(0)" onclick="showCampaignMetrics({{ $camp->id }})" style="font-weight: 700; color: #0F172A; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view campaign details">
+                                <span>{{ $camp->name }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7;"></i>
+                            </a>
+                        </div>
                         @if($camp->meta_campaign_id)
                             <div style="font-size: 11px; color: #0081FB; font-family: monospace;">Meta ID: {{ $camp->meta_campaign_id }}</div>
                         @endif
@@ -205,12 +210,21 @@
                         @endif
                     </td>
                     <td style="padding: 14px 18px; text-align: right;">
-                        <button type="button" onclick="showCampaignMetrics({{ $camp->id }})" class="btn-inspect-pill" style="margin-right: 6px; cursor: pointer;">
-                            <i class="fa-solid fa-chart-simple"></i>
-                        </button>
-                        <a href="{{ route('admin.campaigns.edit', $camp) }}" class="btn-inspect-pill">
-                            <i class="fa-solid fa-pen-to-square"></i> Edit
-                        </a>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="showCampaignMetrics({{ $camp->id }})" class="btn-table-action" title="View Campaign Details & Metrics">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <a href="{{ route('admin.campaigns.edit', $camp) }}" class="btn-table-action" title="Edit Campaign">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <form method="POST" action="{{ route('admin.campaigns.destroy', $camp) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete campaign \'{{ addslashes($camp->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Campaign" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

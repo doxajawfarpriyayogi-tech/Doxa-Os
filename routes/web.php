@@ -105,6 +105,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
         Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
         Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+        Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
         Route::get('/campaigns/{campaign}/performance', [CampaignController::class, 'performance'])->name('campaigns.performance');
     });
 
@@ -121,6 +122,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::get('/followups', [FollowUpController::class, 'index'])->name('followups.index');
         Route::post('/followups', [FollowUpController::class, 'store'])->name('followups.store');
         Route::put('/followups/{followup}', [FollowUpController::class, 'update'])->name('followups.update');
+        Route::delete('/followups/{followup}', [FollowUpController::class, 'destroy'])->name('followups.destroy');
     });
 
     // 3.9 Intern Training & Upskilling
@@ -163,12 +165,14 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
         Route::get('/payments/{payment}/receipt', [PaymentController::class, 'showReceipt'])->name('payments.receipt');
+        Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
     });
 
     // 6. Petty Cash Expenses
     Route::middleware('permission:expense.view')->group(function () {
         Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
         Route::post('/expenses/categories', [ExpenseController::class, 'storeCategory'])->name('expenses.categories.store');
     });
 
@@ -180,6 +184,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/salaries/{salary}/pay', [StaffSalaryController::class, 'pay'])->name('salaries.pay');
         Route::post('/salaries/bulk-pay', [StaffSalaryController::class, 'bulkPay'])->name('salaries.bulk-pay');
         Route::get('/salaries/{salary}/payslip', [StaffSalaryController::class, 'payslip'])->name('salaries.payslip');
+        Route::delete('/salaries/{salary}', [StaffSalaryController::class, 'destroy'])->name('salaries.destroy');
     });
 
     // 7. Projects & Tasks Kanban
@@ -221,6 +226,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::get('/staff/attendance', [StaffAttendanceController::class, 'index'])->name('staff.attendance');
         Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');
         Route::post('/staff/attendance/mark', [StaffAttendanceController::class, 'markAttendance'])->name('staff.attendance.mark');
+        Route::delete('/staff/attendance/{attendance}', [StaffAttendanceController::class, 'destroy'])->name('staff.attendance.destroy');
     });
 
     Route::middleware('permission:report.view')->group(function () {
@@ -233,6 +239,8 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::get('/renewals', [MaintenanceAssetController::class, 'index'])->name('renewals.index');
         Route::get('/renewals/report', [MaintenanceAssetController::class, 'report'])->name('renewals.report');
         Route::post('/renewals', [MaintenanceAssetController::class, 'store'])->name('renewals.store');
+        Route::put('/renewals/{asset}', [MaintenanceAssetController::class, 'update'])->name('renewals.update');
+        Route::delete('/renewals/{asset}', [MaintenanceAssetController::class, 'destroy'])->name('renewals.destroy');
         Route::post('/renewals/scan', [MaintenanceAssetController::class, 'runScan'])->name('renewals.scan');
         Route::post('/renewals/{asset}/invoice', [MaintenanceAssetController::class, 'generateInvoice'])->name('renewals.invoice');
     });
@@ -243,6 +251,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/partners', [PartnerController::class, 'store'])->name('partners.store');
         Route::put('/partners/{partner}', [PartnerController::class, 'update'])->name('partners.update');
         Route::patch('/partners/{partner}/toggle-status', [PartnerController::class, 'toggleStatus'])->name('partners.toggleStatus');
+        Route::delete('/partners/{partner}', [PartnerController::class, 'destroy'])->name('partners.destroy');
         Route::post('/partners/commissions/{commission}/payout', [PartnerController::class, 'disbursePayout'])->name('partners.payout');
     });
 
@@ -305,7 +314,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     Route::middleware('permission:settings.view')->group(function () {
         Route::put('businesses/{business}', [BusinessController::class, 'update'])->name('businesses.update');
         Route::patch('businesses/{business}/toggle-status', [BusinessController::class, 'toggleStatus'])->name('businesses.toggleStatus');
-        Route::resource('businesses', BusinessController::class)->only(['index', 'store']);
+        Route::resource('businesses', BusinessController::class)->only(['index', 'store', 'destroy']);
     });
 
     // 17. App Config & Smart Cache Center

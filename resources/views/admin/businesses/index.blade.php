@@ -55,9 +55,45 @@
             </thead>
             <tbody>
                 @forelse($businesses as $b)
+                @php
+                    $bizViewData = [
+                        'id'               => $b->id,
+                        'name'             => $b->name,
+                        'legal_name'       => $b->legal_name ?? $b->name,
+                        'email'            => $b->email,
+                        'phone'            => $b->phone,
+                        'city'             => $b->city ?? '—',
+                        'state_code'       => $b->state_code ?? '—',
+                        'gst_mode'         => $b->gst_mode === 'GST_REGISTERED' ? 'GST Registered' : 'Non-GST Entity',
+                        'gstin'            => $b->gstin ?? 'N/A',
+                        'invoice_prefix'   => $b->invoice_prefix ?? '—',
+                        'quotation_prefix' => $b->quotation_prefix ?? '—',
+                        'users_count'      => $b->users_count,
+                        'invoices_count'   => $b->invoices_count ?? 0,
+                        'status'           => $b->is_active ? 'Active' : 'Inactive',
+                        'created_at'       => $b->created_at ? $b->created_at->format('M d, Y') : 'N/A',
+                    ];
+                    $bizEditData = [
+                        'id'               => $b->id,
+                        'name'             => $b->name,
+                        'legal_name'       => $b->legal_name ?? '',
+                        'email'            => $b->email,
+                        'phone'            => $b->phone,
+                        'city'             => $b->city,
+                        'state_code'       => $b->state_code,
+                        'gst_mode'         => $b->gst_mode,
+                        'gstin'            => $b->gstin ?? '',
+                        'invoice_prefix'   => $b->invoice_prefix ?? '',
+                        'quotation_prefix' => $b->quotation_prefix ?? '',
+                        'update_url'       => route('admin.businesses.update', $b)
+                    ];
+                @endphp
                 <tr>
                     <td>
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; display: block;">{{ $b->name }}</strong>
+                        <a href="javascript:void(0)" onclick="openViewBusinessModal({{ json_encode($bizViewData) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#2563EB'; this.style.textDecoration='underline';" onmouseout="this.style.color='#0F172A'; this.style.textDecoration='none';" title="Click to view details for {{ $b->name }}">
+                            <span>{{ $b->name }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
+                        </a>
                         @if(!empty($b->legal_name) && $b->legal_name !== $b->name)
                             <div style="font-size: 11.5px; color: #64748B; font-weight: 500; margin-top: 1px;">
                                 Legal: {{ $b->legal_name }}
@@ -122,22 +158,28 @@
                         </form>
                     </td>
                     <td style="text-align: right;">
-                        <button type="button" onclick="openEditBusinessModal({{ json_encode([
-                            'id' => $b->id,
-                            'name' => $b->name,
-                            'legal_name' => $b->legal_name ?? '',
-                            'email' => $b->email,
-                            'phone' => $b->phone,
-                            'city' => $b->city,
-                            'state_code' => $b->state_code,
-                            'gst_mode' => $b->gst_mode,
-                            'gstin' => $b->gstin ?? '',
-                            'invoice_prefix' => $b->invoice_prefix ?? '',
-                            'quotation_prefix' => $b->quotation_prefix ?? '',
-                            'update_url' => route('admin.businesses.update', $b)
-                        ]) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;" title="Edit Business">
-                            <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
-                        </button>
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                            <!-- View Button -->
+                            <button type="button" onclick="openViewBusinessModal({{ json_encode($bizViewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Business Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
+                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
+                            </button>
+
+                            <!-- Edit Button -->
+                            <button type="button" onclick="openEditBusinessModal({{ json_encode($bizEditData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Business" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                            </button>
+
+                            @if(auth()->user()->isSuperAdmin())
+                            <!-- Delete Button -->
+                            <form method="POST" action="{{ route('admin.businesses.destroy', $b) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete business profile \'{{ addslashes($b->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Business" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                </button>
+                            </form>
+                            @endif
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -393,15 +435,106 @@ function closeEditBusinessModal() {
     }
 }
 
+<!-- VIEW BUSINESS MODAL -->
+<div id="viewBusinessModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; animation: modalFadeIn 0.2s ease;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <h3 id="view_b_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Business Profile</h3>
+                    <p id="view_b_legal" style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">—</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewBusinessModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Official Email</span>
+                    <strong id="view_b_email" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Phone Number</span>
+                    <strong id="view_b_phone" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">City &amp; State</span>
+                    <strong id="view_b_location" style="font-size: 13px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">GST Classification</span>
+                    <strong id="view_b_gst" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                    <div id="view_b_gstin" style="font-size: 11px; font-family: monospace; color: #6366F1; margin-top: 2px;"></div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Prefixes</span>
+                    <strong id="view_b_prefixes" style="font-size: 12px; font-family: monospace; color: #4F46E5; display: block; margin-top: 3px;">—</strong>
+                </div>
+                <div style="background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #4338CA; text-transform: uppercase; display: block;">Staff Assigned</span>
+                    <strong id="view_b_users" style="font-size: 13.5px; color: #4F46E5; display: block; margin-top: 3px;">0</strong>
+                </div>
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #15803D; text-transform: uppercase; display: block;">Invoices</span>
+                    <strong id="view_b_invoices" style="font-size: 13.5px; color: #16A34A; display: block; margin-top: 3px;">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 14px 24px; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; background: #F8FAFC;">
+            <button type="button" onclick="closeViewBusinessModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 7px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openViewBusinessModal(data) {
+    const modal = document.getElementById('viewBusinessModal');
+    if (!modal) return;
+    document.getElementById('view_b_name').textContent = data.name || 'Business Profile';
+    document.getElementById('view_b_legal').textContent = data.legal_name ? ('Legal: ' + data.legal_name) : '';
+    document.getElementById('view_b_email').textContent = data.email || '—';
+    document.getElementById('view_b_phone').textContent = data.phone || '—';
+    document.getElementById('view_b_location').textContent = (data.city || '—') + ' (Code: ' + (data.state_code || '—') + ')';
+    document.getElementById('view_b_gst').textContent = data.gst_mode || '—';
+    document.getElementById('view_b_gstin').textContent = data.gstin !== 'N/A' ? ('GSTIN: ' + data.gstin) : '';
+    document.getElementById('view_b_prefixes').textContent = (data.invoice_prefix || 'INV/') + ' | ' + (data.quotation_prefix || 'QT/');
+    document.getElementById('view_b_users').textContent = (data.users_count || 0) + ' Staff';
+    document.getElementById('view_b_invoices').textContent = (data.invoices_count || 0) + ' Bills';
+
+    modal.style.display = 'flex';
+}
+
+function closeViewBusinessModal() {
+    const modal = document.getElementById('viewBusinessModal');
+    if (modal) modal.style.display = 'none';
+}
+
 // Close modals when clicking outside
 window.addEventListener('click', function(e) {
     const createModal = document.getElementById('createBusinessModal');
     const editModal = document.getElementById('editBusinessModal');
+    const viewModal = document.getElementById('viewBusinessModal');
     if (e.target === createModal) {
         closeCreateBusinessModal();
     }
     if (e.target === editModal) {
         closeEditBusinessModal();
+    }
+    if (e.target === viewModal) {
+        closeViewBusinessModal();
     }
 });
 
@@ -410,6 +543,7 @@ window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeCreateBusinessModal();
         closeEditBusinessModal();
+        closeViewBusinessModal();
     }
 });
 </script>

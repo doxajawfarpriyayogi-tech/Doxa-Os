@@ -89,4 +89,21 @@ class BusinessController extends Controller
 
         return back()->with('success', "Business '{$business->name}' has been {$statusStr}.");
     }
+
+    /**
+     * Delete a business profile.
+     */
+    public function destroy(Business $business)
+    {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can delete business entities.');
+
+        if (Business::count() <= 1) {
+            return back()->with('error', 'Cannot delete the primary/last remaining business entity.');
+        }
+
+        $name = $business->name;
+        $business->delete();
+
+        return back()->with('success', "Business '{$name}' deleted successfully.");
+    }
 }

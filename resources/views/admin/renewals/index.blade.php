@@ -147,7 +147,12 @@
                 @endphp
                 <tr>
                     <td data-col="asset">
-                        <strong style="color: #0F172A; font-size: 13px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $asset->name }}</strong>
+                        <div>
+                            <a href="javascript:void(0)" onclick="openViewAssetModal({{ json_encode($asset->load('client')) }})" style="color: #0F172A; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#0F172A'" title="Click to view asset details">
+                                <span>{{ $asset->name }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #2563EB; opacity: 0.7; flex-shrink: 0;"></i>
+                            </a>
+                        </div>
                         <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">Provider: {{ $asset->provider }}</div>
                     </td>
                     <td data-col="client">
@@ -174,12 +179,27 @@
                         ₹{{ number_format($asset->renewal_billing_amount, 2) }}
                     </td>
                     <td data-col="actions" style="text-align: right;">
-                        <form method="POST" action="{{ route('admin.renewals.invoice', $asset) }}" style="display: inline;">
-                            @csrf
-                            <button type="submit" class="btn-table-dial" title="Generate Tax Invoice" style="padding: 5px 10px; font-size: 11.5px;">
-                                <i class="fa-solid fa-file-invoice-dollar" style="color: #2563EB;"></i> Invoice
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="openViewAssetModal({{ json_encode($asset->load('client')) }})" class="btn-table-action" title="View Asset Details">
+                                <i class="fa-solid fa-eye"></i>
                             </button>
-                        </form>
+                            <button type="button" onclick="openEditAssetModal({{ json_encode($asset) }})" class="btn-table-action" title="Edit Asset">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <form method="POST" action="{{ route('admin.renewals.invoice', $asset) }}" style="display: inline;">
+                                @csrf
+                                <button type="submit" class="btn-table-action" title="Generate Tax Invoice" style="color: #2563EB;">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.renewals.destroy', $asset) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete asset \'{{ addslashes($asset->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Asset" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -320,15 +340,218 @@ function closeRegisterAssetModal() {
     if (modal) modal.style.display = 'none';
 }
 
+function openViewAssetModal(asset) {
+    if (!asset) return;
+    document.getElementById('view_asset_name').innerText = asset.name || 'Maintenance Asset';
+    document.getElementById('view_asset_provider').innerText = asset.provider || 'N/A';
+    document.getElementById('view_asset_type').innerText = asset.asset_type || 'N/A';
+    document.getElementById('view_asset_client').innerText = asset.client ? asset.client.name : 'Internal / System';
+    document.getElementById('view_asset_expiry').innerText = asset.expiry_date ? asset.expiry_date.split('T')[0] : 'No Expiry';
+    document.getElementById('view_asset_status').innerText = asset.status || 'ACTIVE';
+    document.getElementById('view_asset_billing').innerText = '₹' + Number(asset.renewal_billing_amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('view_asset_cost').innerText = '₹' + Number(asset.cost_price || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+    const modal = document.getElementById('viewAssetModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeViewAssetModal() {
+    const modal = document.getElementById('viewAssetModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function openEditAssetModal(asset) {
+    if (!asset) return;
+    document.getElementById('editAssetForm').action = `/admin/renewals/${asset.id}`;
+    document.getElementById('edit_asset_name').value = asset.name || '';
+    document.getElementById('edit_asset_provider').value = asset.provider || '';
+    document.getElementById('edit_asset_type').value = asset.asset_type || 'DOMAIN';
+    document.getElementById('edit_asset_expiry').value = asset.expiry_date ? asset.expiry_date.split('T')[0] : '';
+    document.getElementById('edit_asset_status').value = asset.status || 'ACTIVE';
+    document.getElementById('edit_asset_billing').value = asset.renewal_billing_amount || 0;
+    document.getElementById('edit_asset_cost').value = asset.cost_price || 0;
+
+    const modal = document.getElementById('editAssetModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeEditAssetModal() {
+    const modal = document.getElementById('editAssetModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
 // Close modal on outside click
 window.addEventListener('click', function(e) {
-    const modal = document.getElementById('registerAssetModal');
-    if (e.target === modal) closeRegisterAssetModal();
+    const regModal = document.getElementById('registerAssetModal');
+    const viewModal = document.getElementById('viewAssetModal');
+    const editModal = document.getElementById('editAssetModal');
+    if (e.target === regModal) closeRegisterAssetModal();
+    if (e.target === viewModal) closeViewAssetModal();
+    if (e.target === editModal) closeEditAssetModal();
 });
 
 // Close modal on Escape key
 window.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeRegisterAssetModal();
+    if (e.key === 'Escape') {
+        closeRegisterAssetModal();
+        closeViewAssetModal();
+        closeEditAssetModal();
+    }
 });
 </script>
+
+<!-- MODAL: View Asset Details -->
+<div id="viewAssetModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; max-width: 580px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-server"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Maintenance Asset Overview</h3>
+                    <span id="view_asset_status" style="font-size: 11px; font-weight: 700; color: #10B981;">STATUS</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewAssetModal()" style="background: none; border: none; font-size: 20px; color: #94A3B8; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Asset Name</label>
+                <div id="view_asset_name" style="font-size: 15px; font-weight: 700; color: #0F172A; margin-top: 2px;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Client:</span>
+                    <strong id="view_asset_client" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Provider:</span>
+                    <strong id="view_asset_provider" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Type:</span>
+                    <strong id="view_asset_type" style="font-size: 12.5px; color: #6366F1; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Expiry Date:</span>
+                    <strong id="view_asset_expiry" style="font-size: 12.5px; color: #EF4444; display: block; margin-top: 2px;"></strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Renewal Billing:</span>
+                    <strong id="view_asset_billing" style="font-size: 14px; color: #10B981; font-family: monospace; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Cost Price:</span>
+                    <strong id="view_asset_cost" style="font-size: 14px; color: #64748B; font-family: monospace; display: block; margin-top: 2px;"></strong>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <button type="button" onclick="closeViewAssetModal()" class="btn-dark-pill" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Edit Asset Details -->
+<div id="editAssetModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 600px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #EEF2FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Edit Maintenance Asset</h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Update asset credentials, renewal timeline and rates</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditAssetModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="editAssetForm" method="POST" action="" style="padding: 24px;">
+            @csrf
+            @method('PUT')
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Asset Name / Domain <span style="color: #EF4444;">*</span></label>
+                    <input type="text" id="edit_asset_name" name="name" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Type <span style="color: #EF4444;">*</span></label>
+                        <select id="edit_asset_type" name="asset_type" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px; background: #FFF;">
+                            <option value="DOMAIN">Domain Name</option>
+                            <option value="HOSTING">Web Hosting</option>
+                            <option value="SSL">SSL Certificate</option>
+                            <option value="AMC">Annual Maintenance Contract (AMC)</option>
+                            <option value="SAAS_SUBSCRIPTION">SaaS Subscription</option>
+                            <option value="OTHER">Other Cloud Asset</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Provider</label>
+                        <input type="text" id="edit_asset_provider" name="provider" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Expiry Date <span style="color: #EF4444;">*</span></label>
+                        <input type="date" id="edit_asset_expiry" name="expiry_date" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Status <span style="color: #EF4444;">*</span></label>
+                        <select id="edit_asset_status" name="status" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px; background: #FFF;">
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="EXPIRING_SOON">EXPIRING_SOON</option>
+                            <option value="EXPIRED">EXPIRED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Renewal Billing (₹) <span style="color: #EF4444;">*</span></label>
+                        <input type="number" step="0.01" id="edit_asset_billing" name="renewal_billing_amount" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">Cost Price (₹)</label>
+                        <input type="number" step="0.01" id="edit_asset_cost" name="cost_price" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #F1F5F9;">
+                <button type="button" onclick="closeEditAssetModal()" style="padding: 10px 18px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569; font-weight: 700; cursor: pointer; font-size: 12.5px;">Cancel</button>
+                <button type="submit" class="btn-dark-pill" style="padding: 10px 22px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; font-size: 12.5px;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection

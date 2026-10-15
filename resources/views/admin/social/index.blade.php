@@ -205,9 +205,10 @@
                 <tr>
                     <!-- Post Title & Content Preview -->
                     <td>
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                            {{ $post->title }}
-                        </strong>
+                        <a href="javascript:void(0)" onclick="openViewPostModal({{ json_encode($post) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view full post details">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $post->title }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
+                        </a>
                         <div style="font-size: 12px; color: #64748B; margin-top: 3px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $post->content }}">
                             {{ Str::limit($post->content ?? 'No caption provided.', 55) }}
                         </div>
@@ -342,20 +343,28 @@
                             @endif
                         </div>
 
-                        <div style="display: inline-flex; align-items: center; gap: 6px;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <!-- View Button -->
+                            <button type="button" 
+                                onclick="openViewPostModal({{ json_encode($post) }})"
+                                class="btn-table-action" 
+                                title="View Post Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+
                             <!-- Edit Button -->
                             <button type="button" 
                                 onclick="openEditPostModal({{ json_encode($post) }})"
-                                style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" 
+                                class="btn-table-action" 
                                 title="Edit Post">
-                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </button>
 
                             <!-- Delete Form -->
                             <form method="POST" action="{{ route('admin.social-media.destroy', $post) }}" style="display: inline;" onsubmit="return confirm('Delete this post permanently?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #EF4444; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 11.5px;" title="Delete Post">
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Post" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
@@ -697,18 +706,131 @@ function closeEditPostModal() {
     document.body.style.overflow = '';
 }
 
+function openViewPostModal(post) {
+    if (!post) return;
+    document.getElementById('view_title').innerText = post.title || 'Untitled Post';
+    document.getElementById('view_platform').innerText = (post.platform || 'Social').toUpperCase();
+    document.getElementById('view_status').innerText = post.status || 'Draft';
+    document.getElementById('view_campaign').innerText = post.campaign ? post.campaign.name : (post.campaign_id ? 'Campaign #' + post.campaign_id : 'Organic Post');
+    document.getElementById('view_content').innerText = post.content || 'No post content provided.';
+    
+    const mediaWrap = document.getElementById('view_media_wrap');
+    if (post.media_url) {
+        mediaWrap.style.display = 'block';
+        document.getElementById('view_media_link').href = post.media_url;
+    } else {
+        mediaWrap.style.display = 'none';
+    }
+
+    document.getElementById('view_likes').innerText = post.likes || 0;
+    document.getElementById('view_comments').innerText = post.comments || 0;
+    document.getElementById('view_shares').innerText = post.shares || 0;
+    document.getElementById('view_reach').innerText = post.reach ? Number(post.reach).toLocaleString() : '0';
+
+    const modal = document.getElementById('viewPostModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeViewPostModal() {
+    const modal = document.getElementById('viewPostModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
 window.addEventListener('click', function(e) {
     const createModal = document.getElementById('createPostModal');
     const editModal = document.getElementById('editPostModal');
+    const viewModal = document.getElementById('viewPostModal');
     if (e.target === createModal) closeCreatePostModal();
     if (e.target === editModal) closeEditPostModal();
+    if (e.target === viewModal) closeViewPostModal();
 });
 
 window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeCreatePostModal();
         closeEditPostModal();
+        closeViewPostModal();
     }
 });
 </script>
+
+<!-- View Post Modal -->
+<div id="viewPostModal" class="social-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; max-width: 580px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(99, 102, 241, 0.1); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Social Post Overview</h3>
+                    <span id="view_platform" style="font-size: 11px; font-weight: 700; color: #6366F1;">PLATFORM</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewPostModal()" style="background: none; border: none; font-size: 20px; color: #94A3B8; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Post Title</label>
+                <div id="view_title" style="font-size: 15px; font-weight: 700; color: #0F172A; margin-top: 2px;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Campaign:</span>
+                    <strong id="view_campaign" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">Organic</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Status:</span>
+                    <strong id="view_status" style="font-size: 12.5px; color: #10B981; display: block; margin-top: 2px;">Draft</strong>
+                </div>
+            </div>
+
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Content &amp; Copy</label>
+                <div id="view_content" style="font-size: 13px; color: #334155; line-height: 1.5; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; max-height: 180px; overflow-y: auto; white-space: pre-wrap; margin-top: 4px;"></div>
+            </div>
+
+            <div id="view_media_wrap" style="display: none;">
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Creative Asset</label>
+                <div style="margin-top: 4px;">
+                    <a id="view_media_link" href="#" target="_blank" style="font-size: 12.5px; color: #8B5CF6; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-paperclip"></i> Open Attached Creative Link <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; border-top: 1px solid #F1F5F9; padding-top: 12px;">
+                <div style="background: rgba(236, 72, 153, 0.08); padding: 8px; border-radius: 8px;">
+                    <div style="font-size: 10px; color: #EC4899; font-weight: 700;"><i class="fa-solid fa-heart"></i> LIKES</div>
+                    <div id="view_likes" style="font-size: 14px; font-weight: 800; color: #0F172A; margin-top: 2px;">0</div>
+                </div>
+                <div style="background: rgba(14, 165, 233, 0.08); padding: 8px; border-radius: 8px;">
+                    <div style="font-size: 10px; color: #0EA5E9; font-weight: 700;"><i class="fa-solid fa-comment"></i> COMMENTS</div>
+                    <div id="view_comments" style="font-size: 14px; font-weight: 800; color: #0F172A; margin-top: 2px;">0</div>
+                </div>
+                <div style="background: rgba(16, 185, 129, 0.08); padding: 8px; border-radius: 8px;">
+                    <div style="font-size: 10px; color: #10B981; font-weight: 700;"><i class="fa-solid fa-retweet"></i> SHARES</div>
+                    <div id="view_shares" style="font-size: 14px; font-weight: 800; color: #0F172A; margin-top: 2px;">0</div>
+                </div>
+                <div style="background: rgba(99, 102, 241, 0.08); padding: 8px; border-radius: 8px;">
+                    <div style="font-size: 10px; color: #6366F1; font-weight: 700;"><i class="fa-solid fa-chart-line"></i> REACH</div>
+                    <div id="view_reach" style="font-size: 14px; font-weight: 800; color: #0F172A; margin-top: 2px;">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <button type="button" onclick="closeViewPostModal()" class="btn-dark-pill" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;">Close</button>
+        </div>
+    </div>
+</div>
 @endsection

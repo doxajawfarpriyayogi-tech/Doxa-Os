@@ -156,16 +156,27 @@
                                     <span class="badge-stage-pill">{{ $stageFormatted }}</span>
                                 </td>
                                 <td style="text-align: right;">
-                                    <div class="tele-action-group">
-                                        <button class="btn-call-action" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')" title="Start Voice Call">
-                                            <i class="fa-solid fa-phone"></i> Call
-                                        </button>
-                                        <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text=Hi%20{{ urlencode($lead->name) }},%20I%20am%20calling%20from%20{{ urlencode(Auth::user()->business->name ?? 'Doxa') }}%20regarding%20your%20software%20requirement." target="_blank" class="btn-action-icon btn-wa-action" title="Open WhatsApp Chat">
-                                            <i class="fa-brands fa-whatsapp"></i>
+                                    <div class="tele-action-group" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                                        <!-- View Lead Button -->
+                                        <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="View Lead Details">
+                                            <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
                                         </a>
+                                        <!-- Edit Lead Button -->
+                                        <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Edit Lead">
+                                            <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                                        </a>
+                                        <!-- Call Button -->
+                                        <button type="button" class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')" title="Start Voice Call">
+                                            <i class="fa-solid fa-phone" style="font-size: 11.5px;"></i>
+                                        </button>
+                                        <!-- WhatsApp Button -->
+                                        <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text=Hi%20{{ urlencode($lead->name) }},%20I%20am%20calling%20from%20{{ urlencode(Auth::user()->business->name ?? 'Doxa') }}%20regarding%20your%20software%20requirement." target="_blank" class="btn-action-icon btn-wa-action" style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;" title="Open WhatsApp Chat">
+                                            <i class="fa-brands fa-whatsapp" style="font-size: 12.5px;"></i>
+                                        </a>
+                                        <!-- More Options Dropdown -->
                                         <div class="tele-dropdown-wrap">
-                                            <button type="button" class="btn-action-icon btn-more-dots" onclick="toggleTeleDropdown(event, 'tele-menu-{{ $lead->id }}')" title="More Options">
-                                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                                            <button type="button" class="btn-action-icon btn-more-dots" style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;" onclick="toggleTeleDropdown(event, 'tele-menu-{{ $lead->id }}')" title="More Options">
+                                                <i class="fa-solid fa-ellipsis-vertical" style="font-size: 11.5px;"></i>
                                             </button>
                                             <div class="tele-dropdown-menu" id="tele-menu-{{ $lead->id }}">
                                                 <a href="{{ route('admin.leads.edit', $lead->id) }}" class="tele-dropdown-item">

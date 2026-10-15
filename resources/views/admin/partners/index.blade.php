@@ -79,9 +79,28 @@
                 </thead>
                 <tbody>
                     @forelse($partners as $prt)
+                    @php
+                        $prtViewData = [
+                            'id'              => $prt->id,
+                            'name'            => $prt->user->name ?? 'Partner',
+                            'email'           => $prt->user->email ?? '—',
+                            'phone'           => $prt->user->phone ?? '—',
+                            'partner_code'    => $prt->partner_code,
+                            'commission'      => $prt->commission_rate . ($prt->commission_type === 'PERCENTAGE' ? '%' : ' ₹'),
+                            'total_earned'    => '₹' . number_format($prt->total_earned, 2),
+                            'total_paid'      => '₹' . number_format($prt->total_paid, 2),
+                            'pending_balance' => '₹' . number_format($prt->pending_balance, 2),
+                            'status'          => ($prt->user && $prt->user->is_active) ? 'Active' : 'Inactive',
+                            'leads_count'     => $prt->leads->count(),
+                            'created_at'      => $prt->created_at ? $prt->created_at->format('M d, Y') : 'N/A',
+                        ];
+                    @endphp
                     <tr>
                         <td>
-                            <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $prt->user->name ?? 'Partner' }}</strong>
+                            <a href="javascript:void(0)" onclick="openViewPartnerModal({{ json_encode($prtViewData) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#2563EB'; this.style.textDecoration='underline';" onmouseout="this.style.color='#0F172A'; this.style.textDecoration='none';" title="Click to view details for {{ $prt->user->name ?? 'Partner' }}">
+                                <span>{{ $prt->user->name ?? 'Partner' }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
+                            </a>
                             <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">
                                 <i class="fa-solid fa-phone" style="font-size: 10px; margin-right: 4px;"></i>{{ $prt->user->phone ?? '-' }}
                             </div>
@@ -113,17 +132,34 @@
                             </form>
                         </td>
                         <td style="text-align: right;">
-                            <button type="button" onclick="openEditPartnerModal({{ json_encode([
-                                'id' => $prt->id,
-                                'name' => $prt->user->name ?? '',
-                                'email' => $prt->user->email ?? '',
-                                'phone' => $prt->user->phone ?? '',
-                                'commission_type' => $prt->commission_type,
-                                'commission_rate' => $prt->commission_rate,
-                                'update_url' => route('admin.partners.update', $prt)
-                            ]) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #DBEAFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Partner" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
-                                <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
-                            </button>
+                            <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                                <!-- View Button -->
+                                <button type="button" onclick="openViewPartnerModal({{ json_encode($prtViewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Partner Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
+                                    <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
+                                </button>
+
+                                <!-- Edit Button -->
+                                <button type="button" onclick="openEditPartnerModal({{ json_encode([
+                                    'id' => $prt->id,
+                                    'name' => $prt->user->name ?? '',
+                                    'email' => $prt->user->email ?? '',
+                                    'phone' => $prt->user->phone ?? '',
+                                    'commission_type' => $prt->commission_type,
+                                    'commission_rate' => $prt->commission_rate,
+                                    'update_url' => route('admin.partners.update', $prt)
+                                ]) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Partner" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                    <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                                </button>
+
+                                <!-- Delete Button -->
+                                <form method="POST" action="{{ route('admin.partners.destroy', $prt) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete partner \'{{ addslashes($prt->user->name ?? 'Partner') }}\'?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Partner" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -195,11 +231,11 @@
                         </td>
                         <td style="text-align: right;">
                             @if($com->status !== 'DISBURSED')
-                            <form method="POST" action="{{ route('admin.partners.payout', $com) }}" style="display: inline-flex; justify-content: flex-end; gap: 6px;">
+                            <form method="POST" action="{{ route('admin.partners.payout', $com) }}" style="display: inline-flex; justify-content: flex-end;">
                                 @csrf
                                 <input type="hidden" name="payout_reference" value="UPI-{{ rand(100000, 999999) }}">
-                                <button type="submit" class="btn-dark-pill" style="padding: 6px 14px; font-size: 11.5px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);">
-                                    <i class="fa-solid fa-money-bill"></i> Disburse Payout
+                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #10B981; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Disburse Payout" onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">
+                                    <i class="fa-solid fa-money-bill" style="font-size: 11.5px;"></i>
                                 </button>
                             </form>
                             @else
@@ -432,12 +468,111 @@ function closeEditPartnerModal() {
     if (modal) modal.style.display = 'none';
 }
 
+<!-- ============================================================ -->
+<!-- VIEW PARTNER MODAL                                           -->
+<!-- ============================================================ -->
+<div id="viewPartnerModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; animation: modalFadeIn 0.2s ease;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #EEF2FF; color: #2563EB; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div>
+                    <h3 id="view_prt_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Partner Details</h3>
+                    <span id="view_prt_code" style="font-family: monospace; font-size: 12px; color: #6366F1; font-weight: 700;">PRT-000000</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewPartnerModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Email Address</span>
+                    <strong id="view_prt_email" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Phone Number</span>
+                    <strong id="view_prt_phone" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Commission</span>
+                    <strong id="view_prt_commission" style="font-size: 13.5px; color: #2563EB; display: block; margin-top: 3px;">—</strong>
+                </div>
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #15803D; text-transform: uppercase; display: block;">Total Paid</span>
+                    <strong id="view_prt_paid" style="font-size: 13.5px; color: #16A34A; display: block; margin-top: 3px;">—</strong>
+                </div>
+                <div style="background: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 10px; padding: 12px; text-align: center;">
+                    <span style="font-size: 10.5px; font-weight: 700; color: #C2410C; text-transform: uppercase; display: block;">Pending</span>
+                    <strong id="view_prt_balance" style="font-size: 13.5px; color: #EA580C; display: block; margin-top: 3px;">—</strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Referred Leads</span>
+                    <strong id="view_prt_leads" style="font-size: 13px; color: #0F172A; display: block; margin-top: 2px;">0 Leads</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Account Status</span>
+                    <span id="view_prt_status" style="font-size: 11.5px; font-weight: 800; display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 999px;">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 14px 24px; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; background: #F8FAFC;">
+            <button type="button" onclick="closeViewPartnerModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 7px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openViewPartnerModal(data) {
+    const modal = document.getElementById('viewPartnerModal');
+    if (!modal) return;
+    document.getElementById('view_prt_name').textContent = data.name || 'Partner Details';
+    document.getElementById('view_prt_code').textContent = data.partner_code || '—';
+    document.getElementById('view_prt_email').textContent = data.email || '—';
+    document.getElementById('view_prt_phone').textContent = data.phone || '—';
+    document.getElementById('view_prt_commission').textContent = data.commission || '—';
+    document.getElementById('view_prt_paid').textContent = data.total_paid || '₹0.00';
+    document.getElementById('view_prt_balance').textContent = data.pending_balance || '₹0.00';
+    document.getElementById('view_prt_leads').textContent = (data.leads_count || 0) + ' Leads';
+
+    const statusEl = document.getElementById('view_prt_status');
+    if (data.status === 'Active') {
+        statusEl.textContent = 'Active';
+        statusEl.style.background = '#DCFCE7';
+        statusEl.style.color = '#15803D';
+    } else {
+        statusEl.textContent = 'Inactive';
+        statusEl.style.background = '#FEE2E2';
+        statusEl.style.color = '#DC2626';
+    }
+
+    modal.style.display = 'flex';
+}
+
+function closeViewPartnerModal() {
+    const modal = document.getElementById('viewPartnerModal');
+    if (modal) modal.style.display = 'none';
+}
+
 // Close modals on outside click
 window.addEventListener('click', function(e) {
     const createModal = document.getElementById('createPartnerModal');
     const editModal = document.getElementById('editPartnerModal');
+    const viewModal = document.getElementById('viewPartnerModal');
     if (e.target === createModal) closeCreatePartnerModal();
     if (e.target === editModal) closeEditPartnerModal();
+    if (e.target === viewModal) closeViewPartnerModal();
 });
 
 // Close modals on Escape key
@@ -445,6 +580,7 @@ window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeCreatePartnerModal();
         closeEditPartnerModal();
+        closeViewPartnerModal();
     }
 });
 </script>

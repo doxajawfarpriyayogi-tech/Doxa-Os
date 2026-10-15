@@ -53,4 +53,30 @@ class PaymentController extends Controller
         $payment->load(['business', 'invoice.client', 'receiver']);
         return view('admin.payments.receipt', compact('payment'));
     }
+
+    public function destroy(Payment $payment)
+    {
+        abort_unless(auth()->user()->hasPermission('payment.delete') || auth()->user()->hasPermission('payment.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $invoice = $payment->invoice;
+        $receiptNum = $payment->receipt_number;
+        $payment->delete();
+
+        if ($invoice) {
+            $totalPaid = $invoice->payments()->sum('amount');
+            $invoice->paid_amount = $totalPaid;
+            $invoice->pending_balance = max(0, $invoice->total_amount - $totalPaid);
+            if ($invoice->pending_balance <= 0) {
+                $invoice->status = 'PAID';
+            } elseif ($invoice->paid_amount > 0) {
+                $invoice->status = 'PARTIALLY_PAID';
+            } else {
+                $invoice->status = 'UNPAID';
+            }
+            $invoice->save();
+        }
+
+        return redirect()->route('admin.payments.index')->with('success', "Payment receipt #{$receiptNum} deleted successfully.");
+    }
 }
+

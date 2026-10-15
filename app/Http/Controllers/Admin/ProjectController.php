@@ -285,4 +285,15 @@ class ProjectController extends Controller
     {
         return redirect()->route('admin.projects.show', $project);
     }
+
+    public function destroy(Project $project)
+    {
+        abort_unless(auth()->user()->hasPermission('project.delete') || auth()->user()->hasPermission('project.edit') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $name = $project->name;
+        $project->delete();
+
+        return redirect()->route('admin.projects.index')->with('success', "Project '{$name}' deleted successfully.");
+    }
 }
+

@@ -185,14 +185,40 @@
                     <th style="min-width: 90px; white-space: nowrap;">IDLE</th>
                     <th style="min-width: 90px; white-space: nowrap;">TOTAL</th>
                     <th style="min-width: 95px; white-space: nowrap;">STATUS</th>
-                    <th style="min-width: 125px; white-space: nowrap; text-align: right;">REPORT GATE</th>
+                    <th style="min-width: 125px; white-space: nowrap; text-align: center;">REPORT GATE</th>
+                    <th style="min-width: 90px; white-space: nowrap; text-align: right;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($attendances as $att)
+                @php
+                    $activeHrsRow = round($att->total_active_seconds / 3600, 2);
+                    $idleHrsRow = round($att->total_idle_seconds / 3600, 2);
+                    $totalHrsRow = round(($att->total_active_seconds + $att->total_idle_seconds) / 3600, 2);
+                    $viewData = [
+                        'id'            => $att->id,
+                        'name'          => $att->user->name ?? 'Staff Member',
+                        'email'         => $att->user->email ?? 'N/A',
+                        'department'    => $att->user->staffProfile->department ?? 'Operations',
+                        'role'          => $att->user->role ?? 'N/A',
+                        'employee_code' => $att->user->staffProfile->employee_code ?? ('EMP-' . $att->user->id),
+                        'date'          => $selectedDate,
+                        'punch_in'      => $att->login_time ? $att->login_time->format('h:i A') : '--:--',
+                        'punch_out'     => $att->logout_time ? $att->logout_time->format('h:i A') : '--:--',
+                        'active_hours'  => $activeHrsRow . ' hrs',
+                        'idle_hours'    => $idleHrsRow . ' hrs',
+                        'total_hours'   => $totalHrsRow . ' hrs',
+                        'status'        => $att->status,
+                        'is_locked'     => (bool)$att->is_logout_locked,
+                        'delete_url'    => route('admin.staff.attendance.destroy', $att->id),
+                    ];
+                @endphp
                 <tr>
                     <td style="white-space: nowrap;">
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif;">{{ $att->user->name }}</strong>
+                        <a href="javascript:void(0)" onclick="openViewAttendanceModal({{ json_encode($viewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view attendance details for {{ $att->user->name }}">
+                            <span>{{ $att->user->name }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
+                        </a>
                         <div style="font-size: 11.5px; color: #64748B;">{{ $att->user->email }}</div>
                     </td>
                     <td style="white-space: nowrap;">
@@ -204,31 +230,45 @@
                     </td>
                     <td style="white-space: nowrap;">
                         <span class="badge-custom badge-green font-mono" style="font-size: 12px;">
-                            {{ round($att->total_active_seconds / 3600, 2) }} hrs
+                            {{ $activeHrsRow }} hrs
                         </span>
                     </td>
                     <td style="white-space: nowrap;">
                         <span class="badge-custom badge-orange font-mono" style="font-size: 12px;">
-                            {{ round($att->total_idle_seconds / 3600, 2) }} hrs
+                            {{ $idleHrsRow }} hrs
                         </span>
                     </td>
                     <td class="font-mono" style="font-weight: 700; color: #0F172A; white-space: nowrap;">
-                        {{ round(($att->total_active_seconds + $att->total_idle_seconds) / 3600, 2) }} hrs
+                        {{ $totalHrsRow }} hrs
                     </td>
                     <td style="white-space: nowrap;">
                         <span class="badge-custom badge-green">{{ $att->status }}</span>
                     </td>
-                    <td style="text-align: right; white-space: nowrap;">
+                    <td style="text-align: center; white-space: nowrap;">
                         @if($att->is_logout_locked)
                             <span class="badge-custom badge-red" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock" style="font-size: 10px;"></i> Locked</span>
                         @else
                             <span class="badge-custom badge-green" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock-open" style="font-size: 10px;"></i> Unlocked</span>
                         @endif
                     </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                            <button type="button" onclick="openViewAttendanceModal({{ json_encode($viewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Attendance" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
+                            </button>
+                            <form method="POST" action="{{ route('admin.staff.attendance.destroy', $att->id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete attendance record for {{ addslashes($att->user->name) }} on {{ $selectedDate }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Attendance Record" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="table-empty-row" style="text-align: center; padding: 40px 20px; color: #64748B;">
+                    <td colspan="9" class="table-empty-row" style="text-align: center; padding: 40px 20px; color: #64748B;">
                         <div style="width: 52px; height: 52px; border-radius: 50%; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px auto;">
                             <i class="fa-regular fa-folder-open"></i>
                         </div>
@@ -252,7 +292,136 @@
 </div>
 @endif
 
+<!-- Modal: Single Attendance View -->
+<div id="viewAttendanceModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 520px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="padding: 20px 24px; background: linear-gradient(135deg, #F8FAFC, #ECFDF5); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
+                    <i class="fa-solid fa-user-clock"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="att_modal_staff_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: #0F172A; margin: 0;">Staff Attendance</h3>
+                        <span id="att_modal_status_badge" style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">PRESENT</span>
+                    </div>
+                    <span id="att_modal_staff_email" style="font-size: 11.5px; color: #64748B;">email@example.com</span>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('viewAttendanceModal').style.display='none'" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #64748B; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.color='#0F172A'" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B'">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 24px; max-height: 70vh; overflow-y: auto;">
+            <!-- Profile Info Box -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Department</div>
+                    <div id="att_modal_dept" style="font-size: 13px; font-weight: 700; color: #1E293B; margin-top: 2px;">Operations</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Role / Designation</div>
+                    <div id="att_modal_role" style="font-size: 13px; font-weight: 700; color: #4F46E5; margin-top: 2px;">STAFF</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Date</div>
+                    <div id="att_modal_date" style="font-size: 13px; font-weight: 700; color: #0F172A; font-family: monospace; margin-top: 2px;">2026-10-15</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Report Gate Status</div>
+                    <div id="att_modal_lock_status" style="margin-top: 2px;">
+                        <span style="font-size: 11px; font-weight: 700; color: #15803D;">Unlocked</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timings Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+                <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 14px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #1E40AF; text-transform: uppercase; margin-bottom: 4px;">Punch In Time</div>
+                    <div id="att_modal_punch_in" style="font-family: monospace; font-size: 18px; font-weight: 800; color: #1D4ED8;">09:58 AM</div>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 4px;">Punch Out Time</div>
+                    <div id="att_modal_punch_out" style="font-family: monospace; font-size: 18px; font-weight: 800; color: #334155;">--:--</div>
+                </div>
+            </div>
+
+            <!-- Hours Stats Grid (Active, Idle, Total) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
+                <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 10.5px; font-weight: 800; color: #065F46; text-transform: uppercase;">Active Time</div>
+                    <div id="att_modal_active" style="font-family: monospace; font-size: 16px; font-weight: 800; color: #059669; margin-top: 4px;">0 hrs</div>
+                </div>
+                <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 10.5px; font-weight: 800; color: #92400E; text-transform: uppercase;">Idle Time</div>
+                    <div id="att_modal_idle" style="font-family: monospace; font-size: 16px; font-weight: 800; color: #D97706; margin-top: 4px;">0 hrs</div>
+                </div>
+                <div style="background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 10.5px; font-weight: 800; color: #3730A3; text-transform: uppercase;">Total Time</div>
+                    <div id="att_modal_total" style="font-family: monospace; font-size: 16px; font-weight: 800; color: #4F46E5; margin-top: 4px;">0 hrs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <form id="att_modal_delete_form" method="POST" action="" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this attendance record?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#FCA5A5'" onmouseout="this.style.background='#FEE2E2'">
+                    <i class="fa-solid fa-trash-can"></i> Delete Record
+                </button>
+            </form>
+
+            <button type="button" onclick="document.getElementById('viewAttendanceModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 18px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
+    function openViewAttendanceModal(data) {
+        document.getElementById('att_modal_staff_name').innerText = data.name || 'Staff Attendance';
+        document.getElementById('att_modal_staff_email').innerText = data.email || '';
+        document.getElementById('att_modal_dept').innerText = data.department || 'Operations';
+        document.getElementById('att_modal_role').innerText = data.role || 'STAFF';
+        document.getElementById('att_modal_date').innerText = data.date || '';
+        document.getElementById('att_modal_punch_in').innerText = data.punch_in || '--:--';
+        document.getElementById('att_modal_punch_out').innerText = data.punch_out || '--:--';
+        document.getElementById('att_modal_active').innerText = data.active_hours || '0 hrs';
+        document.getElementById('att_modal_idle').innerText = data.idle_hours || '0 hrs';
+        document.getElementById('att_modal_total').innerText = data.total_hours || '0 hrs';
+
+        const statusBadge = document.getElementById('att_modal_status_badge');
+        statusBadge.innerText = data.status || 'PRESENT';
+        if (data.status === 'PRESENT') {
+            statusBadge.style.background = '#DCFCE7';
+            statusBadge.style.color = '#15803D';
+        } else if (data.status === 'HALF_DAY') {
+            statusBadge.style.background = '#FEF3C7';
+            statusBadge.style.color = '#B45309';
+        } else {
+            statusBadge.style.background = '#FEE2E2';
+            statusBadge.style.color = '#DC2626';
+        }
+
+        const lockWrap = document.getElementById('att_modal_lock_status');
+        if (data.is_locked) {
+            lockWrap.innerHTML = '<span style="font-size: 11px; font-weight: 700; color: #DC2626; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock"></i> Locked</span>';
+        } else {
+            lockWrap.innerHTML = '<span style="font-size: 11px; font-weight: 700; color: #16A34A; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-lock-open"></i> Unlocked</span>';
+        }
+
+        const delForm = document.getElementById('att_modal_delete_form');
+        if (delForm && data.delete_url) {
+            delForm.action = data.delete_url;
+        }
+
+        document.getElementById('viewAttendanceModal').style.display = 'flex';
+    }
     document.addEventListener('DOMContentLoaded', function() {
         const searchInput = document.getElementById('attendanceLiveSearch');
         if (!searchInput) return;

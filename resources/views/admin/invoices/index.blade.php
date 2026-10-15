@@ -119,7 +119,12 @@
                 @endphp
                 <tr>
                     <td data-col="inv_number">
-                        <div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A;">{{ $inv->invoice_number }}</div>
+                        <div>
+                            <a href="{{ route('admin.invoices.show', $inv) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view invoice {{ $inv->invoice_number }}">
+                                <span>{{ $inv->invoice_number }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
+                            </a>
+                        </div>
                         <div style="font-size: 11px; color: #64748B;">{{ $inv->invoice_date }}</div>
                     </td>
                     <td data-col="client">
@@ -167,6 +172,13 @@
                             <a href="{{ route('admin.invoices.pdf', $inv) }}" target="_blank" class="btn-table-action" title="Download PDF">
                                 <i class="fa-solid fa-file-pdf" style="color: #DC2626;"></i>
                             </a>
+                            <form method="POST" action="{{ route('admin.invoices.destroy', $inv) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete invoice #{{ $inv->invoice_number }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Invoice" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>

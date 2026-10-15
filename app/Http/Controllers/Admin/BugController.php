@@ -128,4 +128,15 @@ class BugController extends Controller
 
         return back()->with('success', "Bug status updated to " . strtoupper(str_replace('_', ' ', $bug->status)));
     }
+
+    public function destroy(Bug $bug)
+    {
+        abort_unless(auth()->user()->hasPermission('testing.delete') || auth()->user()->hasPermission('testing.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $title = $bug->title;
+        $bug->delete();
+
+        return redirect()->route('admin.bugs.index')->with('success', "Bug '{$title}' deleted successfully.");
+    }
 }
+

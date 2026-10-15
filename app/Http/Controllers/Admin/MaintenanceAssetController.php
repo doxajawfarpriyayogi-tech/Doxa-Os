@@ -161,4 +161,34 @@ class MaintenanceAssetController extends Controller
             'activeCount'
         ));
     }
+
+    public function update(Request $request, MaintenanceAsset $asset)
+    {
+        abort_unless(auth()->user()->hasPermission('renewal.edit') || auth()->user()->hasPermission('renewal.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:191',
+            'asset_type' => 'required|in:DOMAIN,HOSTING,SSL,AMC,SAAS_SUBSCRIPTION,OTHER',
+            'provider' => 'nullable|string|max:100',
+            'cost_price' => 'nullable|numeric|min:0',
+            'renewal_billing_amount' => 'required|numeric|min:0',
+            'expiry_date' => 'required|date',
+            'status' => 'required|in:ACTIVE,EXPIRING_SOON,EXPIRED,CANCELLED',
+        ]);
+
+        $asset->update($validated);
+
+        return back()->with('success', "Asset '{$asset->name}' updated successfully.");
+    }
+
+    public function destroy(MaintenanceAsset $asset)
+    {
+        abort_unless(auth()->user()->hasPermission('renewal.delete') || auth()->user()->hasPermission('renewal.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $name = $asset->name;
+        $asset->delete();
+
+        return back()->with('success', "Asset '{$name}' deleted successfully.");
+    }
 }
+

@@ -111,8 +111,8 @@ class RoleService
      */
     public function deleteRole(Role $role, int $actorId): bool
     {
-        if ($role->is_system_role || $role->slug === 'super-admin') {
-            throw new RuntimeException("System Role '{$role->name}' cannot be deleted.");
+        if ($role->slug === 'super-admin') {
+            throw new RuntimeException("Master Super Admin Role '{$role->name}' cannot be deleted.");
         }
 
         return DB::transaction(function () use ($role, $actorId) {

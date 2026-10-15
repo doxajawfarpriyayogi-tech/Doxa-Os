@@ -118,4 +118,26 @@ class PartnerController extends Controller
 
         return back()->with('success', "Partner '{$user->name}' has been {$statusStr}.");
     }
+
+    /**
+     * Delete a partner.
+     */
+    public function destroy(Partner $partner)
+    {
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('client.edit'), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $name = $partner->user->name ?? 'Partner';
+        
+        // Detach leads
+        \App\Models\Lead::where('partner_id', $partner->id)->update(['partner_id' => null]);
+        
+        $user = $partner->user;
+        $partner->delete();
+        
+        if ($user && $user->role === 'digital_partner') {
+            $user->delete();
+        }
+
+        return back()->with('success', "Partner '{$name}' deleted successfully.");
+    }
 }

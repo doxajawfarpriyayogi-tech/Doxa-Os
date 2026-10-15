@@ -181,15 +181,52 @@
         <table class="doxa-table" id="meta-leads-table" style="table-layout: fixed; width: 100%;">
             <thead>
                 <tr>
-                    <th style="width: 25%;">LEAD PROSPECT &amp; CONTACT</th>
-                    <th style="width: 20%;">META CAMPAIGN &amp; IDS</th>
-                    <th style="width: 24%;">QUESTIONS &amp; REQUIREMENTS</th>
+                    <th style="width: 24%;">LEAD PROSPECT &amp; CONTACT</th>
+                    <th style="width: 19%;">META CAMPAIGN &amp; IDS</th>
+                    <th style="width: 23%;">QUESTIONS &amp; REQUIREMENTS</th>
                     <th style="width: 16%;">TELECALLER ALLOCATION</th>
-                    <th style="width: 15%; text-align: right;">INGESTED / ACTION</th>
+                    <th style="width: 18%; text-align: right;">INGESTED / ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($recentLeads as $lead)
+                @php
+                    $cleanPhone = preg_replace('/[^0-9]/', '', $lead->phone);
+                    
+                    $customAnswers = [];
+                    if (!empty($lead->raw_field_data) && is_array($lead->raw_field_data)) {
+                        foreach($lead->raw_field_data as $fld) {
+                            $fName = strtolower($fld['name'] ?? '');
+                            if (!in_array($fName, ['full_name', 'name', 'phone_number', 'phone', 'email', 'city'])) {
+                                $val = is_array($fld['values'] ?? null) ? ($fld['values'][0] ?? '') : ($fld['values'] ?? '');
+                                if (!empty($val)) {
+                                    $customAnswers[] = [
+                                        'label' => ucwords(str_replace(['_', '-'], ' ', $fName)),
+                                        'val'   => $val
+                                    ];
+                                }
+                            }
+                        }
+                    }
+
+                    $metaLeadViewData = [
+                        'id'             => $lead->id,
+                        'name'           => $lead->name,
+                        'phone'          => $lead->phone,
+                        'clean_phone'    => $cleanPhone,
+                        'email'          => $lead->email ?? 'No email',
+                        'city'           => $lead->city ?? 'N/A',
+                        'campaign_name'  => $lead->campaign?->name ?? 'Meta Lead Ad Campaign',
+                        'meta_leadgen_id'=> $lead->meta_leadgen_id ?? 'N/A',
+                        'temperature'    => $lead->temperature ?? 'HOT',
+                        'questions'      => $customAnswers,
+                        'requirement_notes' => $lead->requirement_notes ?? '',
+                        'assigned_staff' => $lead->assignedUser ? ($lead->assignedUser->name . ' (' . ucwords(str_replace('_', ' ', $lead->assignedUser->role)) . ')') : 'Unassigned',
+                        'created_at'     => $lead->created_at->format('d M Y, h:i A'),
+                        'edit_url'       => route('admin.leads.edit', $lead),
+                        'delete_url'     => route('admin.leads.destroy', $lead),
+                    ];
+                @endphp
                 <tr>
                     <!-- Lead Name & Contact Details -->
                     <td>
@@ -198,9 +235,10 @@
                                 {{ strtoupper(substr($lead->name, 0, 2)) }}
                             </div>
                             <div style="overflow: hidden;">
-                                <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    {{ $lead->name }}
-                                </strong>
+                                <a href="javascript:void(0)" onclick="openViewMetaLeadModal({{ json_encode($metaLeadViewData) }})" style="color: #2563EB; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view Meta lead details for {{ $lead->name }}">
+                                    <span>{{ $lead->name }}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.65;"></i>
+                                </a>
                                 <div style="font-size: 12px; color: #475569; margin-top: 2px; display: flex; align-items: center; gap: 6px;">
                                     <i class="fa-solid fa-phone" style="font-size: 10px; color: #64748B;"></i>
                                     <span class="font-mono">{{ $lead->phone }}</span>
@@ -255,24 +293,6 @@
 
                     <!-- Form Answers & Requirements -->
                     <td>
-                        @php
-                            $customAnswers = [];
-                            if (!empty($lead->raw_field_data) && is_array($lead->raw_field_data)) {
-                                foreach($lead->raw_field_data as $fld) {
-                                    $fName = strtolower($fld['name'] ?? '');
-                                    if (!in_array($fName, ['full_name', 'name', 'phone_number', 'phone', 'email', 'city'])) {
-                                        $val = is_array($fld['values'] ?? null) ? ($fld['values'][0] ?? '') : ($fld['values'] ?? '');
-                                        if (!empty($val)) {
-                                            $customAnswers[] = [
-                                                'label' => ucwords(str_replace(['_', '-'], ' ', $fName)),
-                                                'val'   => $val
-                                            ];
-                                        }
-                                    }
-                                }
-                            }
-                        @endphp
-
                         @if(!empty($customAnswers))
                             <div style="display: flex; flex-direction: column; gap: 4px;">
                                 @foreach(array_slice($customAnswers, 0, 2) as $ca)
@@ -315,15 +335,29 @@
                         <div style="font-size: 11.5px; color: #1E293B; font-weight: 700;">{{ $lead->created_at->format('d M Y') }}</div>
                         <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">{{ $lead->created_at->format('h:i A') }}</div>
                         
-                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                            <!-- View Button -->
+                            <button type="button" onclick="openViewMetaLeadModal({{ json_encode($metaLeadViewData) }})" class="btn-table-action" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; border: 1px solid #C7D2FE; background: #EEF2FF; color: #4F46E5; cursor: pointer; transition: all 0.15s ease;" title="View Lead Details" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+
                             @if(!empty($lead->phone))
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $lead->phone) }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" class="btn-table-wa" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none;" title="Send WhatsApp">
+                                <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" class="btn-table-wa" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none;" title="Send WhatsApp">
                                     <i class="fa-brands fa-whatsapp"></i>
                                 </a>
                             @endif
+
                             <a href="{{ route('admin.leads.edit', $lead) }}" class="btn-table-action" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; text-decoration: none;" title="Edit Lead">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
+
+                            <form method="POST" action="{{ route('admin.leads.destroy', $lead) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete Meta Lead \'{{ addslashes($lead->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #DC2626; border: 1px solid #FECACA; background: #FEF2F2; cursor: pointer; transition: all 0.15s ease;" title="Delete Lead" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -751,9 +785,181 @@
 </div>
 
 <!-- ============================================================ -->
+<!-- MODAL: SINGLE META LEAD VIEW (DETAILS)                       -->
+<!-- ============================================================ -->
+<div id="viewMetaLeadModal" class="meta-modal-backdrop">
+    <div class="meta-modal-dialog" style="max-width: 620px;">
+        <!-- Modal Header -->
+        <div class="meta-modal-header" style="background: linear-gradient(135deg, #F8FAFC, #EFF6FF);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 12px rgba(0, 129, 251, 0.25);">
+                    <i class="fa-brands fa-meta"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="meta_modal_lead_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: #0F172A; margin: 0;">Lead Details</h3>
+                        <span id="meta_modal_temp_badge" class="badge-pill badge-pill-red" style="font-size: 10px; padding: 2px 8px;">🔥 HOT</span>
+                        <span class="badge-pill badge-pill-blue" style="font-size: 10px; padding: 2px 8px;"><i class="fa-brands fa-meta"></i> META_ADS</span>
+                    </div>
+                    <span id="meta_modal_lead_created" style="font-size: 11.5px; color: #64748B;">Ingested Recently</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewMetaLeadModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="meta-modal-body" style="padding: 24px; max-height: 70vh; overflow-y: auto;">
+            <!-- Contact Card -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Mobile Number</div>
+                    <div style="display: flex; align-items: center; gap: 6px; margin-top: 3px;">
+                        <i class="fa-solid fa-phone" style="font-size: 11px; color: #64748B;"></i>
+                        <span id="meta_modal_phone" class="font-mono" style="font-size: 13.5px; font-weight: 700; color: #0F172A;">-</span>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Email Address</div>
+                    <div id="meta_modal_email" style="font-size: 12.5px; color: #334155; margin-top: 3px; word-break: break-all;">-</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">City / Location</div>
+                    <div id="meta_modal_city" style="font-size: 12.5px; font-weight: 600; color: #1E293B; margin-top: 3px;">-</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Telecaller Assigned</div>
+                    <div id="meta_modal_staff" style="font-size: 12.5px; font-weight: 700; color: #4F46E5; margin-top: 3px;">Unassigned</div>
+                </div>
+            </div>
+
+            <!-- Campaign & ID Card -->
+            <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;">
+                <div style="font-size: 11px; font-weight: 800; color: #1E40AF; text-transform: uppercase; margin-bottom: 4px;">Associated Meta Ad Campaign</div>
+                <div id="meta_modal_campaign" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #1D4ED8; margin-bottom: 6px;">
+                    Meta Lead Ad Campaign
+                </div>
+                <div style="font-size: 11px; color: #0081FB; font-family: monospace; display: flex; align-items: center; gap: 6px;">
+                    <span>Meta Leadgen ID: <strong id="meta_modal_leadgen_id">-</strong></span>
+                    <i class="fa-regular fa-copy" id="meta_modal_copy_btn" style="cursor: pointer; color: #64748B;" title="Copy ID"></i>
+                </div>
+            </div>
+
+            <!-- Form Questions & Responses -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 14px;">
+                <div style="font-size: 11.5px; font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">
+                    Meta Ad Form Answers &amp; Requirements
+                </div>
+                <div id="meta_modal_qa_container" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <form id="meta_modal_delete_form" method="POST" action="" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this Meta Lead?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#FCA5A5'" onmouseout="this.style.background='#FEE2E2'">
+                    <i class="fa-solid fa-trash-can"></i> Delete Lead
+                </button>
+            </form>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <a id="meta_modal_wa_btn" href="#" target="_blank" class="meta-btn" style="background: #25D366; color: #FFFFFF; padding: 8px 14px; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+                <a id="meta_modal_edit_btn" href="#" class="meta-btn meta-btn-primary" style="padding: 8px 16px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Lead
+                </a>
+                <button type="button" onclick="closeViewMetaLeadModal()" class="meta-btn meta-btn-secondary" style="padding: 8px 16px; font-size: 12px;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
 <!-- 6. JAVASCRIPT FOR MODALS & ACTIONS                           -->
 <!-- ============================================================ -->
 <script>
+// Open / Close Single Meta Lead View Modal
+function openViewMetaLeadModal(data) {
+    const modal = document.getElementById('viewMetaLeadModal');
+    if (!modal) return;
+
+    document.getElementById('meta_modal_lead_name').innerText = data.name || 'Lead Details';
+    document.getElementById('meta_modal_lead_created').innerText = 'Ingested on ' + (data.created_at || 'Recently');
+    document.getElementById('meta_modal_phone').innerText = data.phone || 'N/A';
+    document.getElementById('meta_modal_email').innerText = data.email || 'No email';
+    document.getElementById('meta_modal_city').innerText = data.city || 'N/A';
+    document.getElementById('meta_modal_staff').innerText = data.assigned_staff || 'Unassigned';
+    document.getElementById('meta_modal_campaign').innerText = data.campaign_name || 'Meta Lead Ad Campaign';
+    document.getElementById('meta_modal_leadgen_id').innerText = data.meta_leadgen_id || 'N/A';
+
+    // Temp badge
+    const tempBadge = document.getElementById('meta_modal_temp_badge');
+    tempBadge.innerText = (data.temperature === 'HOT' ? '🔥 HOT' : (data.temperature === 'WARM' ? '☀️ WARM' : '❄️ COLD'));
+    if (data.temperature === 'HOT') {
+        tempBadge.className = 'badge-pill badge-pill-red';
+    } else if (data.temperature === 'WARM') {
+        tempBadge.className = 'badge-pill badge-pill-amber';
+    } else {
+        tempBadge.className = 'badge-pill badge-pill-slate';
+    }
+
+    // QA Container
+    const qaContainer = document.getElementById('meta_modal_qa_container');
+    qaContainer.innerHTML = '';
+    if (data.questions && data.questions.length > 0) {
+        data.questions.forEach(function(q) {
+            const row = document.createElement('div');
+            row.style.cssText = 'background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; font-size: 12.5px;';
+            row.innerHTML = '<span style="color: #64748B; font-weight: 600; display: block; margin-bottom: 2px;">' + (q.label || 'Question') + ':</span><strong style="color: #0F172A;">' + (q.val || 'N/A') + '</strong>';
+            qaContainer.appendChild(row);
+        });
+    }
+    if (data.requirement_notes) {
+        const row = document.createElement('div');
+        row.style.cssText = 'background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; font-size: 12.5px;';
+        row.innerHTML = '<span style="color: #64748B; font-weight: 600; display: block; margin-bottom: 2px;">Requirement Notes:</span><span style="color: #334155;">' + data.requirement_notes + '</span>';
+        qaContainer.appendChild(row);
+    }
+    if (!data.requirement_notes && (!data.questions || data.questions.length === 0)) {
+        qaContainer.innerHTML = '<span style="font-size: 12px; color: #94A3B8; font-style: italic;">Standard Meta Lead Ad Form (no custom question fields).</span>';
+    }
+
+    // Copy Leadgen ID button
+    const copyBtn = document.getElementById('meta_modal_copy_btn');
+    if (copyBtn) {
+        copyBtn.onclick = function() {
+            copyDirectText(data.meta_leadgen_id, copyBtn);
+        };
+    }
+
+    // Buttons
+    document.getElementById('meta_modal_edit_btn').href = data.edit_url || '#';
+    document.getElementById('meta_modal_wa_btn').href = 'https://wa.me/' + (data.clean_phone || '') + '?text=' + encodeURIComponent('Hello ' + (data.name || '') + ', thank you for contacting us via our Meta Ad inquiry!');
+
+    const delForm = document.getElementById('meta_modal_delete_form');
+    if (delForm && data.delete_url) {
+        delForm.action = data.delete_url;
+    }
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeViewMetaLeadModal() {
+    const modal = document.getElementById('viewMetaLeadModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
 // Open / Close Add Lead Modal
 function openAddLeadModal(defaultTab = 'single') {
     const modal = document.getElementById('addLeadModal');
@@ -907,14 +1113,17 @@ function togglePasswordVisibility(inputId, btn) {
 window.addEventListener('click', function(e) {
     const addLeadModal = document.getElementById('addLeadModal');
     const metaConfigModal = document.getElementById('metaConfigModal');
+    const viewMetaLeadModal = document.getElementById('viewMetaLeadModal');
     if (e.target === addLeadModal) closeAddLeadModal();
     if (e.target === metaConfigModal) closeMetaConfigModal();
+    if (e.target === viewMetaLeadModal) closeViewMetaLeadModal();
 });
 
 window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeAddLeadModal();
         closeMetaConfigModal();
+        closeViewMetaLeadModal();
     }
 });
 </script>

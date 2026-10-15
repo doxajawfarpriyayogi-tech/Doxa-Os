@@ -120,19 +120,23 @@
         <table class="doxa-table" id="expenses-table">
             <thead>
                 <tr>
-                    <th data-col="date" style="width: 16%;">DATE</th>
-                    <th data-col="category" style="width: 20%;">CATEGORY</th>
-                    <th data-col="amount" style="width: 16%;">AMOUNT (₹)</th>
-                    <th data-col="mode" style="width: 14%;">MODE</th>
-                    <th data-col="description" style="width: 22%;">DESCRIPTION</th>
-                    <th data-col="added_by" style="width: 12%; text-align: right;">ADDED BY</th>
+                    <th data-col="date" style="width: 14%;">DATE</th>
+                    <th data-col="category" style="width: 18%;">CATEGORY</th>
+                    <th data-col="amount" style="width: 15%;">AMOUNT (₹)</th>
+                    <th data-col="mode" style="width: 13%;">MODE</th>
+                    <th data-col="description" style="width: 20%;">DESCRIPTION</th>
+                    <th data-col="added_by" style="width: 10%;">ADDED BY</th>
+                    <th data-col="actions" style="width: 10%; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($expenses as $exp)
                 <tr>
                     <td data-col="date" style="font-family: 'JetBrains Mono', monospace; color: #475569; font-size: 12px;">
-                        {{ $exp->entry_date }}
+                        <a href="javascript:void(0)" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="View Expense Details">
+                            <span>{{ $exp->entry_date }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7;"></i>
+                        </a>
                     </td>
                     <td data-col="category">
                         <span class="badge-pill badge-pill-blue" style="font-size: 11px;">
@@ -148,8 +152,27 @@
                     <td data-col="description" style="font-size: 12.5px; color: #334155;">
                         {{ $exp->note }}
                     </td>
-                    <td data-col="added_by" style="color: #64748B; font-weight: 600; text-align: right;">
+                    <td data-col="added_by" style="color: #64748B; font-weight: 600;">
                         {{ $exp->addedByUser->name }}
+                    </td>
+                    <td data-col="actions" style="text-align: right;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" class="btn-table-action" title="View Expense Voucher">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            @if($exp->bill_proof)
+                            <a href="{{ asset('storage/' . $exp->bill_proof) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1;">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </a>
+                            @endif
+                            <form method="POST" action="{{ route('admin.expenses.destroy', $exp) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this expense of ₹{{ number_format($exp->amount, 2) }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Expense" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -287,5 +310,106 @@ function closeAddExpenseModal() {
     modal.style.display = 'none';
     document.body.style.overflow = '';
 }
+
+function openViewExpenseModal(exp) {
+    if (!exp) return;
+    document.getElementById('view_exp_category').innerText = exp.category ? exp.category.name : 'General Expense';
+    document.getElementById('view_exp_date').innerText = exp.entry_date || 'N/A';
+    document.getElementById('view_exp_amount').innerText = '₹' + Number(exp.amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById('view_exp_mode').innerText = exp.payment_mode || 'CASH';
+    document.getElementById('view_exp_note').innerText = exp.note || 'No notes added.';
+    document.getElementById('view_exp_added_by').innerText = exp.added_by_user ? exp.added_by_user.name : 'Administrator';
+
+    const proofWrap = document.getElementById('view_exp_proof_wrap');
+    if (exp.bill_proof) {
+        proofWrap.style.display = 'block';
+        document.getElementById('view_exp_proof_link').href = '/storage/' + exp.bill_proof;
+    } else {
+        proofWrap.style.display = 'none';
+    }
+
+    const modal = document.getElementById('viewExpenseModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeViewExpenseModal() {
+    const modal = document.getElementById('viewExpenseModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+window.addEventListener('click', function(e) {
+    const addModal = document.getElementById('addExpenseModal');
+    const viewModal = document.getElementById('viewExpenseModal');
+    if (e.target === addModal) closeAddExpenseModal();
+    if (e.target === viewModal) closeViewExpenseModal();
+});
+
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAddExpenseModal();
+        closeViewExpenseModal();
+    }
+});
 </script>
+
+<!-- MODAL: View Expense Details -->
+<div id="viewExpenseModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; max-width: 540px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Expense Voucher</h3>
+                    <span id="view_exp_category" style="font-size: 11px; font-weight: 700; color: #6366F1;">CATEGORY</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewExpenseModal()" style="background: none; border: none; font-size: 20px; color: #94A3B8; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 14px; text-align: center;">
+                <div style="font-size: 11px; font-weight: 700; color: #991B1B; text-transform: uppercase;">Amount Paid</div>
+                <div id="view_exp_amount" style="font-size: 24px; font-weight: 800; color: #DC2626; font-family: monospace; margin-top: 2px;">₹0.00</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Date:</span>
+                    <strong id="view_exp_date" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Payment Mode:</span>
+                    <strong id="view_exp_mode" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+            </div>
+
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Expense Description / Purpose</label>
+                <div id="view_exp_note" style="font-size: 13px; color: #334155; line-height: 1.5; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-top: 4px;"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #64748B; padding-top: 4px;">
+                <span>Logged by: <strong id="view_exp_added_by" style="color: #0F172A;"></strong></span>
+                <div id="view_exp_proof_wrap" style="display: none;">
+                    <a id="view_exp_proof_link" href="#" target="_blank" style="color: #6366F1; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-paperclip"></i> View Attached Bill
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <button type="button" onclick="closeViewExpenseModal()" class="btn-dark-pill" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;">Close</button>
+        </div>
+    </div>
+</div>
 @endsection

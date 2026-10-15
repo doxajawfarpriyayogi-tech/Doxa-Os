@@ -161,8 +161,11 @@
             <tbody>
                 @forelse($bugs as $bug)
                 <tr>
-                    <td data-col="bug_id" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444;">
-                        #BUG-{{ $bug->id }}
+                    <td data-col="bug_id">
+                        <a href="{{ route('admin.bugs.show', $bug) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" onmouseover="this.style.color='#DC2626'; this.style.textDecoration='underline';" onmouseout="this.style.color='#EF4444'; this.style.textDecoration='none';" title="Click to view bug #BUG-{{ $bug->id }}">
+                            <span>#BUG-{{ $bug->id }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7;"></i>
+                        </a>
                     </td>
                     <td data-col="summary">
                         <a href="{{ route('admin.bugs.show', $bug) }}" class="table-user-name">
@@ -197,9 +200,21 @@
                         @endif
                     </td>
                     <td data-col="actions">
-                        <a href="{{ route('admin.bugs.show', $bug) }}" class="btn-table-dial" style="text-decoration: none !important;">
-                            Details &amp; Fix
-                        </a>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('admin.bugs.show', $bug) }}" class="btn-table-action" title="View Bug Details &amp; Reproduction">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ route('admin.bugs.show', $bug) }}" class="btn-table-action" title="Edit / Update Bug">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <form method="POST" action="{{ route('admin.bugs.destroy', $bug) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete bug #BUG-{{ $bug->id }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Bug" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

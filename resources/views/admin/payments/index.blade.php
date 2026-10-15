@@ -83,14 +83,19 @@
                     <th data-col="amount" style="width: 18%;">AMOUNT (₹)</th>
                     <th data-col="mode" style="width: 14%;">MODE</th>
                     <th data-col="receiver" style="width: 12%;">RECEIVED BY</th>
-                    <th data-col="actions" style="width: 8%; text-align: right;">VOUCHER</th>
+                    <th data-col="actions" style="width: 12%; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($payments as $p)
                 <tr>
                     <td data-col="receipt_num">
-                        <div style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A;">{{ $p->receipt_number }}</div>
+                        <div>
+                            <a href="{{ route('admin.payments.receipt', $p) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view payment receipt {{ $p->receipt_number }}">
+                                <span>{{ $p->receipt_number }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
+                            </a>
+                        </div>
                         <div style="font-size: 11px; color: #64748B;">{{ $p->payment_date }}</div>
                     </td>
                     <td data-col="client">
@@ -107,9 +112,21 @@
                         {{ $p->receiver->name }}
                     </td>
                     <td data-col="actions" style="text-align: right;">
-                        <a href="{{ route('admin.payments.receipt', $p) }}" class="btn-table-action" title="View Receipt">
-                            <i class="fa-solid fa-file-invoice"></i>
-                        </a>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('admin.payments.receipt', $p) }}" class="btn-table-action" title="View Payment Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ route('admin.payments.receipt', $p) }}" target="_blank" class="btn-table-action" title="Print Payment Voucher">
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </a>
+                            <form method="POST" action="{{ route('admin.payments.destroy', $p) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete payment receipt #{{ $p->receipt_number }}?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Payment" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

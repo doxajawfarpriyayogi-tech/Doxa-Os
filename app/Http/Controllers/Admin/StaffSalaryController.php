@@ -259,5 +259,17 @@ class StaffSalaryController extends Controller
 
         return view('admin.salaries.payslip', compact('salary', 'business'));
     }
+
+    public function destroy(StaffSalary $salary)
+    {
+        abort_unless(auth()->user()->hasPermission('accounts.delete') || auth()->user()->hasPermission('accounts.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+
+        $staffName = $salary->user->name ?? 'Staff';
+        $month = $salary->salary_month;
+        $salary->delete();
+
+        return back()->with('success', "Salary record for {$staffName} ({$month}) has been deleted.");
+    }
 }
+
 

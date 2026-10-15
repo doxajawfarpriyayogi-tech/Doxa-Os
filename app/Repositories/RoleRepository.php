@@ -17,7 +17,7 @@ class RoleRepository
      */
     public function getRolesPaginated(?string $search = null, ?int $teamId = null, ?string $status = null, int $perPage = 10): LengthAwarePaginator
     {
-        $query = Role::with(['team'])
+        $query = Role::with(['team', 'permissions'])
             ->withCount(['permissions', 'users']);
 
         if (!empty($search)) {

@@ -125,7 +125,7 @@ class LeadController extends Controller
 
     public function destroy(Lead $lead)
     {
-        abort_unless(auth()->user()->hasPermission('lead.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Lead.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Lead.');
 
         $leadName = $lead->name;
         $leadId = $lead->id;

@@ -116,20 +116,23 @@
         <table class="doxa-table training-table" id="trainings-table" style="width: 100% !important; table-layout: fixed !important;">
             <thead>
                 <tr>
-                    <th style="width: 26%;">TOPIC &amp; NOTES</th>
-                    <th style="width: 18%;">INTERN</th>
-                    <th style="width: 15%;">TRAINER</th>
-                    <th style="width: 12%;">DATE</th>
-                    <th style="width: 12%;">PROGRESS</th>
+                    <th style="width: 25%;">TOPIC &amp; NOTES</th>
+                    <th style="width: 17%;">INTERN</th>
+                    <th style="width: 14%;">TRAINER</th>
+                    <th style="width: 11%;">DATE</th>
+                    <th style="width: 11%;">PROGRESS</th>
                     <th style="width: 10%;">STATUS</th>
-                    <th style="width: 7%; text-align: right;">ACTION</th>
+                    <th style="width: 12%; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($trainings as $tr)
                 <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
                     <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->topic }}</strong>
+                        <a href="javascript:void(0)" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view training session details">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->topic }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
+                        </a>
                         <div style="font-size: 11.5px; color: #64748B; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->notes ?? 'No notes added.' }}</div>
                     </td>
                     <td style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -160,13 +163,21 @@
                         @endif
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
-                        <form method="POST" action="{{ route('admin.trainings.destroy', $tr) }}" style="display: inline;" onsubmit="return confirm('Delete training record?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #EF4444; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 11.5px;" title="Delete Record">
-                                <i class="fa-solid fa-trash-can"></i>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" class="btn-table-action" title="View Training Details">
+                                <i class="fa-solid fa-eye"></i>
                             </button>
-                        </form>
+                            <button type="button" onclick="openEditTrainingModal({{ json_encode($tr) }})" class="btn-table-action" title="Edit Training Session">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <form method="POST" action="{{ route('admin.trainings.destroy', $tr) }}" style="display: inline;" onsubmit="return confirm('Delete training record \'{{ addslashes($tr->topic) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Record" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -316,5 +327,241 @@ function closeAssignTrainingModal() {
     modal.style.display = 'none';
     document.body.style.overflow = '';
 }
+
+function openViewTrainingModal(tr) {
+    if (!tr) return;
+    document.getElementById('view_tr_topic').innerText = tr.topic || 'Training Topic';
+    document.getElementById('view_tr_intern').innerText = (tr.intern ? tr.intern.name : 'Intern') + (tr.intern && tr.intern.email ? ' (' + tr.intern.email + ')' : '');
+    document.getElementById('view_tr_trainer').innerText = tr.trainer ? tr.trainer.name : 'Head of Department';
+    document.getElementById('view_tr_date').innerText = tr.training_date ? tr.training_date.split('T')[0] : 'N/A';
+    document.getElementById('view_tr_status').innerText = tr.status || 'Scheduled';
+    document.getElementById('view_tr_progress').innerText = (tr.progress_percent || 0) + '%';
+    document.getElementById('view_tr_progress_bar').style.width = (tr.progress_percent || 0) + '%';
+    document.getElementById('view_tr_notes').innerText = tr.notes || 'No learning notes added.';
+    document.getElementById('view_tr_feedback').innerText = tr.feedback || 'No mentor feedback recorded yet.';
+
+    const modal = document.getElementById('viewTrainingModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeViewTrainingModal() {
+    const modal = document.getElementById('viewTrainingModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function openEditTrainingModal(tr) {
+    if (!tr) return;
+    document.getElementById('editTrainingForm').action = `/admin/trainings/${tr.id}`;
+    document.getElementById('edit_tr_topic').value = tr.topic || '';
+    document.getElementById('edit_tr_trainer_id').value = tr.trainer_id || '';
+    document.getElementById('edit_tr_date').value = tr.training_date ? tr.training_date.split('T')[0] : '';
+    document.getElementById('edit_tr_status').value = tr.status || 'Scheduled';
+    document.getElementById('edit_tr_progress').value = tr.progress_percent || 0;
+    document.getElementById('edit_tr_notes').value = tr.notes || '';
+    document.getElementById('edit_tr_feedback').value = tr.feedback || '';
+
+    const modal = document.getElementById('editTrainingModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeEditTrainingModal() {
+    const modal = document.getElementById('editTrainingModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+window.addEventListener('click', function(e) {
+    const assignModal = document.getElementById('assignTrainingModal');
+    const viewModal = document.getElementById('viewTrainingModal');
+    const editModal = document.getElementById('editTrainingModal');
+    if (e.target === assignModal) closeAssignTrainingModal();
+    if (e.target === viewModal) closeViewTrainingModal();
+    if (e.target === editModal) closeEditTrainingModal();
+});
+
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAssignTrainingModal();
+        closeViewTrainingModal();
+        closeEditTrainingModal();
+    }
+});
 </script>
+
+<!-- MODAL: View Training Details -->
+<div id="viewTrainingModal" class="training-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; max-width: 580px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Intern Training Details</h3>
+                    <span id="view_tr_status" style="font-size: 11px; font-weight: 700; color: #2563EB;">STATUS</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewTrainingModal()" style="background: none; border: none; font-size: 20px; color: #94A3B8; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Curriculum / Topic</label>
+                <div id="view_tr_topic" style="font-size: 15px; font-weight: 700; color: #0F172A; margin-top: 2px;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Intern:</span>
+                    <strong id="view_tr_intern" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Trainer / Mentor:</span>
+                    <strong id="view_tr_trainer" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                <div>
+                    <span style="font-size: 11px; color: #64748B;">Training Date:</span>
+                    <strong id="view_tr_date" style="font-size: 12.5px; color: #0F172A; display: block; margin-top: 2px;"></strong>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-size: 11px; color: #64748B;">Progress:</span>
+                        <strong id="view_tr_progress" style="font-size: 11px; color: #2563EB;">0%</strong>
+                    </div>
+                    <div style="height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                        <div id="view_tr_progress_bar" style="width: 0%; height: 100%; background: #2563EB;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Learning Notes &amp; Objectives</label>
+                <div id="view_tr_notes" style="font-size: 12.5px; color: #334155; line-height: 1.5; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-top: 4px;"></div>
+            </div>
+
+            <div>
+                <label style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Evaluation Feedback</label>
+                <div id="view_tr_feedback" style="font-size: 12.5px; color: #334155; line-height: 1.5; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <button type="button" onclick="closeViewTrainingModal()" class="btn-dark-pill" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Edit Intern Training Topic -->
+<div id="editTrainingModal" class="training-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div class="training-modal-dialog">
+        <div class="training-modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Edit Intern Training
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
+                        Update training session status, milestone progress, and mentor notes
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditTrainingModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="editTrainingForm" method="POST" action="">
+            @csrf
+            @method('PUT')
+            <div class="training-modal-body">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Training Topic <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input type="text" id="edit_tr_topic" name="topic" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #0F172A;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Trainer / Mentor
+                            </label>
+                            <select id="edit_tr_trainer_id" name="trainer_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                @foreach($trainers as $tr)
+                                    <option value="{{ $tr->id }}">{{ $tr->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Training Date <span style="color: #EF4444;">*</span>
+                            </label>
+                            <input type="date" id="edit_tr_date" name="training_date" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Status <span style="color: #EF4444;">*</span>
+                            </label>
+                            <select id="edit_tr_status" name="status" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                @foreach($statuses as $st)
+                                    <option value="{{ $st }}">{{ $st }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Progress %
+                            </label>
+                            <input type="number" min="0" max="100" id="edit_tr_progress" name="progress_percent" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Learning Notes / Deliverables
+                        </label>
+                        <input type="text" id="edit_tr_notes" name="notes" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px;">
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Mentor Evaluation Feedback
+                        </label>
+                        <input type="text" id="edit_tr_feedback" name="feedback" placeholder="Strengths, focus areas, code review notes..." style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="training-modal-footer">
+                <button type="button" onclick="closeEditTrainingModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">Cancel</button>
+                <button type="submit" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection

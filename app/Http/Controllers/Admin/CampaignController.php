@@ -204,4 +204,18 @@ class CampaignController extends Controller
             'meta_campaign_id' => $campaign->meta_campaign_id,
         ]);
     }
+
+    /**
+     * Remove the specified campaign from storage.
+     */
+    public function destroy(Campaign $campaign)
+    {
+        abort_unless(auth()->user()->hasPermission('campaign.delete') || auth()->user()->hasPermission('campaign.edit') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied to Delete Campaign.');
+
+        $name = $campaign->name;
+        $campaign->delete();
+
+        return redirect()->route('admin.campaigns.index')->with('success', "Campaign '{$name}' deleted successfully.");
+    }
 }
+

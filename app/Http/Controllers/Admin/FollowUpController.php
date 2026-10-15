@@ -121,4 +121,17 @@ class FollowUpController extends Controller
 
         return back()->with('success', "Follow-up updated successfully.");
     }
+
+    /**
+     * Remove the specified follow-up from storage.
+     */
+    public function destroy(FollowUp $followup)
+    {
+        abort_unless(auth()->user()->hasPermission('followup.delete') || auth()->user()->hasPermission('followup.edit') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied to Delete Follow-up.');
+
+        $followup->delete();
+
+        return back()->with('success', "Follow-up deleted successfully.");
+    }
 }
+

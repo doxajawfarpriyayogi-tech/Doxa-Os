@@ -94,29 +94,44 @@ class ReminderController extends Controller
     }
 
     /**
-     * Mark a reminder as completed or update notes.
+     * Mark a reminder as completed or update notes / details.
      */
     public function update(Request $request, Reminder $reminder)
     {
         abort_unless(
-            auth()->user()->hasPermission('reminder.edit') || auth()->user()->hasPermission('reminder.complete'),
+            auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('reminder.edit') || auth()->user()->hasPermission('reminder.complete'),
             403,
             'Zero-Trust RBAC: Access Denied to Edit Reminder.'
         );
 
         $validated = $request->validate([
-            'status' => 'nullable|in:pending,completed,cancelled',
-            'notes'  => 'nullable|string|max:1000',
+            'title'     => 'nullable|string|max:191',
+            'type'      => 'nullable|in:daily_report,pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
+            'remind_at' => 'nullable|date',
+            'lead_id'   => 'nullable|exists:leads,id',
+            'status'    => 'nullable|in:pending,completed,cancelled',
+            'notes'     => 'nullable|string|max:1000',
         ]);
 
+        if (!empty($validated['title'])) {
+            $reminder->title = $validated['title'];
+        }
+        if (!empty($validated['type'])) {
+            $reminder->type = $validated['type'];
+        }
+        if (!empty($validated['remind_at'])) {
+            $reminder->remind_at = $validated['remind_at'];
+        }
+        if ($request->has('lead_id')) {
+            $reminder->lead_id = $validated['lead_id'];
+        }
         if (!empty($validated['status'])) {
             $reminder->status = $validated['status'];
             if ($validated['status'] === 'completed') {
                 $reminder->completed_at = now();
             }
         }
-
-        if (!empty($validated['notes'])) {
+        if (array_key_exists('notes', $validated)) {
             $reminder->notes = $validated['notes'];
         }
 
@@ -130,10 +145,11 @@ class ReminderController extends Controller
      */
     public function destroy(Reminder $reminder)
     {
-        abort_unless(auth()->user()->hasPermission('reminder.edit'), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('reminder.edit'), 403, 'Zero-Trust RBAC: Access Denied.');
 
+        $title = $reminder->title;
         $reminder->delete();
 
-        return back()->with('success', "Reminder deleted successfully.");
+        return back()->with('success', "Reminder '{$title}' deleted successfully.");
     }
 }

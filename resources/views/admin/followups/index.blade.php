@@ -104,8 +104,9 @@
                 @forelse($followUps as $fu)
                 <tr style="border-bottom: 1px solid #F1F5F9;">
                     <td style="padding: 14px 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <a href="{{ route('admin.leads.show', $fu->lead) }}" style="font-weight: 700; color: #0F172A; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                            {{ $fu->lead?->name ?? 'Prospect #' . $fu->lead_id }}
+                        <a href="{{ route('admin.leads.show', $fu->lead) }}" style="font-weight: 700; color: #0F172A; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view prospect {{ $fu->lead?->name }}">
+                            <span>{{ $fu->lead?->name ?? 'Prospect #' . $fu->lead_id }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
                         </a>
                         <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             Source: <span style="font-weight: 600; color: #6366F1;">{{ $fu->lead?->source ?? 'Meta Ads' }}</span>
@@ -130,9 +131,21 @@
                         {{ $fu->note ?? 'No notes recorded' }}
                     </td>
                     <td style="padding: 14px 18px; text-align: right; white-space: nowrap;">
-                        <a href="{{ route('admin.leads.edit', $fu->lead) }}" class="btn-inspect-pill">
-                            Inspect Lead
-                        </a>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('admin.leads.show', $fu->lead) }}" class="btn-table-action" title="View Lead & Follow-up Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ route('admin.leads.edit', $fu->lead) }}" class="btn-table-action" title="Edit Lead / Follow-up">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <form method="POST" action="{{ route('admin.followups.destroy', $fu) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this follow-up?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Follow-up" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

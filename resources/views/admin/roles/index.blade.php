@@ -144,11 +144,36 @@
             </thead>
             <tbody>
                 @forelse($roles as $role)
+                @php
+                    $rolePermissionsList = $role->permissions->map(function($p) {
+                        return ['name' => $p->name, 'module' => $p->module ?? 'General'];
+                    })->values();
+
+                    $roleData = [
+                        'id'             => $role->id,
+                        'name'           => $role->name,
+                        'slug'           => $role->slug,
+                        'description'    => $role->description ?? 'No specific role description provided.',
+                        'team_name'      => $role->team->name ?? 'All Teams / Global',
+                        'is_system'      => (bool)$role->is_system_role,
+                        'status'         => $role->status ?? ($role->is_active ? 'active' : 'inactive'),
+                        'permissions_count' => $role->permissions_count,
+                        'users_count'    => $role->users_count,
+                        'permissions'    => $rolePermissionsList,
+                        'edit_url'       => route('admin.roles.edit', $role),
+                        'assign_url'     => route('admin.roles.users', $role),
+                        'delete_url'     => route('admin.roles.destroy', $role),
+                        'is_root_admin'  => $role->slug === 'super-admin',
+                    ];
+                @endphp
                 <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Role Name & Slug -->
                     <td data-col="role" style="padding: 16px 24px;">
-                        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #0F172A;">
-                            {{ $role->name }}
+                        <div>
+                            <a href="javascript:void(0)" onclick="openViewRoleModal({{ json_encode($roleData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view role details for {{ $role->name }}">
+                                <span>{{ $role->name }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.65;"></i>
+                            </a>
                         </div>
                         <div style="font-family: monospace; font-size: 11.5px; color: #64748B; margin-top: 2px;">
                             {{ $role->slug }}
@@ -188,7 +213,7 @@
 
                     <!-- Role Type / Scope -->
                     <td data-col="type" style="padding: 16px 20px; text-align: center;">
-                        @if($role->is_system)
+                        @if($role->is_system_role)
                         <span style="background: #FEF3C7; color: #D97706; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase;">
                             System
                         </span>
@@ -226,29 +251,35 @@
 
                     <!-- Actions -->
                     <td data-col="actions" style="padding: 16px 24px; text-align: right;">
-                        <div style="display: inline-flex; align-items: center; gap: 8px;">
-                            <a href="{{ route('admin.roles.edit', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;" title="Edit Role">
+                        <div style="display: inline-flex; align-items: center; gap: 7px;">
+                            <!-- View Role Details -->
+                            <button type="button" onclick="openViewRoleModal({{ json_encode($roleData) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Role Details" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-eye" style="font-size: 12px;"></i>
+                            </button>
+
+                            <!-- Edit Role -->
+                            <a href="{{ route('admin.roles.edit', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" title="Edit Role" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
                                 <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
                             </a>
 
-                            <a href="{{ route('admin.roles.users', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #DCFCE7; border: 1px solid #BBF7D0; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;" title="Assign Staff Users">
+                            <!-- Assign Users -->
+                            <a href="{{ route('admin.roles.users', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #DCFCE7; border: 1px solid #BBF7D0; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" title="Assign Staff Users" onmouseover="this.style.background='#BBF7D0'" onmouseout="this.style.background='#DCFCE7'">
                                 <i class="fa-solid fa-user-plus" style="font-size: 12px;"></i>
                             </a>
 
-                            @if(auth()->user()->hasPermission('role.delete'))
-                                @if(!$role->is_system_role)
-                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete the role \'{{ $role->name }}\'? Assigned staff will be detached.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="Delete Role">
-                                        <i class="fa-solid fa-trash" style="font-size: 12px;"></i>
-                                    </button>
-                                </form>
-                                @else
-                                <button type="button" disabled style="width: 32px; height: 32px; border-radius: 8px; background: #F1F5F9; border: 1px solid #E2E8F0; color: #CBD5E1; display: inline-flex; align-items: center; justify-content: center; cursor: not-allowed;" title="System Role cannot be deleted">
+                            <!-- Delete Role -->
+                            @if($role->slug === 'super-admin')
+                                <button type="button" disabled style="width: 32px; height: 32px; border-radius: 8px; background: #F1F5F9; border: 1px solid #E2E8F0; color: #CBD5E1; display: inline-flex; align-items: center; justify-content: center; cursor: not-allowed;" title="Master Super Admin cannot be deleted">
                                     <i class="fa-solid fa-lock" style="font-size: 12px;"></i>
                                 </button>
-                                @endif
+                            @else
+                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete the role \'{{ addslashes($role->name) }}\'? Assigned staff will be detached.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Role" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                                    </button>
+                                </form>
                             @endif
                         </div>
                     </td>
@@ -272,4 +303,161 @@
     {{ $roles->links() }}
 </div>
 @endif
+
+<!-- Modal: Single Role View (Details) -->
+<div id="viewRoleModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 580px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="padding: 20px 24px; background: linear-gradient(135deg, #F8FAFC, #EEF2FF); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 id="role_modal_name" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800; color: #0F172A; margin: 0;">Role Details</h3>
+                        <span id="role_modal_status_badge" style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">ACTIVE</span>
+                        <span id="role_modal_type_badge" style="background: #FEF3C7; color: #D97706; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">SYSTEM</span>
+                    </div>
+                    <span id="role_modal_slug" style="font-family: monospace; font-size: 11.5px; color: #64748B;">role-slug</span>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('viewRoleModal').style.display='none'" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #64748B; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.color='#0F172A'" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B'">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 24px; max-height: 70vh; overflow-y: auto;">
+            <!-- Description Box -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;">
+                <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">
+                    Role Scope &amp; Responsibilities
+                </div>
+                <p id="role_modal_desc" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.5;">
+                    Description...
+                </p>
+            </div>
+
+            <!-- Team & User Stats -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                    <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 4px;">Assigned Department / Team</div>
+                    <div id="role_modal_team" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-people-group" style="color: #6366F1;"></i> All Teams / Global
+                    </div>
+                </div>
+
+                <a id="role_modal_assign_link" href="#" style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 14px; text-decoration: none; display: block; transition: all 0.15s ease;">
+                    <div style="font-size: 11px; font-weight: 800; color: #166534; text-transform: uppercase; margin-bottom: 4px;">Assigned Staff Members</div>
+                    <div id="role_modal_users_count" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #15803D;">0 Users</div>
+                    <div style="font-size: 11px; color: #166534; font-weight: 600; margin-top: 2px;">Manage / Assign Users &rarr;</div>
+                </a>
+            </div>
+
+            <!-- Permissions Preview -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="font-size: 11.5px; font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Granted Permissions (<span id="role_modal_perm_count">0</span>)
+                    </span>
+                    <a id="role_modal_edit_link" href="#" style="font-size: 11.5px; color: #4F46E5; font-weight: 700; text-decoration: none;">Edit Permissions &rarr;</a>
+                </div>
+                <div id="role_modal_perm_pills" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 160px; overflow-y: auto; padding-right: 4px;">
+                    <!-- Permissions dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <form id="role_modal_delete_form" method="POST" action="" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this role? Assigned staff will be detached.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" id="role_modal_delete_btn" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#FCA5A5'" onmouseout="this.style.background='#FEE2E2'">
+                        <i class="fa-solid fa-trash-can"></i> Delete Role
+                    </button>
+                </form>
+                <span id="role_modal_locked_msg" style="display: none; font-size: 11px; color: #94A3B8; font-weight: 600;">
+                    <i class="fa-solid fa-lock"></i> Master Super Admin is protected
+                </span>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="document.getElementById('viewRoleModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                    Close
+                </button>
+                <a id="role_modal_footer_edit_btn" href="#" style="background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 18px; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Role
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openViewRoleModal(data) {
+    document.getElementById('role_modal_name').innerText = data.name || 'Role Details';
+    document.getElementById('role_modal_slug').innerText = data.slug || '';
+    document.getElementById('role_modal_desc').innerText = data.description || 'No description provided.';
+    document.getElementById('role_modal_team').innerText = data.team_name || 'All Teams / Global';
+    document.getElementById('role_modal_users_count').innerText = (data.users_count || 0) + ' Users Assigned';
+    document.getElementById('role_modal_perm_count').innerText = data.permissions_count || 0;
+
+    // Badges
+    const statusBadge = document.getElementById('role_modal_status_badge');
+    if (data.status === 'active') {
+        statusBadge.innerText = 'ACTIVE';
+        statusBadge.style.background = '#DCFCE7';
+        statusBadge.style.color = '#15803D';
+    } else {
+        statusBadge.innerText = 'INACTIVE';
+        statusBadge.style.background = '#FEE2E2';
+        statusBadge.style.color = '#DC2626';
+    }
+
+    const typeBadge = document.getElementById('role_modal_type_badge');
+    if (data.is_system) {
+        typeBadge.innerText = 'SYSTEM';
+        typeBadge.style.background = '#FEF3C7';
+        typeBadge.style.color = '#D97706';
+    } else {
+        typeBadge.innerText = 'CUSTOM';
+        typeBadge.style.background = '#F1F5F9';
+        typeBadge.style.color = '#64748B';
+    }
+
+    // Links
+    document.getElementById('role_modal_assign_link').href = data.assign_url || '#';
+    document.getElementById('role_modal_edit_link').href = data.edit_url || '#';
+    document.getElementById('role_modal_footer_edit_btn').href = data.edit_url || '#';
+
+    // Permissions List
+    const permContainer = document.getElementById('role_modal_perm_pills');
+    permContainer.innerHTML = '';
+    if (data.permissions && data.permissions.length > 0) {
+        data.permissions.forEach(function(perm) {
+            const pill = document.createElement('span');
+            pill.style.cssText = 'background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;';
+            pill.innerHTML = '<i class="fa-solid fa-check" style="font-size: 9px; color: #4F46E5;"></i> ' + (perm.name || perm);
+            permContainer.appendChild(pill);
+        });
+    } else {
+        permContainer.innerHTML = '<span style="font-size: 12px; color: #94A3B8; font-style: italic;">No specific permissions assigned to this role yet.</span>';
+    }
+
+    // Delete Button / Form
+    const delForm = document.getElementById('role_modal_delete_form');
+    const lockedMsg = document.getElementById('role_modal_locked_msg');
+    if (data.is_root_admin) {
+        delForm.style.display = 'none';
+        lockedMsg.style.display = 'inline-flex';
+    } else {
+        delForm.style.display = 'inline';
+        delForm.action = data.delete_url || '';
+        lockedMsg.style.display = 'none';
+    }
+
+    document.getElementById('viewRoleModal').style.display = 'flex';
+}
+</script>
 @endsection

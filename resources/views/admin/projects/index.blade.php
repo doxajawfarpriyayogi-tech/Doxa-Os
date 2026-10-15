@@ -144,9 +144,21 @@
                         <span class="stage-pill-custom">{{ $prj->status }}</span>
                     </td>
                     <td data-col="actions">
-                        <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-dial" style="text-decoration: none !important;">
-                            <i class="fa-solid fa-diagram-project" style="color: #6366F1;"></i> Board &amp; Tasks
-                        </a>
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="View Project &amp; Kanban Board">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="Edit Project">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <form method="POST" action="{{ route('admin.projects.destroy', $prj) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete project \'{{ addslashes($prj->name) }}\'?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Project" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

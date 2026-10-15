@@ -118,9 +118,38 @@
             </thead>
             <tbody>
                 @forelse($reminders as $rem)
+                @php
+                    $remViewData = [
+                        'id'         => $rem->id,
+                        'title'      => $rem->title,
+                        'type_label' => $types[$rem->type] ?? $rem->type,
+                        'type_key'   => $rem->type,
+                        'remind_at'  => $rem->remind_at ? $rem->remind_at->format('d M Y, h:i A') : 'N/A',
+                        'remind_at_raw' => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                        'status'     => $rem->status,
+                        'lead_name'  => $rem->lead ? $rem->lead->name : 'General Marketing',
+                        'lead_phone' => $rem->lead ? $rem->lead->phone : '',
+                        'lead_id'    => $rem->lead_id ?? '',
+                        'notes'      => $rem->notes ?? 'No notes provided.',
+                        'created_at' => $rem->created_at ? $rem->created_at->format('M d, Y') : 'N/A',
+                    ];
+                    $remEditData = [
+                        'id'         => $rem->id,
+                        'title'      => $rem->title,
+                        'type'       => $rem->type,
+                        'remind_at'  => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                        'lead_id'    => $rem->lead_id ?? '',
+                        'notes'      => $rem->notes ?? '',
+                        'status'     => $rem->status,
+                        'update_url' => route('admin.reminders.update', $rem)
+                    ];
+                @endphp
                 <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
                     <td>
-                        <strong style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif;">{{ $rem->title }}</strong>
+                        <a href="javascript:void(0)" onclick="openViewReminderModal({{ json_encode($remViewData) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#2563EB'; this.style.textDecoration='underline';" onmouseout="this.style.color='#0F172A'; this.style.textDecoration='none';" title="Click to view reminder details">
+                            <span>{{ $rem->title }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
+                        </a>
                         <div style="font-size: 11px; color: #6366F1; text-transform: uppercase; font-weight: 700; margin-top: 2px;">
                             {{ $types[$rem->type] ?? $rem->type }}
                         </div>
@@ -143,25 +172,33 @@
                         {{ $rem->notes ?? '—' }}
                     </td>
                     <td style="text-align: right;">
-                        <div style="display: inline-flex; align-items: center; gap: 6px;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                            <!-- View Button -->
+                            <button type="button" onclick="openViewReminderModal({{ json_encode($remViewData) }})" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
+                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
+                            </button>
+
+                            <!-- Edit Button -->
+                            <button type="button" onclick="openEditReminderModal({{ json_encode($remEditData) }})" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Reminder" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                            </button>
+
                             @if($rem->status === 'pending')
                                 <form method="POST" action="{{ route('admin.reminders.update', $rem) }}" style="display: inline;">
                                     @csrf
                                     @method('PUT')
                                     <input type="hidden" name="status" value="completed">
-                                    <button type="submit" style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #10B981; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 11px; font-weight: 700;" title="Mark as Completed">
-                                        <i class="fa-solid fa-check"></i> Done
+                                    <button type="submit" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #10B981; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Mark as Completed" onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">
+                                        <i class="fa-solid fa-check" style="font-size: 11.5px;"></i>
                                     </button>
                                 </form>
-                            @else
-                                <span class="badge-pill badge-pill-green" style="font-size: 10px; padding: 3px 8px;">Resolved</span>
                             @endif
 
-                            <form method="POST" action="{{ route('admin.reminders.destroy', $rem) }}" style="display: inline;" onsubmit="return confirm('Delete reminder?');">
+                            <form method="POST" action="{{ route('admin.reminders.destroy', $rem) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete reminder \'{{ addslashes($rem->title) }}\'?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #EF4444; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 11.5px;" title="Delete Reminder">
-                                    <i class="fa-solid fa-trash-can"></i>
+                                <button type="submit" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #EF4444; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Reminder" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
                                 </button>
                             </form>
                         </div>
@@ -291,6 +328,211 @@ function openCreateReminderModal() {
 
 function closeCreateReminderModal() {
     const modal = document.getElementById('createReminderModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+</script>
+
+<!-- MODAL: View Single Reminder Details -->
+<div id="viewReminderModal" class="reminder-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+    <div class="reminder-modal-dialog" style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
+        <div class="reminder-modal-header" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <h3 id="view_rem_title" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Reminder Details
+                    </h3>
+                    <p id="view_rem_type" style="font-size: 12px; color: #6366F1; font-weight: 700; margin: 2px 0 0 0; text-transform: uppercase;">
+                        Daily Work Report
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewReminderModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Remind At / Due</span>
+                    <strong id="view_rem_time" style="font-size: 13.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                </div>
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Status</span>
+                    <span id="view_rem_status" style="font-size: 12px; font-weight: 800; display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px;">—</span>
+                </div>
+            </div>
+
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Associated Prospect / Lead</span>
+                <strong id="view_rem_lead" style="font-size: 13.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                <div id="view_rem_lead_phone" style="font-size: 11.5px; color: #64748B; margin-top: 2px;"></div>
+            </div>
+
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 6px;">Notes &amp; Checklist</span>
+                <div id="view_rem_notes" style="font-size: 13px; color: #334155; line-height: 1.5; white-space: pre-wrap;">—</div>
+            </div>
+        </div>
+
+        <div style="padding: 14px 24px; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; background: #F8FAFC;">
+            <button type="button" onclick="closeViewReminderModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 7px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Edit Reminder -->
+<div id="editReminderModal" class="reminder-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+    <div class="reminder-modal-dialog" style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 540px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;">
+        <div class="reminder-modal-header" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Edit Reminder
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">
+                        Modify reminder schedule, prospect association, or status
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditReminderModal()" style="background: none; border: none; font-size: 18px; color: #94A3B8; cursor: pointer; padding: 4px;" title="Close Modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="editReminderForm" method="POST" action="">
+            @csrf
+            @method('PUT')
+            <div class="reminder-modal-body" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                        Reminder Title <span style="color: #EF4444;">*</span>
+                    </label>
+                    <input type="text" id="edit_rem_title" name="title" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #0F172A;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Category / Type <span style="color: #EF4444;">*</span>
+                        </label>
+                        <select id="edit_rem_type" name="type" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                            @foreach($types as $k => $label)
+                                <option value="{{ $k }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Remind At <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input type="datetime-local" id="edit_rem_remind_at" name="remind_at" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8.5px 12px; font-size: 13px;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Associate Lead (Optional)
+                        </label>
+                        <select id="edit_rem_lead_id" name="lead_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                            <option value="">None (General Marketing)</option>
+                            @foreach($leads as $l)
+                                <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->phone }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                            Status
+                        </label>
+                        <select id="edit_rem_status" name="status" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                            <option value="pending">Pending / Active</option>
+                            <option value="completed">Completed / Resolved</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                        Notes / Action Checklist
+                    </label>
+                    <textarea id="edit_rem_notes" name="notes" rows="3" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; resize: vertical;"></textarea>
+                </div>
+            </div>
+
+            <div class="reminder-modal-footer" style="padding: 14px 24px; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; gap: 10px; background: #F8FAFC;">
+                <button type="button" onclick="closeEditReminderModal()" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 7px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">Cancel</button>
+                <button type="submit" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 7px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openViewReminderModal(data) {
+    const modal = document.getElementById('viewReminderModal');
+    if (!modal) return;
+    document.getElementById('view_rem_title').textContent = data.title || 'Reminder Details';
+    document.getElementById('view_rem_type').textContent = data.type_label || 'General Reminder';
+    document.getElementById('view_rem_time').textContent = data.remind_at || '—';
+    
+    const statusEl = document.getElementById('view_rem_status');
+    if (data.status === 'completed') {
+        statusEl.textContent = 'Completed';
+        statusEl.style.background = '#DCFCE7';
+        statusEl.style.color = '#15803D';
+    } else {
+        statusEl.textContent = 'Active / Pending';
+        statusEl.style.background = '#EEF2FF';
+        statusEl.style.color = '#4F46E5';
+    }
+
+    document.getElementById('view_rem_lead').textContent = data.lead_name || 'General Marketing';
+    document.getElementById('view_rem_lead_phone').textContent = data.lead_phone ? ('Phone: ' + data.lead_phone) : '';
+    document.getElementById('view_rem_notes').textContent = data.notes || 'No notes provided.';
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeViewReminderModal() {
+    const modal = document.getElementById('viewReminderModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function openEditReminderModal(data) {
+    const modal = document.getElementById('editReminderModal');
+    if (!modal) return;
+    document.getElementById('editReminderForm').action = data.update_url;
+    document.getElementById('edit_rem_title').value = data.title || '';
+    document.getElementById('edit_rem_type').value = data.type || 'daily_report';
+    document.getElementById('edit_rem_remind_at').value = data.remind_at || '';
+    document.getElementById('edit_rem_lead_id').value = data.lead_id || '';
+    document.getElementById('edit_rem_status').value = data.status || 'pending';
+    document.getElementById('edit_rem_notes').value = data.notes || '';
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeEditReminderModal() {
+    const modal = document.getElementById('editReminderModal');
     if (!modal) return;
     modal.style.display = 'none';
     document.body.style.overflow = '';

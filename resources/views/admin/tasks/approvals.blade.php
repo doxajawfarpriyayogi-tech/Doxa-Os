@@ -257,12 +257,12 @@
                         @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
                         <form method="POST" action="{{ route('admin.tasks.worklogs.decide', $log) }}" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; width: 100%;">
                             @csrf
-                            <div style="display: flex; gap: 4px; justify-content: flex-end; width: 100%;">
-                                <button type="submit" name="decision" value="APPROVED" style="background: #10B981; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 700; border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.2);" title="Approve Work">
-                                    <i class="fa-solid fa-check"></i> Approve
+                            <div style="display: flex; gap: 5px; justify-content: flex-end; width: 100%;">
+                                <button type="submit" name="decision" value="APPROVED" style="width: 28px; height: 28px; border-radius: 7px; background: #10B981; color: #FFFFFF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.25); transition: all 0.15s ease;" title="Approve Work Deliverable">
+                                    <i class="fa-solid fa-check" style="font-size: 11px;"></i>
                                 </button>
-                                <button type="submit" name="decision" value="REWORK_REQUESTED" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 4px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;" title="Request Rework">
-                                    <i class="fa-solid fa-rotate-left"></i> Rework
+                                <button type="submit" name="decision" value="REWORK_REQUESTED" style="width: 28px; height: 28px; border-radius: 7px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;" title="Request Rework">
+                                    <i class="fa-solid fa-rotate-left" style="font-size: 11px;"></i>
                                 </button>
                             </div>
                             <input type="text" name="rework_notes" placeholder="Optional note..." style="width: 100%; max-width: 125px; border: 1px solid #CBD5E1; border-radius: 5px; padding: 3px 6px; font-size: 10px; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif;">

@@ -154,6 +154,33 @@
             </thead>
             <tbody>
                 @forelse($users as $u)
+                @php
+                    $staffViewData = [
+                        'id'            => $u->id,
+                        'name'          => $u->name,
+                        'email'         => $u->email,
+                        'phone'         => $u->phone,
+                        'employee_code' => $u->staffProfile->employee_code ?? ('EMP-' . $u->id),
+                        'department'    => $u->staffProfile->department ?? 'General',
+                        'designation'   => $u->staffProfile->designation ?? ucwords(str_replace('_', ' ', $u->role)),
+                        'team'          => $u->teams->first()?->name ?? 'None Assigned',
+                        'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
+                        'is_active'     => (bool)$u->is_active,
+                        'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
+                        'edit_data'     => [
+                            'id'            => $u->id,
+                            'name'          => $u->name,
+                            'email'         => $u->email,
+                            'phone'         => $u->phone,
+                            'department'    => $u->staffProfile->department ?? '',
+                            'designation'   => $u->staffProfile->designation ?? '',
+                            'employee_code' => $u->staffProfile->employee_code ?? '',
+                            'team_id'       => $u->teams->first()?->id ?? '',
+                            'role_id'       => $u->roles->first()?->id ?? '',
+                            'update_url'    => route('admin.staff.update', $u)
+                        ]
+                    ];
+                @endphp
                 <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Staff Member Contact -->
                     <td data-col="member" style="padding: 11px 14px 11px 20px; overflow: hidden;">
@@ -163,31 +190,7 @@
                             </div>
                             <div style="min-width: 0; flex: 1;">
                                 <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    <a href="javascript:void(0)" onclick="openViewStaffModal({{ json_encode([
-                                        'id'            => $u->id,
-                                        'name'          => $u->name,
-                                        'email'         => $u->email,
-                                        'phone'         => $u->phone,
-                                        'employee_code' => $u->staffProfile->employee_code ?? ('EMP-' . $u->id),
-                                        'department'    => $u->staffProfile->department ?? 'General',
-                                        'designation'   => $u->staffProfile->designation ?? ucwords(str_replace('_', ' ', $u->role)),
-                                        'team'          => $u->teams->first()?->name ?? 'None Assigned',
-                                        'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
-                                        'is_active'     => (bool)$u->is_active,
-                                        'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
-                                        'edit_data'     => [
-                                            'id'            => $u->id,
-                                            'name'          => $u->name,
-                                            'email'         => $u->email,
-                                            'phone'         => $u->phone,
-                                            'department'    => $u->staffProfile->department ?? '',
-                                            'designation'   => $u->staffProfile->designation ?? '',
-                                            'employee_code' => $u->staffProfile->employee_code ?? '',
-                                            'team_id'       => $u->teams->first()?->id ?? '',
-                                            'role_id'       => $u->roles->first()?->id ?? '',
-                                            'update_url'    => route('admin.staff.update', $u)
-                                        ]
-                                    ]) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $u->name }}">
+                                    <a href="javascript:void(0)" onclick="openViewStaffModal({{ json_encode($staffViewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $u->name }}">
                                         <span>{{ $u->name }}</span>
                                         <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
                                     </a>
@@ -272,19 +275,13 @@
                     <!-- Actions -->
                     <td data-col="actions" style="padding: 11px 20px 11px 10px; text-align: right;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                            <!-- View Button -->
+                            <button type="button" onclick="openViewStaffModal({{ json_encode($staffViewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
+                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
+                            </button>
+
                             <!-- Edit Button -->
-                            <button type="button" onclick="openEditStaffModal({{ json_encode([
-                                'id' => $u->id,
-                                'name' => $u->name,
-                                'email' => $u->email,
-                                'phone' => $u->phone,
-                                'department' => $u->staffProfile->department ?? '',
-                                'designation' => $u->staffProfile->designation ?? '',
-                                'employee_code' => $u->staffProfile->employee_code ?? '',
-                                'team_id' => $u->teams->first()?->id ?? '',
-                                'role_id' => $u->roles->first()?->id ?? '',
-                                'update_url' => route('admin.staff.update', $u)
-                            ]) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Member" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                            <button type="button" onclick="openEditStaffModal({{ json_encode($staffViewData['edit_data']) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Member" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
                                 <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
                             </button>
 

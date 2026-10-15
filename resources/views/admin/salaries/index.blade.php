@@ -201,7 +201,10 @@
                                     {{ $initials }}
                                 </div>
                                 <div>
-                                    <div style="font-weight: 700; color: #0F172A;">{{ $sal->user->name }}</div>
+                                    <a href="{{ route('admin.salaries.payslip', $sal) }}" target="_blank" style="font-weight: 700; color: #0F172A; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view salary details & slip">
+                                        <span>{{ $sal->user->name }}</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7;"></i>
+                                    </a>
                                     <div style="font-size: 11.5px; color: #64748B;">
                                         <span class="font-mono">{{ $profile->employee_code ?? 'EMP-' . $sal->user->id }}</span>
                                         @if($profile && $profile->department)
@@ -263,20 +266,25 @@
                         </td>
 
                         <td style="text-align: right;">
-                            <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                            <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                                <a href="{{ route('admin.salaries.payslip', $sal) }}" target="_blank" class="btn-table-action" title="View Payslip">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
                                 @if($sal->payment_status !== 'PAID')
-                                    <button type="button" class="btn btn-sm" onclick="openPayModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->net_salary }})" title="Disburse Salary" style="background: #10B981; color: #fff; padding: 5px 10px; font-size: 11.5px; border-radius: 6px; border: none; font-weight: 700;">
-                                        <i class="fa-solid fa-check"></i> Pay
+                                    <button type="button" class="btn-table-action" onclick="openPayModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->net_salary }})" title="Disburse Salary" style="background: #ECFDF5; border-color: #A7F3D0; color: #059669;" onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">
+                                        <i class="fa-solid fa-credit-card"></i>
                                     </button>
                                 @endif
-
-                                <button type="button" class="btn btn-sm" onclick="openEditModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->base_salary }}, {{ $sal->allowances }}, {{ $sal->bonus }}, {{ $sal->deductions }}, '{{ $sal->payment_status }}', '{{ addslashes($sal->notes ?? '') }}')" title="Adjust Allowances/Deductions" style="background: #F1F5F9; color: #334155; padding: 5px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid #CBD5E1;">
-                                    <i class="fa-solid fa-pen"></i>
+                                <button type="button" class="btn-table-action" onclick="openEditModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->base_salary }}, {{ $sal->allowances }}, {{ $sal->bonus }}, {{ $sal->deductions }}, '{{ $sal->payment_status }}', '{{ addslashes($sal->notes ?? '') }}')" title="Edit Allowances/Deductions">
+                                    <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-
-                                <a href="{{ route('admin.salaries.payslip', $sal) }}" target="_blank" class="btn btn-sm" title="View / Print Salary Slip" style="background: #EEF2FF; color: #4338CA; padding: 5px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid #C7D2FE;">
-                                    <i class="fa-solid fa-file-invoice"></i> Slip
-                                </a>
+                                <form method="POST" action="{{ route('admin.salaries.destroy', $sal) }}" style="display: inline;" onsubmit="return confirm('Delete salary record for {{ addslashes($sal->user->name) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Salary Record" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
