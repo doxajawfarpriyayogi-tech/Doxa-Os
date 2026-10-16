@@ -15,11 +15,11 @@
         </div>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
-        <a href="{{ route('admin.leads.index') }}" class="btn-view-leads" style="padding: 6px 12px; font-size: 12px;">
+        <a href="{{ route('admin.leads.index') }}" class="btn-view-leads" style="padding: 7px 13px; font-size: 12.5px; border-radius: 10px;">
             <i class="fa-solid fa-users-viewfinder"></i> All Leads
         </a>
-        <a href="{{ route('admin.leads.create') }}" class="btn-tele-primary" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-plus"></i> New Lead
+        <a href="{{ route('admin.leads.create') }}" class="btn-tele-primary" style="padding: 7px 15px; font-size: 12.5px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-plus"></i> Add Lead
         </a>
     </div>
 </div>

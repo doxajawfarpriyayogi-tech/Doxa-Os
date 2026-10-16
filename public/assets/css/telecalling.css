@@ -624,19 +624,23 @@
 }
 
 .btn-tele-primary {
-  background: #0F172A;
+  background: #2563EB;
   color: #FFFFFF;
   border: none;
-  border-radius: 7px;
-  padding: 7px 16px;
-  font-weight: 600;
+  border-radius: 9px;
+  padding: 8px 16px;
+  font-weight: 700;
   font-size: 12.5px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-tele-primary:hover {
-  background: #1E293B;
+  background: #1D4ED8;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
 }
 
 /* --------------------------------------------------------------------------
@@ -1027,12 +1031,12 @@ html[data-theme="dark"] .btn-tele-cancel {
 }
 
 html[data-theme="dark"] .btn-tele-primary {
-  background: #4F46E5;
+  background: #2563EB;
   color: #FFFFFF;
 }
 
 html[data-theme="dark"] .btn-tele-primary:hover {
-  background: #4338CA;
+  background: #1D4ED8;
 }
 
 /* --------------------------------------------------------------------------

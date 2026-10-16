@@ -5,7 +5,10 @@
     <title>Proposal-{{ $quotation->quotation_number }}</title>
     <style>
         @page { size: A4 portrait; margin: 15mm; }
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1E293B; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; background: #fff; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1E293B; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; background: #F1F5F9; }
+        .preview-toolbar { background: #1E293B; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
+        .a4-container { width: 100%; max-width: 860px; margin: 28px auto 40px auto; background: #FFFFFF; padding: 44px 48px; border-radius: 8px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); border: 1px solid #E2E8F0; box-sizing: border-box; }
         .header { display: flex; justify-content: space-between; border-bottom: 2px solid #4F46E5; padding-bottom: 15px; margin-bottom: 20px; }
         .company-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 4px 0; }
         .proposal-badge { font-size: 16px; font-weight: 800; color: #4F46E5; text-transform: uppercase; text-align: right; }
@@ -20,15 +23,28 @@
         .totals-table td { padding: 4px 8px; border: none; }
         .grand-total { border-top: 2px solid #0F172A !important; font-size: 14px; font-weight: 800; color: #059669; }
         .footer { border-top: 1px solid #E2E8F0; padding-top: 15px; margin-top: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
-        @media print { .no-print { display: none; } }
+        @media print { 
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+            .a4-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="no-print" style="background: #1E293B; color: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <span>Document Preview: <strong>{{ $quotation->quotation_number }}</strong></span>
-        <button onclick="window.print()" style="background: #4F46E5; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 700;">Print / Save as PDF</button>
+    <div class="no-print preview-toolbar">
+        <span style="font-size: 13px;">Document Preview: <strong>{{ $quotation->quotation_number }}</strong></span>
+        <button onclick="window.print()" style="background: #4F46E5; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);">Print / Save as PDF</button>
     </div>
 
+    <div class="a4-container">
     <!-- Header -->
     <div class="header">
         <div>
@@ -172,6 +188,7 @@
             <div style="font-size: 10px; color: #94A3B8; margin-bottom: 35px;">For {{ $quotation->business->name }}</div>
             <div style="font-size: 11px; font-weight: 700; color: #0F172A; border-top: 1px dashed #94A3B8; padding-top: 4px;">Authorized Signatory &amp; Stamp</div>
         </div>
+    </div>
     </div>
 </body>
 </html>

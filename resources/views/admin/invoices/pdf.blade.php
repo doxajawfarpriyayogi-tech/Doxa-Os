@@ -1,11 +1,14 @@
--01<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Tax-Invoice-{{ $invoice->invoice_number }}</title>
     <style>
         @page { size: A4 portrait; margin: 12mm; }
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #0F172A; margin: 0; padding: 0; font-size: 12px; line-height: 1.4; background: #fff; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #0F172A; margin: 0; padding: 0; font-size: 12px; line-height: 1.4; background: #F1F5F9; }
+        .preview-toolbar { background: #0F172A; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-wrap: wrap; gap: 8px; }
+        .a4-container { width: 100%; max-width: 860px; margin: 28px auto 40px auto; background: #FFFFFF; padding: 44px 48px; border-radius: 8px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08); border: 1px solid #E2E8F0; box-sizing: border-box; }
         .tax-invoice-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0F172A; padding-bottom: 12px; margin-bottom: 16px; }
         .company-name { font-size: 20px; font-weight: 900; color: #0F172A; margin: 0 0 2px 0; }
         .invoice-title-block { text-align: right; }
@@ -24,7 +27,19 @@
         .grand-total { font-weight: 900; font-size: 13.5px; color: #059669; border-top: 2px solid #0F172A !important; }
         .amount-words { background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 4px; padding: 6px 10px; font-weight: 700; color: #3730A3; font-size: 11px; margin-bottom: 16px; }
         .footer { border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; color: #64748B; }
-        @media print { .no-print { display: none; } }
+        @media print { 
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+            .a4-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+        }
     </style>
 
     @php
@@ -58,7 +73,7 @@
     @endif
 </head>
 <body>
-    <div class="no-print" style="background: #0F172A; color: #fff; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+    <div class="no-print preview-toolbar">
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <span>GST Tax Invoice: <strong>{{ $invoice->invoice_number }}</strong></span>
             <div style="display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 4px;">
@@ -69,9 +84,10 @@
                 <a href="?template=minimal" style="color: {{ $selectedTmpl == 'minimal' ? '#818CF8' : '#CBD5E1' }}; font-size: 11px; text-decoration: none; font-weight: 700;">Minimal</a>
             </div>
         </div>
-        <button onclick="window.print()" style="background: #4F46E5; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: 700;">Print / Save PDF</button>
+        <button onclick="window.print()" style="background: #4F46E5; color: #fff; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);">Print / Save PDF</button>
     </div>
 
+    <div class="a4-container">
     <!-- Header -->
     <div class="tax-invoice-header">
         <div>
@@ -245,6 +261,7 @@
             <div style="margin-bottom: 30px;">For <strong>{{ $invoice->business->name }}</strong></div>
             <div style="font-weight: 800; border-top: 1px dashed #94A3B8; padding-top: 2px;">Authorized Signatory</div>
         </div>
+    </div>
     </div>
 </body>
 </html>
