@@ -159,10 +159,6 @@
                     </td>
                     <td style="text-align: right;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                            <!-- View Button -->
-                            <button type="button" onclick="openViewBusinessModal({{ json_encode($bizViewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Business Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
-                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
-                            </button>
 
                             <!-- Edit Button -->
                             <button type="button" onclick="openEditBusinessModal({{ json_encode($bizEditData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Business" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">

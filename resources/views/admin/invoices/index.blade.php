@@ -163,9 +163,6 @@
                     </td>
                     <td data-col="actions">
                         <div class="table-actions-cell">
-                            <a href="{{ route('admin.invoices.show', $inv) }}" class="btn-table-action" title="View Invoice">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.invoices.edit', $inv) }}" class="btn-table-action" title="Edit & Adjust Invoice">
                                 <i class="fa-solid fa-pen-to-square" style="color: #4F46E5;"></i>
                             </a>

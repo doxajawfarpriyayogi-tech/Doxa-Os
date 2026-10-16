@@ -133,10 +133,6 @@
                         </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                                <!-- View Button -->
-                                <button type="button" onclick="openViewPartnerModal({{ json_encode($prtViewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Partner Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
-                                    <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
-                                </button>
 
                                 <!-- Edit Button -->
                                 <button type="button" onclick="openEditPartnerModal({{ json_encode([

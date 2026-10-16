@@ -344,13 +344,6 @@
                         </div>
 
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <!-- View Button -->
-                            <button type="button" 
-                                onclick="openViewPostModal({{ json_encode($post) }})"
-                                class="btn-table-action" 
-                                title="View Post Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
 
                             <!-- Edit Button -->
                             <button type="button" 

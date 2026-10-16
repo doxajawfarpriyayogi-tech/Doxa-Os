@@ -180,9 +180,6 @@
                     </td>
                     <td data-col="actions" style="text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="openViewAssetModal({{ json_encode($asset->load('client')) }})" class="btn-table-action" title="View Asset Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
                             <button type="button" onclick="openEditAssetModal({{ json_encode($asset) }})" class="btn-table-action" title="Edit Asset">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>

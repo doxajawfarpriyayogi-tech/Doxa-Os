@@ -132,9 +132,6 @@
                     </td>
                     <td style="padding: 14px 18px; text-align: right; white-space: nowrap;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <a href="{{ route('admin.leads.show', $fu->lead) }}" class="btn-table-action" title="View Lead & Follow-up Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.leads.edit', $fu->lead) }}" class="btn-table-action" title="Edit Lead / Follow-up">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

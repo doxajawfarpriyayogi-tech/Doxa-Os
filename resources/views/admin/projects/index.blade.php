@@ -145,9 +145,6 @@
                     </td>
                     <td data-col="actions">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="View Project &amp; Kanban Board">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="Edit Project">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

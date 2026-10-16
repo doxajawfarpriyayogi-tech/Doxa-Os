@@ -164,9 +164,6 @@
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" class="btn-table-action" title="View Training Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
                             <button type="button" onclick="openEditTrainingModal({{ json_encode($tr) }})" class="btn-table-action" title="Edit Training Session">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>

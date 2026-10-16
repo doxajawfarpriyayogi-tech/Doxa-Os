@@ -156,9 +156,6 @@
                     </td>
                     <td data-col="actions">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <a href="{{ route('admin.quotations.show', $q) }}" class="btn-table-action" title="View Quotation">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.quotations.edit', $q) }}" class="btn-table-action" title="Edit Quotation">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

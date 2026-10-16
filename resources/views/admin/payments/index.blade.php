@@ -113,9 +113,6 @@
                     </td>
                     <td data-col="actions" style="text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <a href="{{ route('admin.payments.receipt', $p) }}" class="btn-table-action" title="View Payment Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.payments.receipt', $p) }}" target="_blank" class="btn-table-action" title="Print Payment Voucher">
                                 <i class="fa-solid fa-file-invoice"></i>
                             </a>

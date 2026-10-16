@@ -211,9 +211,6 @@
                     </td>
                     <td style="padding: 14px 18px; text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="showCampaignMetrics({{ $camp->id }})" class="btn-table-action" title="View Campaign Details & Metrics">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
                             <a href="{{ route('admin.campaigns.edit', $camp) }}" class="btn-table-action" title="Edit Campaign">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

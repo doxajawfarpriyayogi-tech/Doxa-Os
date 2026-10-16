@@ -253,9 +253,6 @@
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
-                            <button type="button" onclick="openViewAttendanceModal({{ json_encode($viewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Attendance" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
-                            </button>
                             <form method="POST" action="{{ route('admin.staff.attendance.destroy', $att->id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete attendance record for {{ addslashes($att->user->name) }} on {{ $selectedDate }}?');">
                                 @csrf
                                 @method('DELETE')

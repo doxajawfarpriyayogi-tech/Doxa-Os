@@ -201,9 +201,6 @@
                     </td>
                     <td data-col="actions">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <a href="{{ route('admin.bugs.show', $bug) }}" class="btn-table-action" title="View Bug Details &amp; Reproduction">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
                             <a href="{{ route('admin.bugs.show', $bug) }}" class="btn-table-action" title="Edit / Update Bug">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

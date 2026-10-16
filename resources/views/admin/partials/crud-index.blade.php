@@ -118,11 +118,6 @@
                         @if(!empty($actions))
                             <td style="padding: 14px 16px; vertical-align: middle; text-align: right;">
                                 <div style="display: inline-flex; gap: 6px; align-items: center;">
-                                    @if(!empty($actions['show']) && $routePrefix)
-                                        <a href="{{ route($routePrefix.'.show', $row) }}" class="btn btn-outline-white btn-sm" title="View Details" style="padding: 4px 8px; font-size: 12px;">
-                                            <i class="fa-regular fa-eye"></i>
-                                        </a>
-                                    @endif
 
                                     @if(!empty($actions['edit']) && $routePrefix)
                                         <a href="{{ route($routePrefix.'.edit', $row) }}" class="btn btn-outline-white btn-sm" title="Edit Record" style="padding: 4px 8px; font-size: 12px;">

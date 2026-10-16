@@ -166,7 +166,7 @@
                             'media_type' => ($log->media && $log->media->first()) ? $log->media->first()->media_type : null,
                             'staging_url' => ($log->media && $log->media->where('media_type', 'STAGING_LINK')->first()) ? $log->media->where('media_type', 'STAGING_LINK')->first()->file_path_or_url : null
                         ]) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #DBEAFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Full Report" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
-                            <i class="fa-solid fa-eye" style="font-size: 12px;"></i>
+                            <i class="fa-solid fa-file-lines" style="font-size: 12px;"></i>
                         </button>
                     </td>
                 </tr>

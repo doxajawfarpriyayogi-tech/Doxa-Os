@@ -157,9 +157,6 @@
                     </td>
                     <td data-col="actions" style="text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" class="btn-table-action" title="View Expense Voucher">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
                             @if($exp->bill_proof)
                             <a href="{{ asset('storage/' . $exp->bill_proof) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1;">
                                 <i class="fa-solid fa-paperclip"></i>

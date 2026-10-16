@@ -1085,9 +1085,9 @@
         <div>
             @php
                 $demoStaff = [
-                    ['name' => 'Karthik Developer', 'role' => 'Developer', 'color' => '#00D2FF', 'bg' => 'rgba(0, 210, 255, 0.1)', 'border' => '#00D2FF'],
-                    ['name' => 'Priya Telecaller', 'role' => 'Telecaller', 'color' => '#EC4899', 'bg' => 'rgba(236, 72, 153, 0.1)', 'border' => '#EC4899'],
-                    ['name' => 'Suresh Accounts', 'role' => 'Accountant', 'color' => '#10B981', 'bg' => 'rgba(16, 185, 129, 0.1)', 'border' => '#10B981'],
+                    ['name' => 'Selva kumar', 'role' => 'Developer', 'color' => '#00D2FF', 'bg' => 'rgba(0, 210, 255, 0.1)', 'border' => '#00D2FF'],
+                    ['name' => 'Yogeshwari', 'role' => 'Telecaller', 'color' => '#EC4899', 'bg' => 'rgba(236, 72, 153, 0.1)', 'border' => '#EC4899'],
+                    ['name' => 'Santhiya', 'role' => 'Accountant', 'color' => '#10B981', 'bg' => 'rgba(16, 185, 129, 0.1)', 'border' => '#10B981'],
                 ];
             @endphp
 

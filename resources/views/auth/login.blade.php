@@ -177,22 +177,33 @@
                             </optgroup>
 
                             <optgroup label="👔 Department Heads (Team Leads)">
-                                <option value="9840000002|developer@doxaos.local|Admin123">💻 Backend Dev Head - Karthik (9840000002)</option>
-                                <option value="9840000009|frontend.head@doxaos.local|Admin123">🎨 Frontend Dev Head - Arun (9840000009)</option>
-                                <option value="9840000003|telecaller@doxaos.local|Admin123">📞 Telecalling Head - Priya (9840000003)</option>
-                                <option value="9840000004|accounts@doxaos.local|Admin123">💰 Accounts Head - Suresh (9840000004)</option>
+                                <option value="9840000002|developer@doxaos.local|Admin123">💻 Backend Dev Head - Selva kumar (9840000002)</option>
+                                <option value="9840000009|frontend.head@doxaos.local|Admin123">🎨 Frontend Dev Head - Santhosh (9840000009)</option>
+                                <option value="9840000006|head.marketing.867@doxaos.local|Admin123">📢 Digital Marketing Head - Saranya (9840000006)</option>
+                                <option value="9840000003|telecaller@doxaos.local|Admin123">📞 Telecalling Head - Yogeshwari (9840000003)</option>
+                                <option value="9840000004|accounts@doxaos.local|Admin123">💰 Accounts Head - Santhiya (9840000004)</option>
                                 <option value="9840000010|sales@doxaos.local|Admin123">💼 Sales Head - Manoj (9840000010)</option>
-                                <option value="9840000008|testing@doxaos.local|Admin123">🧪 Testing Head - Pooja (9840000008)</option>
+                                <option value="9840000008|testing@doxaos.local|Admin123">🧪 Testing Head - Sathya (9840000008)</option>
                             </optgroup>
 
                             <optgroup label="💼 Department Staff (Team Members)">
+                                <option value="9840050101|naveen.dev@doxaos.local|password123456">💻 Backend Staff - Swetha (9840050101)</option>
+                                <option value="9840050102|lavanya.dev@doxaos.local|password123456">🎨 Frontend Staff - Bavani (9840050102)</option>
                                 <option value="9840050103|gokul.dev@doxaos.local|password123456">💻 Backend Staff - Gokulnath (9840050103)</option>
-                                <option value="9840050101|naveen.dev@doxaos.local|password123456">💻 Backend Staff - Naveen (9840050101)</option>
-                                <option value="9840050102|lavanya.dev@doxaos.local|password123456">🎨 Frontend Staff - Lavanya (9840050102)</option>
                                 <option value="9840030101|malar.tele@doxaos.local|password123456">📞 Telecalling Staff - Malar (9840030101)</option>
                                 <option value="9840040101|ramesh.acc@doxaos.local|password123456">💰 Accounts Staff - Ramesh (9840040101)</option>
                                 <option value="9840070101|sanjay.sales@doxaos.local|password123456">💼 Sales Staff - Sanjay (9840070101)</option>
                                 <option value="9840060101|vignesh.qa@doxaos.local|password123456">🧪 Testing Staff - Vignesh (9840060101)</option>
+                            </optgroup>
+
+                            <optgroup label="🎓 Interns">
+                                <option value="9840050104|shalini.dev.intern@doxaos.local|password123456">💻 Backend Intern - Priya (9840050104)</option>
+                                <option value="9840050105|ajith.dev.intern@doxaos.local|password123456">💻 Backend Intern - Jawfar (9840050105)</option>
+                                <option value="9840050106|sneha.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Sathya (9840050106)</option>
+                                <option value="9840050107|rinosa.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Rinosa Shafrin (9840050107)</option>
+                                <option value="9840030104|ashwin.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Aamina (9840030104)</option>
+                                <option value="9840030105|janani.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Yasmine (9840030105)</option>
+                                <option value="9840030106|vijay.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Helsi (9840030106)</option>
                             </optgroup>
                         </select>
                     </div>

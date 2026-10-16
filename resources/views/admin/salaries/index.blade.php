@@ -267,9 +267,6 @@
 
                         <td style="text-align: right;">
                             <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                                <a href="{{ route('admin.salaries.payslip', $sal) }}" target="_blank" class="btn-table-action" title="View Payslip">
-                                    <i class="fa-solid fa-eye"></i>
-                                </a>
                                 @if($sal->payment_status !== 'PAID')
                                     <button type="button" class="btn-table-action" onclick="openPayModal({{ $sal->id }}, '{{ addslashes($sal->user->name) }}', {{ $sal->net_salary }})" title="Disburse Salary" style="background: #ECFDF5; border-color: #A7F3D0; color: #059669;" onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">
                                         <i class="fa-solid fa-credit-card"></i>

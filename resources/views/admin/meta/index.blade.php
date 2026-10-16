@@ -336,10 +336,6 @@
                         <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">{{ $lead->created_at->format('h:i A') }}</div>
                         
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                            <!-- View Button -->
-                            <button type="button" onclick="openViewMetaLeadModal({{ json_encode($metaLeadViewData) }})" class="btn-table-action" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; border: 1px solid #C7D2FE; background: #EEF2FF; color: #4F46E5; cursor: pointer; transition: all 0.15s ease;" title="View Lead Details" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
 
                             @if(!empty($lead->phone))
                                 <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" class="btn-table-wa" style="width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; text-decoration: none;" title="Send WhatsApp">

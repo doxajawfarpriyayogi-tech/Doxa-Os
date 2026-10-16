@@ -369,10 +369,6 @@
                     </td>
                     <td data-col="actions" style="text-align: right; padding-right: 20px; width: 180px; min-width: 180px;">
                         <div class="table-actions-cell" style="justify-content: flex-end; min-width: 160px; flex-shrink: 0; gap: 5px;">
-                            <!-- View Button -->
-                            <button type="button" class="btn-table-action" onclick="event.stopPropagation(); openViewLeadModal({{ json_encode($leadViewData) }})" title="View Lead Details">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
                             <!-- WhatsApp Button -->
                             <a href="https://wa.me/91{{ $cleanPhone }}?text=Hello%20{{ urlencode($lead->name) }}" target="_blank" class="btn-table-wa" title="WhatsApp Message" onclick="event.stopPropagation();">
                                 <i class="fa-brands fa-whatsapp"></i>

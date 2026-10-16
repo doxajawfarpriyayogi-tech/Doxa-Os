@@ -191,10 +191,6 @@
                     <!-- Actions -->
                     <td style="padding: 11px 20px 11px 10px; text-align: right;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                            <!-- View Team Details -->
-                            <button type="button" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Team Details" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
-                                <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
-                            </button>
 
                             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
                             <button type="button" onclick="openEditTeamModal({{ json_encode($viewData['edit_data']) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Team" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">

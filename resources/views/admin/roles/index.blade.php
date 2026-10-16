@@ -252,10 +252,6 @@
                     <!-- Actions -->
                     <td data-col="actions" style="padding: 16px 24px; text-align: right;">
                         <div style="display: inline-flex; align-items: center; gap: 7px;">
-                            <!-- View Role Details -->
-                            <button type="button" onclick="openViewRoleModal({{ json_encode($roleData) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Role Details" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-eye" style="font-size: 12px;"></i>
-                            </button>
 
                             <!-- Edit Role -->
                             <a href="{{ route('admin.roles.edit', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" title="Edit Role" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">

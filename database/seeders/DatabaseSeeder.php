@@ -93,7 +93,7 @@ class DatabaseSeeder extends Seeder
 
         $developer = User::create([
             'business_id' => $doxa->id,
-            'name' => 'Karthik Developer',
+            'name' => 'Selva kumar',
             'email' => 'developer@doxaos.local',
             'phone' => '9840000002',
             'password' => Hash::make('admin123'),
@@ -113,7 +113,7 @@ class DatabaseSeeder extends Seeder
 
         $telecaller = User::create([
             'business_id' => $doxa->id,
-            'name' => 'Priya Telecaller',
+            'name' => 'Yogeshwari',
             'email' => 'telecaller@doxaos.local',
             'phone' => '9840000003',
             'password' => Hash::make('admin123'),
@@ -132,7 +132,7 @@ class DatabaseSeeder extends Seeder
 
         $accountant = User::create([
             'business_id' => $doxa->id,
-            'name' => 'Suresh Accounts',
+            'name' => 'Santhiya',
             'email' => 'accounts@doxaos.local',
             'phone' => '9840000004',
             'password' => Hash::make('admin123'),

@@ -157,10 +157,6 @@
                                 </td>
                                 <td style="text-align: right;">
                                     <div class="tele-action-group" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
-                                        <!-- View Lead Button -->
-                                        <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="View Lead Details">
-                                            <i class="fa-solid fa-eye" style="font-size: 11.5px;"></i>
-                                        </a>
                                         <!-- Edit Lead Button -->
                                         <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-action-icon" style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Edit Lead">
                                             <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
@@ -486,7 +482,7 @@
             <div class="tele-agent-pill">
                 <div class="tele-agent-pill-info">
                     <i class="fa-solid fa-user-check" style="color: #4F46E5;"></i>
-                    <span>{{ Auth::user()->name ?? 'Priya Telecaller' }}</span>
+                    <span>{{ Auth::user()->name ?? 'Yogeshwari' }}</span>
                 </div>
                 <div class="tele-agent-pill-status">
                     <span class="dialer-online-dot"></span> Online
