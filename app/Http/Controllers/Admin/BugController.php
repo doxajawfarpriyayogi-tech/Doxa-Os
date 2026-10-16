@@ -138,5 +138,29 @@ class BugController extends Controller
 
         return redirect()->route('admin.bugs.index')->with('success', "Bug '{$title}' deleted successfully.");
     }
+
+    public function edit(Bug $bug)
+    {
+        return redirect()->route('admin.bugs.show', $bug);
+    }
+
+    public function update(Request $request, Bug $bug)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:191',
+            'severity' => 'required|in:critical,major,minor,cosmetic',
+            'priority' => 'required|in:p1,p2,p3,p4',
+            'status' => 'nullable|in:reported,confirmed,in_progress,resolved,qa_verified,closed',
+            'assigned_to_id' => 'nullable|exists:users,id',
+            'environment' => 'nullable|string|max:100',
+            'description' => 'nullable|string',
+            'steps_to_reproduce' => 'nullable|string',
+        ]);
+
+        $bug->update($validated);
+
+        return redirect()->route('admin.bugs.show', $bug)
+            ->with('success', "Bug #BUG-{$bug->id} details updated successfully.");
+    }
 }
 

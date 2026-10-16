@@ -286,6 +286,28 @@ class ProjectController extends Controller
         return redirect()->route('admin.projects.show', $project);
     }
 
+    public function update(Request $request, Project $project)
+    {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Projects can only be edited by Department Heads and System Administrators.');
+        }
+
+        $validated = $request->validate([
+            'client_id' => 'required|exists:clients,id',
+            'name' => 'required|string|max:191',
+            'description' => 'nullable|string',
+            'start_date' => 'required|date',
+            'deadline' => 'required|date|after_or_equal:start_date',
+            'status' => 'nullable|in:IN_PROGRESS,COMPLETED,ON_HOLD,CANCELLED',
+            'progress_percent' => 'nullable|integer|min:0|max:100',
+        ]);
+
+        $project->update($validated);
+
+        return redirect()->route('admin.projects.show', $project)
+            ->with('success', "Project '{$project->name}' updated successfully.");
+    }
+
     public function destroy(Project $project)
     {
         abort_unless(auth()->user()->hasPermission('project.delete') || auth()->user()->hasPermission('project.edit') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');

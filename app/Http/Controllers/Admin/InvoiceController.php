@@ -145,4 +145,17 @@ class InvoiceController extends Controller
         return redirect()->route('admin.invoices.show', $updated)
             ->with('success', "Tax Invoice #{$updated->invoice_number} updated successfully.");
     }
+
+    public function destroy(Invoice $invoice)
+    {
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('invoice.delete') || auth()->user()->hasPermission('invoice.view'), 403, 'Zero-Trust RBAC: Access Denied to Delete Invoices.');
+
+        $invoiceNumber = $invoice->invoice_number;
+        $invoice->items()->delete();
+        $invoice->payments()->delete();
+        $invoice->delete();
+
+        return redirect()->route('admin.invoices.index')
+            ->with('success', "Invoice #{$invoiceNumber} deleted successfully.");
+    }
 }

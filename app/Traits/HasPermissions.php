@@ -78,9 +78,8 @@ trait HasPermissions
             return true;
         }
 
-        $userPermissions = $this->getCachedPermissions();
         foreach ($permissions as $perm) {
-            if (in_array($perm, $userPermissions, true)) {
+            if ($this->hasPermission($perm)) {
                 return true;
             }
         }
@@ -97,9 +96,8 @@ trait HasPermissions
             return true;
         }
 
-        $userPermissions = $this->getCachedPermissions();
         foreach ($permissions as $perm) {
-            if (!in_array($perm, $userPermissions, true)) {
+            if (!$this->hasPermission($perm)) {
                 return false;
             }
         }

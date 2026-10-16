@@ -278,16 +278,6 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->name('staff.destroy');
     });
 
-    // Intern Training & Upskilling Hub
-    Route::middleware('permission:training.view')->group(function () {
-        Route::resource('trainings', InternTrainingController::class);
-    });
-
-    // Reminders & Personal Alerts
-    Route::middleware('permission:reminder.view')->group(function () {
-        Route::resource('reminders', ReminderController::class);
-    });
-
     // Super Admin: Team Heads Management
     Route::middleware('permission:team.assign-head')->group(function () {
         Route::get('/team-heads', [RoleController::class, 'teamHeads'])->name('team-heads.index');

@@ -176,4 +176,26 @@ class SupportTicketController extends Controller
 
         return back()->with('success', "Ticket #{$ticketNum} deleted successfully.");
     }
+
+    public function edit(SupportTicket $ticket)
+    {
+        return redirect()->route('admin.tickets.show', $ticket);
+    }
+
+    public function update(Request $request, SupportTicket $ticket)
+    {
+        $validated = $request->validate([
+            'subject' => 'required|string|max:191',
+            'category' => 'required|in:billing,technical,bug,feature,general',
+            'priority' => 'required|in:low,medium,high,urgent',
+            'status' => 'nullable|in:open,in_progress,waiting_client,resolved,closed',
+            'assigned_to_id' => 'nullable|exists:users,id',
+            'description' => 'nullable|string',
+        ]);
+
+        $ticket->update($validated);
+
+        return redirect()->route('admin.tickets.show', $ticket)
+            ->with('success', "Support Ticket #{$ticket->ticket_number} updated successfully.");
+    }
 }

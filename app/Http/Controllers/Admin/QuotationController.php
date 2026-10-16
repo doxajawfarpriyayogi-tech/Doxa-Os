@@ -94,6 +94,22 @@ class QuotationController extends Controller
         return redirect()->route('admin.quotations.show', $quotation);
     }
 
+    public function update(Request $request, Quotation $quotation)
+    {
+        $validated = $request->validate([
+            'status' => 'nullable|in:DRAFT,SENT,ACCEPTED,REJECTED,CONVERTED',
+            'valid_until' => 'nullable|date',
+            'terms_conditions' => 'nullable|string',
+            'payment_terms' => 'nullable|string',
+            'timeline_weeks' => 'nullable|integer',
+        ]);
+
+        $quotation->update(array_filter($validated, fn($val) => $val !== null));
+
+        return redirect()->route('admin.quotations.show', $quotation)
+            ->with('success', "Quotation #{$quotation->quotation_number} updated successfully.");
+    }
+
     public function destroy(Quotation $quotation)
     {
         $quotationNumber = $quotation->quotation_number;
