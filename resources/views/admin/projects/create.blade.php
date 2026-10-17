@@ -79,18 +79,14 @@
                 <h3 class="form-card-title">Client &amp; Identification</h3>
             </div>
             <div class="form-card-body">
-                <!-- Select Client -->
+                <!-- Project Category (Product vs Service) -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="client_id">Client <span class="required-star">*</span></label>
+                    <label class="form-label-custom" for="project_type">Project Category <span class="required-star">*</span></label>
                     <div class="select-with-icon-wrap">
-                        <i class="fa-regular fa-building input-icon-left"></i>
-                        <select name="client_id" id="client_id" class="form-select-custom" required autofocus>
-                            <option value="">-- Choose Client --</option>
-                            @foreach($clients as $client)
-                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                                    {{ $client->name }}{{ $client->company_name && trim(strtolower($client->company_name)) !== trim(strtolower($client->name)) ? " ({$client->company_name})" : '' }}
-                                </option>
-                            @endforeach
+                        <i class="fa-solid fa-layer-group input-icon-left"></i>
+                        <select name="project_type" id="project_type" class="form-select-custom" required onchange="handleTypeChange(this.value)">
+                            <option value="service" {{ old('project_type', request('type')) == 'service' ? 'selected' : '' }}>💼 Service-Based (Client Project)</option>
+                            <option value="product" {{ old('project_type', request('type')) == 'product' ? 'selected' : '' }}>🚀 Product-Based (In-House Company Product)</option>
                         </select>
                         <i class="fa-solid fa-chevron-down select-chevron-right"></i>
                     </div>
@@ -102,7 +98,50 @@
                     <div class="input-with-icon-wrap">
                         <i class="fa-solid fa-folder-open input-icon-left"></i>
                         <input type="text" name="name" id="project_name" class="form-control-custom"
-                            placeholder="e.g. Enterprise CRM & Mobile Portal" value="{{ old('name') }}" required>
+                            placeholder="e.g. Synzo Ecosystem or Chennai Angadi App" value="{{ old('name') }}" required>
+                    </div>
+                </div>
+
+                <!-- Select Client -->
+                <div class="form-group-custom" id="client_select_wrapper">
+                    <label class="form-label-custom" for="client_id">Client / Entity <span id="client_star" class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <i class="fa-regular fa-building input-icon-left"></i>
+                        <select name="client_id" id="client_id" class="form-select-custom">
+                            <option value="">-- Choose Client (or In-House) --</option>
+                            @foreach($clients as $client)
+                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
+                                    {{ $client->name }}{{ $client->company_name && trim(strtolower($client->company_name)) !== trim(strtolower($client->name)) ? " ({$client->company_name})" : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                    <small id="client_hint" style="font-size: 11px; color: #64748B; margin-top: 2px;">Required for Service-Based client projects.</small>
+                </div>
+
+                <!-- Platform Type -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="platform_type">Platform / Delivery Type <span class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <i class="fa-solid fa-laptop-code input-icon-left"></i>
+                        <select name="platform_type" id="platform_type" class="form-select-custom" required>
+                            <option value="web" {{ old('platform_type') == 'web' ? 'selected' : '' }}>🌐 Web Application / Website Portal</option>
+                            <option value="mobile_app" {{ old('platform_type') == 'mobile_app' ? 'selected' : '' }}>📱 Mobile App (Android / iOS)</option>
+                            <option value="ecosystem" {{ old('platform_type') == 'ecosystem' ? 'selected' : '' }}>🔄 Full Ecosystem (Customer, Vendor & Admin Apps)</option>
+                            <option value="saas" {{ old('platform_type') == 'saas' ? 'selected' : '' }}>☁️ SaaS / Cloud Enterprise Platform</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- Live URL -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="live_url">Live URL / Web Address (Optional)</label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-solid fa-arrow-up-right-from-square input-icon-left"></i>
+                        <input type="url" name="live_url" id="live_url" class="form-control-custom"
+                            placeholder="https://example.com" value="{{ old('live_url') }}">
                     </div>
                 </div>
             </div>
@@ -168,4 +207,27 @@
         </div>
     </div>
 </form>
+
+@push('scripts')
+<script>
+function handleTypeChange(val) {
+    var clientStar = document.getElementById('client_star');
+    var clientHint = document.getElementById('client_hint');
+    var clientSelect = document.getElementById('client_id');
+    if (val === 'product') {
+        if (clientStar) clientStar.style.display = 'none';
+        if (clientHint) clientHint.innerText = 'Optional for In-House Products (Defaults to Doxa In-House Products).';
+        if (clientSelect) clientSelect.required = false;
+    } else {
+        if (clientStar) clientStar.style.display = 'inline';
+        if (clientHint) clientHint.innerText = 'Required for Service-Based client projects.';
+        if (clientSelect) clientSelect.required = true;
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var typeSelect = document.getElementById('project_type');
+    if (typeSelect) handleTypeChange(typeSelect.value);
+});
+</script>
+@endpush
 @endsection

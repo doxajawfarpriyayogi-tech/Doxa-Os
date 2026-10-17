@@ -63,18 +63,18 @@
             </div>
         </div>
 
-        <div class="table-responsive-wrapper">
-            <table class="partners-table">
+        <div class="table-responsive-wrapper" style="overflow-x: auto;">
+            <table class="partners-table" style="min-width: 880px;">
                 <thead>
                     <tr>
-                        <th style="width: 25%;">PARTNER</th>
-                        <th style="width: 12%;">CODE</th>
-                        <th style="width: 13%;">COMMISSION</th>
-                        <th style="width: 14%;">TOTAL EARNED</th>
-                        <th style="width: 13%;">PAID OUT</th>
-                        <th style="width: 13%;">PENDING BALANCE</th>
-                        <th style="width: 5%; text-align: center;">STATUS</th>
-                        <th style="width: 5%; text-align: right;">ACTIONS</th>
+                        <th style="width: 22%;">PARTNER</th>
+                        <th style="width: 11%;">CODE</th>
+                        <th style="width: 10%;">COMMISSION</th>
+                        <th style="width: 12%;">TOTAL EARNED</th>
+                        <th style="width: 11%;">PAID OUT</th>
+                        <th style="width: 12%;">PENDING BALANCE</th>
+                        <th style="width: 10%; text-align: center;">STATUS</th>
+                        <th style="width: 12%; text-align: right; padding-right: 18px;">ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -114,7 +114,7 @@
                         <td class="font-mono" style="color: #10B981; font-weight: 700; font-size: 13px;">₹{{ number_format($prt->total_earned, 2) }}</td>
                         <td class="font-mono" style="color: #64748B; font-weight: 600; font-size: 13px;">₹{{ number_format($prt->total_paid, 2) }}</td>
                         <td class="font-mono" style="font-weight: 800; color: #EA580C; font-size: 13px;">₹{{ number_format($prt->pending_balance, 2) }}</td>
-                        <td style="text-align: center;">
+                        <td style="text-align: center; overflow: visible;">
                             <form method="POST" action="{{ route('admin.partners.toggleStatus', $prt) }}" style="display: inline;">
                                 @csrf
                                 @method('PATCH')
@@ -131,8 +131,8 @@
                                 </button>
                             </form>
                         </td>
-                        <td style="text-align: right;">
-                            <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                        <td style="text-align: right; overflow: visible; padding-right: 18px;">
+                            <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; white-space: nowrap;">
 
                                 <!-- Edit Button -->
                                 <button type="button" onclick="openEditPartnerModal({{ json_encode([
@@ -197,8 +197,8 @@
             </div>
         </div>
 
-        <div class="table-responsive-wrapper">
-            <table class="partners-table">
+        <div class="table-responsive-wrapper" style="overflow-x: auto;">
+            <table class="partners-table" style="min-width: 800px;">
                 <thead>
                     <tr>
                         <th style="width: 24%;">PARTNER</th>

@@ -27,6 +27,14 @@ class ProjectRepository
             $query->where('status', $filters['status']);
         }
 
+        if (!empty($filters['type']) && in_array($filters['type'], ['product', 'service'])) {
+            $query->where('project_type', $filters['type']);
+        }
+
+        if (!empty($filters['platform'])) {
+            $query->where('platform_type', $filters['platform']);
+        }
+
         return $query->latest()->paginate($perPage)->withQueryString();
     }
 

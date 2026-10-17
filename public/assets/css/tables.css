@@ -1033,6 +1033,24 @@ html[data-theme="dark"] .btn-table-reset:hover {
     flex-shrink: 0 !important;
 }
 
+/* Specific rules for Partners table to prevent status and action clipping */
+.partners-table th:nth-last-child(2),
+.partners-table td:nth-last-child(2) {
+    text-align: center !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+}
+
+.partners-table th:last-child,
+.partners-table td:last-child {
+    text-align: right !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    padding-right: 18px !important;
+}
+
 .partners-table,
 .reminders-table,
 #reminders-table,

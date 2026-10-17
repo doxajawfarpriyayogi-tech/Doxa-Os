@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CallLog;
 use App\Models\Invoice;
 use App\Models\MaintenanceAsset;
 use App\Models\StaffAttendance;
@@ -57,6 +58,14 @@ class ReportHubController extends Controller
         $todayWorklogs = TaskWorkLog::whereDate('work_date', $today)->count();
         $pendingWorklogApprovals = TaskWorkLog::whereDoesntHave('approval')->count();
 
+        // 6. Telecalling Metrics
+        $totalTelecallingCalls = CallLog::count();
+        $connectedTelecallingCalls = CallLog::where(function ($q) {
+            $q->where('duration_seconds', '>', 0)
+              ->orWhereIn('outcome', ['INTERESTED', 'QUOTATION_REQUESTED', 'FOLLOW_UP_SCHEDULED', 'CONVERTED']);
+        })->count();
+        $interestedTelecallingCalls = CallLog::whereIn('outcome', ['INTERESTED', 'QUOTATION_REQUESTED', 'CONVERTED'])->count();
+
         return view('admin.reports.index', compact(
             'currentMonth',
             'today',
@@ -73,7 +82,10 @@ class ReportHubController extends Controller
             'totalCollected',
             'totalBalanceReceivable',
             'todayWorklogs',
-            'pendingWorklogApprovals'
+            'pendingWorklogApprovals',
+            'totalTelecallingCalls',
+            'connectedTelecallingCalls',
+            'interestedTelecallingCalls'
         ));
     }
 }

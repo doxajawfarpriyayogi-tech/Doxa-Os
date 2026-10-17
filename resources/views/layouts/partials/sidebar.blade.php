@@ -53,6 +53,9 @@
                                         if ($item['route'] === 'admin.staff.index' && request()->query('type') === 'intern') {
                                             $isActive = false;
                                         }
+                                        if ($item['route'] === 'admin.projects.index' && request()->filled('type')) {
+                                            $isActive = false;
+                                        }
                                     }
                                 }
                                 if ($isActive) {

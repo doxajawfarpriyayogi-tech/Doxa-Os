@@ -72,6 +72,17 @@ return [
             ],
         ],
 
+        // 2.5 HR Letters & Desk (Unified Single Lifecycle Hub)
+        [
+            'id'            => 'hr_lifecycle',
+            'title'         => 'HR Letters & Desk',
+            'icon'          => 'fa-solid fa-file-signature',
+            'route'         => 'admin.hr-letters.index',
+            'pattern'       => 'admin.hr-letters.*',
+            'permission'    => 'staff.view',
+            'is_standalone' => true,
+        ],
+
         // 3. Leads & Enquiries CRM (Collapsible Group with Sub-pages)
         [
             'id'         => 'leads',
@@ -222,6 +233,13 @@ return [
                     'pattern'    => 'admin.marketing.reports.*',
                     'permission' => 'report.view',
                 ],
+                [
+                    'title'      => 'Telecalling Reports',
+                    'icon'       => 'fa-solid fa-headset',
+                    'route'      => 'admin.telecalling.reports.index',
+                    'pattern'    => 'admin.telecalling.reports.*',
+                    'permission' => 'report.view',
+                ],
             ],
         ],
 
@@ -256,15 +274,39 @@ return [
             ],
         ],
 
-        // 8. Projects & Milestones (Direct Standalone)
+        // 8. Projects & Portfolio Hub (Grouped with Product-Based & Service-Based)
         [
-            'id'            => 'projects',
-            'title'         => 'Projects & Milestones',
-            'icon'          => 'fa-solid fa-diagram-project',
-            'route'         => 'admin.projects.index',
-            'pattern'       => 'admin.projects.*',
-            'permission'    => 'project.view',
-            'is_standalone' => true,
+            'id'         => 'projects',
+            'title'      => 'Projects Hub',
+            'icon'       => 'fa-solid fa-diagram-project',
+            'permission' => 'project.view',
+            'items'      => [
+                [
+                    'title'      => 'All Projects',
+                    'icon'       => 'fa-solid fa-folder-tree',
+                    'route'      => 'admin.projects.index',
+                    'pattern'    => 'admin.projects.*',
+                    'permission' => 'project.view',
+                ],
+                [
+                    'title'      => 'In-House Products',
+                    'icon'       => 'fa-solid fa-rocket',
+                    'route'      => 'admin.projects.index',
+                    'pattern'    => 'admin.projects.*',
+                    'params'     => ['type' => 'product'],
+                    'permission' => 'project.view',
+                    'badge'      => '10',
+                ],
+                [
+                    'title'      => 'Client Projects',
+                    'icon'       => 'fa-solid fa-briefcase',
+                    'route'      => 'admin.projects.index',
+                    'pattern'    => 'admin.projects.*',
+                    'params'     => ['type' => 'service'],
+                    'permission' => 'project.view',
+                    'badge'      => '13',
+                ],
+            ],
         ],
 
         // 9. Tasks & Daily Approvals (Direct Standalone)

@@ -252,6 +252,45 @@
             </div>
         </div>
 
+        <!-- 7. Telecalling & Web Dialer Reports -->
+        <div class="form-glass-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid #0EA5E9;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 44px; height: 44px; border-radius: 10px; background: #E0F2FE; color: #0284C7; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #0F172A;">Telecalling Reports</h3>
+                            <div style="font-size: 12px; color: #64748B;">Outbound calls, connect rates, talk time &amp; outcome conversion</div>
+                        </div>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; background: #E0F2FE; color: #0369A1; padding: 3px 8px; border-radius: 20px; border: 1px solid #BAE6FD;">CALLS</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 18px;">
+                    <div>
+                        <div style="font-size: 11px; color: #64748B;">Total Calls</div>
+                        <div style="font-size: 16px; font-weight: 800; color: #0F172A;" class="font-mono">{{ $totalTelecallingCalls }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: #64748B;">Connected</div>
+                        <div style="font-size: 16px; font-weight: 800; color: #10B981;" class="font-mono">{{ $connectedTelecallingCalls }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: #64748B;">Conversions</div>
+                        <div style="font-size: 16px; font-weight: 800; color: #0284C7;" class="font-mono">{{ $interestedTelecallingCalls }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ route('admin.telecalling.reports.index') }}" class="btn btn-primary" style="flex: 1; justify-content: center; background: #0284C7; border: none; font-weight: 700; height: 38px;">
+                    <i class="fa-solid fa-chart-pie"></i> View Telecalling Reports
+                </a>
+            </div>
+        </div>
+
     </div>
 </div>
 @endsection

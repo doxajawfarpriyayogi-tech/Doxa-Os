@@ -26,6 +26,9 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\MetaIntegrationController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\TelecallingReportController;
+use App\Http\Controllers\Admin\HrLettersController;
 use App\Http\Controllers\Webhooks\MetaLeadWebhookController;
 use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +72,10 @@ Route::prefix('webhooks')->group(function () {
 Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/switch-business', [AuthController::class, 'switchBusiness'])->name('switch-business');
+
+    // Self Profile Management
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // 1. Dashboard (Owner 360° & Department Operational View)
     Route::middleware('permission:dashboard.view')->group(function () {
@@ -145,6 +152,12 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     Route::middleware('permission:report.view')->group(function () {
         Route::get('/marketing/reports', [MarketingReportController::class, 'index'])->name('marketing.reports.index');
         Route::get('/marketing/reports/export', [MarketingReportController::class, 'export'])->name('marketing.reports.export');
+    });
+
+    // 3.12 Telecalling Reports & Performance Analytics
+    Route::middleware('permission:report.view,telecalling.view')->group(function () {
+        Route::get('/telecalling/reports', [TelecallingReportController::class, 'index'])->name('telecalling.reports.index');
+        Route::get('/telecalling/reports/export', [TelecallingReportController::class, 'export'])->name('telecalling.reports.export');
     });
 
     // 4. Quotations & Software Proposals
@@ -276,6 +289,28 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::put('/staff/{user}', [StaffController::class, 'update'])->name('staff.update');
         Route::patch('/staff/{user}/toggle-status', [StaffController::class, 'toggleStatus'])->name('staff.toggleStatus');
         Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->name('staff.destroy');
+    });
+
+    // HR Letters & Lifecycle Management (Offer Letters, Resignations, Intern Course Certificates)
+    Route::middleware('permission:staff.view')->prefix('hr-letters')->name('hr-letters.')->group(function () {
+        Route::get('/', [HrLettersController::class, 'index'])->name('index');
+
+        // Offer Letters
+        Route::post('/offers', [HrLettersController::class, 'storeOffer'])->name('offers.store');
+        Route::patch('/offers/{offer}/status', [HrLettersController::class, 'updateOfferStatus'])->name('offers.status');
+        Route::get('/offers/{offer}/print', [HrLettersController::class, 'printOffer'])->name('offers.print');
+        Route::delete('/offers/{offer}', [HrLettersController::class, 'destroyOffer'])->name('offers.destroy');
+
+        // Resignations & Relieving
+        Route::post('/resignations', [HrLettersController::class, 'storeResignation'])->name('resignations.store');
+        Route::patch('/resignations/{resignation}/status', [HrLettersController::class, 'updateResignationStatus'])->name('resignations.status');
+        Route::get('/resignations/{resignation}/print', [HrLettersController::class, 'printRelieving'])->name('resignations.print');
+        Route::delete('/resignations/{resignation}', [HrLettersController::class, 'destroyResignation'])->name('resignations.destroy');
+
+        // Intern Course Completion Certificates
+        Route::post('/intern-certificates', [HrLettersController::class, 'storeCertificate'])->name('intern-certificates.store');
+        Route::get('/intern-certificates/{certificate}/print', [HrLettersController::class, 'printCertificate'])->name('intern-certificates.print');
+        Route::delete('/intern-certificates/{certificate}', [HrLettersController::class, 'destroyCertificate'])->name('intern-certificates.destroy');
     });
 
     // Super Admin: Team Heads Management

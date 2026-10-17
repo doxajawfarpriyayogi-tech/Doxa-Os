@@ -27,11 +27,20 @@ class ProjectController extends Controller
 
     public function index(Request $request)
     {
-        $projects = $this->projectRepository->getPaginatedProjects($request->all());
-        $clients = Client::where('is_active', true)->get();
+        $projects = $this->projectRepository->getPaginatedProjects($request->all(), 15);
+        $clients = Client::where('is_active', true)->orderBy('name')->get();
         $devRoles = ['backend_head', 'frontend_head', 'testing_head', 'backend_staff', 'frontend_staff', 'testing_staff', 'developer', 'admin', 'super_admin'];
         $developers = User::whereIn('role', $devRoles)->where('is_active', true)->get();
-        return view('admin.projects.index', compact('projects', 'clients', 'developers'));
+
+        $stats = [
+            'total'       => Project::count(),
+            'product'     => Project::productBased()->count(),
+            'service'     => Project::serviceBased()->count(),
+            'in_progress' => Project::where('status', 'IN_PROGRESS')->count(),
+            'completed'   => Project::where('status', 'COMPLETED')->count(),
+        ];
+
+        return view('admin.projects.index', compact('projects', 'clients', 'developers', 'stats'));
     }
 
     public function create()
@@ -52,22 +61,32 @@ class ProjectController extends Controller
 
         $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $validated = $request->validate([
-            'client_id' => 'required|exists:clients,id',
-            'name' => 'required|string|max:191',
-            'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'deadline' => 'required|date|after_or_equal:start_date',
+            'client_id'      => 'nullable|exists:clients,id',
+            'name'           => 'required|string|max:191',
+            'project_type'   => 'required|in:product,service',
+            'platform_type'  => 'nullable|in:web,mobile_app,ecosystem,saas',
+            'live_url'       => 'nullable|url|max:255',
+            'app_store_url'  => 'nullable|url|max:255',
+            'play_store_url' => 'nullable|url|max:255',
+            'description'    => 'nullable|string',
+            'start_date'     => 'required|date',
+            'deadline'       => 'required|date|after_or_equal:start_date',
         ]);
 
         $project = Project::create([
-            'business_id' => $businessId,
-            'client_id' => $validated['client_id'],
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'start_date' => $validated['start_date'],
-            'deadline' => $validated['deadline'],
+            'business_id'      => $businessId,
+            'client_id'        => $validated['client_id'] ?? null,
+            'name'             => $validated['name'],
+            'project_type'     => $validated['project_type'] ?? 'service',
+            'platform_type'    => $validated['platform_type'] ?? 'web',
+            'live_url'         => $validated['live_url'] ?? null,
+            'app_store_url'    => $validated['app_store_url'] ?? null,
+            'play_store_url'   => $validated['play_store_url'] ?? null,
+            'description'      => $validated['description'] ?? null,
+            'start_date'       => $validated['start_date'],
+            'deadline'         => $validated['deadline'],
             'progress_percent' => 0,
-            'status' => 'IN_PROGRESS',
+            'status'           => 'IN_PROGRESS',
         ]);
 
         // Auto-create default IT project lifecycle milestones
@@ -293,19 +312,23 @@ class ProjectController extends Controller
         }
 
         $validated = $request->validate([
-            'client_id' => 'required|exists:clients,id',
-            'name' => 'required|string|max:191',
-            'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'deadline' => 'required|date|after_or_equal:start_date',
-            'status' => 'nullable|in:IN_PROGRESS,COMPLETED,ON_HOLD,CANCELLED',
+            'client_id'        => 'nullable|exists:clients,id',
+            'name'             => 'sometimes|required|string|max:191',
+            'project_type'     => 'nullable|in:product,service',
+            'platform_type'    => 'nullable|in:web,mobile_app,ecosystem,saas',
+            'live_url'         => 'nullable|url|max:255',
+            'app_store_url'    => 'nullable|url|max:255',
+            'play_store_url'   => 'nullable|url|max:255',
+            'description'      => 'nullable|string',
+            'start_date'       => 'sometimes|required|date',
+            'deadline'         => 'sometimes|required|date',
+            'status'           => 'nullable|in:IN_PROGRESS,COMPLETED,ON_HOLD,CANCELLED',
             'progress_percent' => 'nullable|integer|min:0|max:100',
         ]);
 
         $project->update($validated);
 
-        return redirect()->route('admin.projects.show', $project)
-            ->with('success', "Project '{$project->name}' updated successfully.");
+        return back()->with('success', "Project '{$project->name}' updated successfully.");
     }
 
     public function destroy(Project $project)

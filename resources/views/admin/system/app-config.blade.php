@@ -76,14 +76,8 @@
         <button type="button" class="config-tab-btn {{ $activeTab === 'cache' ? 'active' : '' }}" onclick="switchConfigTab('cache')">
             <i class="fa-solid fa-bolt"></i> ⚡ Smart Cache Engine
         </button>
-        <button type="button" class="config-tab-btn {{ $activeTab === 'general' ? 'active' : '' }}" onclick="switchConfigTab('general')">
-            <i class="fa-solid fa-gear"></i> General Settings
-        </button>
         <button type="button" class="config-tab-btn {{ $activeTab === 'mail' ? 'active' : '' }}" onclick="switchConfigTab('mail')">
             <i class="fa-regular fa-envelope"></i> Mail &amp; SMTP
-        </button>
-        <button type="button" class="config-tab-btn {{ $activeTab === 'branding' ? 'active' : '' }}" onclick="switchConfigTab('branding')">
-            <i class="fa-solid fa-palette"></i> Branding &amp; Logo
         </button>
         <button type="button" class="config-tab-btn {{ $activeTab === 'security' ? 'active' : '' }}" onclick="switchConfigTab('security')">
             <i class="fa-solid fa-shield-halved"></i> Security &amp; Sessions
@@ -173,66 +167,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: ⚙️ GENERAL SETTINGS -->
-    <div id="tab-general" class="config-tab-pane {{ $activeTab === 'general' ? 'active' : '' }}">
-        <div class="card-glass" style="padding: 28px; border-radius: 20px;">
-            <form method="POST" action="{{ route('admin.app-config.update') }}">
-                @csrf
-                <input type="hidden" name="config_group" value="general">
 
-                <div style="margin-bottom: 22px;">
-                    <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0;">General System Settings</h2>
-                    <p style="font-size: 13px; color: #64748B; margin: 0;">Configure your business legal name, platform branding and regional parameters.</p>
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 22px;">
-                    <div>
-                        <label class="form-label-styled">Application Name <span style="color:#EF4444;">*</span></label>
-                        <input type="text" name="app_name" class="form-control-styled" value="{{ $configs['app_name']->value ?? 'Doxa Business OS' }}" required>
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">Application Tagline</label>
-                        <input type="text" name="app_tagline" class="form-control-styled" value="{{ $configs['app_tagline']->value ?? 'Zero-Trust Multi-Business Operating System' }}">
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">Company Legal Name</label>
-                        <input type="text" name="company_name" class="form-control-styled" value="{{ $configs['company_name']->value ?? 'Doxa Infotech Pvt Ltd' }}">
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">Support Email Address</label>
-                        <input type="email" name="support_email" class="form-control-styled" value="{{ $configs['support_email']->value ?? 'admin@doxainfoplus.com' }}">
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">Support Phone / Hotline</label>
-                        <input type="text" name="support_phone" class="form-control-styled" value="{{ $configs['support_phone']->value ?? '+91 98765 43210' }}">
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">Default Currency Symbol</label>
-                        <input type="text" name="default_currency" class="form-control-styled" value="{{ $configs['default_currency']->value ?? '₹' }}" style="max-width: 120px;">
-                    </div>
-
-                    <div>
-                        <label class="form-label-styled">System Timezone</label>
-                        <select name="timezone" class="form-control-styled">
-                            <option value="Asia/Kolkata" {{ ($configs['timezone']->value ?? '') == 'Asia/Kolkata' ? 'selected' : '' }}>Asia/Kolkata (IST +5:30)</option>
-                            <option value="UTC" {{ ($configs['timezone']->value ?? '') == 'UTC' ? 'selected' : '' }}>UTC (GMT +0:00)</option>
-                            <option value="Asia/Dubai" {{ ($configs['timezone']->value ?? '') == 'Asia/Dubai' ? 'selected' : '' }}>Asia/Dubai (GST +4:00)</option>
-                            <option value="America/New_York" {{ ($configs['timezone']->value ?? '') == 'America/New_York' ? 'selected' : '' }}>America/New_York (EST -5:00)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary" style="padding: 11px 24px; border-radius: 12px; font-weight: 700;">
-                    <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Save General Settings
-                </button>
-            </form>
-        </div>
-    </div>
 
     <!-- TAB 3: 📧 EMAIL & SMTP GATEWAY -->
     <div id="tab-mail" class="config-tab-pane {{ $activeTab === 'mail' ? 'active' : '' }}">
@@ -310,60 +245,7 @@
         </div>
     </div>
 
-    <!-- TAB 4: 🎨 BRANDING & LOGO -->
-    <div id="tab-branding" class="config-tab-pane {{ $activeTab === 'branding' ? 'active' : '' }}">
-        <div class="card-glass" style="padding: 28px; border-radius: 20px;">
-            <div style="display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: flex-start;">
-                <!-- Logo Preview Box -->
-                <div style="text-align: center; background: rgba(13, 17, 28, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.14); border-radius: 20px; padding: 24px;">
-                    <img src="{{ asset('assets/images/apple-touch-icon.png') }}?v={{ time() }}" alt="Logo Preview" style="width: 110px; height: 110px; border-radius: 24px; border: 2px solid #6366F1; box-shadow: 0 0 35px rgba(99, 102, 241, 0.4); margin-bottom: 14px;">
-                    <div style="font-size: 14px; font-weight: 700; color: #FFFFFF;">Doxa Master Emblem</div>
-                    <div style="font-size: 12px; color: #34D399; margin-top: 4px;">● Multi-Res Favicon Active</div>
-                </div>
 
-                <!-- Branding Settings Form -->
-                <form method="POST" action="{{ route('admin.app-config.update') }}">
-                    @csrf
-                    <input type="hidden" name="config_group" value="branding">
-
-                    <div style="margin-bottom: 20px;">
-                        <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0;">Visual Branding &amp; Effects</h2>
-                        <p style="font-size: 13px; color: #64748B; margin: 0;">Customize visual identity, theme preferences and neon pulse animations.</p>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px;">
-                        <div>
-                            <label class="form-label-styled">Default Theme Mode</label>
-                            <select name="theme_default" class="form-control-styled">
-                                <option value="dark" {{ ($configs['theme_default']->value ?? '') == 'dark' ? 'selected' : '' }}>Cosmic Dark (Recommended)</option>
-                                <option value="light" {{ ($configs['theme_default']->value ?? '') == 'light' ? 'selected' : '' }}>Pearlescent Light</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="form-label-styled">Brand Glow Accent Color</label>
-                            <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="color" name="accent_color" class="form-control-styled" value="{{ $configs['accent_color']->value ?? '#6366F1' }}" style="width: 50px; padding: 4px; height: 42px;">
-                                <span style="font-family: monospace; font-size: 13px; color: #94A3B8;">{{ $configs['accent_color']->value ?? '#6366F1' }}</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="form-label-styled">Logo Blinking / Breathing Animation</label>
-                            <select name="logo_pulse_effect" class="form-control-styled">
-                                <option value="1" {{ ($configs['logo_pulse_effect']->value ?? '1') == '1' ? 'selected' : '' }}>Enabled (Neon Breathing Glow)</option>
-                                <option value="0" {{ ($configs['logo_pulse_effect']->value ?? '1') == '0' ? 'selected' : '' }}>Disabled (Static Logo)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-primary" style="padding: 11px 24px; border-radius: 12px; font-weight: 700;">
-                        <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Save Branding Settings
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
 
     <!-- TAB 5: 🛡️ SECURITY & SESSIONS -->
     <div id="tab-security" class="config-tab-pane {{ $activeTab === 'security' ? 'active' : '' }}">

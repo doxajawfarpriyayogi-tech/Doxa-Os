@@ -111,6 +111,21 @@ class User extends Authenticatable
         return $this->hasMany(StaffSalary::class);
     }
 
+    public function resignations(): HasMany
+    {
+        return $this->hasMany(HrResignation::class);
+    }
+
+    public function offerLetters(): HasMany
+    {
+        return $this->hasMany(HrOfferLetter::class);
+    }
+
+    public function internCertificates(): HasMany
+    {
+        return $this->hasMany(HrInternCertificate::class, 'intern_user_id');
+    }
+
     public function isStaff(): bool
     {
         if ($this->isSuperAdmin() || $this->isTeamHead()) {

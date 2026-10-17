@@ -31,9 +31,19 @@
                 </div>
             </div>
 
-            <div style="display: flex; gap: 18px; font-size: 13px; color: #64748B; flex-wrap: wrap; align-items: center;">
+            <div style="display: flex; gap: 14px; font-size: 13px; color: #64748B; flex-wrap: wrap; align-items: center;">
+                @if($project->project_type === 'product')
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;">
+                        <i class="fa-solid fa-rocket"></i> Product-Based (In-House)
+                    </span>
+                @else
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD;">
+                        <i class="fa-solid fa-briefcase"></i> Service-Based (Client)
+                    </span>
+                @endif
+
                 <span style="display: inline-flex; align-items: center; gap: 6px;">
-                    <i class="fa-solid fa-user-tie" style="color: #6366F1;"></i> Client: <strong style="color: #0F172A;">{{ $project->client->name ?? 'Direct' }}</strong>
+                    <i class="fa-solid fa-user-tie" style="color: #6366F1;"></i> Client: <strong style="color: #0F172A;">{{ $project->client->name ?? 'Doxa In-House Products' }}</strong>
                 </span>
                 <span style="display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-regular fa-calendar" style="color: #F59E0B;"></i> Deadline: <strong style="color: #0F172A;">{{ \Carbon\Carbon::parse($project->deadline)->format('M d, Y') }}</strong>
@@ -42,6 +52,11 @@
                     <i class="fa-solid fa-circle-notch" style="color: #10B981;"></i> Status: 
                     <span class="badge-custom badge-green">{{ $project->status }}</span>
                 </span>
+                @if($project->live_url)
+                    <a href="{{ $project->live_url }}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 12px; font-weight: 700; color: #4F46E5; background: #EEF2FF; padding: 3px 10px; border-radius: 6px; border: 1px solid #C7D2FE;">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit Live URL
+                    </a>
+                @endif
             </div>
         </div>
 

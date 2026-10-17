@@ -82,8 +82,19 @@
   }
 
   /* Hide long username and role subtitle text on mobile; keep avatar orb */
-  .user-profile-meta > div:first-child {
+  .user-profile-meta > div:first-child,
+  .user-profile-meta-text {
     display: none !important;
+  }
+
+  .profile-trigger-pill {
+    padding: 3px 8px 3px 3px !important;
+    gap: 6px !important;
+  }
+
+  .profile-dropdown-menu {
+    width: 280px !important;
+    right: 0 !important;
   }
 
   .user-avatar-orb {

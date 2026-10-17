@@ -3,8 +3,8 @@
     "name": "DOXA OS — Enterprise Operating System",
     "short_name": "DOXA OS",
     "description": "Zero-Trust Enterprise Multi-Business Desktop & Cloud Operating System",
-    "start_url": "./",
-    "scope": "./",
+    "start_url": "/DoxaOs/admin/dashboard",
+    "scope": "/DoxaOs/",
     "display": "standalone",
     "display_override": [
         "window-controls-overlay",

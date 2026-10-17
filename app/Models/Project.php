@@ -22,7 +22,32 @@ class Project extends Model
         'deadline',
         'progress_percent',
         'status',
+        'project_type',
+        'platform_type',
+        'live_url',
+        'app_store_url',
+        'play_store_url',
     ];
+
+    public function scopeProductBased($query)
+    {
+        return $query->where('project_type', 'product');
+    }
+
+    public function scopeServiceBased($query)
+    {
+        return $query->where('project_type', 'service');
+    }
+
+    public function isProduct(): bool
+    {
+        return $this->project_type === 'product';
+    }
+
+    public function isService(): bool
+    {
+        return $this->project_type === 'service';
+    }
 
     protected $casts = [
         'start_date' => 'date',
