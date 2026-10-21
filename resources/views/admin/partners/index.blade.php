@@ -6,7 +6,7 @@
 
 
 <!-- Page Header -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; width: 100%; gap: 16px;">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; width: 100%; gap: 14px; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 14px;">
         <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #2563EB; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); flex-shrink: 0;">
             <i class="fa-solid fa-handshake"></i>
@@ -22,7 +22,7 @@
     </div>
 
     <!-- Onboard Partner Action Button -->
-    <button type="button" onclick="openCreatePartnerModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); transition: all 0.2s ease; flex-shrink: 0; white-space: nowrap;">
+    <button type="button" onclick="openCreatePartnerModal()" class="btn-dark-pill partner-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 6px 14px; font-size: 12px; min-height: 32px; font-weight: 700; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); margin-left: auto !important; align-self: flex-end;">
         <i class="fa-solid fa-user-plus"></i> Onboard New Partner
     </button>
 </div>

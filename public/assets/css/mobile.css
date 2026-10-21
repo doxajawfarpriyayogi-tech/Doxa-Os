@@ -233,7 +233,11 @@
   .form-page-header > a,
   .form-page-header > .btn-dark-pill,
   .payment-header-btn,
-  .campaign-header-btn {
+  .campaign-header-btn,
+  .expense-header-btn,
+  .partner-header-btn,
+  .assign-task-header-btn,
+  .worklog-header-btn {
     align-self: flex-end !important; /* Place on RIGHT side */
     margin-left: auto !important; /* Push to right side */
     width: auto !important;
@@ -757,6 +761,16 @@
     display: none !important;
   }
   .payments-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Petty Cash Expenses Mobile Card Engine */
+  .expenses-desktop-view {
+    display: none !important;
+  }
+  .expenses-mobile-cards {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;

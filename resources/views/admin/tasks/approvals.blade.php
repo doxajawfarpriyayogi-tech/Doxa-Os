@@ -4,9 +4,9 @@
 
 @section('content')
 <!-- Page Header -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; width: 100%;">
     <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; border: 1px solid #E0E7FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 17px;">
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: #EEF2FF; border: 1px solid #E0E7FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;">
             <i class="fa-solid fa-clipboard-check"></i>
         </div>
         <div>
@@ -16,19 +16,19 @@
         </div>
     </div>
 
-    <!-- Actions -->
-    <div style="display: flex; align-items: center; gap: 8px;">
+    <!-- Actions (Right Aligned on Mobile) -->
+    <div style="display: flex; align-items: center; gap: 8px; margin-left: auto; justify-content: flex-end; flex-wrap: wrap;">
         @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
-        <button type="button" onclick="openQuickAssignModal()" style="background: #4F46E5; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);">
+        <button type="button" onclick="openQuickAssignModal()" class="btn-dark-pill assign-task-header-btn" style="background: #4F46E5; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; border: none; border-radius: 8px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25); margin-left: auto;">
             <i class="fa-solid fa-plus" style="font-size: 11px;"></i> Assign Task
         </button>
         @endif
 
-        <a href="{{ route('admin.staff.worklog.create') }}" style="background: #FFFFFF; color: #0F172A; border: 1px solid #E2E8F0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+        <a href="{{ route('admin.staff.worklog.create') }}" style="background: #FFFFFF; color: #0F172A; border: 1px solid #E2E8F0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; border-radius: 8px; padding: 7px 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
             <i class="fa-solid fa-cloud-arrow-up" style="color: #6366F1; font-size: 11px;"></i> Submit Work
         </a>
 
-        <a href="{{ route('admin.projects.index') }}" style="background: transparent; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 8px 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+        <a href="{{ route('admin.projects.index') }}" style="background: transparent; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; border-radius: 8px; padding: 7px 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
             <i class="fa-solid fa-folder-tree" style="font-size: 11px;"></i> Projects
         </a>
     </div>

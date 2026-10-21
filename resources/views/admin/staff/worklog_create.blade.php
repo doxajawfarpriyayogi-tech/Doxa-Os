@@ -6,36 +6,37 @@
 
 
 <!-- Page Header -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; width: 100%; gap: 16px;">
-    <div style="display: flex; align-items: center; gap: 14px;">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; width: 100%; gap: 12px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #2563EB; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); flex-shrink: 0;">
             <i class="fa-solid fa-cloud-arrow-up"></i>
         </div>
         <div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
-                    Daily Work Submission
-                </h1>
-                @if($submittedToday)
-                    <span style="background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 5px;">
-                        <i class="fa-solid fa-check"></i> Filed Today
-                    </span>
-                @else
-                    <span style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 5px;">
-                        <i class="fa-solid fa-lock"></i> Sign-Out Gate Locked
-                    </span>
-                @endif
-            </div>
+            <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 19px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+                Daily Work Submission
+            </h1>
             <p style="color: #64748B; font-size: 12.5px; margin: 3px 0 0 0;">
                 Submit and track daily employee work reports, burndown progress, and sign-out gate
             </p>
         </div>
     </div>
 
-    <!-- Submit Daily Work Action Button -->
-    <button type="button" onclick="openSubmitWorkModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); transition: all 0.2s ease; flex-shrink: 0; white-space: nowrap;">
-        <i class="fa-solid fa-plus"></i> Submit Daily Work
-    </button>
+    <!-- Actions (Badge & Submit Button aligned Right) -->
+    <div style="display: flex; align-items: center; gap: 8px; margin-left: auto; justify-content: flex-end; flex-wrap: wrap;">
+        @if($submittedToday)
+            <span class="badge-pill" style="background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; min-height: 32px; box-sizing: border-box;">
+                <i class="fa-solid fa-check"></i> Filed Today
+            </span>
+        @else
+            <span class="badge-pill" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; min-height: 32px; box-sizing: border-box;">
+                <i class="fa-solid fa-lock"></i> Gate Locked
+            </span>
+        @endif
+
+        <button type="button" onclick="openSubmitWorkModal()" class="btn-dark-pill worklog-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 6px 14px; font-size: 12px; min-height: 32px; font-weight: 700; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); white-space: nowrap;">
+            <i class="fa-solid fa-plus"></i> Submit Work
+        </button>
+    </div>
 </div>
 
 <!-- Daily Work Submissions Table Card -->

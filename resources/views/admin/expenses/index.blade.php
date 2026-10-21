@@ -17,8 +17,7 @@
                 Monitor daily office expenses, tea &amp; refreshments, software licenses, and calculated net margins.
             </p>
         </div>
-    </div>
-    <button type="button" onclick="openAddExpenseModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+    <button type="button" onclick="openAddExpenseModal()" class="btn-dark-pill expense-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); align-self: flex-end; margin-left: auto; width: auto; padding: 6px 14px; font-size: 12px; min-height: 32px;">
         <i class="fa-solid fa-plus"></i> Add Expense
     </button>
 </div>
@@ -116,7 +115,7 @@
         </div>
     </div>
 
-    <div class="table-responsive-wrapper">
+    <div class="table-responsive-wrapper expenses-desktop-view">
         <table class="doxa-table" id="expenses-table">
             <thead>
                 <tr>
@@ -192,6 +191,68 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Expense Cards (Zero Overlap & Zero Cut-Off) -->
+    <div class="expenses-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
+        @forelse($expenses as $exp)
+        <div class="lead-mobile-card" style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+            <!-- Top: Category, Date & Amount -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                <div>
+                    <span class="badge-pill badge-pill-blue" style="font-size: 11px; font-weight: 700;">
+                        {{ $exp->category->name }}
+                    </span>
+                    <div style="font-size: 11px; color: #64748B; margin-top: 4px; font-family: 'JetBrains Mono', monospace;">
+                        {{ $exp->entry_date }}
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #EF4444; font-size: 15px;">
+                        ₹{{ number_format($exp->amount, 2) }}
+                    </div>
+                    <span class="stage-pill-custom" style="font-size: 10px; padding: 2px 7px; margin-top: 3px; display: inline-block;">
+                        {{ $exp->payment_mode }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Description / Note -->
+            @if($exp->note)
+            <div style="font-size: 12.5px; color: #334155; line-height: 1.4; margin-bottom: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 10px;">
+                {{ $exp->note }}
+            </div>
+            @endif
+
+            <!-- Bottom: Added By & Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1F5F9; padding-top: 8px; font-size: 11.5px;">
+                <div style="color: #64748B;">
+                    By: <strong style="color: #334155;">{{ $exp->addedByUser->name }}</strong>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    @if($exp->bill_proof)
+                    <a href="{{ asset('storage/' . $exp->bill_proof) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1; font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center;">
+                        <i class="fa-solid fa-paperclip"></i> Receipt
+                    </a>
+                    @endif
+                    <button type="button" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" class="btn-table-action" style="font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #2563EB;">
+                        <i class="fa-solid fa-eye"></i> View
+                    </button>
+                    <form method="POST" action="{{ route('admin.expenses.destroy', $exp) }}" style="display: inline;" onsubmit="return confirm('Delete this expense of ₹{{ number_format($exp->amount, 2) }}?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-table-action" style="font-size: 11px; padding: 4px 8px; height: 28px; width: auto; color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Expense">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @empty
+        <div style="text-align: center; padding: 30px 16px; color: #64748B;">
+            <p style="margin: 0; font-size: 13px;">No expense entries logged yet.</p>
+        </div>
+        @endforelse
     </div>
 </div>
 

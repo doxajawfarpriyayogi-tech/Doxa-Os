@@ -81,8 +81,8 @@
         <div class="kpi-avatar-box kpi-avatar-blue">
             <i class="fa-solid fa-layer-group"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Total Tracked Assets</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Total Assets</div>
             <div class="kpi-info-value" style="color: #2563EB;">{{ $assets->total() ?? count($assets) }}</div>
             <div class="kpi-info-sub">Active subscriptions</div>
         </div>
@@ -92,8 +92,8 @@
         <div class="kpi-avatar-box kpi-avatar-orange">
             <i class="fa-solid fa-hourglass-half"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Expiring within 30 Days</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Expiring Soon</div>
             <div class="kpi-info-value" style="color: #F59E0B;">{{ $expiring30Days }}</div>
             <div class="kpi-info-sub">Upcoming renewals</div>
         </div>
@@ -103,8 +103,8 @@
         <div class="kpi-avatar-box kpi-avatar-red">
             <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Expired / Overdue</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Expired / Due</div>
             <div class="kpi-info-value" style="color: #EF4444;">{{ $expiredCount }}</div>
             <div class="kpi-info-sub">Needs immediate action</div>
         </div>

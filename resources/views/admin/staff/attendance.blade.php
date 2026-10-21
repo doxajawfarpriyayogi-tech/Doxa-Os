@@ -52,15 +52,15 @@
         <div class="kpi-avatar-box kpi-avatar-blue">
             <i class="fa-solid fa-users"></i>
         </div>
-        <div style="flex: 1;">
+        <div class="kpi-info-box" style="flex: 1; width: 100%; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <div class="kpi-info-label">Punched-In Staff</div>
+                <div class="kpi-info-label">Punched In</div>
                 @if($filter === 'punched_in')
-                    <span style="font-size: 10px; font-weight: 800; background: #2563EB; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                    <span style="font-size: 10px; font-weight: 800; background: #2563EB; color: #fff; padding: 2px 7px; border-radius: 9999px;">ACTIVE &times;</span>
                 @endif
             </div>
             <div class="kpi-info-value" style="color: #2563EB;">{{ $totalPunchedIn }}</div>
-            <div class="kpi-info-sub">Active login sessions today &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'punched_in' ? 'Click to clear' : 'Click to filter' }}</span></div>
+            <div class="kpi-info-sub">Active login sessions</div>
         </div>
     </a>
 
@@ -72,15 +72,15 @@
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-chart-simple"></i>
         </div>
-        <div style="flex: 1;">
+        <div class="kpi-info-box" style="flex: 1; width: 100%; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <div class="kpi-info-label">Productive Active Hours</div>
+                <div class="kpi-info-label">Active Hours</div>
                 @if($filter === 'active')
-                    <span style="font-size: 10px; font-weight: 800; background: #10B981; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                    <span style="font-size: 10px; font-weight: 800; background: #10B981; color: #fff; padding: 2px 7px; border-radius: 9999px;">ACTIVE &times;</span>
                 @endif
             </div>
             <div class="kpi-info-value" style="color: #10B981;">{{ $activeHrs }} hrs</div>
-            <div class="kpi-info-sub">Aggregated keyboard/mouse &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'active' ? 'Click to clear' : 'Click to filter' }}</span></div>
+            <div class="kpi-info-sub">Aggregated keyboard/mouse</div>
         </div>
     </a>
 
@@ -92,15 +92,15 @@
         <div class="kpi-avatar-box kpi-avatar-orange">
             <i class="fa-solid fa-mug-hot"></i>
         </div>
-        <div style="flex: 1;">
+        <div class="kpi-info-box" style="flex: 1; width: 100%; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <div class="kpi-info-label">Idle / Inactive Time</div>
+                <div class="kpi-info-label">Idle Hours</div>
                 @if($filter === 'idle')
-                    <span style="font-size: 10px; font-weight: 800; background: #F59E0B; color: #fff; padding: 2px 7px; border-radius: 9999px;">FILTER ACTIVE &times;</span>
+                    <span style="font-size: 10px; font-weight: 800; background: #F59E0B; color: #fff; padding: 2px 7px; border-radius: 9999px;">ACTIVE &times;</span>
                 @endif
             </div>
             <div class="kpi-info-value" style="color: #F59E0B;">{{ $idleHrs }} hrs</div>
-            <div class="kpi-info-sub">Break &amp; away periods &bull; <span style="text-decoration: underline; font-weight: 600;">{{ $filter === 'idle' ? 'Click to clear' : 'Click to filter' }}</span></div>
+            <div class="kpi-info-sub">Break &amp; away periods</div>
         </div>
     </a>
 </div>

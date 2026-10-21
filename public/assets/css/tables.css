@@ -1179,7 +1179,8 @@ html[data-theme="dark"] .btn-table-reset:hover {
     .reminders-desktop-view,
     .campaigns-desktop-view,
     .social-desktop-view,
-    .payments-desktop-view {
+    .payments-desktop-view,
+    .expenses-desktop-view {
         display: block !important;
     }
     .followups-mobile-cards,
@@ -1187,7 +1188,8 @@ html[data-theme="dark"] .btn-table-reset:hover {
     .reminders-mobile-cards,
     .campaigns-mobile-cards,
     .social-mobile-cards,
-    .payments-mobile-cards {
+    .payments-mobile-cards,
+    .expenses-mobile-cards {
         display: none !important;
     }
 }
