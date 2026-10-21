@@ -536,14 +536,18 @@
     }
     .crm-header {
         flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 12px !important;
+        align-items: stretch !important;
+        gap: 10px !important;
     }
-    .crm-actions-bar,
-    .btn-ingest-lead {
+    .crm-actions-bar {
         width: 100% !important;
-        justify-content: center !important;
-        text-align: center !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+    .btn-ingest-lead {
+        width: auto !important;
+        align-self: flex-end !important;
+        margin-left: auto !important;
     }
 }
 @media (min-width: 769px) {

@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<div class="page-header-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
     <div style="display: flex; align-items: center; gap: 16px;">
         <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border: 1px solid #C7D2FE; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);">
             <i class="fa-solid fa-people-group"></i>
@@ -18,8 +18,8 @@
     </div>
 
     @if(auth()->user()->hasPermission('team.assign-head') || auth()->user()->isSuperAdmin())
-    <div style="display: flex; align-items: center; gap: 10px;">
-        <a href="{{ route('admin.team-heads.index') }}" style="background: #FFFFFF; color: #334155; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 18px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div class="page-header-actions" style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+        <a href="{{ route('admin.team-heads.index') }}" class="btn-manage-heads" style="background: #FFFFFF; color: #334155; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 18px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
             <i class="fa-solid fa-user-tie" style="color: #6366F1;"></i> Manage Team Heads
         </a>
     </div>
@@ -33,14 +33,16 @@
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px;"></i>
             <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search teams by name..." style="width: 100%; box-sizing: border-box; padding: 9px 14px 9px 36px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none; background: #FAFAFA;">
         </div>
-        <button type="submit" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
-            <i class="fa-solid fa-magnifying-glass" style="font-size: 11px; margin-right: 5px;"></i> Search
-        </button>
-        @if($search)
-        <a href="{{ route('admin.teams.index') }}" style="background: #F1F5F9; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
-            Reset
-        </a>
-        @endif
+        <div class="teams-search-actions" style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+            <button type="submit" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 11px; margin-right: 5px;"></i> Search
+            </button>
+            @if($search)
+            <a href="{{ route('admin.teams.index') }}" style="background: #F1F5F9; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+                Reset
+            </a>
+            @endif
+        </div>
     </form>
 </div>
 
@@ -384,16 +386,30 @@
     .teams-mobile-cards {
         display: flex !important;
     }
+    .page-header-actions {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+    .btn-manage-heads {
+        margin-left: auto !important;
+    }
     .teams-search-form {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 10px !important;
     }
+    .teams-search-actions {
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
     .teams-search-form button,
     .teams-search-form a {
-        width: 100% !important;
-        justify-content: center !important;
-        text-align: center !important;
+        width: auto !important;
+        align-self: flex-end !important;
+        margin-left: auto !important;
     }
     .teams-header-card {
         padding: 14px 16px !important;

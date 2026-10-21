@@ -201,15 +201,25 @@
     font-size: 12px !important;
   }
 
+  /* Action button bars across all headers on mobile: ALIGN ALL BUTTONS TO THE RIGHT SIDE */
   .crm-actions-bar,
   .form-header-actions,
   .tele-header > div:last-child,
   .dashboard-header > div:last-child,
-  .page-header-actions {
+  .page-header-actions,
+  .page-header-wrap > div:last-child,
+  .teams-search-actions,
+  .header-actions-bar,
+  .header-actions-right,
+  div[style*="justify-content: space-between"][style*="flex-wrap: wrap"] > div:last-child:not(:first-child),
+  div[style*="justify-content:space-between"][style*="flex-wrap:wrap"] > div:last-child:not(:first-child) {
     width: 100% !important;
     display: flex !important;
+    justify-content: flex-end !important; /* All buttons on the RIGHT side */
+    align-items: center !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
+    margin-left: auto !important;
   }
 
   .crm-actions-bar .btn-ingest-lead,
@@ -221,14 +231,27 @@
   .tele-header button,
   .dashboard-header .btn-dark-pill,
   .btn-tele-primary,
-  .btn-view-leads {
-    flex: 1 1 auto !important;
-    min-height: 40px !important;
+  .btn-view-leads,
+  .page-header-actions a,
+  .page-header-actions button,
+  .btn-manage-heads,
+  .btn-form-submit,
+  .btn-form-cancel,
+  .teams-search-form button,
+  .teams-search-form a,
+  div[style*="justify-content: space-between"][style*="flex-wrap: wrap"] > div:last-child:not(:first-child) a,
+  div[style*="justify-content: space-between"][style*="flex-wrap: wrap"] > div:last-child:not(:first-child) button,
+  div[style*="justify-content:space-between"][style*="flex-wrap:wrap"] > div:last-child:not(:first-child) a,
+  div[style*="justify-content:space-between"][style*="flex-wrap:wrap"] > div:last-child:not(:first-child) button {
+    flex: 0 0 auto !important; /* Do not stretch to full width */
+    width: auto !important;
+    min-height: 36px !important;
     justify-content: center !important;
     text-align: center !important;
-    padding: 9px 14px !important;
-    font-size: 13px !important;
+    padding: 8px 16px !important;
+    font-size: 12.5px !important;
     box-sizing: border-box !important;
+    margin-left: auto !important; /* Push to right side */
   }
 
   /* Active Filter Banner below KPI grid */
