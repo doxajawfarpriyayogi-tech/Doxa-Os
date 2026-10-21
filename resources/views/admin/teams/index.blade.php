@@ -28,16 +28,16 @@
 
 <!-- Search Bar -->
 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-    <form method="GET" action="{{ route('admin.teams.index') }}" style="display: flex; align-items: center; gap: 14px;">
-        <div style="position: relative; flex: 1;">
+    <form method="GET" action="{{ route('admin.teams.index') }}" class="teams-search-form" style="display: flex; align-items: center; gap: 14px;">
+        <div style="position: relative; flex: 1; min-width: 0;">
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px;"></i>
-            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search teams by name, slug or description..." style="width: 100%; padding: 9px 14px 9px 36px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none; background: #FAFAFA;">
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search teams by name..." style="width: 100%; box-sizing: border-box; padding: 9px 14px 9px 36px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none; background: #FAFAFA;">
         </div>
-        <button type="submit" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: all 0.2s ease;">
+        <button type="submit" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
             <i class="fa-solid fa-magnifying-glass" style="font-size: 11px; margin-right: 5px;"></i> Search
         </button>
         @if($search)
-        <a href="{{ route('admin.teams.index') }}" style="background: #F1F5F9; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 14px; text-decoration: none;">
+        <a href="{{ route('admin.teams.index') }}" style="background: #F1F5F9; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
             Reset
         </a>
         @endif
@@ -46,7 +46,7 @@
 
 <!-- Teams Table Card -->
 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
-    <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+    <div class="teams-header-card" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-sitemap" style="color: #6366F1; font-size: 16px;"></i>
             <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
@@ -58,16 +58,17 @@
         </span>
     </div>
 
-    <div style="width: 100%; overflow: hidden;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
+    <!-- Desktop Table View (Wide Screens) -->
+    <div class="teams-desktop-view table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
-                    <th style="padding: 12px 12px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 28%;">TEAM / DEPARTMENT</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 24%;">DEPARTMENT HEAD</th>
-                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">MEMBERS</th>
-                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 10%;">ROLES</th>
-                    <th style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">STATUS</th>
-                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 16%;">ACTIONS</th>
+                    <th style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 200px;">TEAM / DEPARTMENT</th>
+                    <th style="padding: 12px 12px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 170px;">DEPARTMENT HEAD</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; min-width: 100px;">MEMBERS</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; min-width: 90px;">ROLES</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; min-width: 95px;">STATUS</th>
+                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; min-width: 145px;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -101,7 +102,7 @@
                 @endphp
                 <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Team Info (Clickable Link to View Single Team Data) -->
-                    <td style="padding: 11px 12px 11px 20px; overflow: hidden;">
+                    <td style="padding: 11px 12px 11px 20px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="width: 34px; height: 34px; border-radius: 9px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; text-decoration: none; transition: transform 0.15s ease;" title="Click to view team details" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
                                 <i class="fa-solid fa-people-group"></i>
@@ -125,7 +126,7 @@
                     </td>
 
                     <!-- Department Head -->
-                    <td style="padding: 11px 10px; overflow: hidden;">
+                    <td style="padding: 11px 12px;">
                         @if($head)
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <div style="width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;">
@@ -144,32 +145,32 @@
                     </td>
 
                     <!-- Members Count -->
-                    <td style="padding: 11px 6px; text-align: center;">
-                        <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Staff">
+                    <td style="padding: 11px 10px; text-align: center;">
+                        <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Staff">
                             <i class="fa-solid fa-users" style="font-size: 9.5px;"></i> {{ $team->users_count }} Staff
                         </a>
                     </td>
 
                     <!-- Roles Count -->
-                    <td style="padding: 11px 6px; text-align: center;">
-                        <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Roles">
+                    <td style="padding: 11px 10px; text-align: center;">
+                        <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Roles">
                             <i class="fa-solid fa-shield-halved" style="font-size: 9.5px;"></i> {{ $team->roles_count }} Roles
                         </a>
                     </td>
 
                     <!-- Status -->
-                    <td style="padding: 11px 6px; text-align: center;">
+                    <td style="padding: 11px 10px; text-align: center;">
                         @if(auth()->user()->isSuperAdmin())
                         <form method="POST" action="{{ route('admin.teams.toggleStatus', $team) }}" style="display: inline;">
                             @csrf
                             @method('PATCH')
                             <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" title="Click to toggle Active/Inactive">
                                 @if($team->status === 'active')
-                                <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                     <span style="width: 5px; height: 5px; border-radius: 50%; background: #16A34A;"></span> Active
                                 </span>
                                 @else
-                                <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                     <span style="width: 5px; height: 5px; border-radius: 50%; background: #DC2626;"></span> Inactive
                                 </span>
                                 @endif
@@ -177,11 +178,11 @@
                         </form>
                         @else
                             @if($team->status === 'active')
-                            <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                                 <span style="width: 5px; height: 5px; border-radius: 50%; background: #16A34A;"></span> Active
                             </span>
                             @else
-                            <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                                 <span style="width: 5px; height: 5px; border-radius: 50%; background: #DC2626;"></span> Inactive
                             </span>
                             @endif
@@ -190,21 +191,21 @@
 
                     <!-- Actions -->
                     <td style="padding: 11px 20px 11px 10px; text-align: right;">
-                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
 
                             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
-                            <button type="button" onclick="openEditTeamModal({{ json_encode($viewData['edit_data']) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Team" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                            <button type="button" onclick="openEditTeamModal({{ json_encode($viewData['edit_data']) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Team" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
                             </button>
-                            <a href="{{ route('admin.team-heads.index') }}" style="width: 30px; height: 30px; border-radius: 7px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Assign Head" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
-                                <i class="fa-solid fa-user-tie" style="font-size: 11.5px; color: #6366F1;"></i>
+                            <a href="{{ route('admin.team-heads.index') }}" style="width: 32px; height: 32px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Assign Head" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='#F8FAFC'">
+                                <i class="fa-solid fa-user-tie" style="font-size: 12px; color: #6366F1;"></i>
                             </a>
-                            <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Roles" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-shield-halved" style="font-size: 11.5px;"></i>
+                            <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Roles" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-shield-halved" style="font-size: 12px;"></i>
                             </a>
                             @else
-                            <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Members" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-users" style="font-size: 11.5px;"></i>
+                            <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; transition: all 0.15s ease;" title="Members" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
+                                <i class="fa-solid fa-users" style="font-size: 12px;"></i>
                             </a>
                             @endif
 
@@ -212,8 +213,8 @@
                             <form method="POST" action="{{ route('admin.teams.destroy', $team) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete the team \'{{ addslashes($team->name) }}\'? Assigned staff will be detached from this team.');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Team" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
-                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Team" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
                                 </button>
                             </form>
                             @endif
@@ -230,7 +231,186 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Mobile Cards View (Visible Only On Mobile Screens <= 768px) -->
+    <div class="teams-mobile-cards" style="display: none; padding: 14px; flex-direction: column; gap: 14px; background: #F8FAFC;">
+        @forelse($teams as $team)
+        @php
+            $head = $team->activeHeadAssignment?->user;
+            $viewData = [
+                'id'            => $team->id,
+                'name'          => $team->name,
+                'slug'          => $team->slug,
+                'description'   => $team->description ?? 'No specific department description provided.',
+                'status'        => $team->status,
+                'created_at'    => $team->created_at ? $team->created_at->format('M d, Y') : 'N/A',
+                'head_name'     => $head?->name,
+                'head_email'    => $head?->email,
+                'head_avatar'   => $head ? strtoupper(substr($head->name, 0, 1)) : '',
+                'members_count' => $team->users_count,
+                'roles_count'   => $team->roles_count,
+                'staff_url'     => route('admin.staff.index', ['team_id' => $team->id]),
+                'roles_url'     => route('admin.roles.index', ['team_id' => $team->id]),
+                'delete_url'    => route('admin.teams.destroy', $team),
+                'edit_data'     => [
+                    'id'          => $team->id,
+                    'name'        => $team->name,
+                    'slug'        => $team->slug,
+                    'description' => $team->description ?? '',
+                    'status'      => $team->status,
+                    'update_url'  => route('admin.teams.update', $team)
+                ]
+            ];
+        @endphp
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+            <!-- Card Top: Team Name & Status -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                        <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #1E293B; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $team->name }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #4F46E5;"></i>
+                        </a>
+                        <div style="font-family: monospace; font-size: 11px; color: #94A3B8; margin-top: 1px;">
+                            {{ $team->slug }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Badge -->
+                <div>
+                    @if(auth()->user()->isSuperAdmin())
+                    <form method="POST" action="{{ route('admin.teams.toggleStatus', $team) }}" style="display: inline;">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;">
+                            @if($team->status === 'active')
+                            <span style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16A34A;"></span> Active
+                            </span>
+                            @else
+                            <span style="background: #FEE2E2; color: #DC2626; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span> Inactive
+                            </span>
+                            @endif
+                        </button>
+                    </form>
+                    @else
+                        @if($team->status === 'active')
+                        <span style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #16A34A;"></span> Active
+                        </span>
+                        @else
+                        <span style="background: #FEE2E2; color: #DC2626; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span> Inactive
+                        </span>
+                        @endif
+                    @endif
+                </div>
+            </div>
+
+            <!-- Department Head Banner -->
+            <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;">
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 6px;">Department Head</div>
+                @if($head)
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">
+                        {{ strtoupper(substr($head->name, 0, 1)) }}
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                        <div style="font-size: 13px; font-weight: 700; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $head->name }}</div>
+                        <div style="font-size: 11px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $head->email }}</div>
+                    </div>
+                </div>
+                @else
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="color: #D97706; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="fa-solid fa-circle-exclamation"></i> Not Assigned
+                    </span>
+                    <a href="{{ route('admin.team-heads.index') }}" style="font-size: 11.5px; color: #4F46E5; font-weight: 700; text-decoration: underline;">Assign Head &rarr;</a>
+                </div>
+                @endif
+            </div>
+
+            <!-- Members & Roles Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+                <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" style="background: #ECFDF5; border: 1px solid #D1FAE5; color: #065F46; padding: 8px 10px; border-radius: 8px; text-decoration: none; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-users" style="color: #059669;"></i> {{ $team->users_count }} Staff Members
+                </a>
+                <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" style="background: #EEF2FF; border: 1px solid #E0E7FF; color: #3730A3; padding: 8px 10px; border-radius: 8px; text-decoration: none; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-shield-halved" style="color: #4F46E5;"></i> {{ $team->roles_count }} Roles
+                </a>
+            </div>
+
+            <!-- Card Actions Footer -->
+            <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
+                <button type="button" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="flex: 1; padding: 9px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-eye" style="color: #4F46E5;"></i> View Details
+                </button>
+
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
+                <button type="button" onclick="openEditTeamModal({{ json_encode($viewData['edit_data']) }})" style="padding: 9px 14px; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 8px; font-size: 12px; font-weight: 700; color: #4F46E5; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                </button>
+                @endif
+
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.delete'))
+                <form method="POST" action="{{ route('admin.teams.destroy', $team) }}" style="display: inline;" onsubmit="return confirm('Delete team \'{{ addslashes($team->name) }}\'?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="padding: 9px 14px; background: #FEE2E2; border: 1px solid #FECACA; border-radius: 8px; font-size: 12px; font-weight: 700; color: #DC2626; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </form>
+                @endif
+            </div>
+        </div>
+        @empty
+        <div style="padding: 30px; text-align: center; color: #94A3B8; background: #FFFFFF; border-radius: 12px;">
+            No teams found.
+        </div>
+        @endforelse
+    </div>
 </div>
+
+<style>
+@media (max-width: 768px) {
+    .teams-desktop-view {
+        display: none !important;
+    }
+    .teams-mobile-cards {
+        display: flex !important;
+    }
+    .teams-search-form {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .teams-search-form button,
+    .teams-search-form a {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+    .teams-header-card {
+        padding: 14px 16px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+}
+@media (min-width: 769px) {
+    .teams-desktop-view {
+        display: block !important;
+    }
+    .teams-mobile-cards {
+        display: none !important;
+    }
+}
+</style>
 
 @if(isset($teams) && method_exists($teams, 'links'))
 <div class="doxa-table-pagination-outside">

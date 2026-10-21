@@ -257,8 +257,9 @@
 
 <!-- Data Table View -->
 <div class="doxa-table-container">
-    <div class="table-responsive-wrapper">
-        <table class="doxa-table" id="leads-table">
+    <!-- Desktop Table View (Wide Screens) -->
+    <div class="leads-desktop-view table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="doxa-table" id="leads-table" style="min-width: 780px;">
             <thead>
                 <tr>
                     <th data-col="name">Lead Name &amp; Company</th>
@@ -403,7 +404,157 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Mobile Cards View for Leads (Visible on Screens <= 768px) -->
+    <div class="leads-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px; background: #F8FAFC;">
+        @forelse($leads as $lead)
+        @php
+            $initials = strtoupper(substr($lead->name ?: 'LD', 0, 2));
+            $avatarColors = ['avatar-purple-soft', 'avatar-blue-soft', 'avatar-green-soft', 'avatar-orange-soft'];
+            $colorClass = $avatarColors[$lead->id % 4];
+            $cleanPhone = preg_replace('/[^0-9]/', '', $lead->phone);
+
+            $leadViewData = [
+                'id'                => $lead->id,
+                'name'              => $lead->name ?: ($lead->company_name ?: 'Lead #' . $lead->id),
+                'company_name'      => $lead->company_name ?? '',
+                'phone'             => $lead->phone,
+                'clean_phone'       => $cleanPhone,
+                'email'             => $lead->email ?? 'No email',
+                'city'              => $lead->city ?? 'N/A',
+                'state'             => $lead->state ?? 'Tamil Nadu',
+                'source'            => $lead->source ?? 'Direct',
+                'stage'             => str_replace('_', ' ', $lead->stage),
+                'temperature'       => $lead->temperature ?? 'WARM',
+                'inquiry_type'      => $lead->inquiry_type ?? 'General Inquiry',
+                'requirement_notes' => $lead->requirement_notes ?? 'No additional notes provided.',
+                'budget_estimate'   => $lead->budget_estimate ? '₹' . number_format($lead->budget_estimate, 2) : 'Not Specified',
+                'assigned_staff'    => $lead->assignedUser->name ?? 'Unassigned',
+                'created_at'        => $lead->created_at ? $lead->created_at->format('d M Y, h:i A') : 'N/A',
+                'edit_url'          => route('admin.leads.edit', $lead->id),
+                'delete_url'        => route('admin.leads.destroy', $lead->id),
+            ];
+
+            $sourceLower = strtolower($lead->source ?? '');
+            $sourceClass = 'source-direct';
+            if (str_contains($sourceLower, 'meta')) $sourceClass = 'source-meta';
+            elseif (str_contains($sourceLower, 'whatsapp')) $sourceClass = 'source-whatsapp';
+            elseif (str_contains($sourceLower, 'google')) $sourceClass = 'source-google';
+            elseif (str_contains($sourceLower, 'partner')) $sourceClass = 'source-partner';
+        @endphp
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+            <!-- Card Header: Avatar, Name, Company, Temp Badge -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                    <div class="table-user-avatar {{ $colorClass }}" style="width: 36px; height: 36px; border-radius: 10px; font-size: 13px; flex-shrink: 0;">
+                        {{ $initials }}
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                        <a href="javascript:void(0)" onclick="openViewLeadModal({{ json_encode($leadViewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #1E293B; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $lead->name ?: ($lead->company_name ?: 'Lead #' . $lead->id) }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #4F46E5;"></i>
+                        </a>
+                        @if($lead->company_name)
+                            <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $lead->company_name }}</div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Temperature Badge -->
+                <div>
+                    @if($lead->temperature === 'HOT')
+                        <span class="temp-pill-hot" style="font-size: 9.5px; padding: 2px 7px;">🔥 HOT</span>
+                    @elseif($lead->temperature === 'WARM')
+                        <span class="temp-pill-warm" style="font-size: 9.5px; padding: 2px 7px;">⚡ WARM</span>
+                    @else
+                        <span class="temp-pill-cold" style="font-size: 9.5px; padding: 2px 7px;">❄️ COLD</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Details Block -->
+            <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; font-size: 11.5px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                    <a href="tel:{{ $lead->phone }}" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #2563EB; text-decoration: none;">
+                        <i class="fa-solid fa-phone" style="font-size: 10px; margin-right: 4px;"></i> {{ $lead->phone }}
+                    </a>
+                    <span class="table-source-pill {{ $sourceClass }}" style="font-size: 9.5px; padding: 2px 6px;">
+                        @if($sourceClass === 'source-meta') <i class="fa-brands fa-meta"></i>
+                        @elseif($sourceClass === 'source-whatsapp') <i class="fa-brands fa-whatsapp"></i>
+                        @elseif($sourceClass === 'source-google') <i class="fa-brands fa-google"></i>
+                        @else <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        @endif
+                        {{ $lead->source ?? 'Direct' }}
+                    </span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; color: #64748B; font-size: 10.5px;">
+                    <span><i class="fa-solid fa-location-dot" style="margin-right: 4px;"></i> {{ $lead->city ?? 'N/A' }}</span>
+                    <span><i class="fa-regular fa-user" style="margin-right: 4px;"></i> {{ $lead->assignedUser->name ?? 'Unassigned' }}</span>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div style="display: flex; align-items: center; gap: 7px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                <button type="button" class="btn-table-call" onclick="openDialer('{{ $lead->phone }}', '{{ addslashes($lead->name) }}', '{{ $lead->id }}')" style="flex: 1; padding: 7px 10px; border-radius: 8px; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 700;" title="Call Lead">
+                    <i class="fa-solid fa-phone"></i> Call
+                </button>
+                <a href="https://wa.me/91{{ $cleanPhone }}?text=Hello%20{{ urlencode($lead->name) }}" target="_blank" class="btn-table-wa" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;" title="WhatsApp">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 14px;"></i>
+                </a>
+                <a href="{{ route('admin.leads.edit', $lead->id) }}" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;" title="Edit Lead">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </a>
+                <button type="button" class="btn-table-action" onclick="openViewLeadModal({{ json_encode($leadViewData) }})" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;" title="View Details">
+                    <i class="fa-solid fa-eye" style="color: #4F46E5;"></i>
+                </button>
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.delete'))
+                <form method="POST" action="{{ route('admin.leads.destroy', $lead->id) }}" style="display: inline;" onsubmit="return confirm('Delete lead \'{{ addslashes($lead->name) }}\'?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #DC2626; border-color: #FECACA; background: #FEF2F2; flex-shrink: 0;" title="Delete Lead">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </form>
+                @endif
+            </div>
+        </div>
+        @empty
+        <div style="padding: 30px; text-align: center; color: #94A3B8; background: #FFFFFF; border-radius: 12px;">
+            No leads found.
+        </div>
+        @endforelse
+    </div>
 </div>
+
+<style>
+@media (max-width: 768px) {
+    .leads-desktop-view {
+        display: none !important;
+    }
+    .leads-mobile-cards {
+        display: flex !important;
+    }
+    .crm-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    .crm-actions-bar,
+    .btn-ingest-lead {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+}
+@media (min-width: 769px) {
+    .leads-desktop-view {
+        display: block !important;
+    }
+    .leads-mobile-cards {
+        display: none !important;
+    }
+}
+</style>
 
 <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
 @if(isset($leads) && method_exists($leads, 'links'))
