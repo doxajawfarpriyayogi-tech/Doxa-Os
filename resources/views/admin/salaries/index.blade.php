@@ -68,7 +68,7 @@
             <div class="kpi-avatar-box kpi-avatar-blue">
                 <i class="fa-solid fa-sack-dollar"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Total Gross Salary</div>
                 <div class="kpi-info-value font-mono" style="color: #2563EB;">₹{{ number_format($totalGross, 2) }}</div>
                 <div class="kpi-info-sub">Base contractual payroll</div>
@@ -79,7 +79,7 @@
             <div class="kpi-avatar-box kpi-avatar-green">
                 <i class="fa-solid fa-hand-holding-dollar"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Net Disbursed (Paid)</div>
                 <div class="kpi-info-value font-mono" style="color: #10B981;">₹{{ number_format($totalPaid, 2) }}</div>
                 <div class="kpi-info-sub">{{ $paidCount }} of {{ $staffCount }} staff paid</div>
@@ -90,7 +90,7 @@
             <div class="kpi-avatar-box kpi-avatar-orange">
                 <i class="fa-solid fa-hourglass-half"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Pending Payout Balance</div>
                 <div class="kpi-info-value font-mono" style="color: #EF4444;">₹{{ number_format($totalPending, 2) }}</div>
                 <div class="kpi-info-sub">{{ $staffCount - $paidCount }} pending payouts</div>
@@ -101,7 +101,7 @@
             <div class="kpi-avatar-box" style="background: #F3E8FF; color: #9333EA;">
                 <i class="fa-solid fa-users-gear"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Payroll Coverage</div>
                 <div class="kpi-info-value" style="color: #9333EA;">{{ $staffCount }} Staff</div>
                 <div class="kpi-info-sub">For {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</div>

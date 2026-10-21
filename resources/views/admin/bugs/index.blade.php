@@ -73,7 +73,7 @@
         <div class="kpi-avatar-box kpi-avatar-orange">
             <i class="fa-solid fa-bug"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Total Active Bugs</div>
             <div class="kpi-info-value" style="color: #F59E0B;">{{ $totalOpen }}</div>
             <div class="kpi-info-sub">Open QA backlog</div>
@@ -84,7 +84,7 @@
         <div class="kpi-avatar-box kpi-avatar-red">
             <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Critical Blockers</div>
             <div class="kpi-info-value" style="color: #EF4444;">{{ $totalCritical }}</div>
             <div class="kpi-info-sub">Immediate attention</div>
@@ -95,7 +95,7 @@
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-circle-check"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Resolved / Verified</div>
             <div class="kpi-info-value" style="color: #10B981;">{{ $totalResolved }}</div>
             <div class="kpi-info-sub">QA signed off</div>

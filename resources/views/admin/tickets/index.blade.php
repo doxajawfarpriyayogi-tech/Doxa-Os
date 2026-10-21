@@ -73,7 +73,7 @@
         <div class="kpi-avatar-box kpi-avatar-blue">
             <i class="fa-solid fa-ticket"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Open Tickets</div>
             <div class="kpi-info-value" style="color: #2563EB;">{{ $openCount }}</div>
             <div class="kpi-info-sub">Active support queue</div>
@@ -84,7 +84,7 @@
         <div class="kpi-avatar-box kpi-avatar-red">
             <i class="fa-solid fa-clock-rotate-left"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Urgent SLA Tickets</div>
             <div class="kpi-info-value" style="color: #EF4444;">{{ $urgentCount }}</div>
             <div class="kpi-info-sub">High priority response</div>
@@ -95,7 +95,7 @@
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-circle-check"></i>
         </div>
-        <div>
+        <div class="kpi-info-box">
             <div class="kpi-info-label">Resolved Tickets</div>
             <div class="kpi-info-value" style="color: #10B981;">{{ $resolvedCount }}</div>
             <div class="kpi-info-sub">Client closed</div>

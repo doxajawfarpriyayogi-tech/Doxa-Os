@@ -4,25 +4,27 @@
 
 @section('content')
 <!-- Page Header -->
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-    <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);">
+<div class="business-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15); flex-shrink: 0;">
             <i class="fa-solid fa-building-circle-check"></i>
         </div>
         <div>
-            <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+            <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
                 Multi-Business Master Profiles
             </h1>
-            <p style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
+            <p style="color: #64748B; font-size: 12.5px; margin: 3px 0 0 0;">
                 Manage enterprise legal entities, tax settings, and document prefixes across DoxaOS
             </p>
         </div>
     </div>
 
-    <!-- Add New Business Action Button -->
-    <button type="button" onclick="openCreateBusinessModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #4F46E5, #06B6D4); color: #FFFFFF; border: none; padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28); transition: all 0.2s ease;">
-        <i class="fa-solid fa-plus"></i> Add New Business
-    </button>
+    <!-- Add New Business Action Button (Right-Aligned) -->
+    <div class="business-header-action" style="display: flex; justify-content: flex-end; margin-left: auto;">
+        <button type="button" onclick="openCreateBusinessModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #4F46E5, #06B6D4); color: #FFFFFF; border: none; padding: 7px 16px; font-size: 12px; font-weight: 700; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28); transition: all 0.2s ease; white-space: nowrap;">
+            <i class="fa-solid fa-plus"></i> Add New Business
+        </button>
+    </div>
 </div>
 
 <!-- Active Businesses Full-Width Table -->

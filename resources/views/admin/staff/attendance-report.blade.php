@@ -54,7 +54,7 @@
             <div class="kpi-avatar-box kpi-avatar-green">
                 <i class="fa-solid fa-user-check"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Average Attendance Rate</div>
                 <div class="kpi-info-value font-mono" style="color: #10B981;">{{ $overallRate }}%</div>
                 <div class="kpi-info-sub">Across all teams for {{ $carbonMonth->format('F Y') }}</div>
@@ -65,7 +65,7 @@
             <div class="kpi-avatar-box kpi-avatar-blue">
                 <i class="fa-solid fa-stopwatch"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Total Productive Active Hours</div>
                 <div class="kpi-info-value font-mono" style="color: #2563EB;">{{ number_format($totalActiveCompanyHrs, 1) }} hrs</div>
                 <div class="kpi-info-sub">Verified workstation keyboard/mouse time</div>
@@ -76,7 +76,7 @@
             <div class="kpi-avatar-box" style="background: #F3E8FF; color: #9333EA;">
                 <i class="fa-solid fa-users"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Active Staff Covered</div>
                 <div class="kpi-info-value font-mono" style="color: #9333EA;">{{ $staffList->count() }} Staff</div>
                 <div class="kpi-info-sub">Full-time and intern rosters</div>
@@ -87,7 +87,7 @@
             <div class="kpi-avatar-box kpi-avatar-orange">
                 <i class="fa-solid fa-calendar-check"></i>
             </div>
-            <div>
+            <div class="kpi-info-box">
                 <div class="kpi-info-label">Total Days in Month</div>
                 <div class="kpi-info-value font-mono" style="color: #F59E0B;">{{ $daysInMonth }} Days</div>
                 <div class="kpi-info-sub">{{ $carbonMonth->format('F Y') }} Calendar</div>

@@ -361,76 +361,99 @@
     gap: 12px !important;
   }
 
-  /* Support both direct children and inner flex wrappers */
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 6px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
+  /* Clean, structured KPI card inner layout */
   .crm-kpi-card .kpi-avatar-box,
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:first-child,
   .tele-kpi-card .tele-header-icon,
   .project-kpi-card [style*="border-radius: 10px"] {
-    width: 30px !important;
-    height: 30px !important;
+    width: 32px !important;
+    height: 32px !important;
     font-size: 13px !important;
     border-radius: 8px !important;
     flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
   .crm-kpi-card .kpi-info-box,
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child,
+  .crm-kpi-card > div:not(.kpi-avatar-box),
   .tele-kpi-card > div,
   .project-kpi-card > div {
     width: 100% !important;
     min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
   }
 
   .crm-kpi-card .kpi-info-label,
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:first-child,
+  .crm-kpi-card > div:not(.kpi-avatar-box) > div:first-child:not(.kpi-info-value):not(.kpi-info-sub),
   .kpi-card-title,
   .project-kpi-card [style*="letter-spacing: 0.04em"] {
-    font-size: 10.5px !important;
+    font-size: 10px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.02em !important;
-    margin-bottom: 2px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     white-space: normal !important;
     word-break: break-word !important;
     overflow: visible !important;
     text-overflow: unset !important;
     line-height: 1.25 !important;
     width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
 
   .crm-kpi-card .kpi-info-value,
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:nth-child(2),
   .kpi-card-val,
   .tele-kpi-card .kpi-info-value,
   .project-kpi-card [style*="font-size: 22px"],
   .crm-kpi-card [style*="font-size: 22px"] {
     font-size: 16px !important;
     font-weight: 800 !important;
-    line-height: 1.15 !important;
+    line-height: 1.2 !important;
     white-space: nowrap !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 1px 0 !important;
   }
 
   .crm-kpi-card .kpi-info-sub,
-  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:nth-child(3),
   .tele-kpi-card .kpi-info-sub {
     display: block !important;
-    font-size: 10px !important;
+    font-size: 9.5px !important;
     color: #64748B !important;
-    margin-top: 2px !important;
+    margin: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     line-height: 1.2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Businesses Page Header Compact Right Button */
+  .business-header {
+    margin-bottom: 16px !important;
+    gap: 10px !important;
+  }
+  .business-header-action {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+  }
+  .business-header-action .btn-dark-pill {
+    padding: 6px 14px !important;
+    font-size: 12px !important;
   }
 
   /* Active Indicator Badge position without touching text */
