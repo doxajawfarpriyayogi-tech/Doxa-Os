@@ -134,86 +134,101 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. UNIVERSAL INLINE GRID COLLAPSE (Fixes all 2fr 1fr, 1fr 1fr etc.)
+   3. UNIVERSAL INLINE GRID COLLAPSE (Fixes all multi-column desktop grids)
    -------------------------------------------------------------------------- */
 @media (max-width: 991px) {
   /* Automatically collapses any inline grid that was designed for desktop */
   [style*="grid-template-columns: 2fr 1fr"],
   [style*="grid-template-columns: 1fr 1fr"],
   [style*="grid-template-columns: 1fr 1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr 1fr 1fr"],
   [style*="grid-template-columns: repeat(3, 1fr)"],
   [style*="grid-template-columns: repeat(4, 1fr)"],
+  [style*="grid-template-columns: repeat(5, 1fr)"],
+  [style*="grid-template-columns: repeat(6, 1fr)"],
   [style*="grid-template-columns: 360px 1fr"],
   [style*="grid-template-columns: 380px 1fr"],
   [style*="grid-template-columns: 240px 1fr"],
-  [style*="grid-template-columns: 1fr 340px"] {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-
-  /* Form Grids & Dashboard Grids */
+  [style*="grid-template-columns: 1fr 340px"],
+  [style*="grid-template-columns: repeat(auto-fit"],
   .dashboard-main-grid,
+  .tele-main-grid,
   .form-3col-grid,
   .form-2col-grid,
-  .form-2col-grid-1-2 {
+  .form-2col-grid-1-2,
+  .form-grid-2,
+  .form-grid-3,
+  .form-grid-4,
+  .invoice-meta-grid,
+  .invoice-parties-grid {
     grid-template-columns: 1fr !important;
-    gap: 16px !important;
+    gap: 14px !important;
   }
 }
 
 /* --------------------------------------------------------------------------
-   4. DASHBOARD HERO BANNERS & KPI CARDS
+   4. UNIVERSAL PAGE HEADERS & ACTION BUTTONS
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  .momentum-cosmic-card {
-    padding: 16px 14px !important;
-    border-radius: 14px !important;
-    margin-bottom: 16px !important;
-  }
-
-  .momentum-cosmic-card h2 {
-    font-size: 17px !important;
-  }
-
-  /* KPI Grids on Mobile */
-  .kpi-grid-5,
-  .kpi-grid-4 {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-    margin-bottom: 16px !important;
-  }
-
-  /* CRM Header & Action Button on Mobile */
-  .crm-header {
+  .crm-header,
+  .tele-header,
+  .form-page-header,
+  .dashboard-header,
+  .page-header {
     display: flex !important;
     flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 12px !important;
+    align-items: stretch !important;
+    gap: 10px !important;
     margin-bottom: 16px !important;
     width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  .crm-title {
-    font-size: 20px !important;
+  .crm-title,
+  .tele-title,
+  .form-main-title,
+  .dashboard-title,
+  .page-title {
+    font-size: 19px !important;
     line-height: 1.25 !important;
     margin: 0 !important;
   }
 
-  .crm-actions-bar {
+  .crm-subtitle,
+  .tele-subtitle,
+  .form-subtitle,
+  .dashboard-subtitle {
+    font-size: 12px !important;
+  }
+
+  .crm-actions-bar,
+  .form-header-actions,
+  .tele-header > div:last-child,
+  .dashboard-header > div:last-child,
+  .page-header-actions {
     width: 100% !important;
     display: flex !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
   }
 
   .crm-actions-bar .btn-ingest-lead,
   .crm-actions-bar a,
-  .crm-actions-bar button {
-    flex: 1 !important;
-    width: 100% !important;
+  .crm-actions-bar button,
+  .form-header-actions .btn-form-submit,
+  .form-header-actions .btn-form-cancel,
+  .tele-header a,
+  .tele-header button,
+  .dashboard-header .btn-dark-pill,
+  .btn-tele-primary,
+  .btn-view-leads {
+    flex: 1 1 auto !important;
+    min-height: 40px !important;
     justify-content: center !important;
     text-align: center !important;
-    padding: 10px 16px !important;
-    font-size: 13.5px !important;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
   }
 
   /* Active Filter Banner below KPI grid */
@@ -237,8 +252,21 @@
     display: block !important;
     padding: 4px 0 !important;
   }
+}
 
-  .crm-kpi-grid {
+/* --------------------------------------------------------------------------
+   5. UNIVERSAL KPI & STATISTIC GRIDS (Zero Cut-Off)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .crm-kpi-grid,
+  .tele-kpi-grid,
+  .kpi-grid-5,
+  .kpi-grid-4,
+  .kpi-grid-3,
+  .project-kpi-grid,
+  .dashboard-kpi-grid,
+  .stats-grid,
+  .metric-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
@@ -248,8 +276,12 @@
     box-sizing: border-box !important;
   }
 
-  /* Compact Native Feel for Lead Metric Cards on Mobile */
-  .crm-kpi-card {
+  /* Metric cards within 2-column mobile grids */
+  .crm-kpi-card,
+  .tele-kpi-card,
+  .kpi-glass-card,
+  .project-kpi-card,
+  .stat-card {
     padding: 10px 12px !important;
     gap: 6px !important;
     min-width: 0 !important;
@@ -260,18 +292,23 @@
     align-items: flex-start !important;
     position: relative !important;
     border-radius: 12px !important;
+    overflow: hidden !important;
   }
 
-  /* Span Card 5 (or any odd last card) across full 2 columns for a balanced layout */
-  .crm-kpi-card:last-child,
-  .crm-kpi-card:nth-child(odd):last-child {
+  /* Balanced 2x2 + 1 Grid for odd number of cards */
+  .crm-kpi-card:nth-child(odd):last-child,
+  .tele-kpi-card:nth-child(odd):last-child,
+  .kpi-glass-card:nth-child(odd):last-child,
+  .project-kpi-card:nth-child(odd):last-child {
     grid-column: span 2 !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 12px !important;
   }
 
-  .crm-kpi-card .kpi-avatar-box {
+  .crm-kpi-card .kpi-avatar-box,
+  .tele-kpi-card .tele-header-icon,
+  .project-kpi-card [style*="border-radius: 10px"] {
     width: 30px !important;
     height: 30px !important;
     font-size: 13px !important;
@@ -279,12 +316,16 @@
     flex-shrink: 0 !important;
   }
 
-  .crm-kpi-card .kpi-info-box {
+  .crm-kpi-card .kpi-info-box,
+  .tele-kpi-card > div,
+  .project-kpi-card > div {
     width: 100% !important;
     min-width: 0 !important;
   }
 
-  .crm-kpi-card .kpi-info-label {
+  .crm-kpi-card .kpi-info-label,
+  .kpi-card-title,
+  .project-kpi-card [style*="letter-spacing: 0.04em"] {
     font-size: 10px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
@@ -293,30 +334,33 @@
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    color: #64748B !important;
   }
 
-  .crm-kpi-card .kpi-info-value {
+  .crm-kpi-card .kpi-info-value,
+  .kpi-card-val,
+  .tele-kpi-card .kpi-info-value,
+  .project-kpi-card [style*="font-size: 22px"] {
     font-size: 19px !important;
     font-weight: 800 !important;
     line-height: 1.1 !important;
-    color: #0F172A !important;
   }
 
-  .crm-kpi-card .kpi-info-sub {
+  .crm-kpi-card .kpi-info-sub,
+  .tele-kpi-card .kpi-info-sub {
     display: none !important;
   }
 
-  .crm-kpi-card:last-child .kpi-info-sub,
-  .crm-kpi-card:nth-child(odd):last-child .kpi-info-sub {
+  .crm-kpi-card:nth-child(odd):last-child .kpi-info-sub,
+  .tele-kpi-card:nth-child(odd):last-child .kpi-info-sub {
     display: block !important;
     font-size: 10px !important;
     color: #94A3B8 !important;
     margin-top: 2px !important;
   }
 
-  /* Position Active Badge in top-right without touching text */
-  .crm-kpi-card .kpi-active-badge {
+  /* Active Indicator Badge position without touching text */
+  .crm-kpi-card .kpi-active-badge,
+  .project-kpi-card .kpi-indicator {
     position: absolute !important;
     top: 7px !important;
     right: 7px !important;
@@ -328,8 +372,36 @@
     letter-spacing: 0.2px !important;
   }
 
-  /* Table Toolbar Responsiveness on Mobile */
-  .doxa-table-toolbar {
+  /* Telecalling Stats Ribbon on Mobile */
+  .tele-stats-ribbon {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+  }
+
+  .tele-stats-ribbon .stat-item {
+    min-width: 0 !important;
+    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .tele-stats-ribbon .stat-divider {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. TABLE SEARCH, FILTERS & CATEGORY TABS TOOLBARS
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .doxa-table-toolbar,
+  .table-toolbar,
+  .crm-filter-toolbar,
+  .table-filters-row,
+  .filter-container {
     padding: 12px !important;
     gap: 10px !important;
     width: 100% !important;
@@ -340,7 +412,8 @@
     align-items: stretch !important;
   }
 
-  .table-toolbar-left {
+  .table-toolbar-left,
+  .table-toolbar-right {
     width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
@@ -348,76 +421,123 @@
     gap: 8px !important;
   }
 
-  .table-search-box {
+  .table-search-box,
+  .table-search-input {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-  }
-
-  .table-filter-select {
-    width: 100% !important;
     box-sizing: border-box !important;
   }
 
+  .table-filter-select,
   .btn-table-filter,
-  .btn-table-reset {
+  .btn-table-reset,
+  .manage-cols-dropdown-wrap,
+  .btn-manage-cols {
     width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    min-height: 40px !important;
     justify-content: center !important;
     text-align: center !important;
   }
 
-  .manage-cols-dropdown-wrap,
-  .btn-manage-cols {
+  /* Touch-scroll Category Tabs / Pills Switcher */
+  .project-category-pills,
+  .category-tabs,
+  .nav-tabs-pill,
+  .view-switch-box,
+  .status-filter-pills {
+    display: flex !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 6px !important;
     width: 100% !important;
-    justify-content: center !important;
+    max-width: 100% !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: none !important;
   }
 
-  .kpi-glass-card {
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
-    min-height: auto !important;
+  .project-category-pills::-webkit-scrollbar,
+  .view-switch-box::-webkit-scrollbar {
+    display: none !important;
   }
 
-  .kpi-card-val {
-    font-size: 18px !important;
-  }
-
-  .kpi-card-title {
-    font-size: 10px !important;
-  }
-
-  .dashboard-header {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 10px !important;
-    margin-bottom: 14px !important;
-  }
-
-  .dashboard-title {
-    font-size: 19px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .kpi-card-header {
-    margin-bottom: 6px !important;
+  .project-category-pill,
+  .view-switch-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 }
 
 /* --------------------------------------------------------------------------
-   5. DATA TABLES & HORIZONTAL OVERFLOW RESILIENCE
+   7. UNIVERSAL DATA TABLES & TOUCH-SCROLL CONTAINERS (All 87 Views)
    -------------------------------------------------------------------------- */
 @media (max-width: 991px) {
-  /* Ensure all table containers scroll smoothly on mobile */
+  /* Prevent table column crushing and allow smooth horizontal touch swipe */
+  .doxa-table-container,
+  .table-responsive-wrapper,
+  .table-responsive,
+  .tele-panel,
   .glass-panel,
   .form-glass-card,
-  .table-responsive,
-  .form-items-table-wrap {
+  .form-items-table-wrap,
+  div:has(> table),
+  div:has(> .doxa-table),
+  div:has(> .nexus-table),
+  div:has(> .table),
+  div:has(> .glass-table),
+  div[style*="overflow-x: auto"] {
     width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    max-width: 100vw !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin !important;
+  }
+
+  .table-responsive-wrapper::-webkit-scrollbar,
+  .table-responsive::-webkit-scrollbar,
+  .doxa-table-container::-webkit-scrollbar,
+  div[style*="overflow-x: auto"]::-webkit-scrollbar {
+    display: block !important;
+    height: 4px !important;
+  }
+
+  .table-responsive-wrapper::-webkit-scrollbar-thumb,
+  .table-responsive::-webkit-scrollbar-thumb,
+  .doxa-table-container::-webkit-scrollbar-thumb,
+  div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
+    background: #CBD5E1 !important;
+    border-radius: 4px !important;
+  }
+
+  /* Ensure tables never shrink smaller than readable column widths */
+  .doxa-table,
+  .nexus-table,
+  .table,
+  .glass-table,
+  .table-responsive-wrapper > table,
+  .table-responsive > table,
+  .tele-panel table {
+    min-width: 650px !important;
+    border-collapse: collapse !important;
+  }
+
+  /* Table cells touch padding */
+  .doxa-table th,
+  .nexus-table th,
+  .table th,
+  .glass-table th,
+  .doxa-table td,
+  .nexus-table td,
+  .table td,
+  .glass-table td {
+    white-space: nowrap !important;
+    padding: 10px 12px !important;
   }
 
   .glass-panel-header,
@@ -425,50 +545,12 @@
     flex-wrap: wrap !important;
     gap: 10px !important;
   }
-
-  /* Tables maintain minimum legible width while horizontally scrolling */
-  table.glass-table,
-  table.form-items-table,
-  table.doxa-table {
-    min-width: 600px !important;
-  }
-
-  /* Table search/filter bars on mobile */
-  .table-toolbar,
-  .table-filters-row {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 10px !important;
-  }
-
-  .table-search-input {
-    width: 100% !important;
-  }
 }
 
 /* --------------------------------------------------------------------------
-   6. FORMS & INPUTS ON MOBILE
+   8. FORMS, INPUTS & SOW DELIVERABLES
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  .form-page-header {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 14px !important;
-    margin-bottom: 16px !important;
-  }
-
-  .form-header-actions {
-    width: 100% !important;
-    display: flex !important;
-    gap: 8px !important;
-  }
-
-  .form-header-actions .btn-form-submit,
-  .form-header-actions .btn-form-cancel {
-    flex: 1 !important;
-    justify-content: center !important;
-  }
-
   .form-card-body {
     padding: 14px 12px !important;
     gap: 12px !important;
@@ -477,8 +559,10 @@
   .form-control-custom,
   .form-select-custom,
   .form-textarea-custom {
-    font-size: 14px !important; /* Prevents auto-zoom on iOS Safari */
+    font-size: 14px !important; /* Prevents auto-zoom on mobile */
     min-height: 42px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .form-bottom-actions {
@@ -491,29 +575,88 @@
   .form-bottom-actions a {
     width: 100% !important;
     justify-content: center !important;
+    min-height: 42px !important;
+  }
+
+  /* SOW Deliverables & Invoice Totals */
+  .sow-module-card {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .form-totals-card {
+    padding: 12px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .totals-line-row {
+    font-size: 12px !important;
   }
 }
 
 /* --------------------------------------------------------------------------
-   7. MODALS ON MOBILE (App-Like Bottom Sheet)
+   9. MODALS ON MOBILE (App-Like Bottom Sheet / Centered Safe View)
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  .modal-dialog {
-    margin: auto 0 0 0 !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    border-radius: 20px 20px 0 0 !important;
-  }
-
+  .modal-dialog,
+  div[id*="Modal"] > div,
+  div[id$="modal"] > div,
+  .custom-modal-wrap > div,
   .modal-content {
-    border-radius: 20px 20px 0 0 !important;
-    max-height: 85vh !important;
+    margin: 10px auto !important;
+    max-width: 95vw !important;
+    width: 95vw !important;
+    border-radius: 16px !important;
+    max-height: 88vh !important;
     overflow-y: auto !important;
+    box-sizing: border-box !important;
   }
 }
 
 /* --------------------------------------------------------------------------
-   8. MOBILE BOTTOM NAVIGATION DOCK (Native App Feel)
+   10. KANBAN PIPELINES (Horizontal Touch Swipe)
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  .crm-kanban-board,
+  .kanban-board,
+  .kanban-pipeline,
+  .kanban-wrapper {
+    display: flex !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 14px !important;
+    padding-bottom: 16px !important;
+    width: 100% !important;
+  }
+
+  .kanban-column,
+  .kanban-lane {
+    min-width: 280px !important;
+    max-width: 280px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. PAGINATION (Centered & Wrapped)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .doxa-table-pagination-outside,
+  .pagination,
+  .dataTables_paginate {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 10px 0 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. MOBILE BOTTOM NAVIGATION DOCK (Native App Feel)
    -------------------------------------------------------------------------- */
 .mobile-bottom-nav {
   display: none;
@@ -612,55 +755,4 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   9. GLOBAL MOBILE DATA TABLES & SCROLL CONTAINER ADAPTATION
-   -------------------------------------------------------------------------- */
-@media (max-width: 991px) {
-  /* Prevent table column crushing and allow smooth horizontal touch swipe */
-  .table-responsive-wrapper,
-  .table-responsive,
-  .doxa-table-container,
-  div[style*="overflow-x: auto"] {
-    width: 100% !important;
-    max-width: 100vw !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    display: block !important;
-    position: relative !important;
-    scrollbar-width: thin !important;
-  }
-
-  .table-responsive-wrapper::-webkit-scrollbar,
-  .table-responsive::-webkit-scrollbar,
-  div[style*="overflow-x: auto"]::-webkit-scrollbar {
-    display: block !important;
-    height: 4px !important;
-  }
-
-  .table-responsive-wrapper::-webkit-scrollbar-thumb,
-  .table-responsive::-webkit-scrollbar-thumb,
-  div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
-    background: #CBD5E1 !important;
-    border-radius: 4px !important;
-  }
-
-  /* Ensure tables never shrink smaller than readable column widths */
-  .doxa-table,
-  .nexus-table,
-  .table,
-  .table-responsive-wrapper > table,
-  .table-responsive > table {
-    min-width: 700px !important;
-  }
-
-  /* Table cells touch padding */
-  .doxa-table th,
-  .nexus-table th,
-  .table th,
-  .doxa-table td,
-  .nexus-table td,
-  .table td {
-    white-space: nowrap !important;
-  }
-}
 
