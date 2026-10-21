@@ -132,8 +132,12 @@
                 @forelse($expenses as $exp)
                 <tr>
                     <td data-col="date" style="font-family: 'JetBrains Mono', monospace; color: #475569; font-size: 12px;">
-                        <a href="javascript:void(0)" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="View Expense Details">
-                            <span>{{ $exp->entry_date }}</span>
+                        <a href="javascript:void(0)" 
+                           data-expense="{{ htmlspecialchars(json_encode($exp->load(['category', 'addedByUser'])), ENT_QUOTES, 'UTF-8') }}"
+                           onclick="openViewExpenseModalFromElem(this)" 
+                           style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" 
+                           title="View Expense Details">
+                            <span>{{ $exp->entry_date ? (is_string($exp->entry_date) && str_contains($exp->entry_date, 'T') ? explode('T', $exp->entry_date)[0] : $exp->entry_date) : 'N/A' }}</span>
                             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7;"></i>
                         </a>
                     </td>
@@ -235,7 +239,11 @@
                         <i class="fa-solid fa-paperclip"></i> Receipt
                     </a>
                     @endif
-                    <button type="button" onclick="openViewExpenseModal({{ json_encode($exp->load(['category', 'addedByUser'])) }})" class="btn-table-action" style="font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #2563EB;">
+                    <button type="button" 
+                            data-expense="{{ htmlspecialchars(json_encode($exp->load(['category', 'addedByUser'])), ENT_QUOTES, 'UTF-8') }}"
+                            onclick="openViewExpenseModalFromElem(this)" 
+                            class="btn-table-action" 
+                            style="font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #2563EB;">
                         <i class="fa-solid fa-eye"></i> View
                     </button>
                     <form method="POST" action="{{ route('admin.expenses.destroy', $exp) }}" style="display: inline;" onsubmit="return confirm('Delete this expense of ₹{{ number_format($exp->amount, 2) }}?');">
@@ -355,69 +363,176 @@
 </div>
 
 <script>
-function openAddExpenseModal() {
+window.openAddExpenseModal = function() {
     const modal = document.getElementById('addExpenseModal');
     if (!modal) return;
     modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
-}
+};
 
-function closeAddExpenseModal() {
+window.closeAddExpenseModal = function() {
     const modal = document.getElementById('addExpenseModal');
     if (!modal) return;
     modal.style.display = 'none';
-    document.body.style.overflow = '';
-}
+    modal.style.setProperty('display', 'none', 'important');
+    const viewModal = document.getElementById('viewExpenseModal');
+    if (!viewModal || viewModal.style.display === 'none') {
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+    }
+};
 
-function openViewExpenseModal(exp) {
+window.openViewExpenseModalFromElem = function(el) {
+    if (!el) return;
+    try {
+        const raw = el.getAttribute('data-expense');
+        const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        window.openViewExpenseModal(data);
+    } catch (e) {
+        console.error('Failed to parse expense JSON', e);
+    }
+};
+
+window.openViewExpenseModal = function(exp) {
     if (!exp) return;
-    document.getElementById('view_exp_category').innerText = exp.category ? exp.category.name : 'General Expense';
-    document.getElementById('view_exp_date').innerText = exp.entry_date || 'N/A';
-    document.getElementById('view_exp_amount').innerText = '₹' + Number(exp.amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
-    document.getElementById('view_exp_mode').innerText = exp.payment_mode || 'CASH';
-    document.getElementById('view_exp_note').innerText = exp.note || 'No notes added.';
-    document.getElementById('view_exp_added_by').innerText = exp.added_by_user ? exp.added_by_user.name : 'Administrator';
+    if (typeof exp === 'string') {
+        try { exp = JSON.parse(exp); } catch (e) { console.error(e); }
+    }
+    const catEl = document.getElementById('view_exp_category');
+    if (catEl) catEl.innerText = (exp.category && exp.category.name) ? exp.category.name : 'General Expense';
+
+    const dateEl = document.getElementById('view_exp_date');
+    if (dateEl) {
+        let d = exp.entry_date || 'N/A';
+        if (typeof d === 'string' && d.includes('T')) d = d.split('T')[0];
+        dateEl.innerText = d;
+    }
+
+    const amtEl = document.getElementById('view_exp_amount');
+    if (amtEl) amtEl.innerText = '₹' + Number(exp.amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+    const modeEl = document.getElementById('view_exp_mode');
+    if (modeEl) modeEl.innerText = exp.payment_mode || 'CASH';
+
+    const noteEl = document.getElementById('view_exp_note');
+    if (noteEl) noteEl.innerText = exp.note || 'No notes added.';
+
+    const addedEl = document.getElementById('view_exp_added_by');
+    if (addedEl) {
+        const user = exp.added_by_user || exp.addedByUser;
+        addedEl.innerText = user && user.name ? user.name : 'Administrator';
+    }
 
     const proofWrap = document.getElementById('view_exp_proof_wrap');
-    if (exp.bill_proof) {
-        proofWrap.style.display = 'block';
-        document.getElementById('view_exp_proof_link').href = '/storage/' + exp.bill_proof;
-    } else {
-        proofWrap.style.display = 'none';
+    const proofLink = document.getElementById('view_exp_proof_link');
+    const proofFile = exp.bill_proof || exp.bill_proof_path;
+    if (proofWrap && proofLink) {
+        if (proofFile) {
+            proofWrap.style.display = 'block';
+            proofLink.href = '/storage/' + proofFile;
+        } else {
+            proofWrap.style.display = 'none';
+        }
     }
 
     const modal = document.getElementById('viewExpenseModal');
     if (modal) {
         modal.style.display = 'flex';
+        modal.style.setProperty('display', 'flex', 'important');
+        document.body.classList.add('modal-open');
         document.body.style.overflow = 'hidden';
     }
-}
+};
 
-function closeViewExpenseModal() {
+window.closeViewExpenseModal = function() {
     const modal = document.getElementById('viewExpenseModal');
-    if (!modal) return;
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
-}
+    if (modal) {
+        modal.style.display = 'none';
+        modal.style.setProperty('display', 'none', 'important');
+    }
+    const addModal = document.getElementById('addExpenseModal');
+    if (!addModal || addModal.style.display === 'none') {
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+    }
+};
 
 window.addEventListener('click', function(e) {
     const addModal = document.getElementById('addExpenseModal');
     const viewModal = document.getElementById('viewExpenseModal');
-    if (e.target === addModal) closeAddExpenseModal();
-    if (e.target === viewModal) closeViewExpenseModal();
+    if (e.target === addModal) window.closeAddExpenseModal();
+    if (e.target === viewModal) window.closeViewExpenseModal();
 });
 
 window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        closeAddExpenseModal();
-        closeViewExpenseModal();
+        window.closeAddExpenseModal();
+        window.closeViewExpenseModal();
     }
 });
+
+// Teleport modals to document.body and attach resilient click handlers
+function initExpenseModals() {
+    const viewModal = document.getElementById('viewExpenseModal');
+    if (viewModal && viewModal.parentNode !== document.body) {
+        document.body.appendChild(viewModal);
+    }
+    const addModal = document.getElementById('addExpenseModal');
+    if (addModal && addModal.parentNode !== document.body) {
+        document.body.appendChild(addModal);
+    }
+
+    const closeBtn = document.getElementById('closeViewExpenseModalBtn');
+    if (closeBtn) {
+        closeBtn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        };
+        closeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        });
+        closeBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        });
+    }
+
+    const closeXBtn = document.getElementById('closeViewExpenseModalXBtn');
+    if (closeXBtn) {
+        closeXBtn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        };
+        closeXBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        });
+        closeXBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.closeViewExpenseModal();
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initExpenseModals);
+} else {
+    initExpenseModals();
+}
 </script>
 
 <!-- MODAL: View Expense Details -->
-<div id="viewExpenseModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #FFFFFF; border-radius: 18px; max-width: 540px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0;">
+<div id="viewExpenseModal" onclick="if(event.target === this) closeViewExpenseModal()" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 999999; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; max-width: 500px; width: 100%; max-height: calc(100vh - 80px); overflow-y: auto; padding: 22px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0; margin-bottom: 25px; position: relative; z-index: 1000000; box-sizing: border-box;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 16px;">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 16px;">
@@ -428,7 +543,7 @@ window.addEventListener('keydown', function(e) {
                     <span id="view_exp_category" style="font-size: 11px; font-weight: 700; color: #6366F1;">CATEGORY</span>
                 </div>
             </div>
-            <button type="button" onclick="closeViewExpenseModal()" style="background: none; border: none; font-size: 20px; color: #94A3B8; cursor: pointer;">
+            <button type="button" id="closeViewExpenseModalXBtn" onclick="closeViewExpenseModal()" style="background: none; border: none; font-size: 22px; color: #94A3B8; cursor: pointer; padding: 4px 8px; border-radius: 6px; line-height: 1; z-index: 1000002; pointer-events: auto !important;" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -466,7 +581,7 @@ window.addEventListener('keydown', function(e) {
         </div>
 
         <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
-            <button type="button" onclick="closeViewExpenseModal()" class="btn-dark-pill" style="background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;">Close</button>
+            <button type="button" id="closeViewExpenseModalBtn" onclick="closeViewExpenseModal()" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF !important; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); border-radius: 10px; padding: 8px 24px; font-size: 13px; font-weight: 700; cursor: pointer; pointer-events: auto !important; position: relative; z-index: 1000005;">Close</button>
         </div>
     </div>
 </div>

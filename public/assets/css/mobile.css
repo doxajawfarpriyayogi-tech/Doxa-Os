@@ -1001,4 +1001,27 @@
   }
 }
 
+/* ==========================================================================
+   13. MASTER MODAL SAFEGUARDS & MOBILE BOTTOM NAV INTERCEPTION PREVENTION
+   ========================================================================== */
+#viewExpenseModal,
+#addExpenseModal {
+  z-index: 999999 !important;
+}
+
+body.modal-open .mobile-bottom-nav {
+  pointer-events: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+@media (max-width: 991px) {
+  #viewExpenseModal > div,
+  #addExpenseModal .expense-modal-dialog {
+    max-height: calc(100vh - 80px) !important;
+    margin-bottom: 25px !important;
+    box-sizing: border-box !important;
+  }
+}
+
 
