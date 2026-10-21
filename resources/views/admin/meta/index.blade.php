@@ -176,9 +176,43 @@
         </form>
     </div>
 
-    <!-- Main Table -->
-    <div class="table-responsive-wrapper" style="overflow-x: auto;">
-        <table class="doxa-table" id="meta-leads-table" style="table-layout: fixed; width: 100%;">
+<style>
+@media (max-width: 768px) {
+    .meta-desktop-view {
+        display: none !important;
+    }
+    .meta-mobile-cards {
+        display: flex !important;
+    }
+    .meta-filter-bar form {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .meta-filter-bar form > div,
+    .meta-filter-bar form select,
+    .meta-filter-bar form input,
+    .meta-filter-bar form button {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .meta-search-input {
+        width: 100% !important;
+    }
+}
+@media (min-width: 769px) {
+    .meta-desktop-view {
+        display: block !important;
+    }
+    .meta-mobile-cards {
+        display: none !important;
+    }
+}
+</style>
+
+    <!-- Main Table Desktop View (Wide Screens) -->
+    <div class="meta-desktop-view table-responsive-wrapper" style="overflow-x: auto;">
+        <table class="doxa-table" id="meta-leads-table" style="min-width: 960px; width: 100%;">
             <thead>
                 <tr>
                     <th style="width: 24%;">LEAD PROSPECT &amp; CONTACT</th>
@@ -382,6 +416,182 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Cards View (Smartphones & Tablets <= 768px: Zero overlap, native card view) -->
+    <div class="meta-mobile-cards" style="display: none; flex-direction: column; gap: 12px; padding: 12px;">
+        @forelse($recentLeads as $lead)
+            @php
+                $cleanPhone = preg_replace('/[^0-9]/', '', $lead->phone);
+                
+                $customAnswers = [];
+                if (!empty($lead->raw_field_data) && is_array($lead->raw_field_data)) {
+                    foreach($lead->raw_field_data as $fld) {
+                        $fName = strtolower($fld['name'] ?? '');
+                        if (!in_array($fName, ['full_name', 'name', 'phone_number', 'phone', 'email', 'city'])) {
+                            $val = is_array($fld['values'] ?? null) ? ($fld['values'][0] ?? '') : ($fld['values'] ?? '');
+                            if (!empty($val)) {
+                                $customAnswers[] = [
+                                    'label' => ucwords(str_replace(['_', '-'], ' ', $fName)),
+                                    'val'   => $val
+                                ];
+                            }
+                        }
+                    }
+                }
+
+                $metaLeadViewData = [
+                    'id'             => $lead->id,
+                    'name'           => $lead->name,
+                    'phone'          => $lead->phone,
+                    'clean_phone'    => $cleanPhone,
+                    'email'          => $lead->email ?? 'No email',
+                    'city'           => $lead->city ?? 'N/A',
+                    'campaign_name'  => $lead->campaign?->name ?? 'Meta Lead Ad Campaign',
+                    'meta_leadgen_id'=> $lead->meta_leadgen_id ?? 'N/A',
+                    'temperature'    => $lead->temperature ?? 'HOT',
+                    'questions'      => $customAnswers,
+                    'requirement_notes' => $lead->requirement_notes ?? '',
+                    'assigned_staff' => $lead->assignedUser ? ($lead->assignedUser->name . ' (' . ucwords(str_replace('_', ' ', $lead->assignedUser->role)) . ')') : 'Unassigned',
+                    'created_at'     => $lead->created_at->format('d M Y, h:i A'),
+                    'edit_url'       => route('admin.leads.edit', $lead),
+                    'delete_url'     => route('admin.leads.destroy', $lead),
+                ];
+            @endphp
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+                <!-- Card Header: Avatar, Name, Temp Badge -->
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                        <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(0, 129, 251, 0.1); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;">
+                            {{ strtoupper(substr($lead->name, 0, 2)) }}
+                        </div>
+                        <div style="min-width: 0; flex: 1;">
+                            <a href="javascript:void(0)" onclick="openViewMetaLeadModal({{ json_encode($metaLeadViewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #1E293B; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $lead->name }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #0081FB;"></i>
+                            </a>
+                            <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-top: 1px;">
+                                <i class="fa-regular fa-clock" style="font-size: 9.5px;"></i> {{ $lead->created_at->format('d M Y, h:i A') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        @if($lead->temperature === 'HOT')
+                            <span class="badge-pill badge-pill-red" style="font-size: 9.5px; padding: 2px 7px;">🔥 HOT</span>
+                        @elseif($lead->temperature === 'WARM')
+                            <span class="badge-pill badge-pill-amber" style="font-size: 9.5px; padding: 2px 7px;">☀️ WARM</span>
+                        @else
+                            <span class="badge-pill badge-pill-slate" style="font-size: 9.5px; padding: 2px 7px;">❄️ COLD</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Contact Block -->
+                <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                        <a href="tel:{{ $lead->phone }}" style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="fa-solid fa-phone" style="font-size: 10.5px; color: #64748B;"></i> {{ $lead->phone }}
+                        </a>
+                        @if(!empty($lead->city))
+                            <span style="font-size: 11px; color: #64748B;"><i class="fa-solid fa-location-dot" style="font-size: 9.5px; color: #94A3B8;"></i> {{ $lead->city }}</span>
+                        @endif
+                    </div>
+                    @if($lead->email)
+                        <div style="font-size: 11.5px; color: #64748B; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            <i class="fa-regular fa-envelope" style="font-size: 10.5px; color: #94A3B8;"></i>
+                            <span>{{ $lead->email }}</span>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Meta Campaign & Leadgen Info -->
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 11.5px;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span class="badge-pill badge-pill-blue" style="font-size: 9.5px; padding: 2px 6px;">
+                            <i class="fa-brands fa-meta"></i> META_ADS
+                        </span>
+                        <span style="font-weight: 700; color: #1E293B; font-size: 11.5px;">{{ Str::limit($lead->campaign?->name ?? 'Meta Lead Ad Campaign', 24) }}</span>
+                    </div>
+                    <div style="font-size: 11px; color: #0081FB; font-family: 'JetBrains Mono', monospace;">
+                        <span>ID: {{ Str::limit($lead->meta_leadgen_id ?? 'N/A', 14) }}</span>
+                    </div>
+                </div>
+
+                <!-- Custom Answers / Requirements (if any) -->
+                @if(!empty($customAnswers))
+                    <div style="background: #F1F5F9; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px; display: flex; flex-direction: column; gap: 3px;">
+                        @foreach(array_slice($customAnswers, 0, 2) as $ca)
+                            <div>
+                                <span style="color: #64748B; font-weight: 600;">{{ $ca['label'] }}:</span>
+                                <strong style="color: #0F172A;">{{ Str::limit($ca['val'], 36) }}</strong>
+                            </div>
+                        @endforeach
+                    </div>
+                @elseif(!empty($lead->requirement_notes))
+                    <div style="background: #F1F5F9; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px; color: #334155;">
+                        <span style="color: #64748B; font-weight: 600;">Notes:</span> {{ Str::limit($lead->requirement_notes, 60) }}
+                    </div>
+                @endif
+
+                <!-- Telecaller Assignment & Actions -->
+                <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F1F5F9; padding-top: 10px; gap: 10px;">
+                    <div>
+                        @if($lead->assignedUser)
+                            <span style="font-size: 11px; font-weight: 700; color: #4F46E5; background: #EEF2FF; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                <i class="fa-regular fa-user" style="font-size: 10px;"></i> {{ $lead->assignedUser->name }}
+                            </span>
+                        @else
+                            <span class="badge-pill badge-pill-slate" style="font-size: 10.5px; padding: 2px 7px;">
+                                <i class="fa-solid fa-clock"></i> Unassigned
+                            </span>
+                        @endif
+                    </div>
+
+                    <!-- Action Buttons (Right-Aligned) -->
+                    <div style="display: inline-flex; align-items: center; gap: 6px;">
+                        @if(!empty($lead->phone))
+                            <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode('Hello ' . $lead->name . ', thank you for contacting us via our Meta Ad inquiry!') }}" target="_blank" class="btn-table-wa" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none;" title="Send WhatsApp">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </a>
+                        @endif
+
+                        <a href="{{ route('admin.leads.edit', $lead) }}" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; text-decoration: none;" title="Edit Lead">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+
+                        <button type="button" class="btn-table-action" onclick="openViewMetaLeadModal({{ json_encode($metaLeadViewData) }})" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px;" title="View Details">
+                            <i class="fa-solid fa-eye" style="color: #0081FB;"></i>
+                        </button>
+
+                        <form method="POST" action="{{ route('admin.leads.destroy', $lead) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete Meta Lead \'{{ addslashes($lead->name) }}\'?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: #DC2626; border: 1px solid #FECACA; background: #FEF2F2;" title="Delete Lead">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 36px 16px; text-align: center; color: #64748B;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: #EFF6FF; color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 12px auto;">
+                    <i class="fa-brands fa-meta"></i>
+                </div>
+                <h4 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
+                    No Meta Leads Found
+                </h4>
+                <p style="font-size: 12px; color: #64748B; margin: 0 auto 14px auto;">
+                    Start collecting enquiries by connecting your Meta Webhook or add leads manually.
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" style="padding: 7px 14px; font-size: 12px;">
+                        <i class="fa-solid fa-plus"></i> Add Lead
+                    </button>
+                </div>
+            </div>
+        @endforelse
     </div>
 </div>
 

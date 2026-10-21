@@ -617,15 +617,17 @@
     gap: 8px !important;
   }
 
-  /* Ensure tables never shrink smaller than readable column widths */
+  /* Ensure tables never shrink smaller than readable column widths or overlap */
   .doxa-table,
   .nexus-table,
   .table,
   .glass-table,
   .table-responsive-wrapper > table,
   .table-responsive > table,
-  .tele-panel table {
-    min-width: 650px !important;
+  .tele-panel table,
+  #meta-leads-table {
+    min-width: 800px !important;
+    table-layout: auto !important;
     border-collapse: collapse !important;
   }
 
@@ -640,6 +642,16 @@
   .glass-table td {
     white-space: nowrap !important;
     padding: 10px 12px !important;
+  }
+
+  /* Meta Leads Integration Hub Mobile Responsive Card Engine */
+  .meta-desktop-view {
+    display: none !important;
+  }
+  .meta-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
   }
 
   .glass-panel-header,
