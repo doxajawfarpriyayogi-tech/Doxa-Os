@@ -222,6 +222,28 @@
     margin-left: auto !important;
   }
 
+  /* Header Primary Action Button on Mobile: Compact, placed on the RIGHT side */
+  .crm-header > button,
+  .crm-header > a,
+  .crm-header > .btn-dark-pill,
+  .tele-header > button,
+  .tele-header > a,
+  .tele-header > .btn-dark-pill {
+    align-self: flex-end !important; /* Place on RIGHT side */
+    width: auto !important;
+    max-width: max-content !important;
+    flex: 0 0 auto !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    min-height: 32px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    margin-top: 2px !important;
+  }
+
   .crm-actions-bar .btn-ingest-lead,
   .crm-actions-bar a,
   .crm-actions-bar button,
@@ -245,11 +267,11 @@
   div[style*="justify-content:space-between"][style*="flex-wrap:wrap"] > div:last-child:not(:first-child) button {
     flex: 0 0 auto !important; /* Do not stretch to full width */
     width: auto !important;
-    min-height: 36px !important;
+    min-height: 32px !important;
     justify-content: center !important;
     text-align: center !important;
-    padding: 8px 16px !important;
-    font-size: 12.5px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
     box-sizing: border-box !important;
     margin-left: auto !important; /* Push to right side */
   }
@@ -677,6 +699,26 @@
     display: none !important;
   }
   .followups-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Intern Training Capability Mobile Responsive Card Engine */
+  .trainings-desktop-view {
+    display: none !important;
+  }
+  .trainings-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Reminders Capability Mobile Responsive Card Engine */
+  .reminders-desktop-view {
+    display: none !important;
+  }
+  .reminders-mobile-cards {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;

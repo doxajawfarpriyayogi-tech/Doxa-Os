@@ -24,60 +24,71 @@
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <!-- Metric 1: Training Modules -->
     <a href="{{ route('admin.trainings.index') }}" class="crm-kpi-card {{ empty($status) ? 'active-kpi-total' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Show All Modules">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-book-open"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Training Modules</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalTrainings }}</div>
-                <div style="font-size: 11px; color: #6366F1;">Curriculum Sessions</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Training Modules</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalTrainings }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #6366F1;">Curriculum Sessions</div>
         </div>
     </a>
 
     <!-- Metric 2: Active Interns -->
     <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="crm-kpi-card {{ ($status ?? '') === 'Scheduled' ? 'active-kpi-new' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Scheduled Interns">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-user-graduate"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Interns</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0EA5E9;">{{ $totalInterns }}</div>
-                <div style="font-size: 11px; color: #0EA5E9;">In Training</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-user-graduate"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Interns</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0EA5E9;">{{ $totalInterns }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #0EA5E9;">In Training</div>
         </div>
     </a>
 
     <!-- Metric 3: In Progress -->
     <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="crm-kpi-card {{ ($status ?? '') === 'In Progress' ? 'active-kpi-progress' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter In Progress Trainings">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-spinner"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">In Progress</div>
-                <div style="font-size: 22px; font-weight: 800; color: #F59E0B;">{{ $inProgressCount }}</div>
-                <div style="font-size: 11px; color: #F59E0B;">Under Review</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-spinner"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">In Progress</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #F59E0B;">{{ $inProgressCount }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #F59E0B;">Under Review</div>
         </div>
     </a>
 
     <!-- Metric 4: Completed -->
     <a href="{{ route('admin.trainings.index') }}?status=Completed" class="crm-kpi-card {{ ($status ?? '') === 'Completed' ? 'active-kpi-won' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Completed Trainings">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-award"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
-                <div style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $completedCount }}</div>
-                <div style="font-size: 11px; color: #10B981;">Passed Evaluation</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-award"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $completedCount }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #10B981;">Passed Evaluation</div>
         </div>
     </a>
 </div>
+
+<style>
+@media (max-width: 768px) {
+    .trainings-desktop-view {
+        display: none !important;
+    }
+    .trainings-mobile-cards {
+        display: flex !important;
+    }
+}
+@media (min-width: 769px) {
+    .trainings-desktop-view {
+        display: block !important;
+    }
+    .trainings-mobile-cards {
+        display: none !important;
+    }
+}
+</style>
 
 <!-- Primary Hero: Full-Width Table View Only -->
 <div class="doxa-table-container">
@@ -96,24 +107,25 @@
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <a href="{{ route('admin.trainings.index') }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
+            <a href="{{ route('admin.trainings.index') }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 All ({{ $totalTrainings }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+            <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Scheduled ({{ $scheduledCount }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+            <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 In Progress ({{ $inProgressCount }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Completed" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+            <a href="{{ route('admin.trainings.index') }}?status=Completed" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Completed ({{ $completedCount }})
             </a>
         </div>
     </div>
 
-    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; width: 100%;">
-        <table class="doxa-table training-table" id="trainings-table" style="width: 100% !important; table-layout: fixed !important;">
+    <!-- Desktop Table View (Wide Screens) -->
+    <div class="trainings-desktop-view table-responsive-wrapper" style="overflow-x: auto !important; width: 100%;">
+        <table class="doxa-table training-table" id="trainings-table" style="width: 100% !important; min-width: 860px; table-layout: auto !important;">
             <thead>
                 <tr>
                     <th style="width: 25%;">TOPIC &amp; NOTES</th>
@@ -197,6 +209,91 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Cards View (Smartphones <= 768px: Zero Cut-off, Full Details) -->
+    <div class="trainings-mobile-cards" style="flex-direction: column; gap: 12px; padding: 12px;">
+        @forelse($trainings as $tr)
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+            <!-- Top Header: Topic title + Status Badge -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                <div style="min-width: 0; flex: 1;">
+                    <a href="javascript:void(0)" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->topic }}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #6366F1; flex-shrink: 0;"></i>
+                    </a>
+                    @if($tr->notes)
+                        <div style="font-size: 11.5px; color: #64748B; margin-top: 2px; line-height: 1.3;">{{ $tr->notes }}</div>
+                    @endif
+                </div>
+                <div style="flex-shrink: 0;">
+                    @if($tr->status === 'Completed')
+                        <span class="badge-pill badge-pill-green" style="font-size: 10.5px; padding: 3px 8px;">✔ Completed</span>
+                    @elseif($tr->status === 'In Progress')
+                        <span class="badge-pill badge-pill-amber" style="font-size: 10.5px; padding: 3px 8px;">In Progress</span>
+                    @else
+                        <span class="badge-pill badge-pill-blue" style="font-size: 10.5px; padding: 3px 8px;">{{ $tr->status }}</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Details Block: Intern, Trainer, Date -->
+            <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 11.5px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="color: #64748B;">
+                        <i class="fa-solid fa-user-graduate" style="color: #6366F1; margin-right: 5px;"></i>
+                        <strong style="color: #0F172A;">{{ $tr->intern?->name ?? 'Unassigned Intern' }}</strong>
+                    </span>
+                    <span style="font-size: 11px; color: #64748B;">
+                        <i class="fa-regular fa-calendar" style="color: #6366F1; margin-right: 4px;"></i>
+                        {{ $tr->training_date->format('d M Y') }}
+                    </span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #64748B;">
+                    <span>
+                        <i class="fa-solid fa-chalkboard-user" style="color: #10B981; margin-right: 5px;"></i>
+                        Trainer: <strong style="color: #334155;">{{ $tr->trainer?->name ?? 'Head of Marketing' }}</strong>
+                    </span>
+                    @if($tr->intern?->email)
+                        <span style="font-family: monospace; color: #6366F1; font-size: 10.5px;">{{ Str::limit($tr->intern->email, 22) }}</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div style="margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: #475569;">
+                    <span>Milestone Progress</span>
+                    <span style="color: #2563EB;">{{ $tr->progress_percent }}%</span>
+                </div>
+                <div style="height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                    <div style="width: {{ $tr->progress_percent }}%; height: 100%; background: linear-gradient(90deg, #2563EB, #06B6D4); border-radius: 999px;"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons Footer -->
+            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                <button type="button" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;" title="View Details">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+                <button type="button" onclick="openEditTrainingModal({{ json_encode($tr) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px;" title="Edit Training Session">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <form method="POST" action="{{ route('admin.trainings.destroy', $tr) }}" style="display: inline;" onsubmit="return confirm('Delete training record \'{{ addslashes($tr->topic) }}\'?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: #DC2626; border: 1px solid #FECACA; background: #FEF2F2;" title="Delete Record">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        @empty
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 32px 16px; text-align: center; color: #64748B;">
+            <i class="fa-solid fa-graduation-cap" style="font-size: 24px; color: #6366F1; display: block; margin-bottom: 8px;"></i>
+            No training sessions found under this status.
+        </div>
+        @endforelse
     </div>
 </div>
 

@@ -1174,10 +1174,14 @@ html[data-theme="dark"] .btn-table-reset:hover {
 }
 
 @media (min-width: 769px) {
-    .followups-desktop-view {
+    .followups-desktop-view,
+    .trainings-desktop-view,
+    .reminders-desktop-view {
         display: block !important;
     }
-    .followups-mobile-cards {
+    .followups-mobile-cards,
+    .trainings-mobile-cards,
+    .reminders-mobile-cards {
         display: none !important;
     }
 }

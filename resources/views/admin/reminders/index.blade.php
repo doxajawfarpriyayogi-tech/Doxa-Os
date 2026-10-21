@@ -23,57 +23,68 @@
 <!-- 4 Top KPI Cards -->
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-hourglass-start"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Reminders</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalPending }}</div>
-                <div style="font-size: 11px; color: #6366F1;">Scheduled Timers</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-hourglass-start"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Reminders</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalPending }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #6366F1;">Scheduled Timers</div>
         </div>
     </div>
 
     <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-calendar-day"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Due Today</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0EA5E9;">{{ $dueToday }}</div>
-                <div style="font-size: 11px; color: #0EA5E9;">Expiring today</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-calendar-day"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Due Today</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0EA5E9;">{{ $dueToday }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #0EA5E9;">Expiring today</div>
         </div>
     </div>
 
     <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-bell-slash"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Overdue Alerts</div>
-                <div style="font-size: 22px; font-weight: 800; color: #EF4444;">{{ $overdue }}</div>
-                <div style="font-size: 11px; color: #EF4444;">Action required</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-bell-slash"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Overdue Alerts</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #EF4444;">{{ $overdue }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #EF4444;">Action required</div>
         </div>
     </div>
 
     <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-check-double"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $completed }}</div>
-                <div style="font-size: 11px; color: #10B981;">Resolved</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-check-double"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $completed }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #10B981;">Resolved</div>
         </div>
     </div>
 </div>
+
+<style>
+@media (max-width: 768px) {
+    .reminders-desktop-view {
+        display: none !important;
+    }
+    .reminders-mobile-cards {
+        display: flex !important;
+    }
+}
+@media (min-width: 769px) {
+    .reminders-desktop-view {
+        display: block !important;
+    }
+    .reminders-mobile-cards {
+        display: none !important;
+    }
+}
+</style>
 
 <!-- Primary Hero: Full-Width Table View Only -->
 <div class="doxa-table-container">
@@ -92,21 +103,22 @@
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <a href="{{ route('admin.reminders.index') }}?status=pending" class="badge-pill {{ $status === 'pending' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
+            <a href="{{ route('admin.reminders.index') }}?status=pending" class="badge-pill {{ $status === 'pending' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Active ({{ $totalPending }})
             </a>
-            <a href="{{ route('admin.reminders.index') }}?status=completed" class="badge-pill {{ $status === 'completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+            <a href="{{ route('admin.reminders.index') }}?status=completed" class="badge-pill {{ $status === 'completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Completed ({{ $completed }})
             </a>
-            <a href="{{ route('admin.reminders.index') }}?status=" class="badge-pill {{ empty($status) ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px;">
+            <a href="{{ route('admin.reminders.index') }}?status=" class="badge-pill {{ empty($status) ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 All
             </a>
         </div>
     </div>
 
-    <div class="table-responsive-wrapper">
-        <table class="doxa-table" id="reminders-table">
+    <!-- Desktop Table View -->
+    <div class="reminders-desktop-view table-responsive-wrapper" style="overflow-x: auto !important; width: 100%;">
+        <table class="doxa-table" id="reminders-table" style="width: 100%; min-width: 800px; table-layout: auto !important;">
             <thead>
                 <tr>
                     <th style="width: 26%;">REMINDER &amp; TYPE</th>
@@ -220,6 +232,127 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Cards View (Smartphones <= 768px: Zero Cut-off, Full Details) -->
+    <div class="reminders-mobile-cards" style="flex-direction: column; gap: 12px; padding: 12px;">
+        @forelse($reminders as $rem)
+        @php
+            $isOverdue = $rem->status === 'pending' && $rem->remind_at < now();
+            $remViewData = [
+                'id'         => $rem->id,
+                'title'      => $rem->title,
+                'type_label' => $types[$rem->type] ?? $rem->type,
+                'type_key'   => $rem->type,
+                'remind_at'  => $rem->remind_at ? $rem->remind_at->format('d M Y, h:i A') : 'N/A',
+                'remind_at_raw' => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                'status'     => $rem->status,
+                'lead_name'  => $rem->lead ? $rem->lead->name : 'General Marketing',
+                'lead_phone' => $rem->lead ? $rem->lead->phone : '',
+                'lead_id'    => $rem->lead_id ?? '',
+                'notes'      => $rem->notes ?? 'No notes provided.',
+                'created_at' => $rem->created_at ? $rem->created_at->format('M d, Y') : 'N/A',
+            ];
+            $remEditData = [
+                'id'         => $rem->id,
+                'title'      => $rem->title,
+                'type'       => $rem->type,
+                'remind_at'  => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                'lead_id'    => $rem->lead_id ?? '',
+                'notes'      => $rem->notes ?? '',
+                'status'     => $rem->status,
+                'update_url' => route('admin.reminders.update', $rem)
+            ];
+        @endphp
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);">
+            <!-- Header: Title + Type/Status Badge -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                <div style="min-width: 0; flex: 1;">
+                    <a href="javascript:void(0)" onclick="openViewReminderModal({{ json_encode($remViewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $rem->title }}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #6366F1; flex-shrink: 0;"></i>
+                    </a>
+                    <div style="font-size: 11px; color: #6366F1; font-weight: 700; text-transform: uppercase; margin-top: 2px;">
+                        {{ $types[$rem->type] ?? $rem->type }}
+                    </div>
+                </div>
+                <div style="flex-shrink: 0;">
+                    @if($rem->status === 'completed')
+                        <span class="badge-pill badge-pill-green" style="font-size: 10px; padding: 3px 8px;">✔ Completed</span>
+                    @elseif($isOverdue)
+                        <span class="badge-pill badge-pill-amber" style="font-size: 10px; padding: 3px 8px; background: rgba(239, 68, 68, 0.12); color: #EF4444; border-color: rgba(239, 68, 68, 0.2);">⚠ Overdue</span>
+                    @else
+                        <span class="badge-pill badge-pill-blue" style="font-size: 10px; padding: 3px 8px;">Active</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Details: Due Time & Associated Prospect -->
+            <div style="background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 11.5px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-weight: 700; color: {{ $isOverdue ? '#EF4444' : '#0F172A' }};">
+                        <i class="fa-regular fa-clock" style="color: {{ $isOverdue ? '#EF4444' : '#6366F1' }}; margin-right: 5px;"></i>
+                        {{ $rem->remind_at->format('d M Y, h:i A') }}
+                    </span>
+                    @if($rem->lead)
+                        <span style="font-size: 11px; color: #64748B;">
+                            <i class="fa-solid fa-user" style="color: #6366F1; margin-right: 4px;"></i>
+                            {{ $rem->lead->name }}
+                        </span>
+                    @else
+                        <span class="badge-pill badge-pill-slate" style="font-size: 10px; padding: 2px 7px;">General Marketing</span>
+                    @endif
+                </div>
+                @if($rem->lead?->phone)
+                    <div style="font-size: 11px; color: #64748B;">
+                        <a href="tel:{{ $rem->lead->phone }}" style="color: #2563EB; font-weight: 700; text-decoration: none; font-family: monospace;">
+                            <i class="fa-solid fa-phone" style="font-size: 10px;"></i> {{ $rem->lead->phone }}
+                        </a>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Notes -->
+            @if($rem->notes)
+            <div style="font-size: 12px; color: #334155; line-height: 1.4; margin-bottom: 10px; background: #F8FAFC; border-left: 3px solid #6366F1; padding: 6px 10px; border-radius: 4px;">
+                <strong style="color: #64748B; font-size: 10.5px; text-transform: uppercase;">Note:</strong> 
+                {{ $rem->notes }}
+            </div>
+            @endif
+
+            <!-- Action Buttons -->
+            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                <button type="button" onclick="openViewReminderModal({{ json_encode($remViewData) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;" title="View Details">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+                <button type="button" onclick="openEditReminderModal({{ json_encode($remEditData) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px;" title="Edit Reminder">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                @if($rem->status === 'pending')
+                    <form method="POST" action="{{ route('admin.reminders.update', $rem) }}" style="display: inline;">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #ECFDF5; border: 1px solid #A7F3D0; color: #10B981;" title="Mark as Completed">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </form>
+                @endif
+                <form method="POST" action="{{ route('admin.reminders.destroy', $rem) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete reminder \'{{ addslashes($rem->title) }}\'?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: #DC2626; border: 1px solid #FECACA; background: #FEF2F2;" title="Delete Reminder">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        @empty
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 32px 16px; text-align: center; color: #64748B;">
+            <i class="fa-solid fa-bell" style="font-size: 24px; color: #6366F1; display: block; margin-bottom: 8px;"></i>
+            No reminders found under this status.
+        </div>
+        @endforelse
     </div>
 </div>
 
