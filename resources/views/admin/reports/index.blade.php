@@ -25,7 +25,7 @@
     </div>
 
     <!-- 6 Executive Report Cards Grid -->
-    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
+    <div class="reports-executive-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
 
         <!-- 1. Staff Attendance Matrix Report Card -->
         <div class="form-glass-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid #10B981;">

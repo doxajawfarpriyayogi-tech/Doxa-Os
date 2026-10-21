@@ -32,8 +32,8 @@
         <div class="kpi-avatar-box kpi-avatar-blue">
             <i class="fa-solid fa-file-signature"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Total Submissions</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Total Reports</div>
             <div class="kpi-info-value" style="color: #2563EB;">{{ $staffReports->total() ?? $staffReports->count() }}</div>
             <div class="kpi-info-sub">Reports filed on {{ $date }}</div>
         </div>
@@ -43,8 +43,8 @@
         <div class="kpi-avatar-box kpi-avatar-green">
             <i class="fa-solid fa-check-double"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Approved Reports</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Approved</div>
             <div class="kpi-info-value" style="color: #10B981;">{{ $staffReports->where('status', 'APPROVED')->count() }}</div>
             <div class="kpi-info-sub">Signed-off by manager</div>
         </div>
@@ -54,8 +54,8 @@
         <div class="kpi-avatar-box kpi-avatar-orange">
             <i class="fa-solid fa-hourglass-half"></i>
         </div>
-        <div>
-            <div class="kpi-info-label">Pending / Rework</div>
+        <div class="kpi-info-box" style="width: 100%; min-width: 0;">
+            <div class="kpi-info-label">Pending Review</div>
             <div class="kpi-info-value" style="color: #F59E0B;">{{ $staffReports->where('status', '!=', 'APPROVED')->count() }}</div>
             <div class="kpi-info-sub">Awaiting action</div>
         </div>

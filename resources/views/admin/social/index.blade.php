@@ -188,7 +188,7 @@
     </div>
 
     <!-- Main Table -->
-    <div class="table-responsive-wrapper" style="overflow-x: hidden !important; overflow-y: hidden; width: 100%;">
+    <div class="table-responsive-wrapper social-desktop-view">
         <table class="doxa-table" id="social-posts-table" style="width: 100%; table-layout: auto;">
             <thead>
                 <tr>
@@ -384,6 +384,152 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Social Media Cards (Zero Cut-Off) -->
+    <div class="social-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
+        @forelse($posts as $post)
+        @php
+            $platformLower = strtolower($post->platform);
+        @endphp
+        <div class="lead-mobile-card" style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+            <!-- Top Row: Title & Status -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                <a href="javascript:void(0)" onclick="openViewPostModal({{ json_encode($post) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; flex: 1; min-width: 0;">
+                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $post->title }}</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; flex-shrink: 0;"></i>
+                </a>
+                <div style="flex-shrink: 0;">
+                    @if($post->status === 'Published')
+                        <span class="badge-pill badge-pill-green" style="font-size: 10px; padding: 2px 8px;">
+                            <i class="fa-solid fa-check"></i> Published
+                        </span>
+                    @elseif($post->status === 'Scheduled')
+                        <span class="badge-pill badge-pill-purple" style="font-size: 10px; padding: 2px 8px;">
+                            <i class="fa-regular fa-clock"></i> Scheduled
+                        </span>
+                    @elseif($post->status === 'Draft')
+                        <span class="badge-pill badge-pill-amber" style="font-size: 10px; padding: 2px 8px;">
+                            <i class="fa-solid fa-pencil"></i> Draft
+                        </span>
+                    @else
+                        <span class="badge-pill badge-pill-red" style="font-size: 10px; padding: 2px 8px;">
+                            {{ $post->status }}
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Content preview -->
+            <div style="font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 8px; word-break: break-word;">
+                {{ Str::limit($post->content ?? 'No caption provided.', 120) }}
+            </div>
+
+            @if($post->media_url)
+                <div style="margin-bottom: 8px;">
+                    <a href="{{ $post->media_url }}" target="_blank" style="font-size: 11px; color: #8B5CF6; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <span>Creative Asset Link</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px;"></i>
+                    </a>
+                </div>
+            @endif
+
+            <!-- Metadata Box: Platform, Campaign, Timing -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <!-- Platform -->
+                    <div>
+                        @if($platformLower === 'instagram')
+                            <span class="badge-pill" style="background: rgba(225, 48, 108, 0.12); color: #E1306C; font-weight: 700; font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-brands fa-instagram"></i> Instagram
+                            </span>
+                        @elseif($platformLower === 'facebook')
+                            <span class="badge-pill" style="background: rgba(24, 119, 242, 0.12); color: #1877F2; font-weight: 700; font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-brands fa-facebook"></i> Facebook
+                            </span>
+                        @elseif($platformLower === 'linkedin')
+                            <span class="badge-pill" style="background: rgba(10, 102, 194, 0.12); color: #0A66C2; font-weight: 700; font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-brands fa-linkedin"></i> LinkedIn
+                            </span>
+                        @elseif($platformLower === 'twitter')
+                            <span class="badge-pill" style="background: rgba(15, 23, 42, 0.1); color: #0F172A; font-weight: 700; font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-brands fa-x-twitter"></i> Twitter / X
+                            </span>
+                        @elseif($platformLower === 'youtube')
+                            <span class="badge-pill" style="background: rgba(239, 68, 68, 0.12); color: #EF4444; font-weight: 700; font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-brands fa-youtube"></i> YouTube
+                            </span>
+                        @else
+                            <span class="badge-pill badge-pill-slate" style="font-size: 10.5px; padding: 2px 8px;">
+                                <i class="fa-solid fa-share-nodes"></i> {{ ucfirst($post->platform) }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <!-- Timing -->
+                    <div style="font-size: 11px; color: #64748B;">
+                        @if($post->status === 'Scheduled' && $post->scheduled_at)
+                            <span style="color: #6366F1; font-weight: 700;"><i class="fa-regular fa-clock"></i> Due {{ $post->scheduled_at->format('d M, h:i A') }}</span>
+                        @elseif($post->published_at)
+                            <span style="color: #10B981; font-weight: 700;"><i class="fa-solid fa-check"></i> {{ $post->published_at->format('d M, h:i A') }}</span>
+                        @else
+                            <span>{{ $post->created_at->format('d M, h:i A') }}</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Campaign / Engagement row -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; color: #64748B; border-top: 1px solid rgba(226, 232, 240, 0.6); padding-top: 6px;">
+                    <div>
+                        @if($post->campaign)
+                            <span style="font-weight: 700; color: #1E293B;">{{ Str::limit($post->campaign->name, 22) }}</span>
+                        @else
+                            <span style="color: #10B981; font-weight: 600;"><i class="fa-solid fa-leaf"></i> Organic</span>
+                        @endif
+                    </div>
+
+                    <!-- Engagement metrics -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span title="Likes" style="color: #EC4899; display: inline-flex; align-items: center; gap: 2px;">
+                            <i class="fa-solid fa-heart" style="font-size: 10px;"></i>
+                            <strong style="color: #0F172A;">{{ $post->likes }}</strong>
+                        </span>
+                        <span title="Comments" style="color: #0EA5E9; display: inline-flex; align-items: center; gap: 2px;">
+                            <i class="fa-solid fa-comment" style="font-size: 10px;"></i>
+                            <strong style="color: #0F172A;">{{ $post->comments }}</strong>
+                        </span>
+                        @if($post->reach > 0)
+                            <span style="color: #6366F1; font-weight: 700;">
+                                {{ number_format($post->reach) }} views
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Actions Row -->
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 8px;">
+                <button type="button" onclick="openViewPostModal({{ json_encode($post) }})" class="btn-table-action" style="font-size: 11px; padding: 4px 10px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #4F46E5; border-color: #C7D2FE; background: #EEF2FF;">
+                    <i class="fa-solid fa-eye"></i> View
+                </button>
+                <button type="button" onclick="openEditPostModal({{ json_encode($post) }})" class="btn-table-action" style="font-size: 11px; padding: 4px 10px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #2563EB; border-color: #BFDBFE; background: #EFF6FF;">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                </button>
+                <form method="POST" action="{{ route('admin.social-media.destroy', $post) }}" style="display: inline;" onsubmit="return confirm('Delete this post permanently?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-table-action" style="font-size: 11px; padding: 4px 10px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center; color: #DC2626; border-color: #FECACA; background: #FEF2F2;">
+                        <i class="fa-solid fa-trash-can"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        @empty
+        <div style="text-align: center; padding: 30px 16px; color: #64748B;">
+            <p style="margin: 0; font-size: 13px;">No social media posts found.</p>
+        </div>
+        @endforelse
     </div>
 </div>
 

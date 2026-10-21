@@ -18,7 +18,7 @@
             </p>
         </div>
     </div>
-    <button type="button" onclick="openCollectPaymentModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+    <button type="button" onclick="openCollectPaymentModal()" class="btn-dark-pill payment-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); align-self: flex-end; margin-left: auto; width: auto; padding: 6px 14px; font-size: 12px; min-height: 32px;">
         <i class="fa-solid fa-plus"></i> Collect Payment
     </button>
 </div>
@@ -74,7 +74,7 @@
         </div>
     </div>
 
-    <div class="table-responsive-wrapper">
+    <div class="table-responsive-wrapper payments-desktop-view">
         <table class="doxa-table" id="payments-table">
             <thead>
                 <tr>
@@ -146,6 +146,62 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Payment Cards (Zero Cut-Off) -->
+    <div class="payments-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
+        @forelse($payments as $p)
+        <div class="lead-mobile-card" style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+            <!-- Top: Receipt Number & Amount -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                <div>
+                    <a href="{{ route('admin.payments.receipt', $p) }}" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                        <span>{{ $p->receipt_number }}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.7;"></i>
+                    </a>
+                    <div style="font-size: 11px; color: #64748B; margin-top: 2px;">{{ $p->payment_date }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #10B981; font-size: 15px;">
+                        ₹{{ number_format($p->amount, 2) }}
+                    </div>
+                    <span class="stage-pill-custom" style="font-size: 10px; padding: 2px 8px; margin-top: 3px; display: inline-block;">
+                        {{ $p->payment_mode }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Client & Invoice Info -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <div>
+                    <div style="font-weight: 700; color: #0F172A; font-size: 13px;">{{ $p->invoice->client->name ?? 'Client' }}</div>
+                    <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">Invoice: <strong>{{ $p->invoice->invoice_number }}</strong></div>
+                </div>
+                <div style="text-align: right; font-size: 11px; color: #64748B;">
+                    <div>Received by:</div>
+                    <strong style="color: #475569;">{{ $p->receiver->name }}</strong>
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 8px;">
+                <a href="{{ route('admin.payments.receipt', $p) }}" target="_blank" class="btn-table-action" style="font-size: 11.5px; padding: 5px 12px; height: 30px; width: auto; gap: 5px; display: inline-flex; align-items: center; color: #2563EB; border-color: #BFDBFE; background: #EFF6FF;" title="Print Voucher">
+                    <i class="fa-solid fa-file-invoice"></i> Print Voucher
+                </a>
+                <form method="POST" action="{{ route('admin.payments.destroy', $p) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete payment receipt #{{ $p->receipt_number }}?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-table-action" style="font-size: 11.5px; padding: 5px 12px; height: 30px; width: auto; gap: 5px; display: inline-flex; align-items: center; color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Payment">
+                        <i class="fa-solid fa-trash-can"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        @empty
+        <div style="text-align: center; padding: 30px 16px; color: #64748B;">
+            <p style="margin: 0; font-size: 13px;">No payments recorded yet.</p>
+        </div>
+        @endforelse
     </div>
 </div>
 

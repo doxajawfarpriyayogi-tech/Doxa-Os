@@ -228,8 +228,14 @@
   .crm-header > .btn-dark-pill,
   .tele-header > button,
   .tele-header > a,
-  .tele-header > .btn-dark-pill {
+  .tele-header > .btn-dark-pill,
+  .form-page-header > button,
+  .form-page-header > a,
+  .form-page-header > .btn-dark-pill,
+  .payment-header-btn,
+  .campaign-header-btn {
     align-self: flex-end !important; /* Place on RIGHT side */
+    margin-left: auto !important; /* Push to right side */
     width: auto !important;
     max-width: max-content !important;
     flex: 0 0 auto !important;
@@ -384,15 +390,17 @@
   .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:first-child,
   .kpi-card-title,
   .project-kpi-card [style*="letter-spacing: 0.04em"] {
-    font-size: 10px !important;
+    font-size: 10.5px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.03em !important;
+    letter-spacing: 0.02em !important;
     margin-bottom: 2px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    line-height: 1.2 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.25 !important;
+    width: 100% !important;
   }
 
   .crm-kpi-card .kpi-info-value,
@@ -722,6 +730,46 @@
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
+  }
+
+  /* Campaign Performance Mobile Card Engine */
+  .campaigns-desktop-view {
+    display: none !important;
+  }
+  .campaigns-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Social Media Mobile Responsive Card Engine */
+  .social-desktop-view {
+    display: none !important;
+  }
+  .social-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Payments Transaction Ledger Mobile Card Engine */
+  .payments-desktop-view {
+    display: none !important;
+  }
+  .payments-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Executive Reports Grid (Zero Cut-Off 1-Column on Mobile) */
+  .reports-executive-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+  .reports-executive-grid .form-glass-card {
+    padding: 16px !important;
   }
 
   .glass-panel-header,

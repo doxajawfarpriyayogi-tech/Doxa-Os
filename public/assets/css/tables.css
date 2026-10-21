@@ -1176,12 +1176,18 @@ html[data-theme="dark"] .btn-table-reset:hover {
 @media (min-width: 769px) {
     .followups-desktop-view,
     .trainings-desktop-view,
-    .reminders-desktop-view {
+    .reminders-desktop-view,
+    .campaigns-desktop-view,
+    .social-desktop-view,
+    .payments-desktop-view {
         display: block !important;
     }
     .followups-mobile-cards,
     .trainings-mobile-cards,
-    .reminders-mobile-cards {
+    .reminders-mobile-cards,
+    .campaigns-mobile-cards,
+    .social-mobile-cards,
+    .payments-mobile-cards {
         display: none !important;
     }
 }

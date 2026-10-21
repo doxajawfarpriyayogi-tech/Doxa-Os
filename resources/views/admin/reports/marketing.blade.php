@@ -159,11 +159,11 @@
                 {{ count($campaigns) }} Campaigns
             </span>
         </h3>
-        <button type="button" onclick="openCreateCampaignModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 6px 14px; font-size: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+        <button type="button" onclick="openCreateCampaignModal()" class="btn-dark-pill campaign-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 6px 14px; font-size: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); margin-left: auto !important; align-self: flex-end;">
             <i class="fa-solid fa-plus"></i> New Campaign
         </button>
     </div>
-    <div class="table-responsive-wrapper">
+    <div class="table-responsive-wrapper campaigns-desktop-view">
         <table class="doxa-table" style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr>
@@ -199,6 +199,59 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Campaign Cards (Zero Cut-Off) -->
+    <div class="campaigns-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
+        @forelse($campaigns as $camp)
+        @php
+            $cpl = $camp->leads_count > 0 && $camp->cost > 0 ? round($camp->cost / $camp->leads_count, 2) : 0;
+            $platLower = strtolower($camp->platform);
+        @endphp
+        <div class="lead-mobile-card" style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px;">
+                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; line-height: 1.3;">
+                    {{ $camp->name }}
+                </div>
+                <span class="badge-pill" style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; flex-shrink: 0;
+                    @if(str_contains($platLower, 'instagram')) background: rgba(225, 48, 108, 0.12); color: #E1306C;
+                    @elseif(str_contains($platLower, 'facebook') || str_contains($platLower, 'meta')) background: rgba(24, 119, 242, 0.12); color: #1877F2;
+                    @elseif(str_contains($platLower, 'google')) background: rgba(234, 67, 53, 0.12); color: #EA4335;
+                    @else background: #F1F5F9; color: #475569;
+                    @endif">
+                    {{ $camp->platform }}
+                </span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; margin-bottom: 10px;">
+                <div>
+                    <div style="font-size: 10.5px; color: #64748B; font-weight: 600;">BUDGET</div>
+                    <div style="font-size: 13px; font-weight: 800; color: #0F172A;" class="font-mono">₹{{ number_format($camp->budget, 2) }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 10.5px; color: #64748B; font-weight: 600;">SPENT / COST</div>
+                    <div style="font-size: 13px; font-weight: 800; color: #D97706;" class="font-mono">₹{{ number_format($camp->cost, 2) }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 10.5px; color: #64748B; font-weight: 600;">LEADS</div>
+                    <div style="font-size: 13px; font-weight: 800; color: #6366F1;" class="font-mono">{{ $camp->leads_count }} Leads</div>
+                </div>
+                <div>
+                    <div style="font-size: 10.5px; color: #64748B; font-weight: 600;">COST PER LEAD</div>
+                    <div style="font-size: 13px; font-weight: 800; color: #10B981;" class="font-mono">₹{{ number_format($cpl, 2) }}</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #64748B; border-top: 1px solid #F1F5F9; padding-top: 8px;">
+                <span><i class="fa-solid fa-users" style="color: #0EA5E9;"></i> Reach: <strong style="color: #0F172A;">{{ number_format($camp->reach) }}</strong></span>
+                <span><i class="fa-solid fa-arrow-pointer" style="color: #8B5CF6;"></i> Clicks: <strong style="color: #0F172A;">{{ number_format($camp->clicks) }}</strong></span>
+            </div>
+        </div>
+        @empty
+        <div style="text-align: center; padding: 24px; color: #94A3B8; font-size: 13px;">
+            No campaign data available.
+        </div>
+        @endforelse
     </div>
 </div>
 
