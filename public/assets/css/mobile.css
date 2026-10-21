@@ -498,23 +498,28 @@
    7. UNIVERSAL DATA TABLES & TOUCH-SCROLL CONTAINERS (All 87 Views)
    -------------------------------------------------------------------------- */
 @media (max-width: 991px) {
-  /* Prevent table column crushing and allow smooth horizontal touch swipe */
+  /* 1. Outer Card & Panel Containers: strictly clip overflow-x to PREVENT duplicate/outer scrollbars */
   .doxa-table-container,
-  .table-responsive-wrapper,
-  .table-responsive,
   .tele-panel,
   .glass-panel,
-  .form-glass-card,
+  .form-glass-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Inner Table Wrappers ONLY: Single, clean horizontal touch swipe without double scrollbars */
+  .table-responsive-wrapper,
+  .table-responsive,
   .form-items-table-wrap,
-  div:has(> table),
-  div:has(> .doxa-table),
-  div:has(> .nexus-table),
-  div:has(> .table),
-  div:has(> .glass-table),
   div[style*="overflow-x: auto"] {
     width: 100% !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     overflow-x: auto !important;
+    overflow-y: visible !important;
     -webkit-overflow-scrolling: touch !important;
     display: block !important;
     position: relative !important;
@@ -522,9 +527,10 @@
     scrollbar-width: thin !important;
   }
 
+  /* Single, subtle scrollbar for table scroll wrapper */
   .table-responsive-wrapper::-webkit-scrollbar,
   .table-responsive::-webkit-scrollbar,
-  .doxa-table-container::-webkit-scrollbar,
+  .form-items-table-wrap::-webkit-scrollbar,
   div[style*="overflow-x: auto"]::-webkit-scrollbar {
     display: block !important;
     height: 4px !important;
@@ -532,10 +538,83 @@
 
   .table-responsive-wrapper::-webkit-scrollbar-thumb,
   .table-responsive::-webkit-scrollbar-thumb,
-  .doxa-table-container::-webkit-scrollbar-thumb,
+  .form-items-table-wrap::-webkit-scrollbar-thumb,
   div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
     background: #CBD5E1 !important;
     border-radius: 4px !important;
+  }
+
+  .doxa-table-container::-webkit-scrollbar,
+  .tele-panel::-webkit-scrollbar,
+  .glass-panel::-webkit-scrollbar,
+  .form-glass-card::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+  }
+
+  /* Telecalling Workspace Mobile Optimization */
+  .tele-tabs-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .tele-nav-tabs {
+    display: flex !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .tele-nav-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .tele-tab-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .tele-tab-tools {
+    width: 100% !important;
+    display: flex !important;
+    gap: 8px !important;
+  }
+
+  .tele-search-wrap {
+    flex: 1 !important;
+    width: 100% !important;
+  }
+
+  .tele-search-input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .tele-search-input:focus {
+    width: 100% !important;
+  }
+
+  .tele-panel .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    margin-bottom: 0 !important;
+  }
+
+  .tele-table-footer {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
   }
 
   /* Ensure tables never shrink smaller than readable column widths */
