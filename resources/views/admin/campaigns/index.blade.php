@@ -34,15 +34,13 @@
        class="crm-kpi-card {{ $isTotalActive || $isActiveStatus ? 'active-kpi-total' : '' }}" 
        style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
        title="{{ $isActiveStatus ? 'Click to show all campaigns' : 'Click to filter Active Campaigns (' . $activeCampaigns . ')' }}">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-rectangle-ad"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Campaigns</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalCampaigns }}</div>
-                <div style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $activeCampaigns }} Active Now</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-rectangle-ad"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Campaigns</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalCampaigns }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $activeCampaigns }} Active Now</div>
         </div>
     </a>
 
@@ -50,15 +48,13 @@
        class="crm-kpi-card {{ ($sort ?? '') === 'budget' ? 'active-kpi-progress' : '' }}" 
        style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
        title="Sort campaigns by budget">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-indian-rupee-sign"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Ad Budget</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">₹{{ number_format($totalBudget, 2) }}</div>
-                <div style="font-size: 11px; color: #64748B;">Spent: ₹{{ number_format($totalCost, 2) }}</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Ad Budget</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">₹{{ number_format($totalBudget) }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #64748B;">Spent: ₹{{ number_format($totalCost) }}</div>
         </div>
     </a>
 
@@ -66,15 +62,13 @@
        class="crm-kpi-card {{ ($sort ?? '') === 'leads' ? 'active-kpi-hot' : '' }}" 
        style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
        title="Sort campaigns by leads generated">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(236, 72, 153, 0.12); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-users-viewfinder"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Leads Generated</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalLeads }}</div>
-                <div style="font-size: 11px; color: #6366F1; font-weight: 600;">Direct Pipeline Ingested</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(236, 72, 153, 0.12); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-users-viewfinder"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Leads Generated</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalLeads }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #6366F1; font-weight: 600;">Direct Pipeline Ingested</div>
         </div>
     </a>
 
@@ -82,15 +76,13 @@
        class="crm-kpi-card {{ ($sort ?? '') === 'reach' ? 'active-kpi-new' : '' }}" 
        style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
        title="Sort campaigns by impressions / reach">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-eye"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Reach</div>
-                <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ number_format($totalReach) }}</div>
-                <div style="font-size: 11px; color: #64748B;">Impressions across channels</div>
-            </div>
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-eye"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Reach</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ number_format($totalReach) }}</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #64748B;">Impressions across channels</div>
         </div>
     </a>
 </div>

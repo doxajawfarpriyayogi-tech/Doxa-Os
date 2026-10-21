@@ -972,11 +972,9 @@ html[data-theme="dark"] .btn-table-reset:hover {
 .table-responsive-wrapper {
     width: 100% !important;
     max-width: 100% !important;
-    overflow-x: hidden !important;
+    overflow-x: auto !important;
     overflow-y: visible !important;
     box-sizing: border-box !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -1175,5 +1173,11 @@ html[data-theme="dark"] .btn-table-reset:hover {
     color: #334155;
 }
 
-
-
+@media (min-width: 769px) {
+    .followups-desktop-view {
+        display: block !important;
+    }
+    .followups-mobile-cards {
+        display: none !important;
+    }
+}

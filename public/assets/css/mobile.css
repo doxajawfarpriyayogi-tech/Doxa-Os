@@ -329,7 +329,18 @@
     gap: 12px !important;
   }
 
+  /* Support both direct children and inner flex wrappers */
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
   .crm-kpi-card .kpi-avatar-box,
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:first-child,
   .tele-kpi-card .tele-header-icon,
   .project-kpi-card [style*="border-radius: 10px"] {
     width: 30px !important;
@@ -340,6 +351,7 @@
   }
 
   .crm-kpi-card .kpi-info-box,
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child,
   .tele-kpi-card > div,
   .project-kpi-card > div {
     width: 100% !important;
@@ -347,6 +359,7 @@
   }
 
   .crm-kpi-card .kpi-info-label,
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:first-child,
   .kpi-card-title,
   .project-kpi-card [style*="letter-spacing: 0.04em"] {
     font-size: 10px !important;
@@ -357,28 +370,33 @@
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    line-height: 1.2 !important;
   }
 
   .crm-kpi-card .kpi-info-value,
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:nth-child(2),
   .kpi-card-val,
   .tele-kpi-card .kpi-info-value,
-  .project-kpi-card [style*="font-size: 22px"] {
-    font-size: 19px !important;
+  .project-kpi-card [style*="font-size: 22px"],
+  .crm-kpi-card [style*="font-size: 22px"] {
+    font-size: 16px !important;
     font-weight: 800 !important;
-    line-height: 1.1 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
   }
 
   .crm-kpi-card .kpi-info-sub,
+  .crm-kpi-card > div:not(.kpi-avatar-box):not(.kpi-info-box) > div:last-child > div:nth-child(3),
   .tele-kpi-card .kpi-info-sub {
-    display: none !important;
-  }
-
-  .crm-kpi-card:nth-child(odd):last-child .kpi-info-sub,
-  .tele-kpi-card:nth-child(odd):last-child .kpi-info-sub {
     display: block !important;
     font-size: 10px !important;
-    color: #94A3B8 !important;
+    color: #64748B !important;
     margin-top: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.2 !important;
   }
 
   /* Active Indicator Badge position without touching text */
@@ -649,6 +667,16 @@
     display: none !important;
   }
   .meta-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  /* Follow-ups Mobile Responsive Card Engine */
+  .followups-desktop-view {
+    display: none !important;
+  }
+  .followups-mobile-cards {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
