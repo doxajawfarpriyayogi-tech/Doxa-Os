@@ -184,6 +184,7 @@
                                 <option value="9840000004|accounts@doxaos.local|Admin123">💰 Accounts Head - Santhiya (9840000004)</option>
                                 <option value="9840000010|sales@doxaos.local|Admin123">💼 Sales Head - Manoj (9840000010)</option>
                                 <option value="9840000008|testing@doxaos.local|Admin123">🧪 Testing Head - Sathya (9840000008)</option>
+                                <option value="9840000007|support@doxaos.local|Admin123">🎧 Customer Support Head - Karthik (9840000007)</option>
                             </optgroup>
 
                             <optgroup label="💼 Department Staff (Team Members)">

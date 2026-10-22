@@ -116,6 +116,18 @@ class QuickLoginRolesUsersSeeder extends Seeder
                 'employee_code'   => 'EMP-QA-001',
                 'is_head'         => true,
             ],
+            [
+                'email'           => 'support@doxaos.local',
+                'name'            => 'Karthik',
+                'phone'           => '9840000007',
+                'role'            => 'support_head',
+                'role_slug'       => 'support-admin',
+                'team_slug'       => 'support',
+                'designation'     => 'Customer Support Head',
+                'department'      => 'Customer Support',
+                'employee_code'   => 'EMP-SUP-001',
+                'is_head'         => true,
+            ],
         ];
 
         foreach ($accounts as $acc) {

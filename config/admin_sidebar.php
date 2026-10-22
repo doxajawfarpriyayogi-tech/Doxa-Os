@@ -274,7 +274,7 @@ return [
             ],
         ],
 
-        // 8. Projects & Portfolio Hub (Grouped with Product-Based & Service-Based)
+        // 8. Projects & Portfolio Hub
         [
             'id'         => 'projects',
             'title'      => 'Projects Hub',
@@ -287,24 +287,6 @@ return [
                     'route'      => 'admin.projects.index',
                     'pattern'    => 'admin.projects.*',
                     'permission' => 'project.view',
-                ],
-                [
-                    'title'      => 'In-House Products',
-                    'icon'       => 'fa-solid fa-rocket',
-                    'route'      => 'admin.projects.index',
-                    'pattern'    => 'admin.projects.*',
-                    'params'     => ['type' => 'product'],
-                    'permission' => 'project.view',
-                    'badge'      => '10',
-                ],
-                [
-                    'title'      => 'Client Projects',
-                    'icon'       => 'fa-solid fa-briefcase',
-                    'route'      => 'admin.projects.index',
-                    'pattern'    => 'admin.projects.*',
-                    'params'     => ['type' => 'service'],
-                    'permission' => 'project.view',
-                    'badge'      => '13',
                 ],
             ],
         ],

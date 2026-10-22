@@ -471,15 +471,6 @@ class TeamStaffAndInternSeeder extends Seeder
                         'employee_code' => 'EMP-SUP-003',
                         'salary'        => 28000.00,
                     ],
-                    [
-                        'name'          => 'Praveen Kumaravel',
-                        'email'         => 'praveen.support@doxaos.local',
-                        'phone'         => '9840080103',
-                        'role'          => 'support_staff',
-                        'designation'   => 'Client Care Escalation Specialist',
-                        'employee_code' => 'EMP-SUP-004',
-                        'salary'        => 29000.00,
-                    ],
                 ],
                 'interns' => [
                     [
@@ -496,14 +487,6 @@ class TeamStaffAndInternSeeder extends Seeder
                         'phone'         => '9840080105',
                         'designation'   => 'Helpdesk Support Trainee Intern',
                         'employee_code' => 'INT-SUP-002',
-                        'salary'        => 10000.00,
-                    ],
-                    [
-                        'name'          => 'Kavya Elangovan',
-                        'email'         => 'kavya.support.intern@doxaos.local',
-                        'phone'         => '9840080106',
-                        'designation'   => 'Client Care Intern',
-                        'employee_code' => 'INT-SUP-003',
                         'salary'        => 10000.00,
                     ],
                 ],

@@ -66,6 +66,9 @@ class StaffController extends Controller
                     } elseif ($authUser->role === 'testing_head') {
                         $q->orWhere('role', 'like', '%testing%')
                           ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%QA%')->orWhere('department', 'like', '%Testing%'));
+                    } elseif ($authUser->role === 'support_head') {
+                        $q->orWhere('role', 'like', '%support%')
+                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Support%'));
                     }
                 });
 
@@ -90,6 +93,13 @@ class StaffController extends Controller
                           ->where('role', 'not like', '%accounts%')
                           ->where('role', 'not like', '%sales%')
                           ->where('role', 'not like', '%testing%');
+                } elseif ($authUser->role === 'support_head') {
+                    $query->where('role', 'not like', '%backend%')
+                          ->where('role', 'not like', '%digital_marketing%')
+                          ->where('role', 'not like', '%accounts%')
+                          ->where('role', 'not like', '%sales%')
+                          ->where('role', 'not like', '%testing%')
+                          ->where('role', 'not like', '%telecalling%');
                 }
             } else {
                 $userDept = $authUser->staffProfile?->department;
