@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.custom');
         Paginator::defaultSimpleView('vendor.pagination.custom');
 
-        if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https' || request()->isSecure() || str_contains(request()->header('host', ''), 'trycloudflare.com')) {
+        if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https' || request()->isSecure() || str_contains(request()->header('host', ''), 'trycloudflare.com') || str_contains(request()->header('host', ''), 'lhr.life')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
     }
