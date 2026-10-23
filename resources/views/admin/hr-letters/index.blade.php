@@ -5,49 +5,49 @@
 @section('content')
 
 <!-- Header Area: Title on Left, 3 Action Buttons on Right -->
-<div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
+<div class="crm-header hr-page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
     <!-- Left: Title & Subtitle with Icon -->
-    <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px;">
-        <div style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); flex-shrink: 0;">
+    <div class="hr-header-title-box" style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 280px;">
+        <div class="hr-title-icon-orb" style="width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); flex-shrink: 0;">
             <i class="fa-solid fa-file-signature"></i>
         </div>
         <div>
             <h1 class="crm-title" style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; line-height: 1.2;">
                 HR Letters &amp; Lifecycle Desk
             </h1>
-            <p style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
+            <p class="crm-subtitle" style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
                 Central repository for Staff Onboarding Offers, Resignations &amp; Relieving, and Intern Course Completion Certificates.
             </p>
         </div>
     </div>
 
     <!-- Right: The 3 Action Buttons Placed Firmly on the Right Side -->
-    <div style="display: flex; gap: 10px; align-items: center; margin-left: auto; flex-wrap: wrap;">
-        <button type="button" onclick="openModal('createOfferModal')" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+    <div class="hr-header-actions" style="display: flex; gap: 10px; align-items: center; margin-left: auto; flex-wrap: wrap;">
+        <button type="button" onclick="openModal('createOfferModal')" class="btn-dark-pill hr-btn-primary" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
             <i class="fa-solid fa-file-circle-plus"></i> + New Offer Letter
         </button>
-        <button type="button" onclick="openModal('fileResignationModal')" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+        <button type="button" onclick="openModal('fileResignationModal')" class="btn-dark-pill hr-btn-secondary" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
             <i class="fa-solid fa-arrow-right-from-bracket" style="color: #EF4444;"></i> File Resignation
         </button>
-        <button type="button" onclick="openModal('issueCertModal')" class="btn-dark-pill" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+        <button type="button" onclick="openModal('issueCertModal')" class="btn-dark-pill hr-btn-secondary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
             <i class="fa-solid fa-award"></i> Issue Certificate
         </button>
     </div>
 </div>
 
 <!-- 4 Executive KPI Cards (Clickable Filter Boxes) -->
-<div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+<div class="crm-kpi-grid hr-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
     <!-- 1. Offer Letters -->
     <div id="kpi-card-offer" class="hr-kpi-filter-box" onclick="setHrTypeFilter('offer')" title="Click to filter by Offer Letters">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-file-lines"></i>
                 </div>
-                <div>
-                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Offer Letters</div>
-                    <div style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalOffers }}</div>
-                    <div style="font-size: 11px; color: #2563EB; font-weight: 600;">{{ $activeOffers }} Active | {{ $joinedOffers }} Joined</div>
+                <div class="hr-kpi-text-box">
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Offer Letters</div>
+                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalOffers }}</div>
+                    <div class="hr-kpi-sub" style="font-size: 11px; color: #2563EB; font-weight: 600;">{{ $activeOffers }} Active | {{ $joinedOffers }} Joined</div>
                 </div>
             </div>
             <div class="kpi-filter-indicator">
@@ -58,15 +58,15 @@
 
     <!-- 2. Resignations & Exits -->
     <div id="kpi-card-resignation" class="hr-kpi-filter-box" onclick="setHrTypeFilter('resignation')" title="Click to filter by Resignations & Exits">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-door-open"></i>
                 </div>
-                <div>
-                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Resignations &amp; Exits</div>
-                    <div style="font-size: 22px; font-weight: 800; color: #EF4444;">{{ $totalResignations }}</div>
-                    <div style="font-size: 11px; color: #EF4444; font-weight: 600;">{{ $pendingResignations }} Pending | {{ $relievedCount }} Relieved</div>
+                <div class="hr-kpi-text-box">
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Resignations &amp; Exits</div>
+                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #EF4444;">{{ $totalResignations }}</div>
+                    <div class="hr-kpi-sub" style="font-size: 11px; color: #EF4444; font-weight: 600;">{{ $pendingResignations }} Pending | {{ $relievedCount }} Relieved</div>
                 </div>
             </div>
             <div class="kpi-filter-indicator">
@@ -77,15 +77,15 @@
 
     <!-- 3. Intern Certificates -->
     <div id="kpi-card-certificate" class="hr-kpi-filter-box" onclick="setHrTypeFilter('certificate')" title="Click to filter by Intern Certificates">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <div>
-                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Intern Certificates</div>
-                    <div style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $issuedCertificatesCount }}</div>
-                    <div style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $totalInterns }} Active Interns</div>
+                <div class="hr-kpi-text-box">
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Intern Certificates</div>
+                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $issuedCertificatesCount }}</div>
+                    <div class="hr-kpi-sub" style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $totalInterns }} Active Interns</div>
                 </div>
             </div>
             <div class="kpi-filter-indicator">
@@ -96,15 +96,15 @@
 
     <!-- 4. Total Letters Registry (All Records) -->
     <div id="kpi-card-all" class="hr-kpi-filter-box active" onclick="setHrTypeFilter('all')" title="Click to show All Records">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-stamp"></i>
                 </div>
-                <div>
-                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">All Letters &amp; Records</div>
-                    <div style="font-size: 22px; font-weight: 800; color: #6366F1;">{{ $unifiedRecords->count() }}</div>
-                    <div style="font-size: 11px; color: #64748B;">Showing all records</div>
+                <div class="hr-kpi-text-box">
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">All Letters &amp; Records</div>
+                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #6366F1;">{{ $unifiedRecords->count() }}</div>
+                    <div class="hr-kpi-sub" style="font-size: 11px; color: #64748B;">Showing all records</div>
                 </div>
             </div>
             <div class="kpi-filter-indicator">
@@ -117,65 +117,67 @@
 <!-- ======================================================================= -->
 <!-- UNIFIED TABLE: SINGLE-ROW FILTER HEADER (Label, Status, Search, Reset) -->
 <!-- ======================================================================= -->
-<div class="doxa-table-container" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); margin-bottom: 30px;">
+<div class="doxa-table-container hr-table-container" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); margin-bottom: 30px;">
     
     <!-- Single-Row Unified Filter Bar -->
-    <div style="padding: 14px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); background: rgba(248, 250, 252, 0.9); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div class="hr-table-filter-bar" style="padding: 14px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); background: rgba(248, 250, 252, 0.9); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         
         <!-- Left: Category Label & Count Badge -->
-        <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="hr-filter-title-wrap" style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 34px; height: 34px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                 <i class="fa-solid fa-table-list"></i>
             </div>
-            <div>
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
                 <span id="currentFilterLabel" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A;">
                     All HR Letters &amp; Lifecycle Records
                 </span>
-                <span class="badge-pill badge-pill-slate" style="font-size: 11.5px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; margin-left: 8px; font-weight: 700;">
+                <span class="badge-pill badge-pill-slate" style="font-size: 11.5px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; font-weight: 700;">
                     <span id="visibleRecordsCount">{{ $unifiedRecords->count() }}</span> Records
                 </span>
             </div>
         </div>
 
-        <!-- Right: Status Dropdown, Search Box, and Reset in ONE SINGLE LINE -->
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <!-- Right: Status Dropdown, Search Box, and Reset -->
+        <div class="hr-filter-controls-wrap" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             
-            <!-- Status Label & Filter -->
-            <div style="display: flex; align-items: center; gap: 6px;">
-                <label for="hrStatusFilter" style="font-size: 12px; font-weight: 700; color: #64748B; margin: 0; white-space: nowrap;">
-                    <i class="fa-solid fa-filter" style="font-size: 11px;"></i> Status:
-                </label>
-                <select id="hrStatusFilter" onchange="filterHrTable()" class="form-input-styled" style="height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 8px; min-width: 140px; background: #FFFFFF;">
-                    <option value="ALL">All Statuses</option>
-                    <option value="ISSUED">ISSUED (Sent)</option>
-                    <option value="ACCEPTED">ACCEPTED (Candidate Accepted)</option>
-                    <option value="JOINED">JOINED (Onboarded)</option>
-                    <option value="SUBMITTED">SUBMITTED (Resignation)</option>
-                    <option value="UNDER_REVIEW">UNDER REVIEW</option>
-                    <option value="APPROVED">APPROVED (Exit Approved)</option>
-                    <option value="RELIEVED">RELIEVED (Relieving Issued)</option>
-                    <option value="CERTIFICATE_ISSUED">CERTIFICATE ISSUED</option>
-                    <option value="DECLINED">DECLINED / REJECTED</option>
-                </select>
-            </div>
-
             <!-- Live Search Box -->
-            <div style="position: relative; width: 270px;">
+            <div class="hr-search-box-wrap" style="position: relative; width: 270px;">
                 <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 12px; color: #94A3B8; font-size: 13px;"></i>
-                <input type="text" id="hrTableSearch" onkeyup="filterHrTable()" placeholder="Search name, ref #, role, dept..." class="form-input-styled" style="padding-left: 34px; height: 38px; font-size: 12px; border-radius: 8px; background: #FFFFFF;">
+                <input type="text" id="hrTableSearch" onkeyup="filterHrTable()" placeholder="Search name, ref #, role, dept..." class="form-input-styled" style="padding-left: 34px; height: 38px; font-size: 12px; border-radius: 8px; background: #FFFFFF; width: 100%;">
             </div>
 
-            <!-- Reset Button -->
-            <button type="button" onclick="resetHrFilters()" class="btn-dark-pill" style="height: 38px; padding: 0 14px; font-size: 12px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #475569; display: inline-flex; align-items: center; gap: 6px;" title="Reset all search and status filters">
-                <i class="fa-solid fa-rotate-left"></i> Reset
-            </button>
+            <!-- Status Label & Filter + Reset -->
+            <div class="hr-filter-subgroup" style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px; flex: 1;">
+                    <label for="hrStatusFilter" style="font-size: 12px; font-weight: 700; color: #64748B; margin: 0; white-space: nowrap;">
+                        <i class="fa-solid fa-filter" style="font-size: 11px;"></i> Status:
+                    </label>
+                    <select id="hrStatusFilter" onchange="filterHrTable()" class="form-input-styled" style="height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 8px; min-width: 140px; background: #FFFFFF; width: 100%;">
+                        <option value="ALL">All Statuses</option>
+                        <option value="ISSUED">ISSUED (Sent)</option>
+                        <option value="ACCEPTED">ACCEPTED (Candidate Accepted)</option>
+                        <option value="JOINED">JOINED (Onboarded)</option>
+                        <option value="SUBMITTED">SUBMITTED (Resignation)</option>
+                        <option value="UNDER_REVIEW">UNDER REVIEW</option>
+                        <option value="APPROVED">APPROVED (Exit Approved)</option>
+                        <option value="RELIEVED">RELIEVED (Relieving Issued)</option>
+                        <option value="CERTIFICATE_ISSUED">CERTIFICATE ISSUED</option>
+                        <option value="DECLINED">DECLINED / REJECTED</option>
+                    </select>
+                </div>
+
+                <!-- Reset Button -->
+                <button type="button" onclick="resetHrFilters()" class="btn-dark-pill hr-btn-reset" style="height: 38px; padding: 0 14px; font-size: 12px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #475569; display: inline-flex; align-items: center; gap: 6px;" title="Reset all search and status filters">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
         </div>
 
     </div>
 
     <!-- The Master Unified Table -->
-    <div class="table-responsive-wrapper">
-        <table class="doxa-table" id="unifiedHrTable" style="width: 100%; border-collapse: collapse;">
+    <div class="table-responsive-wrapper" style="width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important;">
+        <table class="doxa-table" id="unifiedHrTable" style="min-width: 950px !important; width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B; font-size: 11px; text-transform: uppercase;">
                     <th style="padding: 12px 16px; text-align: left; width: 170px;">REF / DOCUMENT #</th>
@@ -950,6 +952,189 @@ html[data-theme="dark"] .doxa-table tbody tr {
 
 html[data-theme="dark"] .doxa-table tbody td {
     color: #E2E8F0 !important;
+}
+
+/* Responsive Mobile Optimization (Zero Text Cut-off & Clean Button Layout) */
+@media (max-width: 768px) {
+    /* 1. Header Layout */
+    .hr-page-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        margin-bottom: 16px !important;
+    }
+    .hr-header-title-box {
+        min-width: 0 !important;
+        width: 100% !important;
+        gap: 10px !important;
+    }
+    .hr-title-icon-orb {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 18px !important;
+        border-radius: 12px !important;
+    }
+    .hr-header-title-box .crm-title {
+        font-size: 18px !important;
+    }
+    .hr-header-title-box .crm-subtitle {
+        font-size: 11.5px !important;
+        line-height: 1.35 !important;
+    }
+
+    /* 2. Action Buttons: 2-Row Balanced Layout */
+    .hr-header-actions {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-left: 0 !important;
+        justify-content: stretch !important;
+    }
+    .hr-header-actions .hr-btn-primary {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        margin: 0 !important;
+        padding: 10px 16px !important;
+        font-size: 13px !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    }
+    .hr-header-actions .hr-btn-secondary {
+        flex: 1 1 calc(50% - 4px) !important;
+        width: calc(50% - 4px) !important;
+        min-width: 0 !important;
+        justify-content: center !important;
+        text-align: center !important;
+        margin: 0 !important;
+        padding: 9px 8px !important;
+        font-size: 11.5px !important;
+        border-radius: 10px !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 3. KPI Filter Cards: 2x2 Grid with Zero Text Squishing or Awkward Line Returns */
+    .hr-kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin-bottom: 16px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .hr-kpi-filter-box {
+        padding: 12px 10px !important;
+        border-radius: 12px !important;
+        position: relative !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .hr-kpi-content-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+        position: static !important;
+    }
+    .hr-kpi-left-group {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+        width: 100% !important;
+    }
+    .hr-kpi-filter-box .kpi-icon-wrap {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        flex-shrink: 0 !important;
+    }
+    .hr-kpi-text-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+    .hr-kpi-title {
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.02em !important;
+        color: #64748B !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        margin-bottom: 2px !important;
+    }
+    .hr-kpi-value {
+        font-size: 19px !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        margin: 1px 0 !important;
+    }
+    .hr-kpi-sub {
+        font-size: 9.5px !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+    /* Indicator in top-right corner so it never overlaps or squishes text */
+    .hr-kpi-filter-box .kpi-filter-indicator {
+        position: absolute !important;
+        top: 10px !important;
+        right: 10px !important;
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 10px !important;
+    }
+
+    /* 4. Table Filter Controls */
+    .hr-table-filter-bar {
+        padding: 12px 14px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+    .hr-filter-title-wrap {
+        width: 100% !important;
+        justify-content: space-between !important;
+    }
+    .hr-filter-title-wrap #currentFilterLabel {
+        font-size: 13.5px !important;
+    }
+    .hr-filter-controls-wrap {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+    .hr-search-box-wrap {
+        width: 100% !important;
+    }
+    .hr-filter-subgroup {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+    .hr-filter-subgroup select {
+        flex: 1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .hr-btn-reset {
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+    }
 }
 </style>
 

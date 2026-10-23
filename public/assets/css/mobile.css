@@ -286,6 +286,39 @@
     margin-left: auto !important; /* Push to right side */
   }
 
+  /* HR Letters & Desk Header Action Buttons Mobile Layout */
+  .hr-header-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-left: 0 !important;
+    justify-content: stretch !important;
+  }
+  .hr-header-actions .hr-btn-primary {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+  .hr-header-actions .hr-btn-secondary {
+    flex: 1 1 calc(50% - 4px) !important;
+    width: calc(50% - 4px) !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 9px 8px !important;
+    font-size: 11.5px !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
   /* Active Filter Banner below KPI grid */
   .active-filter-banner {
     display: flex !important;
@@ -467,7 +500,121 @@
     padding: 2px 6px !important;
     border-radius: 999px !important;
     line-height: 1.2 !important;
-    letter-spacing: 0.2px !important;
+  /* HR KPI Filter Box Mobile Adaptation */
+  .hr-kpi-filter-box {
+    padding: 12px 10px !important;
+    border-radius: 12px !important;
+    position: relative !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-content-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    position: static !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-left-group {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .hr-kpi-filter-box .kpi-icon-wrap {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    flex-shrink: 0 !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-text-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-title {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.02em !important;
+    color: #64748B !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    margin-bottom: 2px !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-value {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    margin: 1px 0 !important;
+  }
+  .hr-kpi-filter-box .hr-kpi-sub {
+    font-size: 9.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  .hr-kpi-filter-box .kpi-filter-indicator {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 10px !important;
+  }
+
+  /* HR Table Filter Bar Mobile Adaptation */
+  .hr-table-filter-bar {
+    padding: 12px 14px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .hr-filter-title-wrap {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .hr-filter-title-wrap #currentFilterLabel {
+    font-size: 13.5px !important;
+  }
+  .hr-filter-controls-wrap {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  .hr-search-box-wrap {
+    width: 100% !important;
+  }
+  .hr-search-box-wrap input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .hr-filter-subgroup {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .hr-filter-subgroup select {
+    flex: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .hr-btn-reset {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
   }
 
   /* Telecalling Stats Ribbon on Mobile */
