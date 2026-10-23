@@ -79,6 +79,27 @@
     .trainings-mobile-cards {
         display: flex !important;
     }
+    .training-filter-pills {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        width: 100% !important;
+        gap: 8px !important;
+        margin-top: 8px !important;
+    }
+    .training-filter-pills .badge-pill {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 7px 10px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
 }
 @media (min-width: 769px) {
     .trainings-desktop-view {
@@ -86,6 +107,18 @@
     }
     .trainings-mobile-cards {
         display: none !important;
+    }
+    .training-filter-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .training-filter-pills .badge-pill {
+        text-decoration: none;
+        padding: 4px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 }
 </style>
@@ -107,17 +140,17 @@
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
-            <a href="{{ route('admin.trainings.index') }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+        <div class="training-filter-pills">
+            <a href="{{ route('admin.trainings.index') }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}">
                 All ({{ $totalTrainings }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}">
                 Scheduled ({{ $scheduledCount }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}">
                 In Progress ({{ $inProgressCount }})
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Completed" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            <a href="{{ route('admin.trainings.index') }}?status=Completed" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}">
                 Completed ({{ $completedCount }})
             </a>
         </div>

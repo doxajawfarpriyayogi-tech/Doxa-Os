@@ -111,8 +111,8 @@
 
             <!-- Tab 1: Active Calling Queue -->
             <div id="tab-pane-queue" class="tele-tab-pane active">
-                <div class="table-responsive">
-                    <table class="tele-table" id="queueTable">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
+                    <table class="tele-table" id="queueTable" style="min-width: 650px !important; width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect</th>
@@ -216,19 +216,12 @@
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Queue Count Info Footer -->
-                <div class="tele-table-footer">
-                    <div class="tele-footer-info">
-                        Showing <span>{{ $assignedLeads->firstItem() ?? 1 }}</span> to <span>{{ $assignedLeads->lastItem() ?? $assignedLeads->count() }}</span> of <span>{{ $assignedLeads->total() }}</span> prospects in queue
-                    </div>
-                </div>
             </div>
 
             <!-- Tab 2: Recent Call History -->
             <div id="tab-pane-history" class="tele-tab-pane">
-                <div class="table-responsive">
-                    <table class="tele-table">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
+                    <table class="tele-table" style="min-width: 700px !important; width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect</th>
@@ -322,8 +315,8 @@
 
             <!-- Tab 3: Dedicated Call Recordings Archive -->
             <div id="tab-pane-recordings" class="tele-tab-pane">
-                <div class="table-responsive">
-                    <table class="tele-table">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
+                    <table class="tele-table" style="min-width: 750px !important; width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect &amp; Contact</th>
@@ -414,10 +407,10 @@
                 </div>
             </div>
 
-            <!-- Tab 3: Scheduled Follow-ups -->
+            <!-- Tab 4: Scheduled Follow-ups -->
             <div id="tab-pane-followups" class="tele-tab-pane">
-                <div class="table-responsive">
-                    <table class="tele-table">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
+                    <table class="tele-table" style="min-width: 650px !important; width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect</th>

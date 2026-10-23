@@ -134,20 +134,9 @@
                 {{ $type === 'intern' ? 'Registered Interns' : 'Staff & Personnel Directory' }}
             </h3>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <!-- Mobile View Switcher (Cards vs Table) -->
-            <div class="staff-view-switcher" style="display: none;">
-                <button type="button" id="btnShowCards" class="view-switch-btn active" onclick="switchStaffView('cards')">
-                    <i class="fa-solid fa-id-card"></i> Cards
-                </button>
-                <button type="button" id="btnShowTable" class="view-switch-btn" onclick="switchStaffView('table')">
-                    <i class="fa-solid fa-table-list"></i> Table
-                </button>
-            </div>
-            <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
-                {{ $users->total() }} Records
-            </span>
-        </div>
+        <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
+            {{ $users->total() }} Records
+        </span>
     </div>
 
     <!-- Table View (With Smooth Horizontal Scroll on any screen) -->
@@ -822,23 +811,5 @@ function openEditStaffModal(data) {
     document.getElementById('editStaffModal').style.display = 'flex';
 }
 
-function switchStaffView(mode) {
-    const tableWrap = document.getElementById('staffTableWrapper');
-    const cardsWrap = document.getElementById('staffCardsWrapper');
-    const btnCards = document.getElementById('btnShowCards');
-    const btnTable = document.getElementById('btnShowTable');
-
-    if (mode === 'table') {
-        if (tableWrap) tableWrap.classList.add('force-show-table');
-        if (cardsWrap) cardsWrap.classList.add('hide-cards');
-        if (btnTable) btnTable.classList.add('active');
-        if (btnCards) btnCards.classList.remove('active');
-    } else {
-        if (tableWrap) tableWrap.classList.remove('force-show-table');
-        if (cardsWrap) cardsWrap.classList.remove('hide-cards');
-        if (btnCards) btnCards.classList.add('active');
-        if (btnTable) btnTable.classList.remove('active');
-    }
-}
 </script>
 @endsection
