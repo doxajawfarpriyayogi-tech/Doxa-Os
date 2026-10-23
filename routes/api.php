@@ -38,16 +38,16 @@ Route::prefix('v1')->group(function () {
     // -------------------------------------------------------------------------
     // 1. Guest Authentication (SMS OTP Login & Password Fallback) & Webhooks
     // -------------------------------------------------------------------------
-    // SMS OTP Direct Login Suite (Send OTP -> Verify OTP & Login)
-    Route::post('auth/send-otp', [AuthApiController::class, 'sendOtp']);
-    Route::post('auth/verify-otp', [AuthApiController::class, 'verifyOtp']);
-    Route::post('auth/otp/send', [AuthApiController::class, 'sendOtp']);
-    Route::post('auth/otp/verify', [AuthApiController::class, 'verifyOtp']);
-    Route::post('auth/login/send-otp', [AuthApiController::class, 'sendOtp']);
-    Route::post('auth/login/verify-otp', [AuthApiController::class, 'verifyOtp']);
+    // SMS OTP Direct Login Suite (Send OTP -> Verify OTP & Login with Rate Limiting)
+    Route::post('auth/send-otp', [AuthApiController::class, 'sendOtp'])->middleware('throttle:5,1');
+    Route::post('auth/verify-otp', [AuthApiController::class, 'verifyOtp'])->middleware('throttle:6,1');
+    Route::post('auth/otp/send', [AuthApiController::class, 'sendOtp'])->middleware('throttle:5,1');
+    Route::post('auth/otp/verify', [AuthApiController::class, 'verifyOtp'])->middleware('throttle:6,1');
+    Route::post('auth/login/send-otp', [AuthApiController::class, 'sendOtp'])->middleware('throttle:5,1');
+    Route::post('auth/login/verify-otp', [AuthApiController::class, 'verifyOtp'])->middleware('throttle:6,1');
 
     // Password Login (Fallback)
-    Route::post('auth/login', [AuthApiController::class, 'login']);
+    Route::post('auth/login', [AuthApiController::class, 'login'])->middleware('throttle:10,1');
 
     // Public Inbound Lead Webhooks
     Route::post('webhooks/landing-lead', [LandingPageLeadApiController::class, 'submit']);

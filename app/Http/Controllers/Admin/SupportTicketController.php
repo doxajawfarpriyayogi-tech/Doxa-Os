@@ -73,7 +73,7 @@ class SupportTicketController extends Controller
             'description' => 'required|string',
             'category' => 'required|in:bug,change_request,server_issue,payment,question',
             'priority' => 'required|in:low,medium,high,urgent',
-            'attachment' => 'nullable|file|max:5120',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,zip,txt|max:5120',
         ]);
 
         $ticketCount = SupportTicket::where('business_id', $businessId)->count() + 1;
@@ -125,7 +125,7 @@ class SupportTicketController extends Controller
         $validated = $request->validate([
             'reply_text' => 'required|string',
             'is_internal_note' => 'nullable',
-            'attachment' => 'nullable|file|max:5120',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx,zip,txt|max:5120',
         ]);
 
         $attachmentPath = null;

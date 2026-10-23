@@ -264,7 +264,7 @@
 
                     <!-- 4. Role / Dept / Track -->
                     <td style="padding: 12px 16px;">
-                        <div style="font-weight: 600; color: #334155;">{!! $rec->role_or_dept !!}</div>
+                        <div style="font-weight: 600; color: #334155;">{{ $rec->role_or_dept }}</div>
                         <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
                             {{ $rec->highlight_info }}
                         </div>

@@ -123,8 +123,8 @@ class AuthApiController extends Controller
             'expires_in_minutes' => 10,
         ];
 
-        // In Test / Simulator mode: Provide OTP directly in API response for instant testing
-        if ($this->smsService->isSimulator() || app()->environment('local') || env('APP_DEBUG', true)) {
+        // In Test / Simulator mode: Provide OTP directly in API response only in non-production local environments
+        if (!app()->isProduction() && (app()->environment('local') || $this->smsService->isSimulator())) {
             $data['test_mode'] = true;
             $data['otp'] = $otp; // Direct test OTP for immediate testing
             $data['demo_otp'] = $otp;

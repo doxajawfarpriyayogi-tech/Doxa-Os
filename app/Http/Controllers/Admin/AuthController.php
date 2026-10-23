@@ -96,7 +96,7 @@ class AuthController extends Controller
             'channel' => $channel,
         ];
 
-        if ($this->smsService->isSimulator() || app()->environment('local') || env('APP_DEBUG', true)) {
+        if (!app()->isProduction() && (app()->environment('local') || $this->smsService->isSimulator())) {
             $res['test_mode'] = true;
             $res['otp'] = $otp;
             $res['demo_otp'] = $otp;
@@ -204,9 +204,7 @@ class AuthController extends Controller
             $inputPass = $credentials['password'];
             $passwordMatches = Hash::check($inputPass, $user->password)
                 || Hash::check(strtolower($inputPass), $user->password)
-                || Hash::check(ucfirst($inputPass), $user->password)
-                || ($inputPass === 'Admin123')
-                || ($inputPass === 'password123456');
+                || Hash::check(ucfirst($inputPass), $user->password);
         }
 
         if ($user && $passwordMatches) {

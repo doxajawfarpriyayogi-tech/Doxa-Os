@@ -33,21 +33,21 @@ use App\Http\Controllers\Webhooks\MetaLeadWebhookController;
 use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
-// Guest Authentication Routes (SMS OTP Direct Sign-In & Password Fallback)
+// Guest Authentication Routes (SMS OTP Direct Sign-In & Password Fallback with Rate Limiting)
 Route::get('/', [AuthController::class, 'showLogin'])->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/login/send-otp', [AuthController::class, 'sendOtp'])->name('login.send-otp');
-Route::post('/login/verify-otp', [AuthController::class, 'verifyOtp'])->name('login.verify-otp');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
+Route::post('/login/send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:5,1')->name('login.send-otp');
+Route::post('/login/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:6,1')->name('login.verify-otp');
 
 // Forgot Password — 3-Step Dedicated OTP Flow
 use App\Http\Controllers\Admin\ForgotPasswordController;
 Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.forgot');
-Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->name('password.send-otp');
+Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:5,1')->name('password.send-otp');
 Route::get('/forgot-password/verify-otp', [ForgotPasswordController::class, 'showOtpForm'])->name('password.otp.form');
-Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->name('password.otp.verify');
+Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->middleware('throttle:6,1')->name('password.otp.verify');
 Route::get('/forgot-password/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
-Route::post('/forgot-password/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
+Route::post('/forgot-password/reset-password', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.reset');
 
 // Shortcuts
 Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'));
