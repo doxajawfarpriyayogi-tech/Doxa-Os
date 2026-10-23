@@ -19,15 +19,32 @@
 .table-responsive {
   width: 100%;
   overflow-x: auto;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar,
 .table-responsive::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+  height: 5px;
+  width: 5px;
+  display: block !important;
+}
+
+.table-responsive-wrapper::-webkit-scrollbar-track,
+.table-responsive::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-responsive-wrapper::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+
+.table-responsive-wrapper::-webkit-scrollbar-thumb:hover,
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
 
 .doxa-table,

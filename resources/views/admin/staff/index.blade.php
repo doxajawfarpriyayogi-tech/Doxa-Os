@@ -127,29 +127,41 @@
 
 <!-- Staff Table Card -->
 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
-    <div style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between;">
+    <div style="padding: 16px 20px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-id-card" style="color: #6366F1; font-size: 16px;"></i>
             <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">
                 {{ $type === 'intern' ? 'Registered Interns' : 'Staff & Personnel Directory' }}
             </h3>
         </div>
-        <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
-            {{ $users->total() }} Records
-        </span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <!-- Mobile View Switcher (Cards vs Table) -->
+            <div class="staff-view-switcher" style="display: none;">
+                <button type="button" id="btnShowCards" class="view-switch-btn active" onclick="switchStaffView('cards')">
+                    <i class="fa-solid fa-id-card"></i> Cards
+                </button>
+                <button type="button" id="btnShowTable" class="view-switch-btn" onclick="switchStaffView('table')">
+                    <i class="fa-solid fa-table-list"></i> Table
+                </button>
+            </div>
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
+                {{ $users->total() }} Records
+            </span>
+        </div>
     </div>
 
-    <div style="width: 100%; overflow: hidden;">
-        <table class="doxa-table" id="staff-table" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
+    <!-- Table View (With Smooth Horizontal Scroll on any screen) -->
+    <div id="staffTableWrapper" class="table-responsive-wrapper staff-desktop-view" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="doxa-table" id="staff-table" style="width: 100%; min-width: 860px; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
-                    <th data-col="member" style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 33%;">STAFF MEMBER</th>
-                    <th data-col="code" class="col-hidden" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 12%;">EMP CODE</th>
-                    <th data-col="dept" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 27%;">DEPARTMENT &amp; DESIGNATION</th>
-                    <th data-col="team" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 17%;">ASSIGNED TEAM</th>
-                    <th data-col="role" class="col-hidden" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 15%;">ASSIGNED RBAC ROLE</th>
-                    <th data-col="status" style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 10%;">STATUS</th>
-                    <th data-col="actions" style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 13%;">ACTION</th>
+                    <th data-col="member" style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 260px;">STAFF MEMBER</th>
+                    <th data-col="code" class="col-hidden" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 110px;">EMP CODE</th>
+                    <th data-col="dept" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 220px;">DEPARTMENT &amp; DESIGNATION</th>
+                    <th data-col="team" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">ASSIGNED TEAM</th>
+                    <th data-col="role" class="col-hidden" style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">ASSIGNED RBAC ROLE</th>
+                    <th data-col="status" style="padding: 12px 6px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; min-width: 90px;">STATUS</th>
+                    <th data-col="actions" style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; min-width: 120px;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -311,6 +323,156 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <!-- Mobile Staff Cards Engine (Zero Overlap & 100% Complete Visibility on Mobile Screens) -->
+    <div id="staffCardsWrapper" class="staff-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
+        @forelse($users as $u)
+        @php
+            $mStaffData = [
+                'id'            => $u->id,
+                'name'          => $u->name,
+                'email'         => $u->email,
+                'phone'         => $u->phone,
+                'employee_code' => $u->staffProfile->employee_code ?? ('EMP-' . $u->id),
+                'department'    => $u->staffProfile->department ?? 'General',
+                'designation'   => $u->staffProfile->designation ?? ucwords(str_replace('_', ' ', $u->role)),
+                'team'          => $u->teams->first()?->name ?? 'None Assigned',
+                'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
+                'is_active'     => (bool)$u->is_active,
+                'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
+                'edit_data'     => [
+                    'id'            => $u->id,
+                    'name'          => $u->name,
+                    'email'         => $u->email,
+                    'phone'         => $u->phone,
+                    'department'    => $u->staffProfile->department ?? '',
+                    'designation'   => $u->staffProfile->designation ?? '',
+                    'employee_code' => $u->staffProfile->employee_code ?? '',
+                    'team_id'       => $u->teams->first()?->id ?? '',
+                    'role_id'       => $u->roles->first()?->id ?? '',
+                    'update_url'    => route('admin.staff.update', $u)
+                ]
+            ];
+            $mTeam = $u->teams->first();
+            $mRole = $u->roles->first();
+        @endphp
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 10px;">
+            <!-- Top: Avatar, Name, Emp Code & Status Badge Toggle -->
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border: 1px solid #C7D2FE; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0;">
+                        {{ strtoupper(substr($u->name, 0, 1)) }}
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                        <a href="javascript:void(0)" onclick="openViewStaffModal({{ json_encode($mStaffData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; max-width: 100%;" title="Click to view full single data">
+                            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $u->name }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.7;"></i>
+                        </a>
+                        <div style="margin-top: 2px;">
+                            <span style="font-family: monospace; font-size: 10.5px; background: #F1F5F9; color: #475569; padding: 1px 6px; border-radius: 4px;">
+                                {{ $u->staffProfile->employee_code ?? ('EMP-' . $u->id) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <form method="POST" action="{{ route('admin.staff.toggleStatus', $u) }}" style="display: inline;">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" title="Click to toggle Active/Inactive">
+                            @if($u->is_active)
+                            <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16A34A;"></span> Active
+                            </span>
+                            @else
+                            <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span> Inactive
+                            </span>
+                            @endif
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Details Block: Department, Designation, Team, Role -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 600;">Department:</span>
+                    <strong style="color: #0F172A; font-weight: 700;">{{ $u->staffProfile->department ?? 'General' }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 600;">Designation:</span>
+                    <span style="color: #334155; font-weight: 600;">{{ $u->staffProfile->designation ?? ucwords(str_replace('_', ' ', $u->role)) }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 600;">Team:</span>
+                    @if($mTeam)
+                    <span style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-people-group" style="font-size: 9.5px;"></i> {{ $mTeam->name }}
+                    </span>
+                    @else
+                    <span style="color: #94A3B8; font-style: italic;">None Assigned</span>
+                    @endif
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 600;">RBAC Role:</span>
+                    <span style="background: #F1F5F9; color: #475569; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;">
+                        {{ $mRole ? $mRole->name : ucwords(str_replace('_', ' ', $u->role)) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Contact Row: Email & Phone -->
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; padding: 0 2px;">
+                @if($u->email)
+                <a href="mailto:{{ $u->email }}" style="color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; word-break: break-all;">
+                    <i class="fa-regular fa-envelope" style="color: #94A3B8; font-size: 12px; width: 14px;"></i>
+                    <span>{{ $u->email }}</span>
+                </a>
+                @endif
+                @if($u->phone)
+                <a href="tel:{{ $u->phone }}" style="color: #475569; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-phone" style="color: #94A3B8; font-size: 11px; width: 14px;"></i>
+                    <span style="font-weight: 600;">{{ $u->phone }}</span>
+                </a>
+                @endif
+            </div>
+
+            <!-- Action Buttons: Right-Aligned -->
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 10px; margin-top: 2px;">
+                <button type="button" onclick="openViewStaffModal({{ json_encode($mStaffData) }})" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #2563EB; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="View Details">
+                    <i class="fa-solid fa-eye"></i> View
+                </button>
+
+                <button type="button" onclick="openEditStaffModal({{ json_encode($mStaffData['edit_data']) }})" style="background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Edit Staff">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                </button>
+
+                <form method="POST" action="{{ route('admin.staff.toggleStatus', $u) }}" style="display: inline;">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: {{ $u->is_active ? '#64748B' : '#DC2626' }}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="{{ $u->is_active ? 'Deactivate' : 'Activate' }}">
+                        <i class="fa-solid fa-power-off" style="font-size: 12px;"></i>
+                    </button>
+                </form>
+
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('staff.delete'))
+                <form method="POST" action="{{ route('admin.staff.destroy', $u) }}" style="display: inline;" onsubmit="return confirm('Permanently remove member {{ $u->name }}?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" title="Delete Member">
+                        <i class="fa-solid fa-trash" style="font-size: 12px;"></i>
+                    </button>
+                </form>
+                @endif
+            </div>
+        </div>
+        @empty
+        <div style="text-align: center; padding: 30px 16px; color: #94A3B8;">
+            No staff members found matching criteria.
+        </div>
+        @endforelse
     </div>
 </div>
 
@@ -658,6 +820,25 @@ function openEditStaffModal(data) {
         document.getElementById('edit_role_id').value = data.role_id || '';
     }
     document.getElementById('editStaffModal').style.display = 'flex';
+}
+
+function switchStaffView(mode) {
+    const tableWrap = document.getElementById('staffTableWrapper');
+    const cardsWrap = document.getElementById('staffCardsWrapper');
+    const btnCards = document.getElementById('btnShowCards');
+    const btnTable = document.getElementById('btnShowTable');
+
+    if (mode === 'table') {
+        if (tableWrap) tableWrap.classList.add('force-show-table');
+        if (cardsWrap) cardsWrap.classList.add('hide-cards');
+        if (btnTable) btnTable.classList.add('active');
+        if (btnCards) btnCards.classList.remove('active');
+    } else {
+        if (tableWrap) tableWrap.classList.remove('force-show-table');
+        if (cardsWrap) cardsWrap.classList.remove('hide-cards');
+        if (btnCards) btnCards.classList.add('active');
+        if (btnTable) btnTable.classList.remove('active');
+    }
 }
 </script>
 @endsection
