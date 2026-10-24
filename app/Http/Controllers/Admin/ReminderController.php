@@ -105,7 +105,22 @@ class ReminderController extends Controller
         $validated['user_id'] = $validated['user_id'] ?? Auth::id();
         $validated['status'] = 'pending';
 
-        Reminder::create($validated);
+        $reminder = Reminder::create($validated);
+
+        if (!empty($reminder->user_id)) {
+            try {
+                \App\Models\Notification::create([
+                    'user_id'    => $reminder->user_id,
+                    'type'       => 'REMINDER_ASSIGNED',
+                    'title'      => "🔔 Reminder: {$reminder->title}",
+                    'message'    => "Scheduled for " . ($reminder->remind_at ? \Carbon\Carbon::parse($reminder->remind_at)->format('d M Y, h:i A') : 'soon') . (!empty($reminder->notes) ? " — {$reminder->notes}" : ''),
+                    'action_url' => '/admin/reminders',
+                    'is_read'    => false,
+                ]);
+            } catch (\Throwable $e) {
+                // Ignore if notifications table optional
+            }
+        }
 
         return back()->with('success', "Reminder '{$validated['title']}' created successfully.");
     }
