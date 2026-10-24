@@ -142,9 +142,11 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
 
     // 3.10 Reminders Engine
     Route::middleware('permission:reminder.view')->group(function () {
+        Route::get('/reminders/check-due', [ReminderController::class, 'checkDue'])->name('reminders.check-due');
         Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
         Route::post('/reminders', [ReminderController::class, 'store'])->name('reminders.store');
         Route::put('/reminders/{reminder}', [ReminderController::class, 'update'])->name('reminders.update');
+        Route::post('/reminders/{reminder}/snooze', [ReminderController::class, 'snooze'])->name('reminders.snooze');
         Route::delete('/reminders/{reminder}', [ReminderController::class, 'destroy'])->name('reminders.destroy');
     });
 

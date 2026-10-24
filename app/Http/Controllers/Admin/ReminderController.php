@@ -188,4 +188,91 @@ class ReminderController extends Controller
 
         return back()->with('success', "Reminder '{$title}' deleted successfully.");
     }
+
+    /**
+     * Real-time polling endpoint to check for due or overdue reminders.
+     */
+    public function checkDue(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['count' => 0, 'items' => []]);
+        }
+
+        $isSuper = $user->isSuperAdmin() || $user->role === 'admin';
+
+        // Check for pending reminders scheduled on or before current time (plus 2 minutes upcoming buffer)
+        $query = Reminder::with(['user', 'lead'])
+            ->where('status', 'pending')
+            ->where('remind_at', '<=', now()->addMinutes(2));
+
+        if (!$isSuper) {
+            $query->where('user_id', $user->id);
+        }
+
+        $dueItems = $query->orderBy('remind_at', 'asc')->take(5)->get();
+
+        $types = [
+            'daily_report'       => 'Daily Work Report',
+            'pending_lead'       => 'Pending Lead',
+            'followup'           => 'Lead Follow-up',
+            'campaign_deadline'  => 'Campaign Deadline',
+            'scheduled_post'     => 'Scheduled Post',
+            'marketing_task'     => 'Marketing Task',
+            'intern_training'    => 'Intern Training',
+            'pending_approval'   => 'Pending Approval',
+            'other'              => 'General Reminder',
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'count'  => $dueItems->count(),
+            'items'  => $dueItems->map(function ($rem) use ($types) {
+                return [
+                    'id'           => $rem->id,
+                    'title'        => $rem->title,
+                    'type_label'   => $types[$rem->type] ?? ucwords(str_replace('_', ' ', $rem->type)),
+                    'type'         => $rem->type,
+                    'priority'     => $rem->priority ?? 'medium',
+                    'remind_at'    => $rem->remind_at ? $rem->remind_at->format('d M Y, h:i A') : '',
+                    'is_overdue'   => $rem->remind_at && $rem->remind_at < now(),
+                    'diff_human'   => $rem->remind_at ? $rem->remind_at->diffForHumans() : '',
+                    'user_name'    => $rem->user ? $rem->user->name : 'Staff Member',
+                    'user_role'    => $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '',
+                    'lead_name'    => $rem->lead ? $rem->lead->name : null,
+                    'lead_phone'   => $rem->lead ? $rem->lead->phone : null,
+                    'notes'        => $rem->notes,
+                    'snooze_url'   => route('admin.reminders.snooze', $rem),
+                    'complete_url' => route('admin.reminders.update', $rem),
+                ];
+            }),
+        ]);
+    }
+
+    /**
+     * Snooze a reminder for X minutes.
+     */
+    public function snooze(Request $request, Reminder $reminder)
+    {
+        abort_unless(
+            auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('reminder.edit') || auth()->id() === $reminder->user_id,
+            403,
+            'Zero-Trust RBAC: Access Denied.'
+        );
+
+        $minutes = max(5, min(1440, (int)$request->input('minutes', 10)));
+        $reminder->remind_at = now()->addMinutes($minutes);
+        $reminder->status = 'pending';
+        $reminder->save();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'   => 'success',
+                'message'  => "Reminder snoozed for {$minutes} minutes.",
+                'new_time' => $reminder->remind_at->format('d M Y, h:i A'),
+            ]);
+        }
+
+        return back()->with('success', "Reminder snoozed for {$minutes} minutes.");
+    }
 }
