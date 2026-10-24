@@ -1,5 +1,4 @@
-<!-- DoxaOS Holographic Glass Footer -->
-<footer class="app-footer" style="padding: 16px 28px; border-top: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.65); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted, #64748B); margin-top: auto;">
+<footer class="app-footer" style="padding: 16px 28px; border-top: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.65); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted, #64748B); margin-top: auto; flex-shrink: 0; box-sizing: border-box; width: 100%; position: relative; z-index: 10;">
     <div style="display: flex; align-items: center; gap: 8px;">
         <span>&copy; {{ date('Y') }} <strong>DOXA OS</strong> &bull; The Unique Creators.</span>
         <span style="display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #CBD5E1;"></span>

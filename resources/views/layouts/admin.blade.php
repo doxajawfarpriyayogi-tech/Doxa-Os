@@ -30,8 +30,6 @@
         </div>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (Dock) -->
-    @include('admin.partials.mobile-bottom-nav')
 
     <!-- Global Modals Partial -->
     @include('admin.partials.dialer-modal')

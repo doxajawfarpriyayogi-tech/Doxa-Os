@@ -440,8 +440,6 @@
                 @endif
             </div>
         </div>
-            </div>
-        </div>
 
         <!-- Banking Information & Seal -->
         <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #E2E8F0; padding-top: 24px; flex-wrap: wrap; gap: 16px;">
