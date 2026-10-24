@@ -104,13 +104,39 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
-            <a href="{{ route('admin.reminders.index') }}?status=pending" class="badge-pill {{ $status === 'pending' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            @if(auth()->user()->isSuperAdmin())
+                <form method="GET" action="{{ route('admin.reminders.index') }}" style="margin: 0; display: inline-flex; align-items: center; margin-right: 4px;">
+                    @if(!empty($status))
+                        <input type="hidden" name="status" value="{{ $status }}">
+                    @endif
+                    <select name="user_id" onchange="this.form.submit()" style="font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #fff; color: #1E293B; font-weight: 600; cursor: pointer; outline: none;">
+                        <option value="">👥 All Reminders (Company-Wide)</option>
+                        <option value="{{ auth()->id() }}" {{ request('user_id') == auth()->id() ? 'selected' : '' }}>👤 My Reminders Only</option>
+                        <optgroup label="👑 Department Heads">
+                            @foreach($heads as $h)
+                                <option value="{{ $h->id }}" {{ request('user_id') == $h->id ? 'selected' : '' }}>{{ $h->name }} ({{ ucwords(str_replace('_', ' ', $h->role)) }})</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="💼 Staff Members">
+                            @foreach($staffList as $st)
+                                <option value="{{ $st->id }}" {{ request('user_id') == $st->id ? 'selected' : '' }}>{{ $st->name }} ({{ ucwords(str_replace('_', ' ', $st->role)) }})</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="🎓 Interns">
+                            @foreach($internList as $in)
+                                <option value="{{ $in->id }}" {{ request('user_id') == $in->id ? 'selected' : '' }}>{{ $in->name }} (Intern)</option>
+                            @endforeach
+                        </optgroup>
+                    </select>
+                </form>
+            @endif
+            <a href="{{ route('admin.reminders.index', array_filter(['status' => 'pending', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ $status === 'pending' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Active ({{ $totalPending }})
             </a>
-            <a href="{{ route('admin.reminders.index') }}?status=completed" class="badge-pill {{ $status === 'completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            <a href="{{ route('admin.reminders.index', array_filter(['status' => 'completed', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ $status === 'completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Completed ({{ $completed }})
             </a>
-            <a href="{{ route('admin.reminders.index') }}?status=" class="badge-pill {{ empty($status) ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+            <a href="{{ route('admin.reminders.index', array_filter(['status' => '', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ empty($status) ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 All
             </a>
         </div>

@@ -21,11 +21,26 @@ class ReminderController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('reminder.view'), 403, 'Zero-Trust RBAC: Access Denied to Reminders.');
 
+        $user = auth()->user();
+        $isSuperAdmin = $user->isSuperAdmin();
+
         $status = $request->query('status', 'pending');
         $type = $request->query('type');
+        $selectedUserId = $request->query('user_id');
 
         $query = Reminder::with(['user', 'lead'])
             ->latest('remind_at');
+
+        // Zero-Trust Data Isolation:
+        // Non-Super Admins (e.g. Santhiya - Accounts Head, Staff, Interns) ONLY see their own assigned reminders!
+        if (!$isSuperAdmin) {
+            $query->where('user_id', $user->id);
+        } else {
+            // Super Admin can optionally filter by a specific staff member
+            if (!empty($selectedUserId)) {
+                $query->where('user_id', $selectedUserId);
+            }
+        }
 
         if (!empty($status)) {
             $query->where('status', $status);
@@ -37,12 +52,19 @@ class ReminderController extends Controller
 
         $reminders = $query->paginate(10)->withQueryString();
 
-        // 5 KPI Metrics
-        $totalPending = Reminder::where('status', 'pending')->count();
-        $dueToday = Reminder::where('status', 'pending')->whereDate('remind_at', Carbon::today())->count();
-        $overdue = Reminder::where('status', 'pending')->where('remind_at', '<', now())->count();
-        $completed = Reminder::where('status', 'completed')->count();
-        $leads = Lead::latest()->take(20)->get();
+        // 5 KPI Metrics - Scoped to the user's view
+        $kpiQuery = Reminder::query();
+        if (!$isSuperAdmin) {
+            $kpiQuery->where('user_id', $user->id);
+        } elseif (!empty($selectedUserId)) {
+            $kpiQuery->where('user_id', $selectedUserId);
+        }
+
+        $totalPending = (clone $kpiQuery)->where('status', 'pending')->count();
+        $dueToday     = (clone $kpiQuery)->where('status', 'pending')->whereDate('remind_at', Carbon::today())->count();
+        $overdue      = (clone $kpiQuery)->where('status', 'pending')->where('remind_at', '<', now())->count();
+        $completed    = (clone $kpiQuery)->where('status', 'completed')->count();
+        $leads        = Lead::latest()->take(20)->get();
 
         // Load Registered Heads, Staff, and Interns
         $staffUsers = User::where('is_active', true)
