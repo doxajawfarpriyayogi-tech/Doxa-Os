@@ -280,7 +280,7 @@
                                         {{ $task->title }}
                                     </div>
                                     <div style="font-size: 11px; color: #64748B;">
-                                        Project: <strong style="color: #4F46E5;">{{ $task->project->title ?? 'Internal Track' }}</strong>
+                                        Project: <strong style="color: #4F46E5;">{{ $task->project->name ?? $task->project->title ?? 'Internal Track' }}</strong>
                                     </div>
                                 </td>
                                 <td style="padding: 14px;">

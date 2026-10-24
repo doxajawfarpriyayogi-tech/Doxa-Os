@@ -195,7 +195,7 @@
                                         {{ $task->title }}
                                     </div>
                                     <div style="font-size: 11px; color: #64748B;">
-                                        Project: <strong style="color: #0284C7;">{{ $task->project->title ?? 'Internal' }}</strong>
+                                        Project: <strong style="color: #0284C7;">{{ $task->project->name ?? $task->project->title ?? 'Internal' }}</strong>
                                     </div>
                                 </td>
                                 <td style="padding: 14px;">
