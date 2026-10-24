@@ -212,13 +212,39 @@
                     </div>
 
                     <div class="form-group-custom">
-                        <label class="form-label-custom">Assign Developer <span class="required-star">*</span></label>
+                        <label class="form-label-custom">Assign Staff / Developer / Intern <span class="required-star">*</span></label>
                         <div class="select-with-icon-wrap">
                             <i class="fa-solid fa-user-ninja input-icon-left"></i>
                             <select name="assigned_to" class="form-select-custom" required>
-                                @foreach($developers as $dev)
-                                    <option value="{{ $dev->id }}">{{ $dev->name }}</option>
-                                @endforeach
+                                <option value="">-- Choose Assigned Person --</option>
+                                @if(isset($heads) && $heads->count())
+                                    <optgroup label="👑 Department Heads">
+                                        @foreach($heads as $h)
+                                            <option value="{{ $h->id }}">{{ $h->name }} ({{ ucwords(str_replace('_', ' ', $h->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($staffList) && $staffList->count())
+                                    <optgroup label="💼 Staff Members">
+                                        @foreach($staffList as $st)
+                                            <option value="{{ $st->id }}">{{ $st->name }} ({{ ucwords(str_replace('_', ' ', $st->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($internList) && $internList->count())
+                                    <optgroup label="🎓 Interns">
+                                        @foreach($internList as $in)
+                                            <option value="{{ $in->id }}">{{ $in->name }} (Intern)</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($adminList) && $adminList->count())
+                                    <optgroup label="⚡ Management & Admin">
+                                        @foreach($adminList as $adm)
+                                            <option value="{{ $adm->id }}">{{ $adm->name }} ({{ ucwords(str_replace('_', ' ', $adm->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
                             </select>
                             <i class="fa-solid fa-chevron-down select-chevron-right"></i>
                         </div>
@@ -276,8 +302,13 @@
                     <tr>
                         <td><strong style="color: #0F172A;">{{ $t->title }}</strong></td>
                         <td>
-                            <span style="color: #2563EB; font-weight: 600;">
+                            <span style="color: #2563EB; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                                 <i class="fa-solid fa-user-ninja mr-1"></i> {{ $t->assignedUser->name ?? 'Unassigned' }}
+                                @if($t->assignedUser)
+                                    <span class="badge-pill badge-pill-slate" style="font-size: 10px; font-weight: 600; padding: 2px 7px;">
+                                        {{ ucwords(str_replace('_', ' ', $t->assignedUser->role)) }}
+                                    </span>
+                                @endif
                             </span>
                         </td>
                         <td>

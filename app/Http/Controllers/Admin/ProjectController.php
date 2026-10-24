@@ -125,10 +125,14 @@ class ProjectController extends Controller
             'credentials.creator'
         ]);
 
-        $devRoles = ['backend_head', 'frontend_head', 'testing_head', 'backend_staff', 'frontend_staff', 'testing_staff', 'developer', 'admin', 'super_admin'];
-        $developers = User::whereIn('role', $devRoles)->where('is_active', true)->get();
+        $staffUsers = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'role']);
+        $developers = $staffUsers;
+        $heads = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_head'));
+        $staffList = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || in_array($u->role, ['staff', 'developer']));
+        $internList = $staffUsers->filter(fn($u) => $u->role === 'intern');
+        $adminList = $staffUsers->filter(fn($u) => in_array($u->role, ['super_admin', 'admin']) || (!str_ends_with((string)$u->role, '_head') && !str_ends_with((string)$u->role, '_staff') && $u->role !== 'intern'));
 
-        return view('admin.projects.show', compact('project', 'developers'));
+        return view('admin.projects.show', compact('project', 'developers', 'heads', 'staffList', 'internList', 'adminList'));
     }
 
     public function storeTask(Request $request, Project $project)
