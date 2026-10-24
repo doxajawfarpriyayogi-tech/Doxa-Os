@@ -113,8 +113,8 @@
                         <button type="button" onclick="closeInstallPopup()" style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 0.15s ease;">
                             Maybe Later
                         </button>
-                        <a id="pwaDownloadExeLink" href="#" download="DoxaOS-Setup.exe" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFF; padding: 9px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
-                            <i class="fa-brands fa-windows"></i> Download .EXE Setup
+                        <a id="pwaDownloadExeLink" href="#" download="DoxaOS-Installer.exe" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFF; padding: 9px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
+                            <i class="fa-brands fa-windows"></i> Download Standalone .EXE
                         </a>
                         <button type="button" class="pwa-btn-primary" id="pwaPopupInstallBtn" onclick="executeInstallFromPopup()" style="padding: 9px 16px; font-size: 12.5px;">
                             <i class="fa-solid fa-download"></i> Install App
@@ -125,7 +125,7 @@
         `;
 
         const basePath = window.location.pathname.includes('/Project/DoxaOs') ? '/Project/DoxaOs' : (window.location.pathname.includes('/DoxaOs') ? '/DoxaOs' : '');
-        const exeUrl = window.location.origin + basePath + '/downloads/DoxaOS-Setup.exe';
+        const exeUrl = window.location.origin + basePath + '/downloads/DoxaOS-Installer.exe';
         setTimeout(() => {
             const link = document.getElementById('pwaDownloadExeLink');
             if (link) link.href = exeUrl;

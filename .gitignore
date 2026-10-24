@@ -24,3 +24,7 @@ bootstrap/cache/*.tmp
 storage/app/public/build_proofs/*
 *.tmp
 *.sql
+installer/build_staging/
+installer/build_output/
+installer/*.zip
+doxaos
