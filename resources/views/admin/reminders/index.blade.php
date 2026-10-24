@@ -139,6 +139,9 @@
                         'remind_at'  => $rem->remind_at ? $rem->remind_at->format('d M Y, h:i A') : 'N/A',
                         'remind_at_raw' => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
                         'status'     => $rem->status,
+                        'user_id'    => $rem->user_id,
+                        'user_name'  => $rem->user ? $rem->user->name : 'Unassigned',
+                        'user_role'  => $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '',
                         'lead_name'  => $rem->lead ? $rem->lead->name : 'General Marketing',
                         'lead_phone' => $rem->lead ? $rem->lead->phone : '',
                         'lead_id'    => $rem->lead_id ?? '',
@@ -150,6 +153,7 @@
                         'title'      => $rem->title,
                         'type'       => $rem->type,
                         'remind_at'  => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                        'user_id'    => $rem->user_id ?? auth()->id(),
                         'lead_id'    => $rem->lead_id ?? '',
                         'notes'      => $rem->notes ?? '',
                         'status'     => $rem->status,
@@ -164,6 +168,13 @@
                         </a>
                         <div style="font-size: 11px; color: #6366F1; text-transform: uppercase; font-weight: 700; margin-top: 2px;">
                             {{ $types[$rem->type] ?? $rem->type }}
+                        </div>
+                        <div style="font-size: 11.5px; color: #475569; display: flex; align-items: center; gap: 5px; margin-top: 4px;">
+                            <i class="fa-solid fa-user-check" style="color: #6366F1; font-size: 11px;"></i>
+                            <span style="font-weight: 600; color: #1E293B;">{{ $rem->user ? $rem->user->name : 'Staff' }}</span>
+                            <span style="font-size: 9.5px; background: #EEF2FF; color: #4F46E5; padding: 1.5px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase;">
+                                {{ $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '' }}
+                            </span>
                         </div>
                     </td>
                     <td>
@@ -247,6 +258,9 @@
                 'remind_at'  => $rem->remind_at ? $rem->remind_at->format('d M Y, h:i A') : 'N/A',
                 'remind_at_raw' => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
                 'status'     => $rem->status,
+                'user_id'    => $rem->user_id,
+                'user_name'  => $rem->user ? $rem->user->name : 'Unassigned',
+                'user_role'  => $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '',
                 'lead_name'  => $rem->lead ? $rem->lead->name : 'General Marketing',
                 'lead_phone' => $rem->lead ? $rem->lead->phone : '',
                 'lead_id'    => $rem->lead_id ?? '',
@@ -258,6 +272,7 @@
                 'title'      => $rem->title,
                 'type'       => $rem->type,
                 'remind_at'  => $rem->remind_at ? $rem->remind_at->format('Y-m-d\TH:i') : '',
+                'user_id'    => $rem->user_id ?? auth()->id(),
                 'lead_id'    => $rem->lead_id ?? '',
                 'notes'      => $rem->notes ?? '',
                 'status'     => $rem->status,
@@ -274,6 +289,13 @@
                     </a>
                     <div style="font-size: 11px; color: #6366F1; font-weight: 700; text-transform: uppercase; margin-top: 2px;">
                         {{ $types[$rem->type] ?? $rem->type }}
+                    </div>
+                    <div style="font-size: 11px; color: #475569; display: flex; align-items: center; gap: 4px; margin-top: 3px;">
+                        <i class="fa-solid fa-user-check" style="color: #6366F1; font-size: 10px;"></i>
+                        <span style="font-weight: 600;">{{ $rem->user ? $rem->user->name : 'Staff' }}</span>
+                        <span style="font-size: 9px; background: #EEF2FF; color: #4F46E5; padding: 1px 5px; border-radius: 4px; font-weight: 700; text-transform: uppercase;">
+                            {{ $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '' }}
+                        </span>
                     </div>
                 </div>
                 <div style="flex-shrink: 0;">
@@ -416,16 +438,55 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
-                            Associate Lead (Optional)
-                        </label>
-                        <select name="lead_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
-                            <option value="">None (General Marketing)</option>
-                            @foreach($leads as $l)
-                                <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->phone }})</option>
-                            @endforeach
-                        </select>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                <i class="fa-solid fa-user-tag" style="color: #4F46E5; margin-right: 4px;"></i> Assigned Staff / Head / Intern <span style="color: #EF4444;">*</span>
+                            </label>
+                            <select name="user_id" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                <option value="{{ auth()->id() }}">Assigned to Me ({{ auth()->user()->name }})</option>
+                                @if(isset($heads) && $heads->count() > 0)
+                                    <optgroup label="👑 Department Heads">
+                                        @foreach($heads as $u)
+                                            <option value="{{ $u->id }}" {{ $u->id === auth()->id() ? 'selected' : '' }}>{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($staffList) && $staffList->count() > 0)
+                                    <optgroup label="💼 Staff Members">
+                                        @foreach($staffList as $u)
+                                            <option value="{{ $u->id }}" {{ $u->id === auth()->id() ? 'selected' : '' }}>{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($internList) && $internList->count() > 0)
+                                    <optgroup label="🎓 Interns">
+                                        @foreach($internList as $u)
+                                            <option value="{{ $u->id }}" {{ $u->id === auth()->id() ? 'selected' : '' }}>{{ $u->name }} (Intern)</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if(isset($adminList) && $adminList->count() > 0)
+                                    <optgroup label="⚡ Management / Admin">
+                                        @foreach($adminList as $u)
+                                            <option value="{{ $u->id }}" {{ $u->id === auth()->id() ? 'selected' : '' }}>{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                                Associate Lead (Optional)
+                            </label>
+                            <select name="lead_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                                <option value="">None (Internal Company Task)</option>
+                                @foreach($leads as $l)
+                                    <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->phone }})</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div>
@@ -497,10 +558,18 @@ function closeCreateReminderModal() {
                 </div>
             </div>
 
-            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
-                <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Associated Prospect / Lead</span>
-                <strong id="view_rem_lead" style="font-size: 13.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
-                <div id="view_rem_lead_phone" style="font-size: 11.5px; color: #64748B; margin-top: 2px;"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Assigned Staff / Head / Intern</span>
+                    <strong id="view_rem_user" style="font-size: 13.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                    <div id="view_rem_user_role" style="font-size: 11.5px; color: #4F46E5; font-weight: 700; margin-top: 2px;"></div>
+                </div>
+
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Associated Prospect / Lead</span>
+                    <strong id="view_rem_lead" style="font-size: 13.5px; color: #0F172A; display: block; margin-top: 2px;">—</strong>
+                    <div id="view_rem_lead_phone" style="font-size: 11.5px; color: #64748B; margin-top: 2px;"></div>
+                </div>
             </div>
 
             <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
@@ -571,13 +640,38 @@ function closeCreateReminderModal() {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div>
                         <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
-                            Associate Lead (Optional)
+                            <i class="fa-solid fa-user-tag" style="color: #4F46E5; margin-right: 4px;"></i> Assigned Staff / Head / Intern <span style="color: #EF4444;">*</span>
                         </label>
-                        <select id="edit_rem_lead_id" name="lead_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
-                            <option value="">None (General Marketing)</option>
-                            @foreach($leads as $l)
-                                <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->phone }})</option>
-                            @endforeach
+                        <select id="edit_rem_user_id" name="user_id" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                            <option value="{{ auth()->id() }}">Assigned to Me ({{ auth()->user()->name }})</option>
+                            @if(isset($heads) && $heads->count() > 0)
+                                <optgroup label="👑 Department Heads">
+                                    @foreach($heads as $u)
+                                        <option value="{{ $u->id }}">{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                            @if(isset($staffList) && $staffList->count() > 0)
+                                <optgroup label="💼 Staff Members">
+                                    @foreach($staffList as $u)
+                                        <option value="{{ $u->id }}">{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                            @if(isset($internList) && $internList->count() > 0)
+                                <optgroup label="🎓 Interns">
+                                    @foreach($internList as $u)
+                                        <option value="{{ $u->id }}">{{ $u->name }} (Intern)</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                            @if(isset($adminList) && $adminList->count() > 0)
+                                <optgroup label="⚡ Management / Admin">
+                                    @foreach($adminList as $u)
+                                        <option value="{{ $u->id }}">{{ $u->name }} ({{ ucwords(str_replace('_', ' ', $u->role)) }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
                         </select>
                     </div>
 
@@ -591,6 +685,18 @@ function closeCreateReminderModal() {
                             <option value="cancelled">Cancelled</option>
                         </select>
                     </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px; text-transform: uppercase;">
+                        Associate Lead (Optional)
+                    </label>
+                    <select id="edit_rem_lead_id" name="lead_id" style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
+                        <option value="">None (Internal Company Task)</option>
+                        @foreach($leads as $l)
+                            <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->phone }})</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div>
@@ -630,6 +736,8 @@ function openViewReminderModal(data) {
         statusEl.style.color = '#4F46E5';
     }
 
+    document.getElementById('view_rem_user').textContent = data.user_name || 'Unassigned';
+    document.getElementById('view_rem_user_role').textContent = data.user_role ? ('Role: ' + data.user_role) : '';
     document.getElementById('view_rem_lead').textContent = data.lead_name || 'General Marketing';
     document.getElementById('view_rem_lead_phone').textContent = data.lead_phone ? ('Phone: ' + data.lead_phone) : '';
     document.getElementById('view_rem_notes').textContent = data.notes || 'No notes provided.';
@@ -652,6 +760,7 @@ function openEditReminderModal(data) {
     document.getElementById('edit_rem_title').value = data.title || '';
     document.getElementById('edit_rem_type').value = data.type || 'daily_report';
     document.getElementById('edit_rem_remind_at').value = data.remind_at || '';
+    document.getElementById('edit_rem_user_id').value = data.user_id || '{{ auth()->id() }}';
     document.getElementById('edit_rem_lead_id').value = data.lead_id || '';
     document.getElementById('edit_rem_status').value = data.status || 'pending';
     document.getElementById('edit_rem_notes').value = data.notes || '';

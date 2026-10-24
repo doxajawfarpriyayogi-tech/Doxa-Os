@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
 use App\Models\Reminder;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,16 @@ class ReminderController extends Controller
         $completed = Reminder::where('status', 'completed')->count();
         $leads = Lead::latest()->take(20)->get();
 
+        // Load Registered Heads, Staff, and Interns
+        $staffUsers = User::where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'role']);
+
+        $heads = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_head'));
+        $staffList = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || $u->role === 'staff');
+        $internList = $staffUsers->filter(fn($u) => $u->role === 'intern');
+        $adminList = $staffUsers->filter(fn($u) => in_array($u->role, ['super_admin', 'admin']) || (!str_ends_with((string)$u->role, '_head') && !str_ends_with((string)$u->role, '_staff') && $u->role !== 'intern'));
+
         $types = [
             'daily_report'       => 'Daily Work Report',
             'pending_lead'       => 'Pending Lead',
@@ -62,6 +73,11 @@ class ReminderController extends Controller
             'overdue',
             'completed',
             'leads',
+            'staffUsers',
+            'heads',
+            'staffList',
+            'internList',
+            'adminList',
             'types',
             'status',
             'type'
@@ -79,13 +95,14 @@ class ReminderController extends Controller
             'title'     => 'required|string|max:191',
             'type'      => 'required|in:daily_report,pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
             'remind_at' => 'required|date',
+            'user_id'   => 'nullable|exists:users,id',
             'lead_id'   => 'nullable|exists:leads,id',
             'notes'     => 'nullable|string|max:1000',
         ]);
 
         $businessId = Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $validated['business_id'] = $businessId;
-        $validated['user_id'] = Auth::id();
+        $validated['user_id'] = $validated['user_id'] ?? Auth::id();
         $validated['status'] = 'pending';
 
         Reminder::create($validated);
@@ -108,6 +125,7 @@ class ReminderController extends Controller
             'title'     => 'nullable|string|max:191',
             'type'      => 'nullable|in:daily_report,pending_lead,followup,campaign_deadline,scheduled_post,marketing_task,intern_training,pending_approval,other',
             'remind_at' => 'nullable|date',
+            'user_id'   => 'nullable|exists:users,id',
             'lead_id'   => 'nullable|exists:leads,id',
             'status'    => 'nullable|in:pending,completed,cancelled',
             'notes'     => 'nullable|string|max:1000',
@@ -121,6 +139,9 @@ class ReminderController extends Controller
         }
         if (!empty($validated['remind_at'])) {
             $reminder->remind_at = $validated['remind_at'];
+        }
+        if ($request->has('user_id') && !empty($validated['user_id'])) {
+            $reminder->user_id = $validated['user_id'];
         }
         if ($request->has('lead_id')) {
             $reminder->lead_id = $validated['lead_id'];
