@@ -4,6 +4,72 @@
         <button type="button" class="topbar-hamburger-btn" id="topbarHamburgerBtn" title="Toggle Navigation Menu">
             <i class="fa-solid fa-bars"></i>
         </button>
+
+        <div class="topbar-v-divider"></div>
+
+        <!-- 🚀 Super Admin & Executive Quick-Access Action Shortcuts -->
+        <nav class="topbar-quick-dock" aria-label="Quick Access Shortcuts">
+            <a href="{{ route('admin.dashboard') }}" class="topbar-quick-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Executive Dashboard">
+                <span class="quick-icon-box q-icon-dash">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </span>
+                <span class="quick-label">Dashboard</span>
+            </a>
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('invoice.view'))
+            <a href="{{ route('admin.invoices.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}" title="Accounts & Invoices">
+                <span class="quick-icon-box q-icon-finance">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </span>
+                <span class="quick-label">Invoices</span>
+            </a>
+            @endif
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('project.view'))
+            <a href="{{ route('admin.projects.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" title="Projects Hub">
+                <span class="quick-icon-box q-icon-projects">
+                    <i class="fa-solid fa-diagram-project"></i>
+                </span>
+                <span class="quick-label">Projects</span>
+            </a>
+            @endif
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('lead.view'))
+            <a href="{{ route('admin.leads.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.leads.*') ? 'active' : '' }}" title="Leads & Sales CRM">
+                <span class="quick-icon-box q-icon-leads">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                </span>
+                <span class="quick-label">Leads</span>
+            </a>
+            @endif
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('task.view'))
+            <a href="{{ route('admin.tasks.approvals') }}" class="topbar-quick-item {{ request()->routeIs('admin.tasks.*') ? 'active' : '' }}" title="Daily Task Approvals">
+                <span class="quick-icon-box q-icon-tasks">
+                    <i class="fa-solid fa-list-check"></i>
+                </span>
+                <span class="quick-label">Approvals</span>
+            </a>
+            @endif
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('renewal.view'))
+            <a href="{{ route('admin.renewals.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.renewals.*') ? 'active' : '' }}" title="Domain & Asset Renewals">
+                <span class="quick-icon-box q-icon-renewals">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </span>
+                <span class="quick-label">Renewals</span>
+            </a>
+            @endif
+
+            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('staff.view'))
+            <a href="{{ route('admin.staff.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}" title="Staff Directory & Attendance">
+                <span class="quick-icon-box q-icon-staff">
+                    <i class="fa-solid fa-users-gear"></i>
+                </span>
+                <span class="quick-label">Staff</span>
+            </a>
+            @endif
+        </nav>
     </div>
 
     <div class="topbar-actions">
@@ -252,6 +318,132 @@
 </div>
 
 <style>
+/* ==========================================================================
+   TOPBAR QUICK ACCESS DOCK (EXECUTIVE SHORTCUTS)
+   ========================================================================== */
+.topbar-v-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(203, 213, 225, 0.7);
+    margin: 0 4px;
+    flex-shrink: 0;
+}
+
+.topbar-quick-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 5px;
+    background: rgba(241, 245, 249, 0.75);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 9999px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.topbar-quick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    white-space: nowrap;
+}
+
+.topbar-quick-item:hover {
+    background: #FFFFFF;
+    color: #0F172A;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+}
+
+.topbar-quick-item.active {
+    background: #FFFFFF;
+    color: #4338CA;
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.18);
+    border: 1px solid rgba(199, 210, 254, 0.8);
+}
+
+.quick-icon-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.topbar-quick-item:hover .quick-icon-box {
+    transform: scale(1.12);
+}
+
+.q-icon-dash     { background: rgba(99, 102, 241, 0.12); color: #6366F1; }
+.q-icon-finance  { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.q-icon-projects { background: rgba(139, 92, 246, 0.14); color: #7C3AED; }
+.q-icon-leads    { background: rgba(245, 158, 11, 0.14); color: #D97706; }
+.q-icon-tasks    { background: rgba(6, 182, 212, 0.14);  color: #0891B2; }
+.q-icon-renewals { background: rgba(244, 63, 94, 0.14);  color: #E11D48; }
+.q-icon-staff    { background: rgba(59, 130, 246, 0.14); color: #2563EB; }
+
+.quick-label {
+    line-height: 1;
+}
+
+/* Dark Mode support for Quick Access Dock */
+html[data-theme="dark"] .topbar-v-divider {
+    background: rgba(51, 65, 85, 0.7);
+}
+
+html[data-theme="dark"] .topbar-quick-dock {
+    background: rgba(24, 29, 41, 0.8);
+    border-color: rgba(51, 65, 85, 0.6);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .topbar-quick-item {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .topbar-quick-item:hover {
+    background: #1E2433;
+    color: #F1F5F9;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .topbar-quick-item.active {
+    background: #1E2433;
+    color: #818CF8;
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);
+}
+
+@media (max-width: 1240px) {
+    .quick-label {
+        display: none;
+    }
+    .topbar-quick-item {
+        padding: 5px;
+    }
+}
+
+@media (max-width: 860px) {
+    .topbar-quick-dock,
+    .topbar-v-divider {
+        display: none !important;
+    }
+}
+
 /* ==========================================================================
    DOXA OS - TOPBAR PROFILE DROPDOWN & MODERN MODAL COMPONENT
    ========================================================================== */
