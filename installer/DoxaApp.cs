@@ -16,6 +16,7 @@ namespace DoxaOS
         {
             try
             {
+                EnsureLocalServerRunning();
                 string targetUrl = ResolveTargetUrl();
                 LaunchDesktopApp(targetUrl);
             }
@@ -25,28 +26,94 @@ namespace DoxaOS
             }
         }
 
-        private static string ResolveTargetUrl()
+        private static bool IsLocalResponding()
         {
-            // Fast check if local XAMPP Apache is responding
             try
             {
                 HttpWebRequest req = (HttpWebRequest)WebRequest.Create(LocalUrl);
-                req.Timeout = 1000;
+                req.Timeout = 1200;
+                req.Method = "HEAD";
+                using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+                {
+                    return res.StatusCode == HttpStatusCode.OK || res.StatusCode == HttpStatusCode.Found;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void EnsureLocalServerRunning()
+        {
+            if (IsLocalResponding()) return;
+
+            try
+            {
+                // If XAMPP Apache is not running, attempt to start it
+                if (File.Exists(@"C:\xampp\apache_start.bat") && Process.GetProcessesByName("httpd").Length == 0)
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo(@"C:\xampp\apache_start.bat")
+                    {
+                        CreateNoWindow = true,
+                        UseShellExecute = false,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    Process.Start(psi);
+                }
+
+                // If XAMPP MySQL is not running, attempt to start it
+                if (File.Exists(@"C:\xampp\mysql_start.bat") && Process.GetProcessesByName("mysqld").Length == 0)
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo(@"C:\xampp\mysql_start.bat")
+                    {
+                        CreateNoWindow = true,
+                        UseShellExecute = false,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    Process.Start(psi);
+                }
+
+                // Wait up to 3 seconds for local server to respond
+                for (int i = 0; i < 6; i++)
+                {
+                    System.Threading.Thread.Sleep(500);
+                    if (IsLocalResponding()) break;
+                }
+            }
+            catch
+            {
+                // Silently continue
+            }
+        }
+
+        private static string ResolveTargetUrl()
+        {
+            if (IsLocalResponding())
+            {
+                return LocalUrl;
+            }
+
+            // Fallback check if CloudUrl responds
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(CloudUrl);
+                req.Timeout = 1500;
                 req.Method = "HEAD";
                 using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
                 {
                     if (res.StatusCode == HttpStatusCode.OK || res.StatusCode == HttpStatusCode.Found)
                     {
-                        return LocalUrl;
+                        return CloudUrl;
                     }
                 }
             }
             catch
             {
-                // Local server not available; fallback to live Cloudflare URL
+                // Cloud URL unavailable
             }
 
-            return CloudUrl;
+            return LocalUrl;
         }
 
         private static void LaunchDesktopApp(string url)
