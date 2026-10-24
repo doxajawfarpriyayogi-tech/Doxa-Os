@@ -28,12 +28,7 @@ class TaskApprovalController extends Controller
             ->take(10)
             ->get();
 
-        $devRoles = [
-            'backend_head', 'frontend_head', 'testing_head',
-            'backend_staff', 'frontend_staff', 'testing_staff',
-            'developer', 'admin', 'super_admin'
-        ];
-        $developers = User::whereIn('role', $devRoles)->where('is_active', true)->get();
+        $developers = User::where('is_active', true)->orderBy('name')->get();
         $projects = Project::where('status', '!=', 'COMPLETED')->get();
 
         return view('admin.tasks.approvals', compact('pendingApprovals', 'recentReviews', 'developers', 'projects'));
