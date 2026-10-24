@@ -38,7 +38,7 @@
 <!-- 4 Executive KPI Cards (Clickable Filter Boxes) -->
 <div class="crm-kpi-grid hr-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
     <!-- 1. Offer Letters -->
-    <div id="kpi-card-offer" class="hr-kpi-filter-box" onclick="setHrTypeFilter('offer')" title="Click to filter by Offer Letters">
+    <div id="kpi-card-offer" class="hr-kpi-filter-box" onclick="setHrTypeFilter('offer')" title="Click to filter by Offer Letters" style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); cursor: pointer; transition: all 0.22s ease-in-out; position: relative; user-select: none;">
         <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
             <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
@@ -50,14 +50,14 @@
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #2563EB; font-weight: 600;">{{ $activeOffers }} Active | {{ $joinedOffers }} Joined</div>
                 </div>
             </div>
-            <div class="kpi-filter-indicator">
+            <div class="kpi-filter-indicator" style="width: 26px; height: 26px; border-radius: 50%; background: #F1F5F9; color: #94A3B8; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; opacity: 0.5;">
                 <i class="fa-solid fa-check"></i>
             </div>
         </div>
     </div>
 
     <!-- 2. Resignations & Exits -->
-    <div id="kpi-card-resignation" class="hr-kpi-filter-box" onclick="setHrTypeFilter('resignation')" title="Click to filter by Resignations & Exits">
+    <div id="kpi-card-resignation" class="hr-kpi-filter-box" onclick="setHrTypeFilter('resignation')" title="Click to filter by Resignations & Exits" style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); cursor: pointer; transition: all 0.22s ease-in-out; position: relative; user-select: none;">
         <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
             <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
@@ -69,14 +69,14 @@
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #EF4444; font-weight: 600;">{{ $pendingResignations }} Pending | {{ $relievedCount }} Relieved</div>
                 </div>
             </div>
-            <div class="kpi-filter-indicator">
+            <div class="kpi-filter-indicator" style="width: 26px; height: 26px; border-radius: 50%; background: #F1F5F9; color: #94A3B8; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; opacity: 0.5;">
                 <i class="fa-solid fa-check"></i>
             </div>
         </div>
     </div>
 
     <!-- 3. Intern Certificates -->
-    <div id="kpi-card-certificate" class="hr-kpi-filter-box" onclick="setHrTypeFilter('certificate')" title="Click to filter by Intern Certificates">
+    <div id="kpi-card-certificate" class="hr-kpi-filter-box" onclick="setHrTypeFilter('certificate')" title="Click to filter by Intern Certificates" style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); cursor: pointer; transition: all 0.22s ease-in-out; position: relative; user-select: none;">
         <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
             <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
@@ -88,26 +88,26 @@
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $totalInterns }} Active Interns</div>
                 </div>
             </div>
-            <div class="kpi-filter-indicator">
+            <div class="kpi-filter-indicator" style="width: 26px; height: 26px; border-radius: 50%; background: #F1F5F9; color: #94A3B8; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; opacity: 0.5;">
                 <i class="fa-solid fa-check"></i>
             </div>
         </div>
     </div>
 
     <!-- 4. Total Letters Registry (All Records) -->
-    <div id="kpi-card-all" class="hr-kpi-filter-box active" onclick="setHrTypeFilter('all')" title="Click to show All Records">
+    <div id="kpi-card-all" class="hr-kpi-filter-box active" onclick="setHrTypeFilter('all')" title="Click to show All Records" style="background: #F8FAFF; border: 2px solid #2563EB; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.22), 0 0 0 1px #2563EB; cursor: pointer; transition: all 0.22s ease-in-out; position: relative; user-select: none;">
         <div class="hr-kpi-content-wrap" style="display: flex; align-items: center; justify-content: space-between;">
             <div class="hr-kpi-left-group" style="display: flex; align-items: center; gap: 12px;">
                 <div class="kpi-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                     <i class="fa-solid fa-stamp"></i>
                 </div>
                 <div class="hr-kpi-text-box">
-                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">All Letters &amp; Records</div>
-                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #6366F1;">{{ $unifiedRecords->count() }}</div>
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 800; color: #2563EB; text-transform: uppercase; letter-spacing: 0.04em;">All Letters &amp; Records</div>
+                    <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $unifiedRecords->count() }}</div>
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #64748B;">Showing all records</div>
                 </div>
             </div>
-            <div class="kpi-filter-indicator">
+            <div class="kpi-filter-indicator" style="width: 26px; height: 26px; border-radius: 50%; background: #2563EB; color: #FFFFFF; border: 1px solid #2563EB; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; opacity: 1;">
                 <i class="fa-solid fa-check"></i>
             </div>
         </div>
@@ -180,7 +180,7 @@
         <table class="doxa-table" id="unifiedHrTable" style="min-width: 950px !important; width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B; font-size: 11px; text-transform: uppercase;">
-                    <th style="padding: 12px 16px; text-align: left; width: 170px;">REF / DOCUMENT #</th>
+                    <th style="padding: 12px 16px; text-align: left; width: 230px; min-width: 230px; white-space: nowrap;">REF / DOCUMENT #</th>
                     <th style="padding: 12px 16px; text-align: left; width: 150px;">RECORD TYPE</th>
                     <th style="padding: 12px 16px; text-align: left;">CANDIDATE / STAFF / INTERN</th>
                     <th style="padding: 12px 16px; text-align: left;">ROLE / DEPT / TRACK</th>
@@ -218,12 +218,12 @@
                     data-search="{{ $searchIndex }}"
                     style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
                     
-                    <!-- 1. Ref # & Date -->
-                    <td style="padding: 12px 16px;">
-                        <div style="font-weight: 700; color: #4F46E5; font-family: monospace; font-size: 12px;">
+                    <!-- 1. Ref # & Date (Never Cut Off) -->
+                    <td class="hr-ref-cell" style="padding: 12px 16px; white-space: nowrap; width: 230px; min-width: 230px;">
+                        <div class="hr-ref-code" style="font-weight: 700; color: #4F46E5; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12.5px; white-space: nowrap; word-break: keep-all; letter-spacing: 0.2px; display: inline-block;">
                             {{ $rec->reference_no }}
                         </div>
-                        <div style="font-size: 11px; color: #94A3B8; margin-top: 2px;">
+                        <div style="font-size: 11px; color: #94A3B8; margin-top: 2px; white-space: nowrap;">
                             {{ $rec->created_at ? $rec->created_at->format('d M Y') : 'N/A' }}
                         </div>
                     </td>
@@ -266,7 +266,7 @@
 
                     <!-- 4. Role / Dept / Track -->
                     <td style="padding: 12px 16px;">
-                        <div style="font-weight: 600; color: #334155;">{{ $rec->role_or_dept }}</div>
+                        <div style="font-weight: 600; color: #334155;">{!! str_replace('&bull;', '•', $rec->role_or_dept) !!}</div>
                         <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
                             {{ $rec->highlight_info }}
                         </div>
@@ -701,7 +701,9 @@
         </form>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 // Active Type Filter State
 var currentTypeFilter = 'all';
@@ -719,10 +721,41 @@ function setHrTypeFilter(type) {
     // Update active KPI filter box UI
     document.querySelectorAll('.hr-kpi-filter-box').forEach(function(box) {
         box.classList.remove('active');
+        box.style.border = '1.5px solid #E2E8F0';
+        box.style.background = '#FFFFFF';
+        box.style.boxShadow = '0 1px 3px rgba(15, 23, 42, 0.04)';
+        var ind = box.querySelector('.kpi-filter-indicator');
+        if (ind) {
+            ind.style.background = '#F1F5F9';
+            ind.style.color = '#94A3B8';
+            ind.style.border = '1px solid #CBD5E1';
+            ind.style.opacity = '0.5';
+        }
+        var title = box.querySelector('.hr-kpi-title');
+        if (title) {
+            title.style.color = '#64748B';
+            title.style.fontWeight = '700';
+        }
     });
+
     var activeBox = document.getElementById('kpi-card-' + type);
     if (activeBox) {
         activeBox.classList.add('active');
+        activeBox.style.border = '2px solid #2563EB';
+        activeBox.style.background = '#F8FAFF';
+        activeBox.style.boxShadow = '0 8px 24px rgba(37, 99, 235, 0.22), 0 0 0 1px #2563EB';
+        var activeInd = activeBox.querySelector('.kpi-filter-indicator');
+        if (activeInd) {
+            activeInd.style.background = '#2563EB';
+            activeInd.style.color = '#FFFFFF';
+            activeInd.style.border = '1px solid #2563EB';
+            activeInd.style.opacity = '1';
+        }
+        var activeTitle = activeBox.querySelector('.hr-kpi-title');
+        if (activeTitle) {
+            activeTitle.style.color = '#2563EB';
+            activeTitle.style.fontWeight = '800';
+        }
     }
 
     // Update Category Label on the single row
@@ -837,84 +870,94 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+@endpush
 
+@push('styles')
 <style>
+/* Prevent Reference Number from ever cutting or wrapping across multiple lines */
+#unifiedHrTable th:first-child,
+#unifiedHrTable td:first-child,
+.hr-ref-cell {
+    white-space: nowrap !important;
+    min-width: 230px !important;
+}
+
+.hr-ref-code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    color: #4F46E5 !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    display: inline-block !important;
+}
+
 /* Clickable KPI Filter Boxes */
 .hr-kpi-filter-box {
-    background: #FFFFFF;
-    border: 1.5px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    cursor: pointer;
-    transition: all 0.22s ease-in-out;
-    position: relative;
-    user-select: none;
+    background: #FFFFFF !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    padding: 18px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    cursor: pointer !important;
+    transition: all 0.22s ease-in-out !important;
+    position: relative !important;
+    user-select: none !important;
+    outline: none !important;
 }
 
 .hr-kpi-filter-box:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    border-color: #94A3B8;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    border-color: #94A3B8 !important;
 }
 
 .hr-kpi-filter-box .kpi-filter-indicator {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #F1F5F9;
-    color: #94A3B8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    transition: all 0.2s;
-    opacity: 0.4;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50% !important;
+    background: #F1F5F9 !important;
+    color: #94A3B8 !important;
+    border: 1px solid #CBD5E1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+    transition: all 0.2s !important;
+    opacity: 0.5 !important;
 }
 
-/* Active State for each individual Filter Box */
-#kpi-card-offer.active {
-    border-color: #2563EB !important;
-    background: #F8FAFF !important;
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.16) !important;
-}
-#kpi-card-offer.active .kpi-filter-indicator {
-    background: #2563EB;
-    color: #FFFFFF;
-    opacity: 1;
-}
-
-#kpi-card-resignation.active {
-    border-color: #EF4444 !important;
-    background: #FFF9F9 !important;
-    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.16) !important;
-}
-#kpi-card-resignation.active .kpi-filter-indicator {
-    background: #EF4444;
-    color: #FFFFFF;
-    opacity: 1;
-}
-
-#kpi-card-certificate.active {
-    border-color: #10B981 !important;
-    background: #F0FDF4 !important;
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.16) !important;
-}
-#kpi-card-certificate.active .kpi-filter-indicator {
-    background: #10B981;
-    color: #FFFFFF;
-    opacity: 1;
-}
-
+/* Active State for Filter Boxes — Unified Vibrant Royal Blue Highlight */
+.hr-kpi-filter-box.active,
+#kpi-card-offer.active,
+#kpi-card-resignation.active,
+#kpi-card-certificate.active,
 #kpi-card-all.active {
-    border-color: #6366F1 !important;
-    background: #F6F7FE !important;
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.16) !important;
+    border: 2px solid #2563EB !important;
+    background: #F8FAFF !important;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.22), 0 0 0 1px #2563EB !important;
+    transform: translateY(-2px) !important;
 }
+
+.hr-kpi-filter-box.active .kpi-filter-indicator,
+#kpi-card-offer.active .kpi-filter-indicator,
+#kpi-card-resignation.active .kpi-filter-indicator,
+#kpi-card-certificate.active .kpi-filter-indicator,
 #kpi-card-all.active .kpi-filter-indicator {
-    background: #6366F1;
-    color: #FFFFFF;
-    opacity: 1;
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+    border: 1px solid #2563EB !important;
+}
+
+.hr-kpi-filter-box.active .hr-kpi-title {
+    color: #2563EB !important;
+    font-weight: 800 !important;
+}
+
+.hr-kpi-filter-box.active .hr-kpi-value {
+    color: #0F172A !important;
 }
 
 /* Dark mode compatibility */
@@ -922,17 +965,30 @@ html[data-theme="dark"] .hr-kpi-filter-box {
     background: #12161F !important;
     border-color: #232938 !important;
 }
-html[data-theme="dark"] #kpi-card-offer.active {
-    background: rgba(37, 99, 235, 0.15) !important;
-}
-html[data-theme="dark"] #kpi-card-resignation.active {
-    background: rgba(239, 68, 68, 0.15) !important;
-}
-html[data-theme="dark"] #kpi-card-certificate.active {
-    background: rgba(16, 185, 129, 0.15) !important;
-}
+html[data-theme="dark"] .hr-kpi-filter-box.active,
+html[data-theme="dark"] #kpi-card-offer.active,
+html[data-theme="dark"] #kpi-card-resignation.active,
+html[data-theme="dark"] #kpi-card-certificate.active,
 html[data-theme="dark"] #kpi-card-all.active {
-    background: rgba(99, 102, 241, 0.15) !important;
+    background: rgba(37, 99, 235, 0.18) !important;
+    border-color: #3B82F6 !important;
+    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.35) !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box.active .kpi-filter-indicator,
+html[data-theme="dark"] #kpi-card-offer.active .kpi-filter-indicator,
+html[data-theme="dark"] #kpi-card-resignation.active .kpi-filter-indicator,
+html[data-theme="dark"] #kpi-card-certificate.active .kpi-filter-indicator,
+html[data-theme="dark"] #kpi-card-all.active .kpi-filter-indicator {
+    background: #3B82F6 !important;
+    color: #FFFFFF !important;
+    border-color: #3B82F6 !important;
+    opacity: 1 !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box.active .hr-kpi-title {
+    color: #93C5FD !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box.active .hr-kpi-value {
+    color: #FFFFFF !important;
 }
 
 html[data-theme="dark"] .doxa-table-container {
@@ -1137,5 +1193,4 @@ html[data-theme="dark"] .doxa-table tbody td {
     }
 }
 </style>
-
-@endsection
+@endpush

@@ -1,5 +1,5 @@
 // DOXA OS — Progressive Web App Service Worker
-const CACHE_NAME = 'doxaos-desktop-cache-v2';
+const CACHE_NAME = 'doxaos-desktop-cache-v3';
 const PRECACHE_ASSETS = [
     './favicon.ico',
     './favicon-32x32.png',
@@ -79,9 +79,9 @@ self.addEventListener('fetch', (event) => {
                                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                                 <title>Offline — Doxa OS</title>
                                 <style>
-                                    body { font-family: sans-serif; background: #0B0F19; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 20px; }
-                                    h2 { font-size: 22px; color: #818CF8; margin-bottom: 8px; }
-                                    p { color: #94A3B8; font-size: 14px; max-width: 320px; line-height: 1.5; }
+                                    body { font-family: sans-serif; background: #F4F7F9; color: #0F172A; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 20px; }
+                                    h2 { font-size: 22px; color: #4F46E5; margin-bottom: 8px; }
+                                    p { color: #64748B; font-size: 14px; max-width: 320px; line-height: 1.5; }
                                     button { margin-top: 16px; padding: 10px 20px; background: #4F46E5; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
                                 </style>
                             </head>
