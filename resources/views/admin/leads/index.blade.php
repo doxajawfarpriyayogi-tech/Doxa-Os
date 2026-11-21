@@ -9,9 +9,11 @@
         <h1 class="crm-title">Lead &amp; CRM Management</h1>
     </div>
     <div class="crm-actions-bar">
+        @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.create'))
         <a href="{{ route('admin.leads.create') }}" class="btn-ingest-lead">
             <i class="fa-solid fa-plus"></i> Add Lead
         </a>
+        @endif
     </div>
 </div>
 
@@ -200,15 +202,17 @@
             <option value="COLD" {{ request('temperature') == 'COLD' ? 'selected' : '' }}>❄️ Cold</option>
         </select>
 
-        <button type="submit" class="btn-table-filter">
-            <i class="fa-solid fa-filter"></i> Apply
-        </button>
+        <div class="table-toolbar-actions" style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <button type="submit" class="btn-table-filter">
+                <i class="fa-solid fa-filter"></i> Apply
+            </button>
 
-        @if(($activeKpi && $activeKpi !== 'total') || request()->hasAny(['search', 'source', 'assigned_to', 'temperature', 'stage', 'kpi']))
-        <a href="{{ route('admin.leads.index') }}" class="btn-table-reset" title="Reset all filters">
-            <i class="fa-solid fa-rotate-left"></i> Reset
-        </a>
-        @endif
+            @if(($activeKpi && $activeKpi !== 'total') || request()->hasAny(['search', 'source', 'assigned_to', 'temperature', 'stage', 'kpi']))
+            <a href="{{ route('admin.leads.index') }}" class="btn-table-reset" title="Reset all filters">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
+            @endif
+        </div>
     </div>
 
     <!-- Manage Columns Dropdown Component -->
@@ -258,8 +262,8 @@
 <!-- Data Table View -->
 <div class="doxa-table-container">
     <!-- Desktop Table View (Wide Screens) -->
-    <div class="leads-desktop-view table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
-        <table class="doxa-table" id="leads-table" style="min-width: 780px;">
+    <div class="leads-desktop-view table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none;">
+        <table class="doxa-table" id="leads-table" style="width: 100%;">
             <thead>
                 <tr>
                     <th data-col="name">Lead Name &amp; Company</th>
@@ -383,6 +387,7 @@
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
                             <!-- Delete Button -->
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.delete'))
                             <form method="POST" action="{{ route('admin.leads.destroy', $lead->id) }}" style="display: inline;" onclick="event.stopPropagation();" onsubmit="return confirm('Are you sure you want to permanently delete lead \'{{ addslashes($lead->name) }}\'?');">
                                 @csrf
                                 @method('DELETE')
@@ -390,6 +395,7 @@
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

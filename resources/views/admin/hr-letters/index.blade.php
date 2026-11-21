@@ -13,25 +13,31 @@
         </div>
         <div>
             <h1 class="crm-title" style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; line-height: 1.2;">
-                HR Letters &amp; Lifecycle Desk
+                {{ $isSuperAdmin ? 'HR Letters & Lifecycle Desk' : 'My HR Letters & Exit Desk' }}
             </h1>
             <p class="crm-subtitle" style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
-                Central repository for Staff Onboarding Offers, Resignations &amp; Relieving, and Intern Course Completion Certificates.
+                {{ $isSuperAdmin ? 'Central repository for Staff Onboarding Offers, Resignations & Relieving, and Intern Course Completion Certificates.' : 'Personal employee portal to view your offer letter, submit exit applications, and track certificates.' }}
             </p>
         </div>
     </div>
 
-    <!-- Right: The 3 Action Buttons Placed Firmly on the Right Side -->
+    <!-- Right: The Action Buttons -->
     <div class="hr-header-actions" style="display: flex; gap: 10px; align-items: center; margin-left: auto; flex-wrap: wrap;">
-        <button type="button" onclick="openModal('createOfferModal')" class="btn-dark-pill hr-btn-primary" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+        @if($isSuperAdmin)
+        <button type="button" onclick="openModal('createOfferModal')" class="hr-btn-primary" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
             <i class="fa-solid fa-file-circle-plus"></i> + New Offer Letter
         </button>
-        <button type="button" onclick="openModal('fileResignationModal')" class="btn-dark-pill hr-btn-secondary" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
-            <i class="fa-solid fa-arrow-right-from-bracket" style="color: #EF4444;"></i> File Resignation
+        @endif
+
+        <button type="button" onclick="openModal('fileResignationModal')" class="hr-btn-secondary" style="background: {{ $isSuperAdmin ? '#FFFFFF' : 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)' }}; border: {{ $isSuperAdmin ? '1px solid #CBD5E1' : 'none' }}; color: {{ $isSuperAdmin ? '#334155' : '#FFFFFF' }}; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s; box-shadow: {{ $isSuperAdmin ? 'none' : '0 4px 14px rgba(239, 68, 68, 0.3)' }};">
+            <i class="fa-solid fa-arrow-right-from-bracket" style="color: {{ $isSuperAdmin ? '#EF4444' : '#FFF' }};"></i> {{ $isSuperAdmin ? 'File Resignation' : 'Apply / File Resignation' }}
         </button>
-        <button type="button" onclick="openModal('issueCertModal')" class="btn-dark-pill hr-btn-secondary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+
+        @if($isSuperAdmin)
+        <button type="button" onclick="openModal('issueCertModal')" class="hr-btn-secondary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #FFF; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3); display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s;">
             <i class="fa-solid fa-award"></i> Issue Certificate
         </button>
+        @endif
     </div>
 </div>
 
@@ -45,7 +51,7 @@
                     <i class="fa-solid fa-file-lines"></i>
                 </div>
                 <div class="hr-kpi-text-box">
-                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Offer Letters</div>
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isSuperAdmin ? 'Total Offer Letters' : 'My Offer Letters' }}</div>
                     <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalOffers }}</div>
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #2563EB; font-weight: 600;">{{ $activeOffers }} Active | {{ $joinedOffers }} Joined</div>
                 </div>
@@ -64,7 +70,7 @@
                     <i class="fa-solid fa-door-open"></i>
                 </div>
                 <div class="hr-kpi-text-box">
-                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Resignations &amp; Exits</div>
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isSuperAdmin ? 'Resignations & Exits' : 'My Resignation Status' }}</div>
                     <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #EF4444;">{{ $totalResignations }}</div>
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #EF4444; font-weight: 600;">{{ $pendingResignations }} Pending | {{ $relievedCount }} Relieved</div>
                 </div>
@@ -83,7 +89,7 @@
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
                 <div class="hr-kpi-text-box">
-                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Intern Certificates</div>
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isSuperAdmin ? 'Intern Certificates' : 'My Intern Certificates' }}</div>
                     <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $issuedCertificatesCount }}</div>
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #10B981; font-weight: 600;">{{ $totalInterns }} Active Interns</div>
                 </div>
@@ -102,7 +108,7 @@
                     <i class="fa-solid fa-stamp"></i>
                 </div>
                 <div class="hr-kpi-text-box">
-                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 800; color: #2563EB; text-transform: uppercase; letter-spacing: 0.04em;">All Letters &amp; Records</div>
+                    <div class="hr-kpi-title" style="font-size: 11px; font-weight: 800; color: #2563EB; text-transform: uppercase; letter-spacing: 0.04em;">{{ $isSuperAdmin ? 'All Letters & Records' : 'My Total Documents' }}</div>
                     <div class="hr-kpi-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $unifiedRecords->count() }}</div>
                     <div class="hr-kpi-sub" style="font-size: 11px; color: #64748B;">Showing all records</div>
                 </div>
@@ -117,21 +123,21 @@
 <!-- ======================================================================= -->
 <!-- UNIFIED TABLE: SINGLE-ROW FILTER HEADER (Label, Status, Search, Reset) -->
 <!-- ======================================================================= -->
-<div class="doxa-table-container hr-table-container" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); margin-bottom: 30px;">
+<div class="doxa-table-container hr-table-container" style="border-radius: 16px; overflow: hidden; margin-bottom: 30px;">
     
     <!-- Single-Row Unified Filter Bar -->
-    <div class="hr-table-filter-bar" style="padding: 14px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); background: rgba(248, 250, 252, 0.9); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div class="hr-table-filter-bar table-container-header" style="padding: 14px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         
         <!-- Left: Category Label & Count Badge -->
         <div class="hr-filter-title-wrap" style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 34px; height: 34px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
+            <div class="hr-filter-icon-orb" style="width: 34px; height: 34px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;">
                 <i class="fa-solid fa-table-list"></i>
             </div>
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
-                <span id="currentFilterLabel" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A;">
+                <span id="currentFilterLabel" class="hr-filter-title-text table-title-main" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800;">
                     All HR Letters &amp; Lifecycle Records
                 </span>
-                <span class="badge-pill badge-pill-slate" style="font-size: 11.5px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; font-weight: 700;">
+                <span class="badge-pill badge-pill-slate hr-filter-count-badge table-count-badge" style="font-size: 11.5px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; font-weight: 700;">
                     <span id="visibleRecordsCount">{{ $unifiedRecords->count() }}</span> Records
                 </span>
             </div>
@@ -143,16 +149,16 @@
             <!-- Live Search Box -->
             <div class="hr-search-box-wrap" style="position: relative; width: 270px;">
                 <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 12px; color: #94A3B8; font-size: 13px;"></i>
-                <input type="text" id="hrTableSearch" onkeyup="filterHrTable()" placeholder="Search name, ref #, role, dept..." class="form-input-styled" style="padding-left: 34px; height: 38px; font-size: 12px; border-radius: 8px; background: #FFFFFF; width: 100%;">
+                <input type="text" id="hrTableSearch" onkeyup="filterHrTable()" placeholder="Search name, ref #, role, dept..." class="form-input-styled hr-search-input" style="padding-left: 34px; height: 38px; font-size: 12px; border-radius: 8px; width: 100%;">
             </div>
 
             <!-- Status Label & Filter + Reset -->
             <div class="hr-filter-subgroup" style="display: flex; align-items: center; gap: 8px;">
                 <div style="display: flex; align-items: center; gap: 6px; flex: 1;">
-                    <label for="hrStatusFilter" style="font-size: 12px; font-weight: 700; color: #64748B; margin: 0; white-space: nowrap;">
+                    <label for="hrStatusFilter" class="hr-status-label" style="font-size: 12px; font-weight: 700; color: #64748B; margin: 0; white-space: nowrap;">
                         <i class="fa-solid fa-filter" style="font-size: 11px;"></i> Status:
                     </label>
-                    <select id="hrStatusFilter" onchange="filterHrTable()" class="form-input-styled" style="height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 8px; min-width: 140px; background: #FFFFFF; width: 100%;">
+                    <select id="hrStatusFilter" onchange="filterHrTable()" class="form-input-styled hr-status-select" style="height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 8px; min-width: 140px; width: 100%;">
                         <option value="ALL">All Statuses</option>
                         <option value="ISSUED">ISSUED (Sent)</option>
                         <option value="ACCEPTED">ACCEPTED (Candidate Accepted)</option>
@@ -167,7 +173,7 @@
                 </div>
 
                 <!-- Reset Button -->
-                <button type="button" onclick="resetHrFilters()" class="btn-dark-pill hr-btn-reset" style="height: 38px; padding: 0 14px; font-size: 12px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #475569; display: inline-flex; align-items: center; gap: 6px;" title="Reset all search and status filters">
+                <button type="button" onclick="resetHrFilters()" class="btn-table-reset hr-btn-reset" style="height: 38px; padding: 0 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;" title="Reset all search and status filters">
                     <i class="fa-solid fa-rotate-left"></i> Reset
                 </button>
             </div>
@@ -176,17 +182,17 @@
     </div>
 
     <!-- The Master Unified Table -->
-    <div class="table-responsive-wrapper" style="width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important;">
-        <table class="doxa-table" id="unifiedHrTable" style="min-width: 950px !important; width: 100%; border-collapse: collapse;">
+    <div class="table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="doxa-table hr-letters-table" id="unifiedHrTable" style="width: 100%; min-width: 880px; border-collapse: collapse; table-layout: fixed;">
             <thead>
-                <tr style="border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B; font-size: 11px; text-transform: uppercase;">
-                    <th style="padding: 12px 16px; text-align: left; width: 230px; min-width: 230px; white-space: nowrap;">REF / DOCUMENT #</th>
-                    <th style="padding: 12px 16px; text-align: left; width: 150px;">RECORD TYPE</th>
-                    <th style="padding: 12px 16px; text-align: left;">CANDIDATE / STAFF / INTERN</th>
-                    <th style="padding: 12px 16px; text-align: left;">ROLE / DEPT / TRACK</th>
-                    <th style="padding: 12px 16px; text-align: left; width: 140px;">KEY DATE</th>
-                    <th style="padding: 12px 16px; text-align: center; width: 140px;">STATUS</th>
-                    <th style="padding: 12px 16px; text-align: right; width: 170px;">ACTIONS</th>
+                <tr class="staff-thead-tr hr-thead-tr" style="border-bottom: 1px solid #E2E8F0; font-size: 11px; text-transform: uppercase;">
+                    <th style="padding: 12px 14px; text-align: left; width: 18%; min-width: 180px;">REF / DOCUMENT #</th>
+                    <th style="padding: 12px 10px; text-align: left; width: 12%; min-width: 110px;">RECORD TYPE</th>
+                    <th style="padding: 12px 12px; text-align: left; width: 20%; min-width: 160px;">CANDIDATE / STAFF</th>
+                    <th style="padding: 12px 12px; text-align: left; width: 18%; min-width: 140px;">ROLE / DEPT / TRACK</th>
+                    <th style="padding: 12px 10px; text-align: left; width: 10%; min-width: 95px;">KEY DATE</th>
+                    <th style="padding: 12px 6px; text-align: center; width: 10%; min-width: 90px;">STATUS</th>
+                    <th style="padding: 12px 18px 12px 6px; text-align: right; width: 12%; min-width: 105px;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -219,44 +225,44 @@
                     style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
                     
                     <!-- 1. Ref # & Date (Never Cut Off) -->
-                    <td class="hr-ref-cell" style="padding: 12px 16px; white-space: nowrap; width: 230px; min-width: 230px;">
-                        <div class="hr-ref-code" style="font-weight: 700; color: #4F46E5; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12.5px; white-space: nowrap; word-break: keep-all; letter-spacing: 0.2px; display: inline-block;">
+                    <td class="hr-ref-cell" style="padding: 11px 14px;">
+                        <div class="hr-ref-code" style="font-weight: 700; color: #4F46E5; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; white-space: nowrap; word-break: keep-all; letter-spacing: 0.1px; overflow: hidden; text-overflow: ellipsis;" title="{{ $rec->reference_no }}">
                             {{ $rec->reference_no }}
                         </div>
-                        <div style="font-size: 11px; color: #94A3B8; margin-top: 2px; white-space: nowrap;">
+                        <div style="font-size: 10.5px; color: #94A3B8; margin-top: 2px; white-space: nowrap;">
                             {{ $rec->created_at ? $rec->created_at->format('d M Y') : 'N/A' }}
                         </div>
                     </td>
 
                     <!-- 2. Record Type -->
-                    <td style="padding: 12px 16px; white-space: nowrap;">
+                    <td style="padding: 11px 10px; white-space: nowrap;">
                         @if($rec->raw_type === 'offer')
-                            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: {{ $rec->candidate_type === 'intern' ? '#EEF2FF' : '#EFF6FF' }}; color: {{ $rec->candidate_type === 'intern' ? '#4338CA' : '#1D4ED8' }}; border: 1px solid {{ $rec->candidate_type === 'intern' ? '#C7D2FE' : '#BFDBFE' }};">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: {{ $rec->candidate_type === 'intern' ? '#EEF2FF' : '#EFF6FF' }}; color: {{ $rec->candidate_type === 'intern' ? '#4338CA' : '#1D4ED8' }}; border: 1px solid {{ $rec->candidate_type === 'intern' ? '#C7D2FE' : '#BFDBFE' }};">
                                 <i class="fa-solid {{ $rec->candidate_type === 'intern' ? 'fa-user-graduate' : 'fa-file-circle-plus' }}"></i>
                                 {{ $rec->candidate_type === 'intern' ? 'Offer (Intern)' : 'Offer (Staff)' }}
                             </span>
                         @elseif($rec->raw_type === 'resignation')
-                            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;">
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
                                 Resignation
                             </span>
                         @elseif($rec->raw_type === 'certificate')
-                            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">
                                 <i class="fa-solid fa-award"></i>
-                                Intern Certificate
+                                Certificate
                             </span>
                         @endif
                     </td>
 
                     <!-- 3. Candidate / Staff / Intern Details -->
-                    <td style="padding: 12px 16px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 32px; height: 32px; border-radius: 50%; background: #F1F5F9; color: #475569; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0; border: 1px solid #E2E8F0;">
+                    <td style="padding: 11px 12px; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                            <div class="hr-user-avatar" style="width: 28px; height: 28px; border-radius: 50%; background: #F1F5F9; color: #475569; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0; border: 1px solid #E2E8F0;">
                                 {{ strtoupper(substr($rec->name, 0, 1)) }}
                             </div>
-                            <div>
-                                <div style="font-weight: 700; color: #0F172A; font-size: 13.5px;">{{ $rec->name }}</div>
-                                <div style="font-size: 11px; color: #64748B;">
+                            <div style="min-width: 0; flex: 1;">
+                                <div class="hr-user-name" style="font-weight: 700; color: #0F172A; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $rec->name }}">{{ $rec->name }}</div>
+                                <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $rec->email }}">
                                     @if($rec->email && $rec->email !== 'N/A') {{ $rec->email }} @endif
                                     @if($rec->phone && $rec->phone !== 'N/A') &bull; {{ $rec->phone }} @endif
                                 </div>
@@ -265,56 +271,64 @@
                     </td>
 
                     <!-- 4. Role / Dept / Track -->
-                    <td style="padding: 12px 16px;">
-                        <div style="font-weight: 600; color: #334155;">{!! str_replace('&bull;', '•', $rec->role_or_dept) !!}</div>
-                        <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
+                    <td style="padding: 11px 12px; min-width: 0;">
+                        <div class="hr-user-role" style="font-weight: 600; color: #334155; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ strip_tags($rec->role_or_dept) }}">{!! str_replace('&bull;', '•', $rec->role_or_dept) !!}</div>
+                        <div style="font-size: 11px; color: #64748B; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             {{ $rec->highlight_info }}
                         </div>
                     </td>
 
                     <!-- 5. Key Date -->
-                    <td style="padding: 12px 16px; white-space: nowrap;">
-                        <div style="font-weight: 700; color: #0F172A;">
+                    <td style="padding: 11px 10px; white-space: nowrap;">
+                        <div class="hr-date-val" style="font-weight: 700; color: #0F172A; font-size: 12px;">
                             {{ $rec->key_date ? \Carbon\Carbon::parse($rec->key_date)->format('d M Y') : 'N/A' }}
                         </div>
-                        <div style="font-size: 10.5px; color: #94A3B8;">{{ $rec->key_date_label }}</div>
+                        <div class="hr-date-label" style="font-size: 10px; color: #94A3B8;">{{ $rec->key_date_label }}</div>
                     </td>
 
                     <!-- 6. Status -->
-                    <td style="padding: 12px 16px; text-align: center; white-space: nowrap;">
-                        <span style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; background: {{ $st['bg'] }}; color: {{ $st['color'] }}; border: 1px solid {{ $st['border'] }}; display: inline-flex; align-items: center; gap: 5px;">
-                            <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ $st['color'] }};"></span>
+                    <td style="padding: 11px 6px; text-align: center; white-space: nowrap;">
+                        <span style="font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 9999px; background: {{ $st['bg'] }}; color: {{ $st['color'] }}; border: 1px solid {{ $st['border'] }}; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="width: 5px; height: 5px; border-radius: 50%; background: {{ $st['color'] }};"></span>
                             {{ str_replace('_', ' ', $rec->status) }}
                         </span>
                     </td>
 
                     <!-- 7. Actions -->
-                    <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
-                        <div style="display: inline-flex; gap: 6px;">
+                    <td style="padding: 11px 18px 11px 6px; text-align: right; white-space: nowrap;">
+                        <div class="table-actions-cell" style="display: inline-flex; gap: 5px; align-items: center; justify-content: flex-end; flex-shrink: 0;">
                             <!-- Print Letter / Certificate -->
-                            <a href="{{ $rec->print_url }}" target="_blank" class="btn-dark-pill" style="padding: 5px 10px; font-size: 11.5px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;" title="Print / PDF Letter">
-                                <i class="fa-solid fa-print"></i> Print
-                            </a>
-
-                            <!-- Status / Manage modal for Offers & Resignations -->
-                            @if($rec->raw_type === 'offer')
-                                <button type="button" onclick="openOfferStatusModal({{ $rec->id }}, '{{ $rec->status }}')" class="btn-dark-pill" style="padding: 5px 10px; font-size: 11.5px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1;" title="Update Offer Status">
-                                    <i class="fa-solid fa-pen-to-square"></i> Status
-                                </button>
-                            @elseif($rec->raw_type === 'resignation')
-                                <button type="button" onclick="openResignationStatusModal({{ $rec->id }}, '{{ $rec->status }}')" class="btn-dark-pill" style="padding: 5px 10px; font-size: 11.5px; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1;" title="Review Resignation">
-                                    <i class="fa-solid fa-clipboard-check"></i> Review
-                                </button>
+                            @if($rec->raw_type === 'resignation' && $rec->status !== 'RELIEVED' && !$isSuperAdmin)
+                                <span class="badge-pill badge-pill-amber" style="width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px;" title="Resignation Pending">
+                                    <i class="fa-solid fa-clock" style="font-size: 11px;"></i>
+                                </span>
+                            @else
+                                <a href="{{ $rec->print_url }}" target="_blank" class="btn-table-action" style="width: 28px; height: 28px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'" title="Print / PDF Letter">
+                                    <i class="fa-solid fa-print" style="font-size: 11px;"></i>
+                                </a>
                             @endif
 
-                            <!-- Delete Form -->
-                            <form method="POST" action="{{ $rec->delete_url }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this record ({{ $rec->reference_no }})?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-dark-pill" style="padding: 5px 8px; font-size: 11.5px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;" title="Delete Record">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </form>
+                            @if($isSuperAdmin)
+                                <!-- Status / Manage modal for Offers & Resignations -->
+                                @if($rec->raw_type === 'offer')
+                                    <button type="button" onclick="openOfferStatusModal({{ $rec->id }}, '{{ $rec->status }}')" class="btn-table-action" style="width: 28px; height: 28px; border-radius: 7px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#EEF2FF'; this.style.color='#4F46E5'; this.style.borderColor='#C7D2FE';" onmouseout="this.style.background='#F8FAFC'; this.style.color='#334155'; this.style.borderColor='#CBD5E1';" title="Update Offer Status">
+                                        <i class="fa-solid fa-pen-to-square" style="font-size: 11px;"></i>
+                                    </button>
+                                @elseif($rec->raw_type === 'resignation')
+                                    <button type="button" onclick="openResignationStatusModal({{ $rec->id }}, '{{ $rec->status }}')" class="btn-table-action" style="width: 28px; height: 28px; border-radius: 7px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#EEF2FF'; this.style.color='#4F46E5'; this.style.borderColor='#C7D2FE';" onmouseout="this.style.background='#F8FAFC'; this.style.color='#334155'; this.style.borderColor='#CBD5E1';" title="Review Resignation">
+                                        <i class="fa-solid fa-clipboard-check" style="font-size: 11px;"></i>
+                                    </button>
+                                @endif
+
+                                <!-- Delete Form -->
+                                <form method="POST" action="{{ $rec->delete_url }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this record ({{ $rec->reference_no }})?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-table-action" style="width: 28px; height: 28px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'" title="Delete Record">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 11px;"></i>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </td>
 
@@ -344,6 +358,7 @@
 
 </div>
 
+@if($isSuperAdmin)
 <!-- ======================================================================= -->
 <!-- MODAL 1: CREATE OFFER LETTER -->
 <!-- ======================================================================= -->
@@ -446,9 +461,7 @@
         </form>
     </div>
 </div>
-
-<!-- ======================================================================= -->
-<!-- MODAL 2: FILE RESIGNATION -->
+@endif
 <!-- ======================================================================= -->
 <div class="edit-profile-modal-overlay" id="fileResignationModal" style="display: none;" onclick="closeModalOnBackdrop(event, 'fileResignationModal')">
     <div class="edit-profile-modal-card" style="max-width: 580px;" onclick="event.stopPropagation()">
@@ -468,6 +481,7 @@
         <form method="POST" action="{{ route('admin.hr-letters.resignations.store') }}">
             @csrf
             <div class="modal-card-body">
+                @if($isSuperAdmin)
                 <div>
                     <label class="form-label-bold">Select Staff / Intern <span style="color: #EF4444;">*</span></label>
                     <select name="user_id" class="form-input-styled" required>
@@ -477,6 +491,13 @@
                         @endforeach
                     </select>
                 </div>
+                @else
+                <div>
+                    <label class="form-label-bold">Applying Employee</label>
+                    <input type="text" class="form-input-styled" value="{{ auth()->user()->name }} ({{ ucwords(str_replace('_', ' ', auth()->user()->role)) }}) - {{ auth()->user()->email }}" readonly style="background: #F8FAFC; color: #475569; cursor: not-allowed; font-weight: 700;">
+                    <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+                </div>
+                @endif
 
                 <div class="form-grid-2" style="margin-top: 12px;">
                     <div>
@@ -528,6 +549,7 @@
     </div>
 </div>
 
+@if($isSuperAdmin)
 <!-- ======================================================================= -->
 <!-- MODAL 3: ISSUE INTERN COURSE COMPLETION CERTIFICATE -->
 <!-- ======================================================================= -->
@@ -701,6 +723,7 @@
         </form>
     </div>
 </div>
+@endif
 @endsection
 
 @push('scripts')
@@ -879,18 +902,69 @@ document.addEventListener('DOMContentLoaded', function() {
 #unifiedHrTable td:first-child,
 .hr-ref-cell {
     white-space: nowrap !important;
-    min-width: 230px !important;
+    min-width: 180px !important;
+    width: 18% !important;
 }
 
 .hr-ref-code {
     font-family: 'JetBrains Mono', 'Courier New', monospace !important;
     font-weight: 700 !important;
-    font-size: 12.5px !important;
+    font-size: 11.5px !important;
     color: #4F46E5 !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
     display: inline-block !important;
+    letter-spacing: 0.1px !important;
+}
+
+/* Ensure Actions column never clips or cuts off buttons on smaller screens/laptops */
+#unifiedHrTable th:last-child,
+#unifiedHrTable td:last-child {
+    min-width: 105px !important;
+    width: 12% !important;
+    padding-right: 18px !important;
+    text-align: right !important;
+}
+
+.table-actions-cell {
+    display: inline-flex !important;
+    gap: 5px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+/* Table container & scroll wrapper responsiveness */
+.hr-table-container {
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+
+.hr-table-container .table-responsive-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+}
+
+/* Visible, clean subtle scrollbar when viewing on very small screens / mobile */
+.hr-table-container .table-responsive-wrapper::-webkit-scrollbar {
+    display: block !important;
+    height: 5px !important;
+}
+.hr-table-container .table-responsive-wrapper::-webkit-scrollbar-track {
+    background: #F8FAFC !important;
+}
+.hr-table-container .table-responsive-wrapper::-webkit-scrollbar-thumb {
+    background: #CBD5E1 !important;
+    border-radius: 4px !important;
+}
+.hr-table-container .table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8 !important;
 }
 
 /* Clickable KPI Filter Boxes */
@@ -962,8 +1036,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /* Dark mode compatibility */
 html[data-theme="dark"] .hr-kpi-filter-box {
-    background: #12161F !important;
+    background: rgba(18, 22, 31, 0.98) !important;
     border-color: #232938 !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box .hr-kpi-title {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box .hr-kpi-value {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .hr-kpi-filter-box .kpi-filter-indicator {
+    background: #1E293B !important;
+    color: #64748B !important;
+    border-color: #334155 !important;
 }
 html[data-theme="dark"] .hr-kpi-filter-box.active,
 html[data-theme="dark"] #kpi-card-offer.active,
@@ -991,23 +1076,128 @@ html[data-theme="dark"] .hr-kpi-filter-box.active .hr-kpi-value {
     color: #FFFFFF !important;
 }
 
+/* Filter Bar & Table Container in Dark Theme */
+html[data-theme="dark"] .hr-table-container,
 html[data-theme="dark"] .doxa-table-container {
-    background: #12161F !important;
-    border-color: #232938 !important;
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="dark"] .hr-table-filter-bar {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] #currentFilterLabel,
+html[data-theme="dark"] .hr-filter-title-text {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .hr-filter-icon-orb {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+html[data-theme="dark"] .hr-filter-count-badge {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+html[data-theme="dark"] #hrTableSearch,
+html[data-theme="dark"] .hr-search-input {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] #hrTableSearch::placeholder,
+html[data-theme="dark"] .hr-search-input::placeholder {
+    color: #64748B !important;
+}
+
+html[data-theme="dark"] .hr-status-label,
+html[data-theme="dark"] label[for="hrStatusFilter"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] #hrStatusFilter,
+html[data-theme="dark"] .hr-status-select {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] #hrStatusFilter option,
+html[data-theme="dark"] .hr-status-select option {
+    background: #181D29 !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .hr-btn-reset {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .hr-btn-reset:hover {
+    background: rgba(99, 102, 241, 0.25) !important;
+    border-color: #6366F1 !important;
+    color: #A5B4FC !important;
 }
 
 html[data-theme="dark"] .doxa-table thead tr {
-    background: #181D29 !important;
+    background: rgba(24, 29, 41, 0.98) !important;
     border-color: #232938 !important;
     color: #94A3B8 !important;
 }
 
+html[data-theme="dark"] .doxa-table th {
+    background: rgba(24, 29, 41, 0.98) !important;
+    color: #94A3B8 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
 html[data-theme="dark"] .doxa-table tbody tr {
-    border-color: #232938 !important;
+    border-color: #1E293B !important;
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .doxa-table tbody tr:hover td {
+    background: rgba(99, 102, 241, 0.08) !important;
 }
 
 html[data-theme="dark"] .doxa-table tbody td {
-    color: #E2E8F0 !important;
+    color: #CBD5E1 !important;
+    border-color: #1E293B !important;
+}
+
+html[data-theme="dark"] .hr-user-avatar {
+    background: #1E293B !important;
+    color: #A5B4FC !important;
+    border: 1px solid #334155 !important;
+}
+
+html[data-theme="dark"] .hr-user-name {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .hr-user-role {
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .hr-date-val {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .hr-date-label {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .hr-ref-code {
+    color: #818CF8 !important;
 }
 
 /* Responsive Mobile Optimization (Zero Text Cut-off & Clean Button Layout) */

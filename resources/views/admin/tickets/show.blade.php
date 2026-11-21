@@ -136,7 +136,9 @@
                         <select name="assigned_to_id" class="form-control" style="background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-primary);">
                             <option value="">-- Unassigned --</option>
                             @foreach($developers as $dev)
-                                <option value="{{ $dev->id }}" {{ $ticket->assigned_to_id == $dev->id ? 'selected' : '' }}>{{ $dev->name }} ({{ $dev->role }})</option>
+                                <option value="{{ $dev->id }}" {{ $ticket->assigned_to_id == $dev->id ? 'selected' : '' }}>
+                                    {{ $dev->name }} ({{ $dev->role_display_name }})
+                                </option>
                             @endforeach
                         </select>
                     </div>

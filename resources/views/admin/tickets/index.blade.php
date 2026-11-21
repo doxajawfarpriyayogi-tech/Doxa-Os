@@ -209,9 +209,9 @@
                         @endif
                     </td>
                     <td data-col="actions" style="text-align: right;">
-                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                        <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
                             <!-- Edit/Manage Button -->
-                            <a href="{{ route('admin.tickets.show', $t) }}" class="btn-table-action" style="color: #4F46E5; border-color: #C7D2FE; background: #EEF2FF;" title="Manage / Reply Ticket">
+                            <a href="{{ route('admin.tickets.show', $t) }}" class="btn-table-action" title="Manage / Reply Ticket">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
                             <!-- Delete Button -->

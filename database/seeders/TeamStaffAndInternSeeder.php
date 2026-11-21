@@ -81,9 +81,11 @@ class TeamStaffAndInternSeeder extends Seeder
                 ],
             ],
             [
-                'team_slug'  => 'digital-marketing',
-                'role_slug'  => 'digital-marketing-admin',
-                'department' => 'Digital Marketing',
+                'team_slug'        => 'digital-marketing',
+                'role_slug'        => 'digital-marketing-admin',
+                'staff_role_slug'  => 'digital-marketing-staff',
+                'intern_role_slug' => 'digital-marketing-intern',
+                'department'       => 'Digital Marketing',
                 'staff' => [
                     [
                         'name'          => 'Siddharth Menon',
@@ -282,6 +284,7 @@ class TeamStaffAndInternSeeder extends Seeder
                         'designation'   => 'Frontend Developer Staff',
                         'employee_code' => 'EMP-DEV-003',
                         'salary'        => 38000.00,
+                        'department'    => 'Frontend Development',
                     ],
                     [
                         'name'          => 'Gokulnath Ravi',
@@ -317,6 +320,7 @@ class TeamStaffAndInternSeeder extends Seeder
                         'designation'   => 'Frontend Intern',
                         'employee_code' => 'INT-DEV-003',
                         'salary'        => 15000.00,
+                        'department'    => 'Frontend Development',
                     ],
                     [
                         'name'          => 'Rinosa Shafrin',
@@ -325,6 +329,7 @@ class TeamStaffAndInternSeeder extends Seeder
                         'designation'   => 'Frontend Intern',
                         'employee_code' => 'INT-DEV-004',
                         'salary'        => 15000.00,
+                        'department'    => 'Frontend Development',
                     ],
                 ],
             ],
@@ -496,6 +501,8 @@ class TeamStaffAndInternSeeder extends Seeder
         foreach ($teamsData as $data) {
             $team = Team::where('slug', $data['team_slug'])->first();
             $role = Role::where('slug', $data['role_slug'])->first();
+            $staffRole = !empty($data['staff_role_slug']) ? (Role::where('slug', $data['staff_role_slug'])->first() ?: $role) : $role;
+            $internRole = !empty($data['intern_role_slug']) ? (Role::where('slug', $data['intern_role_slug'])->first() ?: $role) : $role;
 
             if (!$team) {
                 continue;
@@ -515,8 +522,8 @@ class TeamStaffAndInternSeeder extends Seeder
                     ]
                 );
 
-                if ($role) {
-                    $user->roles()->syncWithoutDetaching([$role->id]);
+                if ($staffRole) {
+                    $user->roles()->syncWithoutDetaching([$staffRole->id]);
                 }
 
                 $user->teams()->syncWithoutDetaching([$team->id => ['is_primary' => true]]);
@@ -525,7 +532,7 @@ class TeamStaffAndInternSeeder extends Seeder
                     ['user_id' => $user->id],
                     [
                         'employee_code' => $staff['employee_code'],
-                        'department'    => $data['department'],
+                        'department'    => $staff['department'] ?? $data['department'],
                         'designation'   => $staff['designation'],
                         'joining_date'  => Carbon::parse('2025-06-01'),
                         'base_salary'   => $staff['salary'],
@@ -547,8 +554,8 @@ class TeamStaffAndInternSeeder extends Seeder
                     ]
                 );
 
-                if ($role) {
-                    $user->roles()->syncWithoutDetaching([$role->id]);
+                if ($internRole) {
+                    $user->roles()->syncWithoutDetaching([$internRole->id]);
                 }
 
                 $user->teams()->syncWithoutDetaching([$team->id => ['is_primary' => true]]);
@@ -557,7 +564,7 @@ class TeamStaffAndInternSeeder extends Seeder
                     ['user_id' => $user->id],
                     [
                         'employee_code' => $intern['employee_code'],
-                        'department'    => $data['department'],
+                        'department'    => $intern['department'] ?? $data['department'],
                         'designation'   => $intern['designation'],
                         'joining_date'  => Carbon::parse('2026-01-15'),
                         'base_salary'   => $intern['salary'],

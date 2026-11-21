@@ -26,13 +26,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; color: #065F46; font-size: 13px; display: flex; align-items: center; gap: 10px;">
-        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
-        <span>{{ session('success') }}</span>
-    </div>
-    @endif
-
     <!-- 8 Teams Grid -->
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; box-sizing: border-box;">
         @foreach($teams as $team)

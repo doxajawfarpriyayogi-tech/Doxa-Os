@@ -91,90 +91,62 @@
 </div>
 
 <!-- ============================================================ -->
-<!-- 3. PRIMARY HERO: FULL-WIDTH TABLE VIEW                       -->
+<!-- 3. TABLE SEARCH, FILTER & TOOLBAR (STAFF DIRECTORY STYLE)     -->
 <!-- ============================================================ -->
-<div class="doxa-table-container" style="margin-bottom: 24px;">
-    <!-- Table Title Header -->
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 129, 251, 0.1); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 15px;">
-                <i class="fa-brands fa-meta"></i>
-            </div>
-            <div>
-                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <span>Live Ingested Meta Leads Stream</span>
-                    <span class="badge-pill badge-pill-blue" style="font-size: 11px;">
-                        {{ $recentLeads->total() ?? count($recentLeads) }} Leads
-                    </span>
-                </h3>
-            </div>
+<form method="GET" action="{{ route('admin.meta-integration.index') }}" class="doxa-table-toolbar" style="margin-bottom: 20px;">
+    <div class="table-toolbar-left">
+        <!-- Search Box -->
+        <div class="table-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search lead, phone, email, ID..." class="table-search-input">
         </div>
 
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <a href="{{ route('admin.leads.index') }}?source=META_ADS" style="color: #0081FB; font-size: 12.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: #EFF6FF;">
-                <span>Open in Full CRM</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+        <!-- Filter: Campaign -->
+        <select name="campaign_id" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Meta Campaigns</option>
+            @foreach($campaigns as $camp)
+                <option value="{{ $camp->id }}" {{ ($campaignFilter ?? '') == $camp->id ? 'selected' : '' }}>
+                    {{ Str::limit($camp->name, 28) }}
+                </option>
+            @endforeach
+        </select>
+
+        <!-- Filter: Staff Assignment -->
+        <select name="staff_id" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Telecallers</option>
+            <option value="unassigned" {{ ($staffFilter ?? '') === 'unassigned' ? 'selected' : '' }}>⚠️ Unassigned Leads</option>
+            @foreach($staffMembers as $staff)
+                <option value="{{ $staff->id }}" {{ ($staffFilter ?? '') == $staff->id ? 'selected' : '' }}>
+                    {{ $staff->name }}
+                </option>
+            @endforeach
+        </select>
+
+        <!-- Apply Button -->
+        <button type="submit" class="btn-table-filter">
+            <i class="fa-solid fa-filter"></i> Apply
+        </button>
+
+        @if(!empty($search) || !empty($campaignFilter) || !empty($staffFilter))
+            <a href="{{ route('admin.meta-integration.index') }}" class="btn-table-reset">
+                <i class="fa-solid fa-rotate-left"></i> Reset
             </a>
-        </div>
+        @endif
     </div>
 
-    <!-- Table Toolbar: Search & Filters -->
-    <div class="meta-filter-bar">
-        <form method="GET" action="{{ route('admin.meta-integration.index') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
-            <!-- Search Box -->
-            <div style="position: relative;">
-                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 12px;"></i>
-                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search lead, phone, email, ID..." class="meta-search-input">
-            </div>
+    <!-- Right Toolbar Actions -->
+    <div class="table-toolbar-right">
+        <!-- Settings Button -->
+        <button type="button" onclick="openMetaConfigModal()" class="btn-manage-cols" title="API & Webhook Configuration">
+            <i class="fa-solid fa-sliders"></i> Settings
+        </button>
 
-            <!-- Filter: Campaign -->
-            <div>
-                <select name="campaign_id" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
-                    <option value="">All Meta Campaigns</option>
-                    @foreach($campaigns as $camp)
-                        <option value="{{ $camp->id }}" {{ ($campaignFilter ?? '') == $camp->id ? 'selected' : '' }}>
-                            {{ Str::limit($camp->name, 28) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Filter: Staff Assignment -->
-            <div>
-                <select name="staff_id" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
-                    <option value="">All Telecallers</option>
-                    <option value="unassigned" {{ ($staffFilter ?? '') === 'unassigned' ? 'selected' : '' }}>⚠️ Unassigned Leads</option>
-                    @foreach($staffMembers as $staff)
-                        <option value="{{ $staff->id }}" {{ ($staffFilter ?? '') == $staff->id ? 'selected' : '' }}>
-                            {{ $staff->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Search Action Button -->
-            <button type="submit" class="meta-btn meta-btn-secondary" style="padding: 7px 14px; font-size: 12px;">
-                <i class="fa-solid fa-filter"></i> Filter
-            </button>
-
-            @if(!empty($search) || !empty($campaignFilter) || !empty($staffFilter))
-                <a href="{{ route('admin.meta-integration.index') }}" class="meta-btn meta-btn-secondary" style="padding: 7px 12px; font-size: 12px; color: #ef4444 !important; border-color: #fecaca;">
-                    <i class="fa-solid fa-xmark"></i> Clear Filters
-                </a>
-            @endif
-
-            <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-                <button type="button" onclick="openMetaConfigModal()" class="meta-btn meta-btn-secondary" style="padding: 7px 12px; font-size: 12px;" title="API & Webhook Configuration">
-                    <i class="fa-solid fa-sliders"></i> Settings
-                </button>
-                <button type="button" onclick="openAddLeadModal('csv')" class="meta-btn meta-btn-secondary" style="padding: 7px 13px; font-size: 12px;">
-                    <i class="fa-solid fa-file-csv" style="color: #059669;"></i> Upload CSV
-                </button>
-                <button type="button" onclick="openAddLeadModal('single')" class="meta-btn meta-btn-primary" style="padding: 7px 15px; font-size: 12px;">
-                    <i class="fa-solid fa-user-plus"></i> Add Lead
-                </button>
-            </div>
-        </form>
+        <!-- Upload CSV Button -->
+        <button type="button" onclick="openAddLeadModal('csv')" class="btn-manage-cols" style="color: #059669; border-color: rgba(5, 150, 105, 0.3);">
+            <i class="fa-solid fa-file-csv" style="color: #059669;"></i> Upload CSV
+        </button>
     </div>
+</form>
 
 <style>
 @media (max-width: 768px) {
@@ -183,21 +155,6 @@
     }
     .meta-mobile-cards {
         display: flex !important;
-    }
-    .meta-filter-bar form {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 10px !important;
-    }
-    .meta-filter-bar form > div,
-    .meta-filter-bar form select,
-    .meta-filter-bar form input,
-    .meta-filter-bar form button {
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-    .meta-search-input {
-        width: 100% !important;
     }
 }
 @media (min-width: 769px) {
@@ -210,16 +167,44 @@
 }
 </style>
 
+<!-- ============================================================ -->
+<!-- 4. PRIMARY HERO: FULL-WIDTH TABLE CARD                       -->
+<!-- ============================================================ -->
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
+    <!-- Table Title Header -->
+    <div style="padding: 16px 20px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 129, 251, 0.1); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+                <i class="fa-brands fa-meta"></i>
+            </div>
+            <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <span>Live Ingested Meta Leads Stream</span>
+            </h3>
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
+                {{ $recentLeads->total() ?? count($recentLeads) }} Leads
+            </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" onclick="openAddLeadModal('single')" style="background: linear-gradient(135deg, #0081FB, #0064E0); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; border: none; border-radius: 9px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(0, 129, 251, 0.25); transition: all 0.2s ease;">
+                <i class="fa-solid fa-user-plus"></i> Add Lead
+            </button>
+            <a href="{{ route('admin.leads.index') }}?source=META_ADS" style="color: #0081FB; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 9px; background: #EFF6FF; border: 1px solid rgba(0, 129, 251, 0.2); transition: all 0.15s ease;">
+                <span>Open in Full CRM</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+            </a>
+        </div>
+    </div>
+
     <!-- Main Table Desktop View (Wide Screens) -->
-    <div class="meta-desktop-view table-responsive-wrapper" style="overflow-x: auto;">
-        <table class="doxa-table" id="meta-leads-table" style="min-width: 960px; width: 100%;">
+    <div class="meta-desktop-view table-responsive-wrapper" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="doxa-table" id="meta-leads-table" style="width: 100%; min-width: 960px; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr>
-                    <th style="width: 24%;">LEAD PROSPECT &amp; CONTACT</th>
-                    <th style="width: 19%;">META CAMPAIGN &amp; IDS</th>
-                    <th style="width: 23%;">QUESTIONS &amp; REQUIREMENTS</th>
-                    <th style="width: 16%;">TELECALLER ALLOCATION</th>
-                    <th style="width: 18%; text-align: right;">INGESTED / ACTION</th>
+                <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
+                    <th style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 24%;">LEAD PROSPECT &amp; CONTACT</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 19%;">META CAMPAIGN &amp; IDS</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 23%;">QUESTIONS &amp; REQUIREMENTS</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 16%;">TELECALLER ALLOCATION</th>
+                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 18%;">INGESTED / ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -261,9 +246,9 @@
                         'delete_url'     => route('admin.leads.destroy', $lead),
                     ];
                 @endphp
-                <tr>
+                <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Lead Name & Contact Details -->
-                    <td>
+                    <td style="padding: 11px 14px 11px 20px; overflow: hidden;">
                         <div style="display: flex; align-items: flex-start; gap: 10px;">
                             <div style="width: 34px; height: 34px; border-radius: 9px; background: rgba(0, 129, 251, 0.08); color: #0081FB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;">
                                 {{ strtoupper(substr($lead->name, 0, 2)) }}
@@ -278,7 +263,7 @@
                                     <span class="font-mono">{{ $lead->phone }}</span>
                                     @if(function_exists('openDialer') || true)
                                         <button type="button" onclick="window.openDialerModal ? window.openDialerModal('{{ $lead->phone }}', '{{ addslashes($lead->name) }}') : window.location.href='tel:{{ $lead->phone }}'" style="border: none; background: #ECFDF5; color: #059669; padding: 2px 6px; border-radius: 5px; font-size: 10px; cursor: pointer;" title="Instant Call">
-                                            <i class="fa-solid fa-phone-flip"></i>
+                                             <i class="fa-solid fa-phone-flip"></i>
                                         </button>
                                     @endif
                                 </div>
@@ -299,7 +284,7 @@
                     </td>
 
                     <!-- Meta Campaign & IDs -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $lead->campaign?->name ?? 'Meta Lead Ad Campaign' }}">
                             {{ $lead->campaign?->name ?? 'Meta Lead Ad Campaign' }}
                         </div>
@@ -326,7 +311,7 @@
                     </td>
 
                     <!-- Form Answers & Requirements -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         @if(!empty($customAnswers))
                             <div style="display: flex; flex-direction: column; gap: 4px;">
                                 @foreach(array_slice($customAnswers, 0, 2) as $ca)
@@ -346,7 +331,7 @@
                     </td>
 
                     <!-- Telecaller / Assigned Staff -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         @if($lead->assignedUser)
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <div style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">
@@ -365,7 +350,7 @@
                     </td>
 
                     <!-- Ingested Time & Actions -->
-                    <td style="text-align: right;">
+                    <td style="padding: 11px 20px 11px 10px; text-align: right;">
                         <div style="font-size: 11.5px; color: #1E293B; font-weight: 700;">{{ $lead->created_at->format('d M Y') }}</div>
                         <div style="font-size: 10.5px; color: #64748B; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">{{ $lead->created_at->format('h:i A') }}</div>
                         

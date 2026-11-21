@@ -38,12 +38,39 @@ class RoleSeeder extends Seeder
                 'status'         => 'active',
                 'permissions'    => [
                     'dashboard.view', 'team.view', 'staff.view', 'staff.assign',
-                    'lead.view', 'lead.create', 'lead.edit', 'lead.assign',
                     'marketing.view', 'campaign.view', 'campaign.create', 'campaign.edit', 'campaign.report',
                     'social-media.view', 'social-media.create', 'social-media.edit',
-                    'followup.view', 'followup.create', 'followup.edit',
                     'report.view', 'report.export',
                     'reminder.view', 'reminder.create', 'notification.view',
+                ],
+            ],
+            [
+                'name'           => 'Digital Marketing Staff',
+                'slug'           => 'digital-marketing-staff',
+                'team_slug'      => 'digital-marketing',
+                'description'    => 'Executes ad campaigns, creative drafting, SEO optimizations, and social content.',
+                'is_system_role' => true,
+                'status'         => 'active',
+                'permissions'    => [
+                    'dashboard.view', 'team.view', 'staff.view',
+                    'marketing.view', 'campaign.view', 'campaign.create', 'campaign.edit',
+                    'social-media.view', 'social-media.create', 'social-media.edit',
+                    'reminder.view', 'reminder.create', 'notification.view',
+                ],
+            ],
+            [
+                'name'           => 'Digital Marketing Intern',
+                'slug'           => 'digital-marketing-intern',
+                'team_slug'      => 'digital-marketing',
+                'description'    => 'Assists with social posts, creative copywriting, ad designs, and training modules.',
+                'is_system_role' => true,
+                'status'         => 'active',
+                'permissions'    => [
+                    'dashboard.view',
+                    'marketing.view', 'campaign.view',
+                    'social-media.view', 'social-media.create',
+                    'training.view',
+                    'reminder.view', 'notification.view',
                 ],
             ],
             [
@@ -55,13 +82,50 @@ class RoleSeeder extends Seeder
                 'status'         => 'active',
                 'permissions'    => [
                     'dashboard.view', 'team.view', 'staff.view', 'staff.assign',
-                    'lead.view', 'lead.edit', 'lead.assign',
-                    'followup.view', 'followup.create', 'followup.edit',
-                    'call.view', 'call.create', 'call.update',
-                    'invoice.view', 'invoice.create', 'invoice.send',
+                    'lead.view', 'lead.create', 'lead.edit', 'lead.assign',
                     'client.view',
+                    'followup.view', 'followup.create', 'followup.edit',
+                    'telecalling.view', 'telecalling.report',
+                    'call.view', 'call.create', 'call.update',
+                    'training.view', 'training.create', 'training.edit', 'training.assign',
+                    'staff-tracking.view',
                     'report.view', 'report.export',
-                    'reminder.view', 'notification.view',
+                    'reminder.view', 'reminder.create', 'reminder.edit', 'reminder.complete', 'notification.view',
+                ],
+            ],
+            [
+                'name'           => 'Telecalling Staff',
+                'slug'           => 'telecalling-staff',
+                'team_slug'      => 'telecalling',
+                'description'    => 'Conducts outbound prospect calls, logs conversations, manages callbacks, and qualifies leads.',
+                'is_system_role' => true,
+                'status'         => 'active',
+                'permissions'    => [
+                    'dashboard.view',
+                    'lead.view', 'lead.edit',
+                    'client.view',
+                    'followup.view', 'followup.create', 'followup.edit',
+                    'telecalling.view',
+                    'call.view', 'call.create', 'call.update',
+                    'staff-tracking.view',
+                    'reminder.view', 'reminder.create', 'reminder.edit', 'reminder.complete', 'notification.view',
+                ],
+            ],
+            [
+                'name'           => 'Telecalling Intern',
+                'slug'           => 'telecalling-intern',
+                'team_slug'      => 'telecalling',
+                'description'    => 'Assists with dialer queues, customer notes, call logs, and intern training modules.',
+                'is_system_role' => true,
+                'status'         => 'active',
+                'permissions'    => [
+                    'dashboard.view',
+                    'lead.view',
+                    'followup.view', 'followup.create',
+                    'telecalling.view',
+                    'call.view', 'call.create',
+                    'training.view',
+                    'reminder.view', 'reminder.create', 'reminder.complete', 'notification.view',
                 ],
             ],
             [
@@ -73,6 +137,7 @@ class RoleSeeder extends Seeder
                 'status'         => 'active',
                 'permissions'    => [
                     'dashboard.view', 'team.view', 'staff.view',
+                    'accounts.view',
                     'client.view',
                     'invoice.view', 'invoice.create', 'invoice.edit', 'invoice.send',
                     'payment.view', 'payment.create', 'payment.verify',
@@ -204,6 +269,49 @@ class RoleSeeder extends Seeder
                 }
                 if ($developerTeamId && !$dev->teams()->where('team_id', $developerTeamId)->exists()) {
                     $dev->teams()->attach($developerTeamId, ['is_primary' => true]);
+                }
+            }
+        }
+
+        // 4. Associate Telecalling Users
+        $telecallingAdminRole = Role::where('slug', 'telecalling-admin')->first();
+        $telecallingStaffRole = Role::where('slug', 'telecalling-staff')->first();
+        $telecallingInternRole = Role::where('slug', 'telecalling-intern')->first();
+        $telecallingTeamId = $teams['telecalling'] ?? null;
+
+        if ($telecallingAdminRole) {
+            $heads = User::where('role', 'telecalling_head')->get();
+            foreach ($heads as $h) {
+                $h->roles()->sync([$telecallingAdminRole->id]);
+                if ($telecallingTeamId && !$h->teams()->where('team_id', $telecallingTeamId)->exists()) {
+                    $h->teams()->attach($telecallingTeamId, ['is_primary' => true]);
+                }
+            }
+        }
+
+        if ($telecallingStaffRole) {
+            $staff = User::where('role', 'telecalling_staff')
+                ->orWhere(function ($q) {
+                    $q->whereHas('teams', fn($t) => $t->where('slug', 'telecalling'))
+                      ->where('role', '!=', 'telecalling_head')
+                      ->where('role', '!=', 'intern');
+                })->get();
+            foreach ($staff as $s) {
+                $s->roles()->sync([$telecallingStaffRole->id]);
+                if ($telecallingTeamId && !$s->teams()->where('team_id', $telecallingTeamId)->exists()) {
+                    $s->teams()->attach($telecallingTeamId, ['is_primary' => true]);
+                }
+            }
+        }
+
+        if ($telecallingInternRole) {
+            $interns = User::where('role', 'intern')
+                ->whereHas('teams', fn($t) => $t->where('slug', 'telecalling'))
+                ->get();
+            foreach ($interns as $i) {
+                $i->roles()->sync([$telecallingInternRole->id]);
+                if ($telecallingTeamId && !$i->teams()->where('team_id', $telecallingTeamId)->exists()) {
+                    $i->teams()->attach($telecallingTeamId, ['is_primary' => true]);
                 }
             }
         }

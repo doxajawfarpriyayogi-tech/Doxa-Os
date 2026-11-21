@@ -18,7 +18,7 @@ class TelecallingController extends Controller
     {
         $user = Auth::user();
         $assignedLeadsQuery = Lead::where(function ($q) use ($user) {
-            if (in_array($user->role, ['telecalling_staff', 'sales_staff', 'telecaller'])) {
+            if (!$user->isSuperAdmin() && !$user->isTeamHead() && !$user->hasPermission('lead.assign')) {
                 $q->where('assigned_to', $user->id);
             }
         })
@@ -30,12 +30,18 @@ class TelecallingController extends Controller
         $assignedLeads = $assignedLeadsQuery->paginate(10)->withQueryString();
 
         $recentCalls = CallLog::with(['lead', 'user'])
+            ->when(!$user->isSuperAdmin() && !$user->isTeamHead() && !$user->hasPermission('lead.assign'), function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })
             ->latest('start_time')
             ->take(15)
             ->get();
 
         $followUps = FollowUp::with(['lead', 'user'])
             ->where('status', 'PENDING')
+            ->when(!$user->isSuperAdmin() && !$user->isTeamHead() && !$user->hasPermission('lead.assign'), function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })
             ->orderBy('scheduled_at', 'asc')
             ->take(10)
             ->get();

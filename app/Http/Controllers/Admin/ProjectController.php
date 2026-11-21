@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Repositories\ProjectRepository;
 use App\Services\Billing\InvoiceService;
 use App\Services\Project\ProjectService;
+use App\Services\Staff\TaskNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -22,7 +23,8 @@ class ProjectController extends Controller
     public function __construct(
         protected ProjectRepository $projectRepository,
         protected ProjectService $projectService,
-        protected InvoiceService $invoiceService
+        protected InvoiceService $invoiceService,
+        protected TaskNotificationService $taskNotificationService
     ) {}
 
     public function index(Request $request)
@@ -125,19 +127,30 @@ class ProjectController extends Controller
             'credentials.creator'
         ]);
 
-        $staffUsers = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'role']);
-        $developers = $staffUsers;
-        $heads = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_head'));
-        $staffList = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || in_array($u->role, ['staff', 'developer']));
-        $internList = $staffUsers->filter(fn($u) => $u->role === 'intern');
-        $adminList = $staffUsers->filter(fn($u) => in_array($u->role, ['super_admin', 'admin']) || (!str_ends_with((string)$u->role, '_head') && !str_ends_with((string)$u->role, '_staff') && $u->role !== 'intern'));
+        $viewer = Auth::user();
+        if (!$viewer || $viewer->isSuperAdmin() || in_array($viewer->role, ['super_admin', 'admin'], true)) {
+            $staffUsers = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'role']);
+            $developers = $staffUsers;
+            $heads = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_head'));
+            $staffList = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || in_array($u->role, ['staff', 'developer']));
+            $internList = $staffUsers->filter(fn($u) => $u->role === 'intern');
+            $adminList = $staffUsers->filter(fn($u) => in_array($u->role, ['super_admin', 'admin']) || (!str_ends_with((string)$u->role, '_head') && !str_ends_with((string)$u->role, '_staff') && $u->role !== 'intern'));
+        } else {
+            $assignable = $viewer->getAssignableStaffAndInterns();
+            $developers = $assignable;
+            $heads = collect();
+            $staffList = $assignable->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || in_array($u->role, ['staff', 'developer']));
+            $internList = $assignable->filter(fn($u) => $u->role === 'intern');
+            $adminList = collect();
+        }
 
         return view('admin.projects.show', compact('project', 'developers', 'heads', 'staffList', 'internList', 'adminList'));
     }
 
     public function storeTask(Request $request, Project $project)
     {
-        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+        $viewer = Auth::user();
+        if ($viewer->isStaff() || $viewer->isIntern()) {
             abort(403, 'Unauthorized action. Tasks can only be created by Team Heads and System Administrators.');
         }
 
@@ -150,7 +163,14 @@ class ProjectController extends Controller
             'due_date' => 'required|date',
         ]);
 
-        Task::create([
+        if (!$viewer->isSuperAdmin() && !in_array($viewer->role, ['super_admin', 'admin'], true)) {
+            $allowedIds = $viewer->getAssignableStaffAndInterns()->pluck('id')->toArray();
+            if (!in_array((int)$validated['assigned_to'], $allowedIds, true)) {
+                return back()->with('error', 'Unauthorized: You can only assign tasks to staff members and interns in your department/team.');
+            }
+        }
+
+        $task = Task::create([
             'project_id' => $project->id,
             'assigned_to' => $validated['assigned_to'],
             'title' => $validated['title'],
@@ -163,7 +183,11 @@ class ProjectController extends Controller
 
         $this->projectService->calculateProjectProgress($project->id);
 
-        return back()->with('success', 'Task added to project Kanban.');
+        // Dispatch instant push & scheduled reminders strictly to assigned staff member
+        $this->taskNotificationService->notifyAssignedStaff($task, Auth::user());
+
+        $dev = User::find($validated['assigned_to']);
+        return back()->with('success', "Task added to project Kanban and notifications sent to {$dev->name}!");
     }
 
     /**

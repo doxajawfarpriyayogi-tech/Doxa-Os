@@ -8,9 +8,15 @@ use Illuminate\Support\Carbon;
 
 class AttendanceService
 {
-    public function punchIn(User $user, ?string $ip = null, ?string $device = null): StaffAttendance
+    public function punchIn(User $user, ?string $ip = null, ?string $device = null): ?StaffAttendance
     {
+        // Super Admin, external clients and partners are exempt from attendance tracking
+        if ($user->isSuperAdmin() || in_array($user->role, ['super_admin', 'client', 'digital_partner'], true)) {
+            return null;
+        }
+
         $today = Carbon::today()->toDateString();
+        $isStaffOrIntern = !str_ends_with((string)$user->role, '_head') && !in_array($user->role, ['admin', 'super_admin'], true);
 
         return StaffAttendance::firstOrCreate(
             [
@@ -23,7 +29,7 @@ class AttendanceService
                 'status' => 'PRESENT',
                 'login_ip' => $ip,
                 'login_device' => $device,
-                'is_logout_locked' => in_array($user->role, ['developer', 'content_creator', 'telecaller'], true) ? 1 : 0,
+                'is_logout_locked' => $isStaffOrIntern ? 1 : 0,
             ]
         );
     }

@@ -160,13 +160,15 @@
             <div class="form-card-body">
                 <!-- Assign To Staff -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="assigned_to">Assign To Staff</label>
+                    <label class="form-label-custom" for="assigned_to">Assign To Staff / Intern</label>
                     <div class="select-with-icon-wrap">
                         <i class="fa-regular fa-user input-icon-left"></i>
                         <select name="assigned_to" id="assigned_to" class="form-select-custom">
-                            <option value="">Select staff member</option>
+                            <option value="">Select staff / intern</option>
                             @foreach($telecallers as $staff)
-                                <option value="{{ $staff->id }}" {{ old('assigned_to') == $staff->id ? 'selected' : '' }}>{{ $staff->name }} ({{ ucfirst($staff->role) }})</option>
+                                <option value="{{ $staff->id }}" {{ old('assigned_to') == $staff->id ? 'selected' : '' }}>
+                                    {{ $staff->name }} ({{ $staff->isIntern() ? ($staff->staffProfile?->department ? $staff->staffProfile->department . ' Intern' : 'Intern') : ucwords(str_replace('_', ' ', $staff->role)) }})
+                                </option>
                             @endforeach
                         </select>
                         <i class="fa-solid fa-chevron-down select-chevron-right"></i>

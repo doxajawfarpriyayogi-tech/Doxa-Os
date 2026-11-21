@@ -401,7 +401,7 @@ class AuthApiController extends Controller
 
         // Generate temporary reset token
         $resetToken = Str::random(40);
-        cache()->put("pwd_reset_{$resetToken}", $validated['email'], now()->addMinutes(15));
+        cache()->put("pwd_reset_{$resetToken}", $targetEmail, now()->addMinutes(15));
 
         return response()->json([
             'status'      => 'success',

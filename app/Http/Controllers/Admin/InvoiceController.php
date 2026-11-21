@@ -148,7 +148,7 @@ class InvoiceController extends Controller
 
     public function destroy(Invoice $invoice)
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('invoice.delete') || auth()->user()->hasPermission('invoice.view'), 403, 'Zero-Trust RBAC: Access Denied to Delete Invoices.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('invoice.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Invoices.');
 
         $invoiceNumber = $invoice->invoice_number;
         $invoice->items()->delete();

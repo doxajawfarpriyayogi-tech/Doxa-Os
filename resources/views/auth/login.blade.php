@@ -191,6 +191,8 @@
                                 <option value="9840050101|naveen.dev@doxaos.local|password123456">💻 Backend Staff - Swetha (9840050101)</option>
                                 <option value="9840050102|lavanya.dev@doxaos.local|password123456">🎨 Frontend Staff - Bavani (9840050102)</option>
                                 <option value="9840050103|gokul.dev@doxaos.local|password123456">💻 Backend Staff - Gokulnath (9840050103)</option>
+                                <option value="9840020101|siddharth.mkt@doxaos.local|password123456">📢 Digital Marketing Staff - Siddharth (9840020101)</option>
+                                <option value="9840020102|keerthana.mkt@doxaos.local|password123456">📢 Digital Marketing Staff - Keerthana (9840020102)</option>
                                 <option value="9840030101|malar.tele@doxaos.local|password123456">📞 Telecalling Staff - Malar (9840030101)</option>
                                 <option value="9840040101|ramesh.acc@doxaos.local|password123456">💰 Accounts Staff - Ramesh (9840040101)</option>
                                 <option value="9840070101|sanjay.sales@doxaos.local|password123456">💼 Sales Staff - Sanjay (9840070101)</option>
@@ -202,9 +204,19 @@
                                 <option value="9840050105|ajith.dev.intern@doxaos.local|password123456">💻 Backend Intern - Jawfar (9840050105)</option>
                                 <option value="9840050106|sneha.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Sathya (9840050106)</option>
                                 <option value="9840050107|rinosa.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Rinosa Shafrin (9840050107)</option>
+                                <option value="9840020104|nivetha.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Nivetha (9840020104)</option>
+                                <option value="9840020105|pradeep.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Pradeep (9840020105)</option>
+                                <option value="9840020106|swathi.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Swathi (9840020106)</option>
                                 <option value="9840030104|ashwin.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Aamina (9840030104)</option>
                                 <option value="9840030105|janani.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Yasmine (9840030105)</option>
                                 <option value="9840030106|vijay.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Helsi (9840030106)</option>
+                                <option value="9840040104|pavithra.acc.intern@doxaos.local|password123456">💰 Accounts Intern - Pavithra (9840040104)</option>
+                                <option value="9840040105|madhan.acc.intern@doxaos.local|password123456">💰 Accounts Intern - Madhan (9840040105)</option>
+                                <option value="9840070104|surya.sales.intern@doxaos.local|password123456">💼 Sales Intern - Surya (9840070104)</option>
+                                <option value="9840070105|monisha.sales.intern@doxaos.local|password123456">💼 Sales Intern - Monisha (9840070105)</option>
+                                <option value="9840060104|rohit.qa.intern@doxaos.local|password123456">🧪 Testing Intern - Rohit (9840060104)</option>
+                                <option value="9840060105|sandhya.qa.intern@doxaos.local|password123456">🧪 Testing Intern - Sandhya (9840060105)</option>
+                                <option value="9840080104|abinaya.support.intern@doxaos.local|password123456">🎧 Support Intern - Abinaya (9840080104)</option>
                             </optgroup>
                         </select>
                     </div>

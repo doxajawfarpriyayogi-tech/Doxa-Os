@@ -132,6 +132,8 @@ class PermissionSeeder extends Seeder
             // Reports & Analytics
             ['module' => 'Reports', 'slug' => 'report.view', 'name' => 'View Reports', 'description' => 'Access executive and operational analytics.'],
             ['module' => 'Reports', 'slug' => 'report.export', 'name' => 'Export Reports', 'description' => 'Export CSV / PDF financial and work reports.'],
+            ['module' => 'Reports', 'slug' => 'report.hub', 'name' => 'View Global Reports Hub', 'description' => 'Access master executive analytics hub.'],
+            ['module' => 'Telecalling', 'slug' => 'telecalling.report', 'name' => 'View Telecalling Reports', 'description' => 'Access telecaller conversion and dialer performance reports.'],
 
             // Staff Tracking & Attendance
             ['module' => 'Staff Tracking', 'slug' => 'staff-tracking.view', 'name' => 'View Staff Attendance', 'description' => 'Inspect real-time clock-in and daily worklogs.'],
@@ -144,6 +146,10 @@ class PermissionSeeder extends Seeder
 
             // Audit & Security
             ['module' => 'Audit & Security', 'slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Inspect immutable Zero-Trust audit trails.'],
+
+            // Channel Partners
+            ['module' => 'Partners', 'slug' => 'partner.view', 'name' => 'View Channel Partners', 'description' => 'View channel partners and affiliate commission ledgers.'],
+            ['module' => 'Partners', 'slug' => 'partner.manage', 'name' => 'Manage Channel Partners', 'description' => 'Onboard channel partners, update commission rates, and disburse payouts.'],
 
             // Settings
             ['module' => 'Settings', 'slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Inspect system configuration.'],

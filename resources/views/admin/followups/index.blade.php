@@ -101,49 +101,49 @@
 <div class="glass-panel" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
     <!-- Desktop Table View -->
     <div class="followups-desktop-view table-responsive-wrapper" style="overflow-x: auto; width: 100%;">
-        <table class="glass-table" style="width: 100%; min-width: 860px; border-collapse: collapse; text-align: left;">
+        <table class="glass-table" style="width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left;">
             <thead style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
                 <tr>
-                    <th style="width: 25%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">PROSPECT &amp; SOURCE</th>
-                    <th style="width: 16%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">SCHEDULED TIME</th>
-                    <th style="width: 18%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">ASSIGNED STAFF</th>
-                    <th style="width: 12%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">LEAD STAGE</th>
-                    <th style="width: 19%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B;">FOLLOW-UP NOTES</th>
-                    <th style="width: 10%; padding: 14px 18px; font-size: 11.5px; font-weight: 700; color: #64748B; text-align: right;">ACTION</th>
+                    <th style="width: 21%; padding: 12px 14px; font-size: 11.5px; font-weight: 700; color: #64748B;">PROSPECT &amp; SOURCE</th>
+                    <th style="width: 15%; padding: 12px 12px; font-size: 11.5px; font-weight: 700; color: #64748B;">SCHEDULED TIME</th>
+                    <th style="width: 15%; padding: 12px 12px; font-size: 11.5px; font-weight: 700; color: #64748B;">ASSIGNED STAFF</th>
+                    <th style="width: 12%; padding: 12px 12px; font-size: 11.5px; font-weight: 700; color: #64748B;">LEAD STAGE</th>
+                    <th style="width: 24%; padding: 12px 12px; font-size: 11.5px; font-weight: 700; color: #64748B;">FOLLOW-UP NOTES</th>
+                    <th style="width: 13%; padding: 12px 24px 12px 10px; font-size: 11.5px; font-weight: 700; color: #64748B; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($followUps as $fu)
                 <tr style="border-bottom: 1px solid #F1F5F9;">
-                    <td style="padding: 14px 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <a href="{{ route('admin.leads.show', $fu->lead) }}" style="font-weight: 700; color: #0F172A; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view prospect {{ $fu->lead?->name }}">
-                            <span>{{ $fu->lead?->name ?? 'Prospect #' . $fu->lead_id }}</span>
+                    <td style="padding: 12px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <a href="{{ route('admin.leads.show', $fu->lead) }}" style="font-weight: 700; color: #0F172A; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view prospect {{ $fu->lead?->name }}">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $fu->lead?->name ?? 'Prospect #' . $fu->lead_id }}</span>
                             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
                         </a>
                         <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             Source: <span style="font-weight: 600; color: #6366F1;">{{ $fu->lead?->source ?? 'Meta Ads' }}</span>
                         </div>
                     </td>
-                    <td style="padding: 14px 18px; font-size: 12.5px; white-space: nowrap;">
+                    <td style="padding: 12px 12px; font-size: 12.5px; white-space: nowrap;">
                         <div style="font-weight: 700; color: #0F172A;">{{ $fu->scheduled_at->format('d M Y') }}</div>
                         <div style="font-size: 11px; color: #64748B;">{{ $fu->scheduled_at->format('h:i A') }}</div>
                     </td>
-                    <td style="padding: 14px 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <span style="font-size: 12px; font-weight: 600; color: #334155; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    <td style="padding: 12px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <span style="font-size: 12px; font-weight: 600; color: #334155; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $fu->lead?->assignedUser?->name ?? 'Unassigned' }}">
                             <i class="fa-solid fa-headset" style="color: #6366F1; margin-right: 4px;"></i>
                             {{ $fu->lead?->assignedUser?->name ?? 'Unassigned' }}
                         </span>
                     </td>
-                    <td style="padding: 14px 18px; white-space: nowrap;">
+                    <td style="padding: 12px 12px; white-space: nowrap;">
                         <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366F1; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px;">
                             {{ $fu->lead?->stage ?? 'NEW' }}
                         </span>
                     </td>
-                    <td style="padding: 14px 18px; font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    <td style="padding: 12px 12px; font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $fu->note ?? 'No notes recorded' }}">
                         {{ $fu->note ?? 'No notes recorded' }}
                     </td>
-                    <td style="padding: 14px 18px; text-align: right; white-space: nowrap;">
-                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                    <td style="padding: 12px 24px 12px 10px; text-align: right; white-space: nowrap;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
                             <a href="{{ route('admin.leads.edit', $fu->lead) }}" class="btn-table-action" title="Edit Lead / Follow-up">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>

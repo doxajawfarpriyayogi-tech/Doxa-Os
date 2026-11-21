@@ -31,6 +31,8 @@ class InvoiceService
             $isInterState = $client->state_code && $client->state_code !== $business->state_code;
             $isGst = $business->gst_mode === 'GST_REGISTERED';
 
+            $preliminaryTaxableTotal = 0.0;
+            $preparedItems = [];
             foreach ($dto->items as $item) {
                 $qty = (float)$item['quantity'];
                 $rate = (float)$item['unit_price'];
@@ -38,22 +40,56 @@ class InvoiceService
                 $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
 
                 $gross = $qty * $rate;
-                $taxable = $gross - ($gross * ($disc / 100));
-                $taxableTotal += $taxable;
+                $itemTaxable = $gross - ($gross * ($disc / 100));
                 $subtotal += $gross;
+                $preliminaryTaxableTotal += $itemTaxable;
 
-                if ($isGst) {
-                    if ($isInterState) {
-                        $igstTotal += ($taxable * ($gstRate / 100));
-                    } else {
-                        $half = $gstRate / 2;
-                        $cgstTotal += ($taxable * ($half / 100));
-                        $sgstTotal += ($taxable * ($half / 100));
-                    }
-                }
+                $preparedItems[] = [
+                    'description' => $item['description'],
+                    'hsn_sac_code' => $item['hsn_sac_code'] ?? null,
+                    'quantity' => $qty,
+                    'unit_price' => $rate,
+                    'discount_percent' => $disc,
+                    'gst_rate' => $gstRate,
+                    'item_taxable' => $itemTaxable,
+                ];
             }
 
-            $taxableTotal -= $dto->discountAmount;
+            $discountAmount = (float)$dto->discountAmount;
+            $taxableTotal = 0.0;
+            $cgstTotal = 0.0;
+            $sgstTotal = 0.0;
+            $igstTotal = 0.0;
+
+            foreach ($preparedItems as &$pItem) {
+                $itemDiscount = ($preliminaryTaxableTotal > 0 && $discountAmount > 0)
+                    ? ($pItem['item_taxable'] / $preliminaryTaxableTotal) * $discountAmount
+                    : 0.0;
+                $taxable = max(0, $pItem['item_taxable'] - $itemDiscount);
+                $pItem['taxable_value'] = $taxable;
+                $taxableTotal += $taxable;
+
+                $tax = 0.0;
+                if ($isGst) {
+                    $gstRate = $pItem['gst_rate'];
+                    if ($isInterState) {
+                        $itemIgst = ($taxable * ($gstRate / 100));
+                        $igstTotal += $itemIgst;
+                        $tax = $itemIgst;
+                    } else {
+                        $half = $gstRate / 2;
+                        $itemCgst = ($taxable * ($half / 100));
+                        $itemSgst = ($taxable * ($half / 100));
+                        $cgstTotal += $itemCgst;
+                        $sgstTotal += $itemSgst;
+                        $tax = $itemCgst + $itemSgst;
+                    }
+                }
+                $pItem['tax'] = $tax;
+                $pItem['total'] = $taxable + $tax;
+            }
+            unset($pItem);
+
             $totalAmount = $taxableTotal + $cgstTotal + $sgstTotal + $igstTotal;
 
             $invoice = Invoice::create([
@@ -64,7 +100,7 @@ class InvoiceService
                 'invoice_date' => $dto->invoiceDate,
                 'due_date' => $dto->dueDate,
                 'subtotal' => $subtotal,
-                'discount_amount' => $dto->discountAmount,
+                'discount_amount' => $discountAmount,
                 'taxable_amount' => $taxableTotal,
                 'cgst_amount' => $cgstTotal,
                 'sgst_amount' => $sgstTotal,
@@ -77,25 +113,17 @@ class InvoiceService
                 'created_by' => $dto->createdBy ?? 1,
             ]);
 
-            foreach ($dto->items as $item) {
-                $qty = (float)$item['quantity'];
-                $rate = (float)$item['unit_price'];
-                $disc = (float)($item['discount_percent'] ?? 0);
-                $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
-                $gross = $qty * $rate;
-                $taxable = $gross - ($gross * ($disc / 100));
-                $tax = $isGst ? ($taxable * ($gstRate / 100)) : 0;
-
+            foreach ($preparedItems as $pItem) {
                 InvoiceItem::create([
                     'invoice_id' => $invoice->id,
-                    'description' => $item['description'],
-                    'hsn_sac_code' => $item['hsn_sac_code'] ?? null,
-                    'quantity' => $qty,
-                    'unit_price' => $rate,
-                    'discount_percent' => $disc,
-                    'taxable_value' => $taxable,
-                    'gst_rate' => $gstRate,
-                    'total' => $taxable + $tax,
+                    'description' => $pItem['description'],
+                    'hsn_sac_code' => $pItem['hsn_sac_code'],
+                    'quantity' => $pItem['quantity'],
+                    'unit_price' => $pItem['unit_price'],
+                    'discount_percent' => $pItem['discount_percent'],
+                    'taxable_value' => $pItem['taxable_value'],
+                    'gst_rate' => $pItem['gst_rate'],
+                    'total' => $pItem['total'],
                 ]);
             }
 
@@ -120,6 +148,8 @@ class InvoiceService
 
             $invoice->items()->delete();
 
+            $preliminaryTaxableTotal = 0.0;
+            $preparedItems = [];
             foreach ($data['items'] as $item) {
                 $qty = (float)$item['quantity'];
                 $rate = (float)$item['unit_price'];
@@ -127,37 +157,64 @@ class InvoiceService
                 $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
 
                 $gross = $qty * $rate;
-                $taxable = $gross - ($gross * ($disc / 100));
-                $taxableTotal += $taxable;
+                $itemTaxable = $gross - ($gross * ($disc / 100));
                 $subtotal += $gross;
+                $preliminaryTaxableTotal += $itemTaxable;
 
-                $tax = $isGst ? ($taxable * ($gstRate / 100)) : 0;
-
-                if ($isGst) {
-                    if ($isInterState) {
-                        $igstTotal += ($taxable * ($gstRate / 100));
-                    } else {
-                        $half = $gstRate / 2;
-                        $cgstTotal += ($taxable * ($half / 100));
-                        $sgstTotal += ($taxable * ($half / 100));
-                    }
-                }
-
-                InvoiceItem::create([
-                    'invoice_id' => $invoice->id,
+                $preparedItems[] = [
                     'description' => $item['description'],
                     'hsn_sac_code' => $item['hsn_sac_code'] ?? '998314',
                     'quantity' => $qty,
                     'unit_price' => $rate,
                     'discount_percent' => $disc,
-                    'taxable_value' => $taxable,
                     'gst_rate' => $gstRate,
-                    'total' => $taxable + $tax,
-                ]);
+                    'item_taxable' => $itemTaxable,
+                ];
             }
 
             $discountAmount = (float)($data['discount_amount'] ?? 0);
-            $taxableTotal = max(0, $taxableTotal - $discountAmount);
+
+            foreach ($preparedItems as &$pItem) {
+                $itemDiscount = ($preliminaryTaxableTotal > 0 && $discountAmount > 0)
+                    ? ($pItem['item_taxable'] / $preliminaryTaxableTotal) * $discountAmount
+                    : 0.0;
+                $taxable = max(0, $pItem['item_taxable'] - $itemDiscount);
+                $pItem['taxable_value'] = $taxable;
+                $taxableTotal += $taxable;
+
+                $tax = 0.0;
+                if ($isGst) {
+                    $gstRate = $pItem['gst_rate'];
+                    if ($isInterState) {
+                        $itemIgst = ($taxable * ($gstRate / 100));
+                        $igstTotal += $itemIgst;
+                        $tax = $itemIgst;
+                    } else {
+                        $half = $gstRate / 2;
+                        $itemCgst = ($taxable * ($half / 100));
+                        $itemSgst = ($taxable * ($half / 100));
+                        $cgstTotal += $itemCgst;
+                        $sgstTotal += $itemSgst;
+                        $tax = $itemCgst + $itemSgst;
+                    }
+                }
+                $pItem['tax'] = $tax;
+                $pItem['total'] = $taxable + $tax;
+
+                InvoiceItem::create([
+                    'invoice_id' => $invoice->id,
+                    'description' => $pItem['description'],
+                    'hsn_sac_code' => $pItem['hsn_sac_code'],
+                    'quantity' => $pItem['quantity'],
+                    'unit_price' => $pItem['unit_price'],
+                    'discount_percent' => $pItem['discount_percent'],
+                    'taxable_value' => $pItem['taxable_value'],
+                    'gst_rate' => $pItem['gst_rate'],
+                    'total' => $pItem['total'],
+                ]);
+            }
+            unset($pItem);
+
             $totalAmount = $taxableTotal + $cgstTotal + $sgstTotal + $igstTotal;
             $pendingBalance = max(0, $totalAmount - (float)$invoice->paid_amount);
 

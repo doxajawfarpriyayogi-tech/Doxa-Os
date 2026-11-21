@@ -183,7 +183,7 @@ class MaintenanceAssetController extends Controller
 
     public function destroy(MaintenanceAsset $asset)
     {
-        abort_unless(auth()->user()->hasPermission('renewal.delete') || auth()->user()->hasPermission('renewal.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->hasPermission('renewal.delete') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
 
         $name = $asset->name;
         $asset->delete();

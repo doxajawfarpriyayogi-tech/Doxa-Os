@@ -778,4 +778,69 @@
     padding-right: 38px !important;
 }
 
+/* ==========================================================================
+   GLOBAL DARK THEME FORM ENGINE — 100% UNIFORMITY ACROSS THE APPLICATION
+   ========================================================================== */
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="search"],
+html[data-theme="dark"] input[type="email"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] input[type="date"],
+html[data-theme="dark"] input[type="datetime-local"],
+html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="tel"],
+html[data-theme="dark"] input[type="url"],
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .form-control-custom,
+html[data-theme="dark"] .form-select-custom,
+html[data-theme="dark"] .form-textarea-custom,
+html[data-theme="dark"] .form-input-styled {
+    background-color: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] .form-control-custom:focus,
+html[data-theme="dark"] .form-select-custom:focus,
+html[data-theme="dark"] .form-textarea-custom:focus,
+html[data-theme="dark"] .form-input-styled:focus {
+    border-color: #6366F1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder,
+html[data-theme="dark"] .form-control-custom::placeholder,
+html[data-theme="dark"] .form-textarea-custom::placeholder,
+html[data-theme="dark"] .form-input-styled::placeholder {
+    color: #64748B !important;
+}
+
+/* Native Select Options & Optgroups in Dark Theme */
+html[data-theme="dark"] select option,
+html[data-theme="dark"] option,
+html[data-theme="dark"] optgroup {
+    background-color: #181D29 !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .form-label-custom,
+html[data-theme="dark"] .form-card-title {
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .form-glass-card {
+    background: rgba(18, 22, 31, 0.95) !important;
+    border-color: #232938 !important;
+}
+
+html[data-theme="dark"] .form-card-header {
+    border-bottom-color: #232938 !important;
+}
+
+
 

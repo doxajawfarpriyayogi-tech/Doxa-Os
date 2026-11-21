@@ -38,6 +38,7 @@ class RolePermissionController extends Controller
                 'testing_staff'           => 'Testing / QA Staff',
                 'sales_staff'             => 'Sales Staff',
                 'support_staff'           => 'Support Staff',
+                'intern'                  => 'Intern',
             ],
         ];
     }
@@ -140,16 +141,20 @@ class RolePermissionController extends Controller
             $users = User::with('staffProfile')->whereIn('role', $allowedRoles)->latest('id')->paginate(10);
         }
 
-        $departments = [
-            'Digital Marketing',
-            'Telecalling',
-            'Backend Development',
-            'Frontend Development',
-            'Accounts & Finance',
-            'QA & Testing',
-            'Sales',
-            'Customer Support',
-        ];
+        $departments = array_values(array_unique(array_merge(
+            \App\Models\Team::where('status', 'active')->orderBy('name')->pluck('name')->toArray(),
+            [
+                'Digital Marketing',
+                'Telecalling',
+                'Backend Development',
+                'Frontend Development',
+                'Accounts & Finance',
+                'QA & Testing',
+                'Sales',
+                'Customer Support',
+            ]
+        )));
+        sort($departments);
 
         return view('admin.roles.index', compact('users', 'roleDefs', 'departments'));
     }

@@ -39,8 +39,8 @@
     </div>
 
     <div style="display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start;">
-        <!-- Left Column: Role Details Summary -->
-        <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- Left Column: Role Details Summary (Sticky) -->
+        <div style="display: flex; flex-direction: column; gap: 20px; position: sticky; top: 80px;">
             <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
                 <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0 0 16px 0;">
                     Role Overview

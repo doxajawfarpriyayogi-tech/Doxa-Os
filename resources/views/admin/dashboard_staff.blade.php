@@ -87,7 +87,7 @@
                     </span>
                 @endif
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 @if($todayAttendance && $todayAttendance->punch_in)
                     {{ \Carbon\Carbon::parse($todayAttendance->punch_in)->format('h:i A') }}
                 @else
@@ -112,7 +112,7 @@
                     {{ $myTasks->count() }} Total
                 </span>
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 {{ $myTasks->whereIn('status', ['TODO', 'IN_PROGRESS'])->count() }} <span style="font-size: 13px; font-weight: 600; color: #64748B;">Pending</span>
             </div>
             <div class="kpi-card-meta" style="font-size: 11.5px; color: #64748B;">
@@ -130,7 +130,7 @@
                     <span class="kpi-card-title" style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">RECENT WORKLOGS</span>
                 </div>
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 {{ $myWorkLogs->count() }} <span style="font-size: 13px; font-weight: 600; color: #64748B;">Submissions</span>
             </div>
             <div class="kpi-card-meta" style="font-size: 11.5px; color: #64748B;">
@@ -149,7 +149,7 @@
                         <span class="kpi-card-title" style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">DAILY WORKLOG</span>
                     </div>
                 </div>
-                <div style="font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">
                     End of Day Signoff
                 </div>
             </div>
@@ -167,7 +167,7 @@
             <!-- Assigned Tasks Table -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 12px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-solid fa-list-check" style="color: #0284C7;"></i>
                         <span>My Assigned Sprint Tasks</span>
                     </div>
@@ -191,7 +191,7 @@
                             @forelse($myTasks as $task)
                             <tr style="border-bottom: 1px solid rgba(241, 245, 249, 0.9);">
                                 <td style="padding: 14px;">
-                                    <div style="font-weight: 700; font-size: 13px; color: #0F172A;">
+                                    <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">
                                         {{ $task->title }}
                                     </div>
                                     <div style="font-size: 11px; color: #64748B;">
@@ -236,7 +236,7 @@
             <!-- Recent Work Logs -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 12px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-solid fa-clock-rotate-left" style="color: #6366F1;"></i>
                         <span>Recent Submitted Work Reports</span>
                     </div>
@@ -246,7 +246,7 @@
                     @forelse($myWorkLogs as $wl)
                     <div style="padding: 12px 14px; background: rgba(248, 250, 252, 0.85); border-radius: 10px; border: 1px solid rgba(226, 232, 240, 0.7);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <span style="font-weight: 700; font-size: 13px; color: #0F172A;">{{ $wl->work_description }}</span>
+                            <span style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $wl->work_description }}</span>
                             <span class="mono" style="font-weight: 800; color: #6366F1; font-size: 12px;">{{ $wl->hours_spent }} hrs</span>
                         </div>
                         <div style="font-size: 11px; color: #64748B;">
@@ -268,7 +268,7 @@
 
             <!-- Team Colleagues Widget -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
-                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 14px;">
+                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">
                     <i class="fa-solid fa-users" style="color: #0284C7;"></i>
                     <span>{{ $primaryTeam->name ?? 'Department' }} Team</span>
                 </div>
@@ -281,7 +281,7 @@
                                 {{ strtoupper(substr($member->name, 0, 1)) }}
                             </div>
                             <div>
-                                <div style="font-size: 12.5px; font-weight: 700; color: #0F172A;">
+                                <div style="font-size: 12.5px; font-weight: 700; color: var(--text-dark);">
                                     {{ $member->name }}
                                 </div>
                                 <div style="font-size: 10.5px; color: #64748B;">
@@ -303,7 +303,7 @@
 
             <!-- Quick Action Shortcuts -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
-                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 14px;">
+                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">
                     <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i>
                     <span>Quick Tools</span>
                 </div>

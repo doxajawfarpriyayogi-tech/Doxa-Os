@@ -570,7 +570,7 @@
     function openPayModal(id, name, amount) {
         document.getElementById('payModalStaffName').innerText = name;
         document.getElementById('payModalAmount').innerText = '₹' + parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        document.getElementById('payForm').action = '/admin/salaries/' + id + '/pay';
+        document.getElementById('payForm').action = '{{ url('admin/salaries') }}/' + id + '/pay';
         document.getElementById('payModal').style.display = 'flex';
     }
 
@@ -586,7 +586,7 @@
         document.getElementById('editDeductions').value = deductions;
         document.getElementById('editStatus').value = status;
         document.getElementById('editNotes').value = notes;
-        document.getElementById('editForm').action = '/admin/salaries/' + id;
+        document.getElementById('editForm').action = '{{ url('admin/salaries') }}/' + id;
         document.getElementById('editModal').style.display = 'flex';
     }
 

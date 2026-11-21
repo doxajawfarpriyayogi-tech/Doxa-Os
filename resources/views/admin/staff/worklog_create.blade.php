@@ -3,12 +3,167 @@
 @section('title', 'Daily Work Submission')
 
 @section('content')
+<style>
+/* ========================================================
+   DAILY WORK SUBMISSIONS - RESPONSIVE LIGHT & DARK THEME ENGINE
+   ======================================================== */
+.worklog-table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+}
+.table-container-header {
+    border-bottom: 1px solid #F1F5F9;
+    background: #FFFFFF;
+}
+.table-title-main {
+    color: #0F172A;
+}
+.table-count-badge {
+    background: #EEF2FF;
+    color: #2563EB;
+}
 
+/* Dark Theme Overrides */
+html[data-theme="dark"] .worklog-table-card,
+html[data-theme="dark"] .doxa-table-container {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-theme="dark"] .table-container-header {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .table-title-main {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .table-header-sub {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .table-count-badge {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
+html[data-theme="dark"] .worklog-header-icon {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
+html[data-theme="dark"] .worklog-table thead tr {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .worklog-table th {
+    background: rgba(24, 29, 41, 0.98) !important;
+    color: #94A3B8 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .worklog-table tbody tr {
+    background: transparent !important;
+    border-bottom: 1px solid #1E293B !important;
+}
+html[data-theme="dark"] .worklog-table tbody tr:hover td {
+    background: rgba(99, 102, 241, 0.08) !important;
+}
+html[data-theme="dark"] .worklog-table td {
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid #1E293B !important;
+}
+html[data-theme="dark"] .worklog-user-avatar {
+    background: rgba(37, 99, 235, 0.2) !important;
+    color: #93C5FD !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
+html[data-theme="dark"] .worklog-project-pill {
+    background: #1E293B !important;
+    color: #CBD5E1 !important;
+    border: 1px solid #334155 !important;
+}
+html[data-theme="dark"] .worklog-action-btn {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+    color: #93C5FD !important;
+}
+html[data-theme="dark"] .worklog-action-btn:hover {
+    background: rgba(99, 102, 241, 0.25) !important;
+    border-color: #6366F1 !important;
+    color: #A5B4FC !important;
+}
+
+/* Modals in Dark Theme */
+html[data-theme="dark"] #submitWorkModal > div,
+html[data-theme="dark"] #viewWorkLogModal > div {
+    background: #12161F !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+}
+html[data-theme="dark"] #submitWorkModal [style*="background: #FFFFFF"],
+html[data-theme="dark"] #submitWorkModal [style*="background:#FFFFFF"],
+html[data-theme="dark"] #viewWorkLogModal [style*="background: #FFFFFF"],
+html[data-theme="dark"] #viewWorkLogModal [style*="background:#FFFFFF"] {
+    background: #181D29 !important;
+}
+html[data-theme="dark"] #submitWorkModal [style*="border-bottom: 1px solid #F1F5F9"],
+html[data-theme="dark"] #viewWorkLogModal [style*="border-bottom: 1px solid #F1F5F9"],
+html[data-theme="dark"] #submitWorkModal [style*="border-top: 1px solid #F1F5F9"],
+html[data-theme="dark"] #viewWorkLogModal [style*="border-top: 1px solid #F1F5F9"] {
+    border-color: #232938 !important;
+}
+html[data-theme="dark"] #submitWorkModal [style*="background: #F8FAFC"],
+html[data-theme="dark"] #viewWorkLogModal [style*="background: #F8FAFC"] {
+    background: #141923 !important;
+    border-color: #232938 !important;
+}
+html[data-theme="dark"] #submitWorkModal h3,
+html[data-theme="dark"] #viewWorkLogModal h3 {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #submitWorkModal .form-label-custom,
+html[data-theme="dark"] #viewWorkLogModal label {
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] #submitWorkModal .form-control-custom,
+html[data-theme="dark"] #submitWorkModal .form-select-custom,
+html[data-theme="dark"] #submitWorkModal .form-textarea-custom {
+    background: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #E8EAED !important;
+}
+html[data-theme="dark"] #view_modal_task {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #view_modal_project {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] #modal-pct-val {
+    background: rgba(37, 99, 235, 0.2) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #93C5FD !important;
+}
+html[data-theme="dark"] #view_modal_completed {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    color: #6EE7B7 !important;
+}
+html[data-theme="dark"] #view_modal_pending {
+    background: rgba(245, 158, 11, 0.12) !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    color: #FCD34D !important;
+}
+html[data-theme="dark"] #view_modal_tomorrow {
+    background: rgba(59, 130, 246, 0.12) !important;
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+    color: #93C5FD !important;
+}
+</style>
 
 <!-- Page Header -->
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; width: 100%; gap: 12px; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #2563EB; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); flex-shrink: 0;">
+        <div class="worklog-header-icon" style="width: 44px; height: 44px; border-radius: 12px; background: #EEF2FF; color: #2563EB; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); flex-shrink: 0;">
             <i class="fa-solid fa-cloud-arrow-up"></i>
         </div>
         <div>
@@ -40,25 +195,25 @@
 </div>
 
 <!-- Daily Work Submissions Table Card -->
-<div class="doxa-table-container">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6);">
+<div class="doxa-table-container worklog-table-card">
+    <div class="table-container-header" style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+            <h3 class="table-title-main" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-list-check" style="color: #2563EB;"></i> Daily Work Logs
             </h3>
-            <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
+            <span class="badge-pill badge-pill-slate table-count-badge" style="font-size: 11px;">
                 {{ $workLogs->total() ?? count($workLogs) }} Submissions
             </span>
         </div>
-        <div style="font-size: 12px; color: #64748B;">
+        <div class="table-header-sub" style="font-size: 12px; color: #64748B;">
             Verified daily employee work reports and deliverables
         </div>
     </div>
 
     <div class="table-responsive-wrapper">
-        <table class="worklog-table">
+        <table class="doxa-table worklog-table">
             <thead>
-                <tr>
+                <tr class="staff-thead-tr">
                     <th style="width: 11%;">DATE</th>
                     <th style="width: 17%;">EMPLOYEE</th>
                     <th style="width: 25%;">TASK &amp; PROJECT</th>
@@ -84,7 +239,7 @@
                     <!-- Employee -->
                     <td>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="width: 28px; height: 28px; border-radius: 8px; background: #EEF2FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">
+                            <div class="worklog-user-avatar" style="width: 28px; height: 28px; border-radius: 8px; background: #EEF2FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">
                                 {{ strtoupper(substr($log->user->name ?? 'U', 0, 2)) }}
                             </div>
                             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -101,7 +256,7 @@
                                 {{ $log->task->title ?? 'General Daily Task' }}
                             </strong>
                             <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
-                                <span style="background: #F1F5F9; color: #475569; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">
+                                <span class="worklog-project-pill" style="background: #F1F5F9; color: #475569; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">
                                     {{ $log->task->project->name ?? 'Doxa System' }}
                                 </span>
                                 @if($log->media && $log->media->count() > 0)
@@ -151,7 +306,7 @@
 
                     <!-- Action -->
                     <td style="text-align: right;">
-                        <button type="button" onclick="viewWorkLogDetails({{ json_encode([
+                        <button type="button" class="worklog-action-btn" onclick="viewWorkLogDetails({{ json_encode([
                             'id' => $log->id,
                             'date' => \Carbon\Carbon::parse($log->work_date)->format('d M Y (l)'),
                             'employee' => $log->user->name ?? 'Staff',
@@ -221,23 +376,48 @@
             @csrf
 
             <div style="display: flex; flex-direction: column; gap: 16px;">
+                @if($assignedTasks->isEmpty())
+                    <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 12px 16px; display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; color: #92400E;">
+                        <i class="fa-solid fa-triangle-exclamation" style="font-size: 16px; color: #D97706; margin-top: 2px;"></i>
+                        <div>
+                            <strong>No Active Tasks Assigned:</strong> You do not currently have any active sprint tasks assigned directly to you. Please contact your Team Head or Project Manager to assign you a task before submitting your daily report.
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Row 1: Task Selection & Date -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                     <div class="form-group-custom">
                         <label class="form-label-custom" for="task_id">Assigned Task <span style="color: #EF4444;">*</span></label>
-                        <select name="task_id" id="task_id" class="form-select-custom" required>
+                        <select name="task_id" id="task_id" class="form-select-custom" required {{ $assignedTasks->isEmpty() ? 'disabled' : '' }}>
                             <option value="">-- Select Task --</option>
-                            @foreach($assignedTasks as $t)
-                                <option value="{{ $t->id }}">
-                                    {{ $t->title }} ({{ $t->project->name ?? 'General' }})
-                                </option>
-                            @endforeach
+                            @forelse($assignedTasks->groupBy(fn($t) => $t->project->name ?? 'Assigned Sprint Tasks') as $projectName => $tasks)
+                                <optgroup label="📁 {{ $projectName }}">
+                                    @foreach($tasks as $t)
+                                        <option value="{{ $t->id }}" {{ old('task_id') == $t->id ? 'selected' : '' }}>
+                                            {{ $t->title }} ({{ $t->status }})
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @empty
+                                <option value="" disabled>⚠️ No active tasks assigned to you</option>
+                            @endforelse
                         </select>
+                        @error('task_id')
+                            <div style="color: #DC2626; font-size: 11.5px; font-weight: 700; margin-top: 4px;">
+                                <i class="fa-solid fa-circle-exclamation"></i> {{ $message }}
+                            </div>
+                        @enderror
                     </div>
 
                     <div class="form-group-custom">
                         <label class="form-label-custom" for="work_date">Work Date <span style="color: #EF4444;">*</span></label>
-                        <input type="date" name="work_date" id="work_date" class="form-control-custom font-mono" value="{{ date('Y-m-d') }}" required>
+                        <input type="date" name="work_date" id="work_date" class="form-control-custom font-mono" value="{{ old('work_date', date('Y-m-d')) }}" required>
+                        @error('work_date')
+                            <div style="color: #DC2626; font-size: 11.5px; font-weight: 700; margin-top: 4px;">
+                                <i class="fa-solid fa-circle-exclamation"></i> {{ $message }}
+                            </div>
+                        @enderror
                     </div>
                 </div>
 
@@ -245,9 +425,9 @@
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <label class="form-label-custom" style="margin-bottom: 0;">Task Completion Progress</label>
-                        <span id="modal-pct-val" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #2563EB; background: #EEF2FF; padding: 2px 10px; border-radius: 6px; border: 1px solid #DBEAFE;">75%</span>
+                        <span id="modal-pct-val" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #2563EB; background: #EEF2FF; padding: 2px 10px; border-radius: 6px; border: 1px solid #DBEAFE;">{{ old('completion_pct', '75') }}%</span>
                     </div>
-                    <input type="range" name="completion_pct" min="0" max="100" value="75" style="width: 100%; accent-color: #2563EB; height: 6px; cursor: pointer;" oninput="document.getElementById('modal-pct-val').innerText = this.value + '%'">
+                    <input type="range" name="completion_pct" id="completion_pct" min="0" max="100" value="{{ old('completion_pct', '75') }}" style="width: 100%; accent-color: #2563EB; height: 6px; cursor: pointer;" oninput="document.getElementById('modal-pct-val').innerText = this.value + '%'">
                     <span style="font-size: 11px; color: #64748B; display: block; margin-top: 4px;">Updates project velocity and burndown progress for your team lead.</span>
                 </div>
 
@@ -256,35 +436,61 @@
                     <div class="form-group-custom">
                         <label class="form-label-custom">Upload Proof (Screenshot / Video)</label>
                         <select name="media_type" class="form-select-custom" style="margin-bottom: 6px;">
-                            <option value="SCREENSHOT">Screenshot Image</option>
-                            <option value="VIDEO_WALKTHROUGH">Video Demo Walkthrough</option>
+                            <option value="SCREENSHOT" {{ old('media_type') === 'SCREENSHOT' ? 'selected' : '' }}>Screenshot Image</option>
+                            <option value="VIDEO_WALKTHROUGH" {{ old('media_type') === 'VIDEO_WALKTHROUGH' ? 'selected' : '' }}>Video Demo Walkthrough</option>
                         </select>
                         <input type="file" name="media_file" class="form-control-custom" style="padding: 5px 8px; font-size: 11.5px;">
                     </div>
 
                     <div class="form-group-custom">
                         <label class="form-label-custom" for="staging_url">Staging / Demo URL</label>
-                        <input type="url" name="staging_url" id="staging_url" class="form-control-custom font-mono" placeholder="https://staging.client.com or Loom link">
+                        <input type="url" name="staging_url" id="staging_url" class="form-control-custom font-mono" placeholder="https://staging.client.com or Loom link" value="{{ old('staging_url') }}">
                         <span style="font-size: 11px; color: #94A3B8; margin-top: 3px; display: block;">Optional live link to verify deliverables</span>
                     </div>
                 </div>
 
                 <!-- Row 4: 1. Completed Work Deliverables -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="completed_summary">1. Completed Work Deliverables <span style="color: #EF4444;">*</span></label>
-                    <textarea name="completed_summary" id="completed_summary" class="form-textarea-custom" rows="3" placeholder="Bullet points of features built, bugs resolved, designs prepared, or documents finished today..." maxlength="1000" required></textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label-custom" for="completed_summary" style="margin-bottom: 0;">1. Completed Work Deliverables <span style="color: #EF4444;">*</span></label>
+                        <span id="completed_summary_counter" style="font-size: 11px; font-weight: 700; color: #DC2626; background: #FEF2F2; padding: 2px 8px; border-radius: 6px; border: 1px solid #FECACA; display: inline-flex; align-items: center; gap: 4px;">
+                            <span id="completed_char_num">0</span> / 10 min chars
+                        </span>
+                    </div>
+                    <textarea name="completed_summary" id="completed_summary" class="form-textarea-custom" rows="3" placeholder="Bullet points of features built, bugs resolved, designs prepared, or documents finished today..." maxlength="1000" required style="transition: border-color 0.2s, box-shadow 0.2s;">{{ old('completed_summary') }}</textarea>
+                    
+                    <div id="completed_summary_error" style="display: none; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; margin-top: 6px; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="completed_summary_error_text">Minimum 10 characters required. Please explain your completed work.</span>
+                    </div>
+
+                    @error('completed_summary')
+                        <div style="color: #DC2626; font-size: 11.5px; font-weight: 700; margin-top: 4px;">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <!-- Row 5: 2. Blockers / Pending -->
                 <div class="form-group-custom">
                     <label class="form-label-custom" for="pending_summary">2. Blockers / In-Progress <span style="color: #EF4444;">*</span></label>
-                    <textarea name="pending_summary" id="pending_summary" class="form-textarea-custom" rows="2" placeholder="Any blockers, API delays, design clarifications needed from management, or pending code reviews..." maxlength="500" required></textarea>
+                    <textarea name="pending_summary" id="pending_summary" class="form-textarea-custom" rows="2" placeholder="Any blockers, API delays, design clarifications needed from management, or pending code reviews..." maxlength="500" required>{{ old('pending_summary') }}</textarea>
+                    @error('pending_summary')
+                        <div style="color: #DC2626; font-size: 11.5px; font-weight: 700; margin-top: 4px;">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <!-- Row 6: 3. Tomorrow's Target -->
                 <div class="form-group-custom">
                     <label class="form-label-custom" for="tomorrow_plan">3. Tomorrow's Target <span style="color: #EF4444;">*</span></label>
-                    <textarea name="tomorrow_plan" id="tomorrow_plan" class="form-textarea-custom" rows="2" placeholder="Action items and priority milestones targeted for the next work day..." maxlength="500" required></textarea>
+                    <textarea name="tomorrow_plan" id="tomorrow_plan" class="form-textarea-custom" rows="2" placeholder="Action items and priority milestones targeted for the next work day..." maxlength="500" required>{{ old('tomorrow_plan') }}</textarea>
+                    @error('tomorrow_plan')
+                        <div style="color: #DC2626; font-size: 11.5px; font-weight: 700; margin-top: 4px;">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ $message }}
+                        </div>
+                    @enderror
                 </div>
             </div>
 
@@ -293,7 +499,7 @@
                 <button type="button" onclick="closeSubmitWorkModal()" style="padding: 10px 18px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569; font-weight: 700; cursor: pointer; font-size: 12.5px;">
                     Cancel
                 </button>
-                <button type="submit" class="btn-dark-pill" style="padding: 10px 22px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); font-size: 12.5px;">
+                <button type="submit" class="btn-dark-pill" style="padding: 10px 22px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); font-size: 12.5px; {{ $assignedTasks->isEmpty() ? 'opacity: 0.55; cursor: not-allowed;' : '' }}" {{ $assignedTasks->isEmpty() ? 'disabled' : '' }}>
                     <i class="fa-solid fa-lock-open"></i> Submit Work &amp; Unlock Logout
                 </button>
             </div>
@@ -450,5 +656,91 @@ window.addEventListener('keydown', function(e) {
         closeViewWorkLogModal();
     }
 });
+
+// Live Character Counter & Inline Validation
+const completedTextarea = document.getElementById('completed_summary');
+const counterBadge = document.getElementById('completed_summary_counter');
+const errorBox = document.getElementById('completed_summary_error');
+const errorText = document.getElementById('completed_summary_error_text');
+const worklogForm = document.getElementById('worklogForm');
+
+function updateSummaryValidation() {
+    if (!completedTextarea) return;
+    const len = completedTextarea.value.trim().length;
+
+    if (len >= 10) {
+        if (counterBadge) {
+            counterBadge.style.color = '#059669';
+            counterBadge.style.background = '#ECFDF5';
+            counterBadge.style.borderColor = '#A7F3D0';
+            counterBadge.innerHTML = '<i class="fa-solid fa-check"></i> <span>' + len + ' chars (Valid)</span>';
+        }
+        completedTextarea.style.borderColor = '#10B981';
+        completedTextarea.style.boxShadow = 'none';
+        if (errorBox) errorBox.style.display = 'none';
+        return true;
+    } else {
+        if (counterBadge) {
+            counterBadge.style.color = len > 0 ? '#D97706' : '#DC2626';
+            counterBadge.style.background = len > 0 ? '#FFFBEB' : '#FEF2F2';
+            counterBadge.style.borderColor = len > 0 ? '#FDE68A' : '#FECACA';
+            counterBadge.innerHTML = '<span>' + len + ' / 10 min chars</span>';
+        }
+        return false;
+    }
+}
+
+if (completedTextarea) {
+    completedTextarea.addEventListener('input', updateSummaryValidation);
+}
+
+if (worklogForm) {
+    worklogForm.addEventListener('submit', function(e) {
+        if (!completedTextarea) return;
+        const len = completedTextarea.value.trim().length;
+        if (len < 10) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Highlight with red border and warning shadow
+            completedTextarea.style.borderColor = '#EF4444';
+            completedTextarea.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.25)';
+
+            // Display inline error right under the field
+            if (errorBox) {
+                errorBox.style.display = 'flex';
+                if (errorText) {
+                    errorText.textContent = len === 0
+                        ? '1. Completed Work Deliverables is required (minimum 10 characters).'
+                        : 'Only ' + len + ' character(s) entered. Minimum 10 characters required in Completed Work Deliverables!';
+                }
+            }
+
+            // Scroll & focus directly on this textarea
+            completedTextarea.focus();
+            completedTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+    });
+}
+
+// If modal is opened, refresh the counter
+const origOpenSubmitWorkModal = openSubmitWorkModal;
+openSubmitWorkModal = function() {
+    origOpenSubmitWorkModal();
+    setTimeout(updateSummaryValidation, 50);
+};
+
+@if($errors->any())
+document.addEventListener('DOMContentLoaded', function() {
+    openSubmitWorkModal();
+    updateSummaryValidation();
+    if (completedTextarea && completedTextarea.value.trim().length < 10) {
+        completedTextarea.style.borderColor = '#EF4444';
+        completedTextarea.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.25)';
+        completedTextarea.focus();
+    }
+});
+@endif
 </script>
 @endsection

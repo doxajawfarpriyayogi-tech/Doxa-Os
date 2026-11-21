@@ -10,8 +10,8 @@
             <i class="fa-solid fa-clipboard-check"></i>
         </div>
         <div>
-            <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
-                Daily Work Approvals
+            <h1 class="approval-page-title" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+                {{ Auth::user()->isIntern() ? 'My Daily Work Deliverables' : 'Daily Work Approvals' }}
             </h1>
         </div>
     </div>
@@ -28,21 +28,23 @@
             <i class="fa-solid fa-cloud-arrow-up" style="color: #6366F1; font-size: 11px;"></i> Submit Work
         </a>
 
+        @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('project.view'))
         <a href="{{ route('admin.projects.index') }}" style="background: transparent; color: #64748B; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; border-radius: 8px; padding: 7px 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
             <i class="fa-solid fa-folder-tree" style="font-size: 11px;"></i> Projects
         </a>
+        @endif
     </div>
 </div>
 
 <!-- Subtle Stat Pills Bar -->
 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
-    <div style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #475569;">
+    <div class="approval-stat-pill">
         <span style="width: 7px; height: 7px; border-radius: 50%; background: #F59E0B;"></span>
-        <span>Pending Review: <strong style="color: #0F172A;">{{ method_exists($pendingApprovals, 'total') ? $pendingApprovals->total() : count($pendingApprovals) }}</strong></span>
+        <span>Pending Review: <strong>{{ method_exists($pendingApprovals, 'total') ? $pendingApprovals->total() : count($pendingApprovals) }}</strong></span>
     </div>
-    <div style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #475569;">
+    <div class="approval-stat-pill">
         <span style="width: 7px; height: 7px; border-radius: 50%; background: #10B981;"></span>
-        <span>Reviewed Today: <strong style="color: #0F172A;">{{ count($recentReviews) }}</strong></span>
+        <span>Reviewed Today: <strong>{{ count($recentReviews) }}</strong></span>
     </div>
 </div>
 
@@ -120,6 +122,20 @@
 </form>
 
 <style>
+.approval-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #475569;
+}
+.approval-stat-pill strong {
+    color: #0F172A;
+}
 .approvals-table-wrap {
     width: 100%;
     overflow-x: hidden;
@@ -143,6 +159,30 @@
         min-width: 820px !important;
     }
 }
+/* Dark theme overrides */
+html[data-theme="dark"] .approval-page-title {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .approval-stat-pill {
+    background: #181D29 !important;
+    border-color: #232938 !important;
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .approval-stat-pill strong {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #approvals-table strong {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #approvals-table td div {
+    color: #E2E8F0;
+}
+html[data-theme="dark"] #approvals-table td div[style*="color: #64748B"] {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] #approvals-table td div[style*="color: #1E293B"] {
+    color: #F1F5F9 !important;
+}
 </style>
 
 <!-- Master Task Approvals Table -->
@@ -151,7 +191,9 @@
         <table class="doxa-table" id="approvals-table">
             <thead>
                 <tr>
-                    <th data-col="developer" style="width: 17%; padding: 10px 8px 10px 14px;">STAFF DEVELOPER</th>
+                    <th data-col="developer" style="width: 17%; padding: 10px 8px 10px 14px;">
+                        {{ Auth::user()->isIntern() ? 'SUBMITTED BY' : 'STAFF DEVELOPER' }}
+                    </th>
                     <th data-col="task" style="width: 18%; padding: 10px 8px;">TASK &amp; PROJECT</th>
                     <th data-col="progress" style="width: 7%; text-align: center; padding: 10px 4px;">PROGRESS</th>
                     <th data-col="deliverable" style="width: 27%; padding: 10px 8px;">WORK DELIVERABLE</th>
@@ -254,18 +296,23 @@
 
                     <!-- Review Decision Actions -->
                     <td data-col="decision" style="text-align: right; padding: 10px 14px 10px 4px; overflow: hidden;">
-                        @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
-                        <form method="POST" action="{{ route('admin.tasks.worklogs.decide', $log) }}" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; width: 100%;">
+                        @php
+                            $canApprove = false;
+                            if (Auth::user()->isSuperAdmin() || Auth::user()->isTeamHead()) {
+                                $canApprove = true;
+                            } elseif (Auth::user()->isStaff() && $log->user->isIntern()) {
+                                $canApprove = true;
+                            }
+                        @endphp
+                        @if($canApprove)
+                        <form method="POST" action="{{ route('admin.tasks.worklogs.decide', $log) }}" style="display: inline-flex; gap: 6px; justify-content: flex-end; align-items: center;">
                             @csrf
-                            <div style="display: flex; gap: 5px; justify-content: flex-end; width: 100%;">
-                                <button type="submit" name="decision" value="APPROVED" style="width: 28px; height: 28px; border-radius: 7px; background: #10B981; color: #FFFFFF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.25); transition: all 0.15s ease;" title="Approve Work Deliverable">
-                                    <i class="fa-solid fa-check" style="font-size: 11px;"></i>
-                                </button>
-                                <button type="submit" name="decision" value="REWORK_REQUESTED" style="width: 28px; height: 28px; border-radius: 7px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;" title="Request Rework">
-                                    <i class="fa-solid fa-rotate-left" style="font-size: 11px;"></i>
-                                </button>
-                            </div>
-                            <input type="text" name="rework_notes" placeholder="Optional note..." style="width: 100%; max-width: 125px; border: 1px solid #CBD5E1; border-radius: 5px; padding: 3px 6px; font-size: 10px; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif;">
+                            <button type="submit" name="decision" value="APPROVED" style="width: 28px; height: 28px; border-radius: 7px; background: #10B981; color: #FFFFFF; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.25); transition: all 0.15s ease;" title="Approve Work Deliverable">
+                                <i class="fa-solid fa-check" style="font-size: 11px;"></i>
+                            </button>
+                            <button type="submit" name="decision" value="REWORK_REQUESTED" style="width: 28px; height: 28px; border-radius: 7px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;" title="Request Rework">
+                                <i class="fa-solid fa-rotate-left" style="font-size: 11px;"></i>
+                            </button>
                         </form>
                         @else
                         <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #64748B; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 3px 7px; border-radius: 6px; white-space: nowrap; font-weight: 600;">
@@ -280,8 +327,12 @@
                         <div style="width: 44px; height: 44px; border-radius: 50%; background: #ECFDF5; color: #10B981; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px;">
                             <i class="fa-solid fa-check"></i>
                         </div>
-                        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">All Work Submissions Reviewed</h3>
-                        <p style="color: #64748B; font-size: 12px; margin: 0;">No developer deliverables pending review right now.</p>
+                        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">
+                            {{ Auth::user()->isIntern() ? 'No Pending Deliverables' : 'All Work Submissions Reviewed' }}
+                        </h3>
+                        <p style="color: #64748B; font-size: 12px; margin: 0;">
+                            {{ Auth::user()->isIntern() ? 'You have no daily work logs currently awaiting review. Click Submit Work above to log today\'s progress!' : 'No developer deliverables pending review right now.' }}
+                        </p>
                     </td>
                 </tr>
                 @endforelse
@@ -345,11 +396,36 @@
                         </button>
                     </div>
                     <select name="assigned_to" id="task_assigned_to_select" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 7px; padding: 8px 10px; font-size: 12.5px; background: #FFFFFF;">
-                        @foreach($developers as $d)
-                            <option value="{{ $d->id }}">
-                                {{ $d->name }} ({{ ucwords(str_replace('_', ' ', $d->role)) }})
-                            </option>
-                        @endforeach
+                        @if($developers->isEmpty())
+                            <option value="">-- No staff or interns assigned to your department --</option>
+                        @else
+                            @php
+                                $staffGroup = $developers->filter(fn($u) => $u->role !== 'intern');
+                                $internGroup = $developers->filter(fn($u) => $u->role === 'intern');
+                            @endphp
+                            @if($staffGroup->isNotEmpty() && $internGroup->isNotEmpty())
+                                <optgroup label="💼 Staff Members">
+                                    @foreach($staffGroup as $d)
+                                        <option value="{{ $d->id }}">
+                                            {{ $d->name }} ({{ ucwords(str_replace('_', ' ', $d->role)) }})
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                                <optgroup label="🎓 Interns">
+                                    @foreach($internGroup as $d)
+                                        <option value="{{ $d->id }}">
+                                            {{ $d->name }} (Intern)
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @else
+                                @foreach($developers as $d)
+                                    <option value="{{ $d->id }}">
+                                        {{ $d->name }} ({{ $d->role === 'intern' ? 'Intern' : ucwords(str_replace('_', ' ', $d->role)) }})
+                                    </option>
+                                @endforeach
+                            @endif
+                        @endif
                     </select>
                 </div>
             </div>
@@ -443,9 +519,21 @@
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 4px;">Role <span style="color: #EF4444;">*</span></label>
                     <select id="inline_dev_role" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 7px; padding: 7px 10px; font-size: 12px; background: #FFFFFF;">
-                        <option value="backend_staff">Backend Developer Staff</option>
-                        <option value="frontend_staff">Frontend Developer Staff</option>
-                        <option value="testing_staff">Testing / QA Staff</option>
+                        @if(Auth::user()->role === 'backend_head')
+                            <option value="backend_staff">Backend Developer Staff</option>
+                            <option value="intern">Backend Intern</option>
+                        @elseif(Auth::user()->role === 'frontend_head')
+                            <option value="frontend_staff">Frontend Developer Staff</option>
+                            <option value="intern">Frontend Intern</option>
+                        @elseif(Auth::user()->role === 'testing_head')
+                            <option value="testing_staff">Testing / QA Staff</option>
+                            <option value="intern">QA / Testing Intern</option>
+                        @else
+                            <option value="backend_staff">Backend Developer Staff</option>
+                            <option value="frontend_staff">Frontend Developer Staff</option>
+                            <option value="testing_staff">Testing / QA Staff</option>
+                            <option value="intern">Intern</option>
+                        @endif
                     </select>
                 </div>
                 <div>
@@ -497,8 +585,16 @@ function submitInlineDev(e) {
 
     const roleVal = document.getElementById('inline_dev_role').value;
     let deptVal = 'Backend Development';
-    if (roleVal.includes('frontend')) deptVal = 'Frontend Development';
-    if (roleVal.includes('testing')) deptVal = 'QA & Testing';
+    @if(Auth::user()->role === 'frontend_head')
+        deptVal = 'Frontend Development';
+    @elseif(Auth::user()->role === 'testing_head')
+        deptVal = 'QA & Testing';
+    @elseif(Auth::user()->staffProfile?->department)
+        deptVal = '{{ addslashes(Auth::user()->staffProfile->department) }}';
+    @else
+        if (roleVal.includes('frontend')) deptVal = 'Frontend Development';
+        if (roleVal.includes('testing')) deptVal = 'QA & Testing';
+    @endif
 
     fetch("{{ route('admin.roles.storeStaff') }}", {
         method: "POST",

@@ -32,13 +32,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; color: #065F46; font-size: 13px; display: flex; align-items: center; gap: 10px;">
-        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
-        <span>{{ session('success') }}</span>
-    </div>
-    @endif
-
     <div style="display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start;">
         <!-- Left: Quick Assign Form Card -->
         <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">

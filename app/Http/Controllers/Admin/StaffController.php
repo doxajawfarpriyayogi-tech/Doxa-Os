@@ -32,81 +32,23 @@ class StaffController extends Controller
             ->latest('id');
 
         $authUser = auth()->user();
-        $isSuperAdmin = $authUser->isSuperAdmin();
+        $isSuperAdmin = $authUser->isSuperAdmin() || in_array($authUser->role, ['super_admin', 'admin'], true);
 
         $headTeam = null;
 
         // Strict Department / Team Isolation: Non-Super Admins can ONLY see their own team's staff & interns
         if (!$isSuperAdmin) {
-            $headAssignment = \App\Models\TeamHeadAssignment::where('user_id', $authUser->id)
-                ->where('status', 'active')
-                ->first();
+            $headAssignment = \App\Models\TeamHeadAssignment::where('user_id', $authUser->id)->where('status', 'active')->first();
             $headTeam = $headAssignment ? $headAssignment->team : $authUser->teams->first();
-            $myTeamId = $headTeam ? $headTeam->id : null;
-
-            if ($myTeamId) {
-                $query->where(function ($q) use ($myTeamId, $authUser) {
-                    $q->whereHas('teams', fn($tq) => $tq->where('teams.id', $myTeamId));
-
-                    if ($authUser->role === 'backend_head') {
-                        $q->orWhere('role', 'like', '%backend%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Backend%'));
-                    } elseif ($authUser->role === 'digital_marketing_head') {
-                        $q->orWhere('role', 'like', '%digital_marketing%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Marketing%'));
-                    } elseif ($authUser->role === 'telecalling_head') {
-                        $q->orWhere('role', 'like', '%telecalling%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Telecalling%'));
-                    } elseif ($authUser->role === 'accounts_head') {
-                        $q->orWhere('role', 'like', '%accounts%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Accounts%'));
-                    } elseif ($authUser->role === 'sales_head') {
-                        $q->orWhere('role', 'like', '%sales%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Sales%'));
-                    } elseif ($authUser->role === 'testing_head') {
-                        $q->orWhere('role', 'like', '%testing%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%QA%')->orWhere('department', 'like', '%Testing%'));
-                    } elseif ($authUser->role === 'support_head') {
-                        $q->orWhere('role', 'like', '%support%')
-                          ->orWhereHas('staffProfile', fn($sq) => $sq->where('department', 'like', '%Support%'));
-                    }
-                });
-
-                // Enforce strict negative isolation from other departments
-                if ($authUser->role === 'backend_head') {
-                    $query->where('role', 'not like', '%digital_marketing%')
-                          ->where('role', 'not like', '%telecalling%')
-                          ->where('role', 'not like', '%accounts%')
-                          ->where('role', 'not like', '%sales%')
-                          ->where('role', 'not like', '%testing%')
-                          ->whereDoesntHave('staffProfile', fn($sq) => $sq->whereIn('department', ['Digital Marketing', 'Telecalling', 'Accounts & Finance', 'Sales', 'QA & Testing', 'Customer Support']));
-                } elseif ($authUser->role === 'digital_marketing_head') {
-                    $query->where('role', 'not like', '%backend%')
-                          ->where('role', 'not like', '%telecalling%')
-                          ->where('role', 'not like', '%accounts%')
-                          ->where('role', 'not like', '%sales%')
-                          ->where('role', 'not like', '%testing%')
-                          ->whereDoesntHave('staffProfile', fn($sq) => $sq->whereIn('department', ['Backend Development', 'Telecalling', 'Accounts & Finance', 'Sales', 'QA & Testing', 'Customer Support']));
-                } elseif ($authUser->role === 'telecalling_head') {
-                    $query->where('role', 'not like', '%backend%')
-                          ->where('role', 'not like', '%digital_marketing%')
-                          ->where('role', 'not like', '%accounts%')
-                          ->where('role', 'not like', '%sales%')
-                          ->where('role', 'not like', '%testing%');
-                } elseif ($authUser->role === 'support_head') {
-                    $query->where('role', 'not like', '%backend%')
-                          ->where('role', 'not like', '%digital_marketing%')
-                          ->where('role', 'not like', '%accounts%')
-                          ->where('role', 'not like', '%sales%')
-                          ->where('role', 'not like', '%testing%')
-                          ->where('role', 'not like', '%telecalling%');
-                }
-            } else {
-                $userDept = $authUser->staffProfile?->department;
-                if ($userDept) {
-                    $query->whereHas('staffProfile', fn($sq) => $sq->where('department', $userDept));
-                }
+            if (!$headTeam && $authUser->staffProfile?->department) {
+                $userDept = $authUser->staffProfile->department;
+                $headTeam = Team::where('name', 'like', "%{$userDept}%")
+                    ->orWhere('slug', 'like', "%" . \Illuminate\Support\Str::slug($userDept) . "%")
+                    ->first();
             }
+
+            $allowedUserIds = $authUser->getAssignableStaffAndInterns()->pluck('id')->push($authUser->id)->unique()->toArray();
+            $query->whereIn('id', $allowedUserIds);
         }
 
         if (!empty($search)) {
@@ -150,30 +92,55 @@ class StaffController extends Controller
 
         $users = $query->paginate(10)->withQueryString();
 
+        $dbTeams = Team::where('status', 'active')->orderBy('name')->pluck('name')->toArray();
+        $profileDepts = \App\Models\StaffProfile::whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->pluck('department')
+            ->toArray();
+        $defaultDepts = [
+            'Digital Marketing',
+            'Telecalling',
+            'Backend Development',
+            'Frontend Development',
+            'Accounts & Finance',
+            'QA & Testing',
+            'Sales',
+            'Customer Support',
+            'Internship / Trainee',
+        ];
+
         if (!$isSuperAdmin) {
-            $departments = $headTeam 
+            $managedDepts = $headTeam 
                 ? \App\Models\StaffProfile::whereHas('user.teams', fn($t) => $t->where('teams.id', $headTeam->id))->whereNotNull('department')->where('department', '!=', '')->distinct()->pluck('department')->toArray()
                 : [];
-            if (empty($departments) && $authUser->staffProfile?->department) {
-                $departments = [$authUser->staffProfile->department];
+            if ($headTeam && !in_array($headTeam->name, $managedDepts)) {
+                $managedDepts[] = $headTeam->name;
             }
-            if (empty($departments)) {
-                $departments = [$headTeam?->name ?? 'General'];
+            if (empty($managedDepts) && $authUser->staffProfile?->department) {
+                $managedDepts = [$authUser->staffProfile->department];
             }
+            if (empty($managedDepts)) {
+                $managedDepts = [$headTeam?->name ?? 'General'];
+            }
+            $departments = array_values(array_unique($managedDepts));
             $teams = $headTeam ? collect([$headTeam]) : collect();
-            $roles = $headTeam ? Role::where('team_id', $headTeam->id)->orWhere('slug', 'like', "%{$headTeam->slug}%")->get() : collect();
+            $roles = $headTeam 
+                ? Role::where(function ($q) use ($headTeam) {
+                    $q->where('team_id', $headTeam->id)
+                      ->orWhere('slug', 'like', "%{$headTeam->slug}%");
+                })->where('status', 'active')->orderBy('name')->get() 
+                : collect();
+
+            if ($roles->isEmpty()) {
+                $roles = Role::where('status', 'active')
+                    ->where('slug', 'not like', '%super-admin%')
+                    ->orderBy('name')
+                    ->get();
+            }
         } else {
-            $departments = [
-                'Digital Marketing',
-                'Telecalling',
-                'Backend Development',
-                'Frontend Development',
-                'Accounts & Finance',
-                'QA & Testing',
-                'Sales',
-                'Customer Support',
-                'Internship / Trainee',
-            ];
+            $departments = array_values(array_unique(array_merge($dbTeams, $profileDepts, $defaultDepts)));
+            sort($departments);
             $teams = Team::where('status', 'active')->orderBy('name')->get();
             $roles = Role::where('status', 'active')->orderBy('name')->get();
         }
@@ -186,7 +153,7 @@ class StaffController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(auth()->user()->hasPermission('staff.create') || auth()->user()->hasPermission('staff.assign') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied to Create Staff.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead(), 403, 'Zero-Trust RBAC: Access Denied. Only Team Heads and Super Admin have authority to create staff or interns.');
 
         $validated = $request->validate([
             'name'          => 'required|string|max:191',
@@ -270,7 +237,7 @@ class StaffController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('staff.edit') || auth()->user()->hasPermission('staff.assign'), 403, 'Zero-Trust RBAC: Access Denied to Edit Staff.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead(), 403, 'Zero-Trust RBAC: Access Denied. Only Team Heads and Super Admin have authority to edit staff or interns.');
 
         $validated = $request->validate([
             'name'          => 'required|string|max:191',
@@ -328,7 +295,7 @@ class StaffController extends Controller
     public function toggleStatus(User $user)
     {
         if (auth()->check()) {
-            abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('staff.edit') || auth()->user()->hasPermission('staff.assign'), 403, 'Zero-Trust RBAC: Access Denied to Toggle Staff Status.');
+            abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead(), 403, 'Zero-Trust RBAC: Access Denied. Only Team Heads and Super Admin have authority to toggle staff status.');
         }
 
         if (Auth::id() && $user->id === Auth::id()) {
@@ -358,7 +325,7 @@ class StaffController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
-        abort_unless(auth()->user()->hasPermission('staff.delete'), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied. Only Super Admin has authority to permanently delete staff.');
 
         if ($user->id === Auth::id()) {
             return back()->with('error', "You cannot delete your own logged-in account.");

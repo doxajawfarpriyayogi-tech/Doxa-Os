@@ -3,29 +3,56 @@
    Clean, Real-Time Interactive Validation Feedback
    ========================================================================== */
 
-/* Invalid Input State */
+/* Invalid Input State - Supports standalone inputs, selects, textareas, and wrapped controls */
 .is-invalid-field,
+input.is-invalid-field,
+select.is-invalid-field,
+textarea.is-invalid-field,
 .input-with-icon-wrap.is-invalid-field,
+.input-with-icon-wrap.is-invalid-field input,
+.input-with-icon-wrap.is-invalid-field select,
 .input-with-icon-wrap.is-invalid-field .form-control-custom,
 .input-with-icon-wrap.is-invalid-field .form-select-custom,
 .select-with-icon-wrap.is-invalid-field,
+.select-with-icon-wrap.is-invalid-field select,
 .select-with-icon-wrap.is-invalid-field .form-select-custom,
-.phone-composite-wrap.is-invalid-field {
+.phone-composite-wrap.is-invalid-field,
+.phone-composite-wrap.is-invalid-field input,
+.input-group.is-invalid-field,
+.input-group.is-invalid-field input {
     border-color: #EF4444 !important;
-    background-color: rgba(239, 68, 68, 0.03) !important;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+    background-color: #FEF2F2 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+    outline: none !important;
 }
 
+/* Invalid Focus State */
+.is-invalid-field:focus,
+input.is-invalid-field:focus,
+select.is-invalid-field:focus,
+textarea.is-invalid-field:focus,
+.input-with-icon-wrap.is-invalid-field input:focus,
+.input-with-icon-wrap.is-invalid-field select:focus,
+.phone-composite-wrap.is-invalid-field input:focus {
+    border-color: #DC2626 !important;
+    background-color: #FEF2F2 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25) !important;
+    outline: none !important;
+}
+
+/* Dark Mode Support */
 html[data-theme="dark"] .is-invalid-field,
+html[data-theme="dark"] input.is-invalid-field,
+html[data-theme="dark"] select.is-invalid-field,
+html[data-theme="dark"] textarea.is-invalid-field,
 html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field,
-html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field .form-control-custom,
-html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field .form-select-custom,
+html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field input,
+html[data-theme="dark"] .input-with-icon-wrap.is-invalid-field select,
 html[data-theme="dark"] .select-with-icon-wrap.is-invalid-field,
-html[data-theme="dark"] .select-with-icon-wrap.is-invalid-field .form-select-custom,
 html[data-theme="dark"] .phone-composite-wrap.is-invalid-field {
     border-color: #F87171 !important;
-    background-color: rgba(239, 68, 68, 0.08) !important;
-    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2) !important;
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25) !important;
 }
 
 /* Valid Input State */
@@ -48,25 +75,30 @@ html[data-theme="dark"] .phone-composite-wrap.is-invalid-field {
     animation: shakeFieldAnimation 0.35s ease-in-out !important;
 }
 
-/* Inline Error Message */
+/* Inline Error Message directly below field */
 .field-validation-error {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     font-size: 11.5px;
     font-weight: 600;
     color: #DC2626;
-    margin-top: 4px;
-    line-height: 1.3;
+    margin-top: 5px;
+    margin-bottom: 2px;
+    line-height: 1.35;
     animation: errorSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    width: 100%;
 }
 
 html[data-theme="dark"] .field-validation-error {
     color: #F87171;
 }
 
-.field-validation-error i {
+.field-validation-error i,
+.field-validation-error svg {
     font-size: 11px;
+    width: 12px;
+    height: 12px;
     flex-shrink: 0;
 }
 

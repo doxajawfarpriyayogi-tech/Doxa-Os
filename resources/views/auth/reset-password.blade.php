@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/forms.css') }}?v={{ time() }}">
 
     <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-validator.css') }}?v={{ time() }}">
 </head>
 <body class="auth-body">
 <div class="login-mesh-bg"></div>
@@ -111,5 +112,6 @@ function togglePass(fieldId, iconId) {
     }
 }
 </script>
+<script src="{{ asset('assets/js/form-validator.js') }}?v={{ time() }}"></script>
 </body>
 </html>

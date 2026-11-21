@@ -75,7 +75,7 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense)
     {
-        abort_unless(auth()->user()->hasPermission('expense.delete') || auth()->user()->hasPermission('expense.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->hasPermission('expense.delete') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
 
         $expense->delete();
 

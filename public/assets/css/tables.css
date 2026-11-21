@@ -20,31 +20,32 @@
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar,
 .table-responsive::-webkit-scrollbar {
-  height: 5px;
-  width: 5px;
-  display: block !important;
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-track,
 .table-responsive::-webkit-scrollbar-track {
-  background: transparent;
+  display: none !important;
+  background: transparent !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-thumb,
 .table-responsive::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 999px;
+  display: none !important;
+  background: transparent !important;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-thumb:hover,
 .table-responsive::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  display: none !important;
 }
 
 .doxa-table,
@@ -901,6 +902,13 @@ html[data-theme="dark"] .page-item.disabled .page-link {
   font-family: 'Inter', sans-serif;
 }
 
+.table-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .btn-table-filter {
   display: inline-flex;
   align-items: center;
@@ -986,32 +994,44 @@ html[data-theme="dark"] .btn-table-reset:hover {
     overflow: hidden !important;
 }
 
-.table-responsive-wrapper {
+.table-responsive-wrapper,
+.table-responsive,
+div[style*="overflow-x: auto"] {
     width: 100% !important;
     max-width: 100% !important;
     overflow-x: auto !important;
     overflow-y: visible !important;
     box-sizing: border-box !important;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
 }
 
-.table-responsive-wrapper::-webkit-scrollbar {
+.table-responsive-wrapper::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar,
+div[style*="overflow-x: auto"]::-webkit-scrollbar {
     display: none !important;
     height: 0 !important;
     width: 0 !important;
 }
 
-.table-responsive-wrapper::-webkit-scrollbar-track {
+.table-responsive-wrapper::-webkit-scrollbar-track,
+.table-responsive::-webkit-scrollbar-track,
+div[style*="overflow-x: auto"]::-webkit-scrollbar-track {
     display: none !important;
     background: transparent !important;
 }
 
-.table-responsive-wrapper::-webkit-scrollbar-thumb {
+.table-responsive-wrapper::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb,
+div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
     display: none !important;
     background: transparent !important;
 }
 
-.table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
+.table-responsive-wrapper::-webkit-scrollbar-thumb:hover,
+.table-responsive::-webkit-scrollbar-thumb:hover,
+div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb:hover {
     display: none !important;
 }
 
@@ -1081,7 +1101,11 @@ html[data-theme="dark"] .btn-table-reset:hover {
 .renewals-table,
 #renewals-table,
 .worklog-table,
-#attendance-matrix-table {
+#attendance-matrix-table,
+.teams-table,
+.businesses-table,
+#unifiedHrTable,
+.hr-letters-table {
     width: 100% !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
@@ -1210,3 +1234,386 @@ html[data-theme="dark"] .btn-table-reset:hover {
         display: none !important;
     }
 }
+
+/* ==========================================================================
+   GLOBAL DARK THEME ENHANCEMENTS FOR TABLES AND TYPOGRAPHY
+   ========================================================================== */
+html[data-theme="dark"] .doxa-table td strong,
+html[data-theme="dark"] .nexus-table td strong,
+html[data-theme="dark"] .table td strong,
+html[data-theme="dark"] .doxa-table-container td strong {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .doxa-table td,
+html[data-theme="dark"] .nexus-table td,
+html[data-theme="dark"] .table td,
+html[data-theme="dark"] .worklog-table td,
+html[data-theme="dark"] .partners-table td,
+html[data-theme="dark"] .reminders-table td,
+html[data-theme="dark"] #reminders-table td,
+html[data-theme="dark"] .training-table td,
+html[data-theme="dark"] #trainings-table td,
+html[data-theme="dark"] .social-table td,
+html[data-theme="dark"] .meta-table td,
+html[data-theme="dark"] .marketing-table td,
+html[data-theme="dark"] .expenses-table td,
+html[data-theme="dark"] .payments-table td,
+html[data-theme="dark"] .renewals-table td,
+html[data-theme="dark"] #attendance-matrix-table td,
+html[data-theme="dark"] .teams-table td,
+html[data-theme="dark"] .businesses-table td,
+html[data-theme="dark"] #unifiedHrTable td,
+html[data-theme="dark"] .hr-letters-table td,
+html[data-theme="dark"] .doxa-table-container td {
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid #1E293B !important;
+}
+
+html[data-theme="dark"] .doxa-table td .text-dark,
+html[data-theme="dark"] .doxa-table td [style*="color: #0F172A"],
+html[data-theme="dark"] .doxa-table td [style*="color:#0F172A"],
+html[data-theme="dark"] .doxa-table td [style*="color: #1E293B"],
+html[data-theme="dark"] .doxa-table td [style*="color:#1E293B"],
+html[data-theme="dark"] .doxa-table td [style*="color: #334155"],
+html[data-theme="dark"] .doxa-table td [style*="color:#334155"],
+html[data-theme="dark"] .doxa-table-container td .text-dark,
+html[data-theme="dark"] .doxa-table-container td [style*="color: #0F172A"],
+html[data-theme="dark"] .doxa-table-container td [style*="color:#0F172A"],
+html[data-theme="dark"] .doxa-table-container td [style*="color: #1E293B"],
+html[data-theme="dark"] .doxa-table-container td [style*="color:#1E293B"],
+html[data-theme="dark"] .doxa-table-container td [style*="color: #334155"],
+html[data-theme="dark"] .doxa-table-container td [style*="color:#334155"],
+html[data-theme="dark"] .doxa-table-container td [style*="color: #475569"],
+html[data-theme="dark"] .doxa-table-container td [style*="color:#475569"] {
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .doxa-table td [style*="color: #64748B"],
+html[data-theme="dark"] .doxa-table td [style*="color:#64748B"],
+html[data-theme="dark"] .doxa-table-container td [style*="color: #64748B"],
+html[data-theme="dark"] .doxa-table-container td [style*="color:#64748B"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .doxa-table thead tr,
+html[data-theme="dark"] .nexus-table thead tr,
+html[data-theme="dark"] .table thead tr,
+html[data-theme="dark"] .worklog-table thead tr,
+html[data-theme="dark"] .partners-table thead tr,
+html[data-theme="dark"] .reminders-table thead tr,
+html[data-theme="dark"] .training-table thead tr,
+html[data-theme="dark"] #trainings-table thead tr,
+html[data-theme="dark"] .social-table thead tr,
+html[data-theme="dark"] .meta-table thead tr,
+html[data-theme="dark"] .marketing-table thead tr,
+html[data-theme="dark"] .expenses-table thead tr,
+html[data-theme="dark"] .payments-table thead tr,
+html[data-theme="dark"] .renewals-table thead tr,
+html[data-theme="dark"] #attendance-matrix-table thead tr,
+html[data-theme="dark"] .teams-table thead tr,
+html[data-theme="dark"] .businesses-table thead tr,
+html[data-theme="dark"] #unifiedHrTable thead tr,
+html[data-theme="dark"] .hr-letters-table thead tr,
+html[data-theme="dark"] .staff-thead-tr,
+html[data-theme="dark"] .teams-thead-tr,
+html[data-theme="dark"] .doxa-table-container thead tr,
+html[data-theme="dark"] .doxa-table-container tr:first-child:has(th) {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .doxa-table th,
+html[data-theme="dark"] .nexus-table th,
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] .worklog-table th,
+html[data-theme="dark"] .partners-table th,
+html[data-theme="dark"] .reminders-table th,
+html[data-theme="dark"] .training-table th,
+html[data-theme="dark"] #trainings-table th,
+html[data-theme="dark"] .social-table th,
+html[data-theme="dark"] .meta-table th,
+html[data-theme="dark"] .marketing-table th,
+html[data-theme="dark"] .expenses-table th,
+html[data-theme="dark"] .payments-table th,
+html[data-theme="dark"] .renewals-table th,
+html[data-theme="dark"] #attendance-matrix-table th,
+html[data-theme="dark"] .teams-table th,
+html[data-theme="dark"] .businesses-table th,
+html[data-theme="dark"] #unifiedHrTable th,
+html[data-theme="dark"] .hr-letters-table th,
+html[data-theme="dark"] .doxa-table-container th {
+    color: #94A3B8 !important;
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .kpi-avatar-blue   { background: rgba(37, 99, 235, 0.2) !important; color: #93C5FD !important; border: 1px solid rgba(59, 130, 246, 0.35) !important; }
+html[data-theme="dark"] .kpi-avatar-green  { background: rgba(16, 185, 129, 0.2) !important; color: #6EE7B7 !important; border: 1px solid rgba(16, 185, 129, 0.35) !important; }
+html[data-theme="dark"] .kpi-avatar-orange { background: rgba(245, 158, 11, 0.2) !important; color: #FCD34D !important; border: 1px solid rgba(245, 158, 11, 0.35) !important; }
+html[data-theme="dark"] .kpi-avatar-purple { background: rgba(147, 51, 234, 0.2) !important; color: #D8B4FE !important; border: 1px solid rgba(147, 51, 234, 0.35) !important; }
+html[data-theme="dark"] .kpi-avatar-red    { background: rgba(239, 68, 68, 0.2) !important; color: #FCA5A5 !important; border: 1px solid rgba(239, 68, 68, 0.35) !important; }
+html[data-theme="dark"] .kpi-info-label    { color: #94A3B8 !important; }
+html[data-theme="dark"] .kpi-info-sub      { color: #64748B !important; }
+
+/* ==========================================================================
+   GLOBAL DARK THEME ENHANCEMENTS FOR ALL TABLES, CARDS & CONTAINERS
+   ========================================================================== */
+html[data-theme="dark"] .doxa-table-container,
+html[data-theme="dark"] .table-responsive-wrapper,
+html[data-theme="dark"] .doxa-table,
+html[data-theme="dark"] .worklog-table,
+html[data-theme="dark"] .partners-table,
+html[data-theme="dark"] .reminders-table,
+html[data-theme="dark"] .training-table,
+html[data-theme="dark"] #trainings-table,
+html[data-theme="dark"] .social-table,
+html[data-theme="dark"] .meta-table,
+html[data-theme="dark"] .marketing-table,
+html[data-theme="dark"] .expenses-table,
+html[data-theme="dark"] .payments-table,
+html[data-theme="dark"] .renewals-table,
+html[data-theme="dark"] #attendance-matrix-table,
+html[data-theme="dark"] .teams-table,
+html[data-theme="dark"] .businesses-table,
+html[data-theme="dark"] #unifiedHrTable,
+html[data-theme="dark"] .hr-letters-table {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border-color: #232938 !important;
+}
+
+html[data-theme="dark"] .table-container-header,
+html[data-theme="dark"] .hr-table-filter-bar,
+html[data-theme="dark"] .hr-table-filter-bar [style*="rgba(248, 250, 252"],
+html[data-theme="dark"] .doxa-table-container > div:first-child,
+html[data-theme="dark"] .doxa-table-container [style*="rgba(248, 250, 252"],
+html[data-theme="dark"] .doxa-table-container [style*="rgba(248,250,252"],
+html[data-theme="dark"] .doxa-table-container [style*="#F8FAFC"],
+html[data-theme="dark"] .doxa-table-container [style*="#f8fafc"] {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .table-title-main,
+html[data-theme="dark"] .table-container-header h3,
+html[data-theme="dark"] .doxa-table-container > div:first-child h3,
+html[data-theme="dark"] #currentFilterLabel,
+html[data-theme="dark"] .hr-filter-title-text,
+html[data-theme="dark"] .hr-filter-title-wrap span[style*="color: #0F172A"],
+html[data-theme="dark"] .hr-filter-title-wrap span[style*="color:#0F172A"] {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .table-container-header [style*="color: #64748B"],
+html[data-theme="dark"] .doxa-table-container > div:first-child [style*="color: #64748B"],
+html[data-theme="dark"] .table-header-sub,
+html[data-theme="dark"] .hr-filter-subgroup label {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .hr-filter-title-wrap div[style*="background: #EEF2FF"],
+html[data-theme="dark"] .hr-filter-title-wrap div[style*="background:#EEF2FF"] {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Global Dark Theme Inputs, Search Boxes & Selects in Filter Toolbars */
+html[data-theme="dark"] #hrTableSearch,
+html[data-theme="dark"] .hr-search-box-wrap input,
+html[data-theme="dark"] .hr-filter-controls-wrap input,
+html[data-theme="dark"] .doxa-table-toolbar input,
+html[data-theme="dark"] .table-search-input {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] #hrTableSearch::placeholder,
+html[data-theme="dark"] .hr-search-box-wrap input::placeholder,
+html[data-theme="dark"] .table-search-input::placeholder {
+    color: #64748B !important;
+}
+
+html[data-theme="dark"] #hrStatusFilter,
+html[data-theme="dark"] .hr-filter-subgroup select,
+html[data-theme="dark"] .doxa-table-toolbar select,
+html[data-theme="dark"] .table-filter-select {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+/* Native Select Options in Dark Theme — High Contrast Visibility */
+html[data-theme="dark"] select option,
+html[data-theme="dark"] #hrStatusFilter option,
+html[data-theme="dark"] .table-filter-select option,
+html[data-theme="dark"] option {
+    background: #181D29 !important;
+    color: #F8FAFC !important;
+}
+
+/* Reset Buttons in Dark Theme */
+html[data-theme="dark"] .hr-btn-reset,
+html[data-theme="dark"] .btn-table-reset,
+html[data-theme="dark"] button[onclick*="reset"] {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] .hr-btn-reset:hover,
+html[data-theme="dark"] .btn-table-reset:hover,
+html[data-theme="dark"] button[onclick*="reset"]:hover {
+    background: rgba(99, 102, 241, 0.25) !important;
+    border-color: #6366F1 !important;
+    color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .table-count-badge {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+html[data-theme="dark"] .doxa-table tbody tr,
+html[data-theme="dark"] .nexus-table tbody tr,
+html[data-theme="dark"] .table tbody tr,
+html[data-theme="dark"] .worklog-table tbody tr,
+html[data-theme="dark"] .partners-table tbody tr,
+html[data-theme="dark"] .reminders-table tbody tr,
+html[data-theme="dark"] .training-table tbody tr,
+html[data-theme="dark"] #trainings-table tbody tr,
+html[data-theme="dark"] .social-table tbody tr,
+html[data-theme="dark"] .meta-table tbody tr,
+html[data-theme="dark"] .marketing-table tbody tr,
+html[data-theme="dark"] .expenses-table tbody tr,
+html[data-theme="dark"] .payments-table tbody tr,
+html[data-theme="dark"] .renewals-table tbody tr,
+html[data-theme="dark"] #attendance-matrix-table tbody tr,
+html[data-theme="dark"] .teams-table tbody tr,
+html[data-theme="dark"] .businesses-table tbody tr,
+html[data-theme="dark"] #unifiedHrTable tbody tr,
+html[data-theme="dark"] .hr-letters-table tbody tr,
+html[data-theme="dark"] .doxa-table-container tbody tr {
+    background: transparent !important;
+    border-bottom: 1px solid #1E293B !important;
+}
+
+html[data-theme="dark"] .doxa-table tbody tr:hover,
+html[data-theme="dark"] .nexus-table tbody tr:hover,
+html[data-theme="dark"] .table tbody tr:hover,
+html[data-theme="dark"] .worklog-table tbody tr:hover td,
+html[data-theme="dark"] .partners-table tbody tr:hover td,
+html[data-theme="dark"] .reminders-table tbody tr:hover td,
+html[data-theme="dark"] .training-table tbody tr:hover td,
+html[data-theme="dark"] #trainings-table tbody tr:hover td,
+html[data-theme="dark"] .social-table tbody tr:hover td,
+html[data-theme="dark"] .meta-table tbody tr:hover td,
+html[data-theme="dark"] .marketing-table tbody tr:hover td,
+html[data-theme="dark"] .expenses-table tbody tr:hover td,
+html[data-theme="dark"] .payments-table tbody tr:hover td,
+html[data-theme="dark"] .renewals-table tbody tr:hover td,
+html[data-theme="dark"] #attendance-matrix-table tbody tr:hover td,
+html[data-theme="dark"] .doxa-table tbody tr:hover td,
+html[data-theme="dark"] .doxa-table-container tbody tr:hover td {
+    background: rgba(99, 102, 241, 0.08) !important;
+}
+
+html[data-theme="dark"] .btn-table-action {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .btn-table-action:hover {
+    background: rgba(99, 102, 241, 0.25) !important;
+    border-color: #6366F1 !important;
+    color: #A5B4FC !important;
+}
+
+/* Badges & Initials inside tables in Dark Theme */
+html[data-theme="dark"] .doxa-table td span[style*="background: #F1F5F9"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#F1F5F9"],
+html[data-theme="dark"] .doxa-table td span[style*="background: #F8FAFC"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#F8FAFC"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #F1F5F9"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#F1F5F9"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #F8FAFC"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#F8FAFC"] {
+    background: #1E293B !important;
+    color: #E2E8F0 !important;
+    border: 1px solid #334155 !important;
+}
+
+html[data-theme="dark"] .doxa-table td span[style*="background: #EEF2FF"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td div[style*="background: #EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td div[style*="background:#EEF2FF"] {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Progress track in dark theme */
+html[data-theme="dark"] .doxa-table-container td div[style*="background: #E2E8F0"],
+html[data-theme="dark"] .doxa-table-container td div[style*="background:#E2E8F0"] {
+    background: #1E293B !important;
+}
+
+/* Action button inside tables in dark theme */
+html[data-theme="dark"] .doxa-table-container td button[style*="background: #EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td button[style*="background:#EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td a[style*="background: #EEF2FF"],
+html[data-theme="dark"] .doxa-table-container td a[style*="background:#EEF2FF"] {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #93C5FD !important;
+}
+html[data-theme="dark"] .doxa-table-container td button[style*="background: #EEF2FF"]:hover,
+html[data-theme="dark"] .doxa-table-container td a[style*="background: #EEF2FF"]:hover {
+    background: rgba(99, 102, 241, 0.25) !important;
+    border-color: #6366F1 !important;
+    color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .doxa-table td a,
+html[data-theme="dark"] .doxa-table-container td a {
+    color: #60A5FA !important;
+}
+html[data-theme="dark"] .doxa-table td a:hover,
+html[data-theme="dark"] .doxa-table-container td a:hover {
+    color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .doxa-table td span[style*="background: #DCFCE7"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#DCFCE7"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #DCFCE7"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#DCFCE7"] {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #34D399 !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+html[data-theme="dark"] .doxa-table td span[style*="background: #FEF3C7"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#FEF3C7"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #FEF3C7"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#FEF3C7"] {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #FCD34D !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+}
+
+html[data-theme="dark"] .doxa-table td span[style*="background: #FEE2E2"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#FEE2E2"],
+html[data-theme="dark"] .doxa-table td span[style*="background: #FFE4E6"],
+html[data-theme="dark"] .doxa-table td span[style*="background:#FFE4E6"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #FEE2E2"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#FEE2E2"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background: #FFE4E6"],
+html[data-theme="dark"] .doxa-table-container td span[style*="background:#FFE4E6"] {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #F87171 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+

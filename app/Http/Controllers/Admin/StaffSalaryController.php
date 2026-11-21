@@ -68,11 +68,13 @@ class StaffSalaryController extends Controller
         $paidCount = $allMonthSalaries->where('payment_status', 'PAID')->count();
 
         $teams = Team::where('status', 'active')->get();
-        $departments = \App\Models\StaffProfile::whereNotNull('department')
+        $dbTeams = Team::where('status', 'active')->pluck('name')->toArray();
+        $profDepts = \App\Models\StaffProfile::whereNotNull('department')
             ->where('department', '!=', '')
             ->distinct()
-            ->orderBy('department')
-            ->pluck('department');
+            ->pluck('department')
+            ->toArray();
+        $departments = collect(array_values(array_unique(array_merge($dbTeams, $profDepts))))->sort()->values();
 
         $staffUsers = User::where('is_active', true)
             ->whereHas('staffProfile')
@@ -113,9 +115,17 @@ class StaffSalaryController extends Controller
         $month = $request->input('month', Carbon::now()->format('Y-m'));
 
         $carbonMonth = Carbon::createFromFormat('Y-m', $month);
+        if ($carbonMonth->isFuture()) {
+            return back()->withErrors(['month' => 'Payroll cannot be generated for future months.']);
+        }
+
+        $isCurrentMonth = $carbonMonth->isCurrentMonth();
         $startDate = $carbonMonth->copy()->startOfMonth()->toDateString();
-        $endDate = $carbonMonth->copy()->endOfMonth()->toDateString();
+        $endDate = $isCurrentMonth
+            ? Carbon::today()->toDateString()
+            : $carbonMonth->copy()->endOfMonth()->toDateString();
         $workingDays = (int) ($request->input('working_days') ?: $carbonMonth->daysInMonth);
+        $elapsedDays = $isCurrentMonth ? min($workingDays, (int)Carbon::today()->day) : $workingDays;
 
         // Fetch all active staff users with their staff profiles
         $users = User::where('is_active', true)
@@ -145,10 +155,10 @@ class StaffSalaryController extends Controller
                 $leaveCount = $attendanceRecords->where('status', 'ON_LEAVE')->count();
 
                 $presentDays = (float)($presentCount + ($halfDayCount * 0.5));
-                $absentDays = max(0, $workingDays - ($presentDays + $leaveCount));
+                $absentDays = max(0, $elapsedDays - ($presentDays + $leaveCount));
             } else {
                 // Default full working attendance if not tracked yet
-                $presentDays = (float)$workingDays;
+                $presentDays = (float)$elapsedDays;
                 $halfDayCount = 0;
                 $absentDays = 0.0;
             }
@@ -262,7 +272,7 @@ class StaffSalaryController extends Controller
 
     public function destroy(StaffSalary $salary)
     {
-        abort_unless(auth()->user()->hasPermission('accounts.delete') || auth()->user()->hasPermission('accounts.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->hasPermission('accounts.delete') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
 
         $staffName = $salary->user->name ?? 'Staff';
         $month = $salary->salary_month;

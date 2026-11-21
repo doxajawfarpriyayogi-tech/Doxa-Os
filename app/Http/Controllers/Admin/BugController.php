@@ -39,7 +39,10 @@ class BugController extends Controller
 
         $bugs = $query->latest()->paginate(10)->withQueryString();
         $projects = Project::where('business_id', $businessId)->get();
-        $developers = User::whereIn('role', ['developer', 'content_creator', 'admin', 'super_admin'])->get();
+        $viewer = Auth::user();
+        $developers = ($viewer->isSuperAdmin() || in_array($viewer->role, ['super_admin', 'admin'], true))
+            ? User::developers()->orderBy('name')->get()
+            : $viewer->getAssignableStaffAndInterns();
 
         // Summary counts
         $totalOpen = Bug::where('business_id', $businessId)->whereIn('status', ['reported', 'confirmed', 'in_progress'])->count();
@@ -53,7 +56,10 @@ class BugController extends Controller
     {
         $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $projects = Project::where('business_id', $businessId)->get();
-        $developers = User::whereIn('role', ['developer', 'content_creator', 'admin', 'super_admin'])->get();
+        $viewer = Auth::user();
+        $developers = ($viewer->isSuperAdmin() || in_array($viewer->role, ['super_admin', 'admin'], true))
+            ? User::developers()->orderBy('name')->get()
+            : $viewer->getAssignableStaffAndInterns();
         $selectedProjectId = $request->get('project_id');
 
         return view('admin.bugs.create', compact('projects', 'developers', 'selectedProjectId'));
@@ -101,7 +107,10 @@ class BugController extends Controller
     public function show(Bug $bug)
     {
         $bug->load(['project', 'reporter', 'assignee']);
-        $developers = User::whereIn('role', ['developer', 'content_creator', 'admin', 'super_admin'])->get();
+        $viewer = Auth::user();
+        $developers = ($viewer->isSuperAdmin() || in_array($viewer->role, ['super_admin', 'admin'], true))
+            ? User::developers()->orderBy('name')->get()
+            : $viewer->getAssignableStaffAndInterns();
 
         return view('admin.bugs.show', compact('bug', 'developers'));
     }
@@ -131,7 +140,7 @@ class BugController extends Controller
 
     public function destroy(Bug $bug)
     {
-        abort_unless(auth()->user()->hasPermission('testing.delete') || auth()->user()->hasPermission('testing.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->hasPermission('testing.delete') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
 
         $title = $bug->title;
         $bug->delete();
@@ -149,7 +158,7 @@ class BugController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:191',
             'severity' => 'required|in:critical,major,minor,cosmetic',
-            'priority' => 'required|in:p1,p2,p3,p4',
+            'priority' => 'required|in:urgent,high,medium,low',
             'status' => 'nullable|in:reported,confirmed,in_progress,resolved,qa_verified,closed',
             'assigned_to_id' => 'nullable|exists:users,id',
             'environment' => 'nullable|string|max:100',

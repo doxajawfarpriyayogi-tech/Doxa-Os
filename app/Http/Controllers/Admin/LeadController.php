@@ -21,20 +21,44 @@ class LeadController extends Controller
         protected LeadIngestionService $leadService
     ) {}
 
+    /**
+     * Retrieve all active staff and interns eligible for lead assignment.
+     */
+    protected function getAssignableLeadUsers()
+    {
+        return User::with('staffProfile')
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereIn('role', [
+                    'telecalling_staff',
+                    'telecalling_head',
+                    'sales_staff',
+                    'sales_head',
+                    'telecaller',
+                    'digital_marketing_head',
+                    'digital_marketing_staff',
+                    'admin',
+                    'super_admin'
+                ])
+                ->orWhere(function ($sub) {
+                    $sub->where('role', 'intern')
+                        ->whereHas('staffProfile', function ($sp) {
+                            $sp->where('department', 'like', '%telecall%')
+                               ->orWhere('department', 'like', '%sales%')
+                               ->orWhere('department', 'like', '%market%');
+                        });
+                });
+            })
+            ->orderBy('name')
+            ->get();
+    }
+
     public function index(Request $request)
     {
         abort_unless(auth()->user()->hasPermission('lead.view'), 403, 'Zero-Trust RBAC: Access Denied to Leads.');
 
         $viewMode = $request->get('view', 'table');
-        $telecallers = User::whereIn('role', [
-            'telecalling_staff',
-            'telecalling_head',
-            'sales_staff',
-            'sales_head',
-            'telecaller',
-            'admin',
-            'super_admin'
-        ])->get();
+        $telecallers = $this->getAssignableLeadUsers();
 
         // 5 Top KPI Metrics
         $totalLeads = Lead::count();
@@ -52,15 +76,7 @@ class LeadController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('lead.create'), 403, 'Zero-Trust RBAC: Access Denied to Create Lead.');
 
-        $telecallers = User::whereIn('role', [
-            'telecalling_staff',
-            'telecalling_head',
-            'sales_staff',
-            'sales_head',
-            'telecaller',
-            'admin',
-            'super_admin'
-        ])->get();
+        $telecallers = $this->getAssignableLeadUsers();
         $partners = Partner::with('user')->get();
         return view('admin.leads.create', compact('telecallers', 'partners'));
     }
@@ -87,15 +103,7 @@ class LeadController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('lead.edit') || auth()->user()->hasPermission('lead.view'), 403, 'Zero-Trust RBAC: Access Denied.');
 
-        $telecallers = User::whereIn('role', [
-            'telecalling_staff',
-            'telecalling_head',
-            'sales_staff',
-            'sales_head',
-            'telecaller',
-            'admin',
-            'super_admin'
-        ])->get();
+        $telecallers = $this->getAssignableLeadUsers();
         $partners = Partner::with('user')->get();
         return view('admin.leads.edit', compact('lead', 'telecallers', 'partners'));
     }

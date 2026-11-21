@@ -748,24 +748,26 @@
     display: block !important;
     position: relative !important;
     box-sizing: border-box !important;
-    scrollbar-width: thin !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
 
-  /* Single, subtle scrollbar for table scroll wrapper */
+  /* Universal hide scrollbar for table scroll wrapper */
   .table-responsive-wrapper::-webkit-scrollbar,
   .table-responsive::-webkit-scrollbar,
   .form-items-table-wrap::-webkit-scrollbar,
   div[style*="overflow-x: auto"]::-webkit-scrollbar {
-    display: block !important;
-    height: 4px !important;
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
   }
 
   .table-responsive-wrapper::-webkit-scrollbar-thumb,
   .table-responsive::-webkit-scrollbar-thumb,
   .form-items-table-wrap::-webkit-scrollbar-thumb,
   div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
-    background: #CBD5E1 !important;
-    border-radius: 4px !important;
+    display: none !important;
+    background: transparent !important;
   }
 
   .doxa-table-container::-webkit-scrollbar,

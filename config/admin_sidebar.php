@@ -26,12 +26,13 @@ return [
         ],
 
 
-        // 2. Organization (Dedicated Real Sub-pages)
+        // 2. Organization (Dedicated Real Sub-pages - Head & Admin Only)
         [
             'id'         => 'organization',
             'title'      => 'Organization',
             'icon'       => 'fa-solid fa-sitemap',
             'permission' => 'team.view',
+            'head_only'  => true,
             'items'      => [
                 [
                     'title'      => 'Teams',
@@ -68,11 +69,12 @@ return [
                     'route'      => 'admin.roles.index',
                     'pattern'    => 'admin.roles.*',
                     'permission' => 'role.view',
+                    'super_admin_only' => true,
                 ],
             ],
         ],
 
-        // 2.5 HR Letters & Desk (Unified Single Lifecycle Hub)
+        // 2.5 HR Letters & Desk (Unified Single Lifecycle Hub - Head & Admin Only)
         [
             'id'            => 'hr_lifecycle',
             'title'         => 'HR Letters & Desk',
@@ -80,6 +82,7 @@ return [
             'route'         => 'admin.hr-letters.index',
             'pattern'       => 'admin.hr-letters.*',
             'permission'    => 'staff.view',
+            'head_only'     => true,
             'is_standalone' => true,
         ],
 
@@ -131,7 +134,7 @@ return [
                     'icon'       => 'fa-brands fa-meta',
                     'route'      => 'admin.meta-integration.index',
                     'pattern'    => 'admin.meta-integration.*',
-                    'permission' => 'marketing.view',
+                    'permission' => 'campaign.create',
                 ],
                 [
                     'title'      => 'Campaigns',
@@ -172,30 +175,76 @@ return [
             'is_standalone' => true,
         ],
 
+        // 7.8 Notifications Center (Direct Standalone - Accessible for All Heads, Staff, and Interns)
+        [
+            'id'            => 'notifications',
+            'title'         => 'Notifications',
+            'icon'          => 'fa-solid fa-bell',
+            'route'         => 'admin.notifications.index',
+            'pattern'       => 'admin.notifications.*',
+            'permission'    => '',
+            'is_standalone' => true,
+        ],
+
         // 8. Reminders (Direct Standalone - Accessible for All Heads, Staff, and Interns)
         [
             'id'            => 'reminders',
             'title'         => 'Reminders',
-            'icon'          => 'fa-solid fa-bell',
+            'icon'          => 'fa-solid fa-clock-rotate-left',
             'route'         => 'admin.reminders.index',
             'pattern'       => 'admin.reminders.*',
             'permission'    => 'reminder.view',
             'is_standalone' => true,
         ],
 
-        // Reports & Analytics (Collapsible Group)
+        // 9. Team Chat & Internal Messaging (Standalone - Accessible for All Heads, Staff, and Interns)
+        [
+            'id'            => 'chat',
+            'title'         => 'Team Chat',
+            'icon'          => 'fa-solid fa-comments',
+            'route'         => 'admin.chat.index',
+            'pattern'       => 'admin.chat.*',
+            'permission'    => '',
+            'is_standalone' => true,
+        ],
+
+        // 9.5 Daily Report Submission (Direct Standalone - Accessible for All Heads, Staff, and Interns)
+        [
+            'id'            => 'daily_worklog',
+            'title'         => 'Daily Report Submission',
+            'icon'          => 'fa-solid fa-business-time',
+            'route'         => 'admin.staff.worklog.create',
+            'pattern'       => 'admin.staff.worklog.*',
+            'permission'    => '',
+            'is_standalone' => true,
+        ],
+
+        // 9.6 Office Feedback & Suggestions (Confidential Submission / Admin Review)
+        [
+            'id'            => 'office_feedback',
+            'title'         => 'Office Feedback',
+            'icon'          => 'fa-solid fa-comment-dots',
+            'route'         => 'admin.office-feedback.index',
+            'pattern'       => 'admin.office-feedback.*',
+            'permission'    => '',
+            'is_standalone' => true,
+        ],
+
+        // Reports & Analytics (Collapsible Group - Head & Super Admin Only)
         [
             'id'         => 'reports',
             'title'      => 'Reports & Analytics',
             'icon'       => 'fa-solid fa-chart-line',
             'permission' => 'report.view',
+            'head_only'  => true,
             'items'      => [
                 [
                     'title'      => 'All Reports Hub',
                     'icon'       => 'fa-solid fa-chart-pie',
                     'route'      => 'admin.reports.index',
                     'pattern'    => 'admin.reports.*',
-                    'permission' => 'report.view',
+                    'permission' => 'report.hub',
+                    'super_admin_only' => true,
                     'badge'      => 'HUB',
                 ],
                 [
@@ -211,6 +260,7 @@ return [
                     'route'      => 'admin.salaries.index',
                     'pattern'    => 'admin.salaries.*',
                     'permission' => 'accounts.view',
+                    'head_roles' => ['accounts_head', 'accounts-admin'],
                 ],
                 [
                     'title'      => 'Asset Maintenance Report',
@@ -218,27 +268,30 @@ return [
                     'route'      => 'admin.renewals.report',
                     'pattern'    => 'admin.renewals.report',
                     'permission' => 'renewal.view',
+                    'head_roles' => ['accounts_head', 'accounts-admin'],
                 ],
                 [
                     'title'      => 'Daily Work Reports',
                     'icon'       => 'fa-solid fa-briefcase',
                     'route'      => 'admin.staff.reports',
                     'pattern'    => 'admin.staff.reports',
-                    'permission' => 'report.view',
+                    'permission' => 'task.view',
                 ],
                 [
                     'title'      => 'Marketing Reports',
                     'icon'       => 'fa-solid fa-chart-column',
                     'route'      => 'admin.marketing.reports.index',
                     'pattern'    => 'admin.marketing.reports.*',
-                    'permission' => 'report.view',
+                    'permission' => 'campaign.report',
+                    'head_roles' => ['digital_marketing_head', 'digital-marketing-admin'],
                 ],
                 [
                     'title'      => 'Telecalling Reports',
                     'icon'       => 'fa-solid fa-headset',
                     'route'      => 'admin.telecalling.reports.index',
                     'pattern'    => 'admin.telecalling.reports.*',
-                    'permission' => 'report.view',
+                    'permission' => 'telecalling.report',
+                    'head_roles' => ['telecalling_head', 'telecalling-admin'],
                 ],
             ],
         ],
@@ -291,7 +344,8 @@ return [
             ],
         ],
 
-        // 9. Tasks & Daily Approvals (Direct Standalone)
+
+        // 9. Tasks & Daily Approvals (Direct Standalone - Team Head & Admin Only)
         [
             'id'            => 'tasks',
             'title'         => 'Task Approvals',
@@ -299,10 +353,11 @@ return [
             'route'         => 'admin.tasks.approvals',
             'pattern'       => 'admin.tasks.*',
             'permission'    => 'task.view',
+            'head_only'     => true,
             'is_standalone' => true,
         ],
 
-        // 10. Testing & Bug Tracker (Direct Standalone - Testing Team Head Only)
+        // 10. Testing & Bug Tracker (Direct Standalone - Testing Team Only)
         [
             'id'            => 'testing',
             'title'         => 'Bug Tracker / QA',
@@ -313,7 +368,7 @@ return [
             'is_standalone' => true,
         ],
 
-        // 11. Support Tickets (Direct Standalone)
+        // 11. Support Tickets (Direct Standalone - Support Team Only)
         [
             'id'            => 'support',
             'title'         => 'Support Tickets',
@@ -324,7 +379,7 @@ return [
             'is_standalone' => true,
         ],
 
-        // 12. Asset Renewals (Direct Standalone)
+        // 12. Asset Renewals (Direct Standalone - Accounts & Support Head Only)
         [
             'id'            => 'renewals',
             'title'         => 'Asset Renewals',
@@ -332,26 +387,29 @@ return [
             'route'         => 'admin.renewals.index',
             'pattern'       => 'admin.renewals.*',
             'permission'    => 'renewal.view',
+            'head_roles'    => ['accounts_head', 'accounts-admin', 'support_head', 'support-admin'],
             'is_standalone' => true,
         ],
 
-        // 13. Channel Partners (Direct Standalone)
+        // 13. Channel Partners (Direct Standalone - Super Admin Only)
         [
             'id'            => 'partners',
             'title'         => 'Channel Partners',
             'icon'          => 'fa-solid fa-handshake',
             'route'         => 'admin.partners.index',
             'pattern'       => 'admin.partners.*',
-            'permission'    => 'client.view',
+            'permission'    => 'partner.view',
+            'super_admin_only' => true,
             'is_standalone' => true,
         ],
 
-        // 14. Staff Tracking & Attendance (Dedicated Real Sub-pages)
+        // 14. Staff Tracking & Attendance (Dedicated Real Sub-pages - Head & Admin Only)
         [
             'id'         => 'staff_tracking',
             'title'      => 'Staff Tracking',
             'icon'       => 'fa-solid fa-user-clock',
             'permission' => 'staff-tracking.view',
+            'head_only'  => true,
             'items'      => [
                 [
                     'title'      => 'Attendance Matrix',
@@ -360,16 +418,10 @@ return [
                     'pattern'    => 'admin.staff.attendance',
                     'permission' => 'staff-tracking.view',
                 ],
-                [
-                    'title'      => 'Daily Report Submission',
-                    'icon'       => 'fa-solid fa-business-time',
-                    'route'      => 'admin.staff.worklog.create',
-                    'pattern'    => 'admin.staff.worklog.*',
-                ],
             ],
         ],
 
-        // 15. Audit & Security (Direct Standalone)
+        // 15. Audit & Security (Direct Standalone - Super Admin Only)
         [
             'id'            => 'audit',
             'title'         => 'Audit Trails',
@@ -377,15 +429,17 @@ return [
             'route'         => 'admin.audit-trails.index',
             'pattern'       => 'admin.audit-trails.*',
             'permission'    => 'audit.view',
+            'super_admin_only' => true,
             'is_standalone' => true,
         ],
 
-        // 16. System Settings (Dedicated Real Sub-pages)
+        // 16. System Settings (Dedicated Real Sub-pages - Super Admin Only)
         [
             'id'         => 'settings',
             'title'      => 'System Settings',
             'icon'       => 'fa-solid fa-gears',
             'permission' => 'settings.view',
+            'super_admin_only' => true,
             'items'      => [
                 [
                     'title'      => 'App Config & Cache',

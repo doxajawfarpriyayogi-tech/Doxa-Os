@@ -11,7 +11,7 @@ class AttendanceTest extends TestCase
 {
     public function test_attendance_service_punches_in_user(): void
     {
-        $user = User::where('is_active', true)->first();
+        $user = User::where('is_active', true)->whereNotIn('role', ['super_admin', 'client', 'digital_partner'])->first();
         $this->assertNotNull($user);
 
         $attendanceService = app(AttendanceService::class);

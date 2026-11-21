@@ -29,7 +29,7 @@ class SendFollowUpRemindersCommand extends Command
                 'type' => 'FOLLOW_UP_REMINDER',
                 'title' => "⏰ Follow-up in 15 mins with {$f->lead->name}",
                 'message' => $f->note,
-                'action_url' => "/admin/leads/{$f->lead_id}",
+                'action_url' => route('admin.leads.show', $f->lead_id),
             ]);
         }
 
@@ -46,7 +46,7 @@ class SendFollowUpRemindersCommand extends Command
                 'type' => 'MISSED_FOLLOWUP_ESCALATION',
                 'title' => "⚠️ Missed Follow-up: Staff {$m->user->name} on Lead {$m->lead->name}",
                 'message' => "Follow-up was scheduled for {$m->scheduled_at->format('Y-m-d H:i')}",
-                'action_url' => "/admin/leads/{$m->lead_id}",
+                'action_url' => route('admin.leads.show', $m->lead_id),
             ]);
         }
 

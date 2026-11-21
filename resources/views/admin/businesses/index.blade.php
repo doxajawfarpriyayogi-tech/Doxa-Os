@@ -43,16 +43,16 @@
         </div>
     </div>
 
-    <div class="table-responsive-wrapper" style="overflow-x: auto;">
-        <table class="doxa-table" style="table-layout: fixed; width: 100%;">
+    <div class="table-responsive-wrapper" style="overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;">
+        <table class="doxa-table businesses-table" style="table-layout: fixed; width: 100%;">
             <thead>
                 <tr>
-                    <th style="width: 28%;">BUSINESS ENTITY</th>
-                    <th style="width: 20%;">TAX MODE &amp; GSTIN</th>
-                    <th style="width: 20%;">DOCUMENT PREFIXES</th>
-                    <th style="width: 16%;">STAFF &amp; STATS</th>
-                    <th style="width: 8%; text-align: center;">STATUS</th>
-                    <th style="width: 8%; text-align: right;">ACTIONS</th>
+                    <th style="width: 26%;">BUSINESS ENTITY</th>
+                    <th style="width: 19%;">TAX MODE &amp; GSTIN</th>
+                    <th style="width: 18%;">DOCUMENT PREFIXES</th>
+                    <th style="width: 15%;">STAFF &amp; STATS</th>
+                    <th style="width: 11%; text-align: center;">STATUS</th>
+                    <th style="width: 11%; text-align: right;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@
                                 Legal: {{ $b->legal_name }}
                             </div>
                         @endif
-                        <div style="font-size: 12px; color: #64748B; margin-top: 3px; display: flex; align-items: center; gap: 6px;">
+                        <div style="font-size: 12px; color: #64748B; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <span><i class="fa-regular fa-envelope" style="font-size: 11px;"></i> {{ $b->email }}</span>
                             <span style="color: #CBD5E1;">&bull;</span>
                             <span><i class="fa-solid fa-phone" style="font-size: 10px;"></i> {{ $b->phone }}</span>
@@ -160,11 +160,11 @@
                         </form>
                     </td>
                     <td style="text-align: right;">
-                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                        <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;">
 
                             <!-- Edit Button -->
-                            <button type="button" onclick="openEditBusinessModal({{ json_encode($bizEditData) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Business" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                            <button type="button" onclick="openEditBusinessModal({{ json_encode($bizEditData) }})" class="btn-table-action" title="Edit Business">
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </button>
 
                             @if(auth()->user()->isSuperAdmin())
@@ -172,8 +172,8 @@
                             <form method="POST" action="{{ route('admin.businesses.destroy', $b) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete business profile \'{{ addslashes($b->name) }}\'?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Business" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
-                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Business" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
                             @endif

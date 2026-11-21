@@ -29,7 +29,10 @@
   .main-wrapper {
     margin-left: var(--sidebar-width, 250px) !important;
     width: calc(100% - var(--sidebar-width, 250px)) !important;
+    max-width: calc(100vw - var(--sidebar-width, 250px)) !important;
     min-height: 100vh;
+    box-sizing: border-box !important;
+    overflow-x: clip;
     transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -37,6 +40,7 @@
   .app-container:has(.sidebar.collapsed) .main-wrapper {
     margin-left: 76px !important;
     width: calc(100% - 76px) !important;
+    max-width: calc(100vw - 76px) !important;
   }
 }
 .sidebar::-webkit-scrollbar { width: 4px; }
@@ -136,15 +140,25 @@
   border-radius: 12px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   font-family: 'Plus Jakarta Sans', sans-serif;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   border: 1px solid transparent;
+  width: 100%;
 }
-.nav-item-top i {
-  font-size: 13.5px;
+.nav-item-top .nav-icon {
+  font-size: 14px;
   width: 18px;
+  min-width: 18px;
   text-align: center;
   color: #6366F1;
   transition: color 0.2s ease;
+  flex-shrink: 0;
+}
+.nav-item-top .nav-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .nav-item-top:hover {
   background: rgba(255, 255, 255, 0.65);
@@ -157,7 +171,7 @@
   color: #0F172A;
   font-weight: 700;
 }
-.nav-item-top.active i {
+.nav-item-top.active .nav-icon {
   color: #6366F1;
 }
 
@@ -175,7 +189,7 @@ button.nav-section-header {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   padding: 8px 10px 5px 10px;
   background: transparent;
   border: none;
@@ -193,6 +207,22 @@ button.nav-section-header {
   user-select: none;
   box-shadow: none;
 }
+button.nav-section-header .nav-icon,
+button.nav-section-header .nav-group-icon {
+  font-size: 12px;
+  width: 14px;
+  min-width: 14px;
+  text-align: center;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+button.nav-section-header .nav-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 button.nav-section-header:hover {
   color: #0F172A;
   background: rgba(255, 255, 255, 0.45);
@@ -205,6 +235,8 @@ button.nav-section-header:hover {
 .nav-section-chevron {
   font-size: 9px;
   color: #94A3B8;
+  margin-left: auto;
+  flex-shrink: 0;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
 }
 .nav-section-group.open > button.nav-section-header .nav-section-chevron {
@@ -245,20 +277,32 @@ a.nav-menu-item {
   position: relative;
   font-family: 'Inter', sans-serif;
   border: 1px solid transparent;
+  width: 100%;
 }
-a.nav-menu-item i {
+a.nav-menu-item .nav-icon,
+a.nav-menu-item .nav-sub-icon {
   font-size: 13px;
   width: 18px;
+  min-width: 18px;
   text-align: center;
   color: #64748B;
   transition: color 0.2s ease;
+  flex-shrink: 0;
+}
+a.nav-menu-item .nav-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 a.nav-menu-item:hover {
   background: rgba(255, 255, 255, 0.65);
   color: #0F172A;
   text-decoration: none !important;
 }
-a.nav-menu-item:hover i {
+a.nav-menu-item:hover .nav-icon,
+a.nav-menu-item:hover .nav-sub-icon {
   color: #2563EB;
 }
 a.nav-menu-item.active {
@@ -269,8 +313,33 @@ a.nav-menu-item.active {
   font-weight: 700;
   text-decoration: none !important;
 }
-a.nav-menu-item.active i {
+a.nav-menu-item.active .nav-icon,
+a.nav-menu-item.active .nav-sub-icon {
   color: #6366F1;
+}
+
+/* Badges */
+.nav-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+.nav-badge-danger {
+  font-size: 9px;
+  font-weight: 800;
+  background: #EF4444;
+  color: #FFFFFF;
+  padding: 2px 7px;
+  border-radius: 9999px;
+}
+.nav-badge-gradient {
+  font-size: 8.5px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4F46E5, #06B6D4);
+  color: #FFFFFF;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  letter-spacing: 0.5px;
 }
 
 .sidebar-help-card {
@@ -324,18 +393,19 @@ a.nav-menu-item.active i {
 .sidebar.collapsed {
   width: 76px !important;
   min-width: 76px !important;
+  max-width: 76px !important;
 }
 
 .sidebar.collapsed .sidebar-brand {
-  padding: 14px 8px;
-  flex-direction: column;
-  gap: 10px;
-  justify-content: center;
+  padding: 14px 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
 }
 
 .sidebar.collapsed .brand-wrapper {
-  justify-content: center;
-  gap: 0;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
 }
 
 .sidebar.collapsed .brand-name,
@@ -344,96 +414,196 @@ a.nav-menu-item.active i {
 }
 
 .sidebar.collapsed .brand-icon-planet {
-  width: 38px;
-  height: 38px;
+  width: 42px !important;
+  height: 42px !important;
+  margin: 0 auto !important;
 }
 
 .sidebar.collapsed .sidebar-collapse-btn {
-  margin: 0 auto;
-}
-
-.sidebar.collapsed .sidebar-collapse-btn i {
-  transform: rotate(180deg);
+  display: none !important;
 }
 
 .sidebar.collapsed .sidebar-nav {
-  padding: 12px 6px;
-  align-items: center;
+  padding: 12px 0 20px 0 !important;
+  align-items: center !important;
+  width: 100% !important;
+  gap: 4px !important;
 }
 
 /* Standalone Top Items when collapsed */
 .sidebar.collapsed .nav-item-top {
-  width: 48px;
-  height: 44px;
-  padding: 0;
-  justify-content: center;
-  align-items: center;
-  margin: 0 auto 6px auto;
-  border-radius: 12px;
+  width: 46px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 auto 3px auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  position: relative !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
 }
 
-.sidebar.collapsed .nav-item-top span {
+.sidebar.collapsed .nav-item-top .nav-icon {
+  width: auto !important;
+  min-width: auto !important;
+  font-size: 16px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #6366F1 !important;
+}
+
+.sidebar.collapsed .nav-item-top .nav-label,
+.sidebar.collapsed .nav-item-top .nav-badge {
   display: none !important;
 }
 
-.sidebar.collapsed .nav-item-top i {
-  width: auto;
-  font-size: 16px;
-  margin: 0;
+.sidebar.collapsed .nav-item-top:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #0F172A !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+
+.sidebar.collapsed .nav-item-top.active {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 1) !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.18), 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.sidebar.collapsed .nav-item-top.active .nav-icon {
+  color: #4F46E5 !important;
 }
 
 /* Group Headers when collapsed */
 .sidebar.collapsed .nav-section-group {
-  width: 100%;
-  align-items: center;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  margin-bottom: 2px !important;
 }
 
 .sidebar.collapsed button.nav-section-header {
-  width: 48px;
-  height: 44px;
-  padding: 0;
-  justify-content: center;
-  align-items: center;
-  margin: 0 auto 4px auto;
-  border-radius: 12px;
+  width: 46px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 auto 2px auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  position: relative !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
 }
 
-.sidebar.collapsed button.nav-section-header span > span,
+.sidebar.collapsed button.nav-section-header .nav-icon,
+.sidebar.collapsed button.nav-section-header .nav-group-icon {
+  width: auto !important;
+  min-width: auto !important;
+  font-size: 15px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0.9 !important;
+  color: #64748B !important;
+}
+
+.sidebar.collapsed button.nav-section-header:hover {
+  background: rgba(255, 255, 255, 0.65) !important;
+  transform: translateY(-1px);
+}
+
+.sidebar.collapsed button.nav-section-header:hover .nav-icon,
+.sidebar.collapsed button.nav-section-header:hover .nav-group-icon {
+  color: #4F46E5 !important;
+}
+
+.sidebar.collapsed button.nav-section-header .nav-label,
 .sidebar.collapsed button.nav-section-header .nav-section-chevron {
   display: none !important;
 }
 
-.sidebar.collapsed button.nav-section-header i {
-  width: auto !important;
-  font-size: 15px !important;
-  margin: 0 !important;
+.sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header {
+  background: rgba(99, 102, 241, 0.10) !important;
+  border: 1px solid rgba(99, 102, 241, 0.25) !important;
+}
+
+.sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header .nav-icon,
+.sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header .nav-group-icon {
+  color: #6366F1 !important;
 }
 
 /* Sub-items when collapsed */
+.sidebar.collapsed .nav-section-body {
+  width: 100% !important;
+}
+
 .sidebar.collapsed .nav-section-content {
-  align-items: center;
-  padding: 2px 0;
+  align-items: center !important;
+  padding: 2px 0 4px 0 !important;
+  gap: 3px !important;
 }
 
 .sidebar.collapsed a.nav-menu-item {
-  width: 44px;
-  height: 40px;
-  padding: 0;
-  justify-content: center;
-  align-items: center;
-  margin: 0 auto 3px auto;
-  border-radius: 10px;
+  width: 40px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 auto 2px auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  position: relative !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
 }
 
-.sidebar.collapsed a.nav-menu-item span > span,
-.sidebar.collapsed a.nav-menu-item span[style*="background"] {
+.sidebar.collapsed a.nav-menu-item .nav-icon,
+.sidebar.collapsed a.nav-menu-item .nav-sub-icon {
+  width: auto !important;
+  min-width: auto !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748B !important;
+}
+
+.sidebar.collapsed a.nav-menu-item:hover {
+  background: rgba(255, 255, 255, 0.7) !important;
+  transform: translateY(-1px);
+}
+
+.sidebar.collapsed a.nav-menu-item:hover .nav-icon,
+.sidebar.collapsed a.nav-menu-item:hover .nav-sub-icon {
+  color: #2563EB !important;
+}
+
+.sidebar.collapsed a.nav-menu-item.active {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 1) !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.18), 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.sidebar.collapsed a.nav-menu-item.active .nav-icon,
+.sidebar.collapsed a.nav-menu-item.active .nav-sub-icon {
+  color: #6366F1 !important;
+}
+
+.sidebar.collapsed a.nav-menu-item .nav-label,
+.sidebar.collapsed a.nav-menu-item .nav-badge {
   display: none !important;
-}
-
-.sidebar.collapsed a.nav-menu-item i {
-  width: auto;
-  font-size: 14px;
-  margin: 0;
 }
 
 /* Hide Support Help box and watermark when collapsed */
@@ -489,8 +659,167 @@ a.nav-menu-item.active i {
 }
 
 /* ==========================================================================
-   DARK THEME OVERRIDES FOR SIDEBAR COLLAPSE & HAMBURGER
+   DARK THEME MASTER OVERRIDES FOR SIDEBAR (Expanded & Collapsed)
    ========================================================================== */
+html[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #12161F 0%, #0F131B 60%, #12161F 100%) !important;
+  border-right: 1px solid #232938 !important;
+  box-shadow: 2px 0 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="dark"] .sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+html[data-theme="dark"] .sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+html[data-theme="dark"] .sidebar-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .brand-name {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .brand-tagline {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .sidebar-collapse-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .sidebar-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+/* 1. Standalone Top Nav Item (e.g. Dashboard) */
+html[data-theme="dark"] .nav-item-top {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .nav-item-top .nav-icon {
+  color: #818CF8 !important;
+}
+
+html[data-theme="dark"] .nav-item-top:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .nav-item-top:hover .nav-icon {
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .nav-item-top.active {
+  background: rgba(99, 102, 241, 0.22) !important;
+  border: 1px solid rgba(99, 102, 241, 0.45) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25) !important;
+}
+
+html[data-theme="dark"] .nav-item-top.active .nav-icon {
+  color: #A5B4FC !important;
+}
+
+/* 2. Group Headers (ORGANIZATION, REPORTS & ANALYTICS, PROJECTS HUB) */
+html[data-theme="dark"] button.nav-section-header {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] button.nav-section-header .nav-icon,
+html[data-theme="dark"] button.nav-section-header .nav-group-icon {
+  color: #818CF8 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] button.nav-section-header .nav-section-chevron {
+  color: #64748B !important;
+}
+
+html[data-theme="dark"] button.nav-section-header:hover {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark"] button.nav-section-header:hover .nav-icon,
+html[data-theme="dark"] button.nav-section-header:hover .nav-group-icon {
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .nav-section-group.has-active-child > button.nav-section-header,
+html[data-theme="dark"] .nav-section-group.open > button.nav-section-header {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .nav-section-group.open > button.nav-section-header .nav-section-chevron {
+  color: #818CF8 !important;
+}
+
+/* 3. Submenu Items (HR Letters & Desk, Intern Training, All Projects, etc.) */
+html[data-theme="dark"] a.nav-menu-item {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] a.nav-menu-item .nav-icon,
+html[data-theme="dark"] a.nav-menu-item .nav-sub-icon {
+  color: #818CF8 !important;
+}
+
+html[data-theme="dark"] a.nav-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] a.nav-menu-item:hover .nav-icon,
+html[data-theme="dark"] a.nav-menu-item:hover .nav-sub-icon {
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] a.nav-menu-item.active {
+  background: rgba(99, 102, 241, 0.25) !important;
+  border: 1px solid rgba(99, 102, 241, 0.45) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3) !important;
+}
+
+html[data-theme="dark"] a.nav-menu-item.active .nav-icon,
+html[data-theme="dark"] a.nav-menu-item.active .nav-sub-icon {
+  color: #A5B4FC !important;
+}
+
+/* 4. Support Help Card in Dark Mode */
+html[data-theme="dark"] .sidebar-help-card {
+  background: rgba(24, 29, 41, 0.95) !important;
+  border-color: #232938 !important;
+}
+
+html[data-theme="dark"] .sidebar-help-card h4 {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .sidebar-help-card p {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .sidebar-help-card a {
+  background: #181D29 !important;
+  border-color: #2D3448 !important;
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .sidebar-help-card a:hover {
+  background: rgba(99, 102, 241, 0.15) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+}
+
 html[data-theme="dark"] .topbar-hamburger-btn {
   background: #1E293B;
   border-color: #334155;
@@ -505,5 +834,35 @@ html[data-theme="dark"] .topbar-hamburger-btn:hover {
 
 html[data-theme="dark"] .sidebar-backdrop {
   background: rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="dark"] .sidebar.collapsed .nav-item-top:hover,
+html[data-theme="dark"] .sidebar.collapsed button.nav-section-header:hover,
+html[data-theme="dark"] .sidebar.collapsed a.nav-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .sidebar.collapsed .nav-item-top.active,
+html[data-theme="dark"] .sidebar.collapsed a.nav-menu-item.active {
+  background: rgba(99, 102, 241, 0.25) !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3) !important;
+}
+
+html[data-theme="dark"] .sidebar.collapsed .nav-item-top.active .nav-icon,
+html[data-theme="dark"] .sidebar.collapsed a.nav-menu-item.active .nav-icon,
+html[data-theme="dark"] .sidebar.collapsed a.nav-menu-item.active .nav-sub-icon {
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header {
+  background: rgba(99, 102, 241, 0.20) !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+}
+
+html[data-theme="dark"] .sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header .nav-icon,
+html[data-theme="dark"] .sidebar.collapsed .nav-section-group.has-active-child > button.nav-section-header .nav-group-icon {
+  color: #A5B4FC !important;
 }
 

@@ -94,23 +94,76 @@
 </div>
 
 <!-- ============================================================ -->
-<!-- 3. PRIMARY HERO: FULL-WIDTH TABLE VIEW                       -->
+<!-- 3. TABLE SEARCH, FILTER & TOOLBAR (STAFF DIRECTORY STYLE)     -->
 <!-- ============================================================ -->
-<div class="doxa-table-container" style="margin-bottom: 24px;">
+<form method="GET" action="{{ route('admin.social-media.index') }}" class="doxa-table-toolbar" style="margin-bottom: 20px;">
+    @if(!empty($status))
+        <input type="hidden" name="status" value="{{ $status }}">
+    @endif
+
+    <div class="table-toolbar-left">
+        <!-- Search Input -->
+        <div class="table-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search post title, copy..." class="table-search-input">
+        </div>
+
+        <!-- Platform Filter -->
+        <select name="platform" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Platforms</option>
+            @foreach($platforms as $p)
+                <option value="{{ $p }}" {{ ($platform ?? '') === $p ? 'selected' : '' }}>
+                    {{ ucfirst($p) }}
+                </option>
+            @endforeach
+        </select>
+
+        <!-- Campaign Filter -->
+        <select name="campaign_id" class="table-filter-select" onchange="this.form.submit()">
+            <option value="">All Campaigns</option>
+            @foreach($campaigns as $c)
+                <option value="{{ $c->id }}" {{ ($campaignId ?? '') == $c->id ? 'selected' : '' }}>
+                    {{ Str::limit($c->name, 26) }}
+                </option>
+            @endforeach
+        </select>
+
+        <!-- Filter Submit Button -->
+        <button type="submit" class="btn-table-filter">
+            <i class="fa-solid fa-filter"></i> Apply
+        </button>
+
+        @if(!empty($search) || !empty($platform) || !empty($campaignId) || !empty($status))
+            <a href="{{ route('admin.social-media.index') }}" class="btn-table-reset">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
+        @endif
+    </div>
+
+    <!-- Right Toolbar Actions -->
+    <div class="table-toolbar-right">
+        <button type="button" onclick="openCreatePostModal()" class="btn-manage-cols" style="color: #4F46E5; border-color: rgba(79, 70, 229, 0.3); background: #EEF2FF;">
+            <i class="fa-solid fa-plus"></i> Add Post
+        </button>
+    </div>
+</form>
+
+<!-- ============================================================ -->
+<!-- 4. PRIMARY HERO: FULL-WIDTH TABLE CARD                       -->
+<!-- ============================================================ -->
+<div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
     <!-- Table Header with Quick Status Filters -->
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
+    <div style="padding: 16px 20px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 15px;">
                 <i class="fa-solid fa-table-list"></i>
             </div>
-            <div>
-                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <span>Social Media Content Stream</span>
-                    <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
-                        {{ $posts->total() ?? count($posts) }} Posts
-                    </span>
-                </h3>
-            </div>
+            <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <span>Social Media Content Stream</span>
+            </h3>
+            <span style="background: #EEF2FF; color: #4F46E5; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
+                {{ $posts->total() ?? count($posts) }} Posts
+            </span>
         </div>
 
         <!-- Quick Status Pills Navigation -->
@@ -130,81 +183,24 @@
         </div>
     </div>
 
-    <!-- Table Toolbar: Search & Select Filters -->
-    <div class="social-filter-bar">
-        <form method="GET" action="{{ route('admin.social-media.index') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;">
-            @if(!empty($status))
-                <input type="hidden" name="status" value="{{ $status }}">
-            @endif
-
-            <!-- Search Input -->
-            <div style="position: relative;">
-                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 12px;"></i>
-                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search post title, copy..." class="social-search-input">
-            </div>
-
-            <!-- Platform Filter -->
-            <div>
-                <select name="platform" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
-                    <option value="">All Platforms</option>
-                    @foreach($platforms as $p)
-                        <option value="{{ $p }}" {{ ($platform ?? '') === $p ? 'selected' : '' }}>
-                            {{ ucfirst($p) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Campaign Filter -->
-            <div>
-                <select name="campaign_id" onchange="this.form.submit()" style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 7.5px 12px; font-size: 12.5px; background: #FFFFFF; font-weight: 600; color: #334155;">
-                    <option value="">All Campaigns</option>
-                    @foreach($campaigns as $c)
-                        <option value="{{ $c->id }}" {{ ($campaignId ?? '') == $c->id ? 'selected' : '' }}>
-                            {{ Str::limit($c->name, 26) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Filter Submit Button -->
-            <button type="submit" class="social-btn-filter">
-                <i class="fa-solid fa-filter"></i> Apply
-            </button>
-
-            @if(!empty($search) || !empty($platform) || !empty($campaignId) || !empty($status))
-                <a href="{{ route('admin.social-media.index') }}" class="social-btn social-btn-secondary" style="padding: 7px 12px; font-size: 12px; color: #EF4444 !important; border-color: #FECACA;">
-                    <i class="fa-solid fa-xmark"></i> Clear
-                </a>
-            @endif
-
-            <!-- Right Toolbar Button: Add Post -->
-            <div style="margin-left: auto;">
-                <button type="button" onclick="openCreatePostModal()" class="social-btn social-btn-primary" style="padding: 7px 16px; font-size: 12.5px;">
-                    <i class="fa-solid fa-plus"></i> Add Post
-                </button>
-            </div>
-        </form>
-    </div>
-
     <!-- Main Table -->
-    <div class="table-responsive-wrapper social-desktop-view">
-        <table class="doxa-table" id="social-posts-table" style="width: 100%; table-layout: auto;">
+    <div class="table-responsive-wrapper social-desktop-view" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="doxa-table" id="social-posts-table" style="width: 100%; min-width: 960px; border-collapse: collapse; text-align: left;">
             <thead>
-                <tr>
-                    <th>POST &amp; COPY</th>
-                    <th>PLATFORM</th>
-                    <th>CAMPAIGN</th>
-                    <th>SCHEDULE</th>
-                    <th>ENGAGEMENT</th>
-                    <th style="text-align: right;">STATUS &amp; ACTION</th>
+                <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
+                    <th style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 260px;">POST &amp; COPY</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 130px;">PLATFORM</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 150px;">CAMPAIGN</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">SCHEDULE</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">ENGAGEMENT</th>
+                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; min-width: 140px;">STATUS &amp; ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($posts as $post)
-                <tr>
+                <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Post Title & Content Preview -->
-                    <td>
+                    <td style="padding: 11px 14px 11px 20px;">
                         <a href="javascript:void(0)" onclick="openViewPostModal({{ json_encode($post) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view full post details">
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $post->title }}</span>
                             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
@@ -224,7 +220,7 @@
                     </td>
 
                     <!-- Platform Pill -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         @php
                             $platformLower = strtolower($post->platform);
                         @endphp
@@ -256,7 +252,7 @@
                     </td>
 
                     <!-- Associated Campaign -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         @if($post->campaign)
                             <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $post->campaign->name }}">
                                 {{ $post->campaign->name }}
@@ -272,7 +268,7 @@
                     </td>
 
                     <!-- Timing / Schedule -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         @if($post->status === 'Scheduled' && $post->scheduled_at)
                             <div style="font-size: 12px; color: #6366F1; font-weight: 700; display: flex; align-items: center; gap: 5px;">
                                 <i class="fa-regular fa-clock"></i>
@@ -299,7 +295,7 @@
                     </td>
 
                     <!-- Engagement Metrics -->
-                    <td>
+                    <td style="padding: 11px 10px;">
                         <div style="display: flex; align-items: center; gap: 10px; font-size: 12px;">
                             <span title="Likes" style="color: #EC4899; display: flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-heart"></i>
@@ -322,7 +318,7 @@
                     </td>
 
                     <!-- Status & Actions -->
-                    <td style="text-align: right;">
+                    <td style="padding: 11px 20px 11px 10px; text-align: right;">
                         <div style="margin-bottom: 6px;">
                             @if($post->status === 'Published')
                                 <span class="badge-pill badge-pill-green" style="font-size: 11px;">

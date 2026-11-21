@@ -6,6 +6,7 @@ use App\Events\PaymentReceivedEvent;
 use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PartialPaymentService
 {
@@ -19,6 +20,13 @@ class PartialPaymentService
     ): Payment {
         return DB::transaction(function () use ($invoiceId, $amount, $paymentMode, $transactionReference, $notes, $receivedBy) {
             $invoice = Invoice::findOrFail($invoiceId);
+
+            if ($amount > (float)$invoice->pending_balance) {
+                throw ValidationException::withMessages([
+                    'amount' => "Payment amount ({$amount}) exceeds pending balance ({$invoice->pending_balance})."
+                ]);
+            }
+
             $receiptNumber = 'REC/' . date('Ymd') . '/' . strtoupper(substr(md5(uniqid()), 0, 4));
 
             $payment = Payment::create([

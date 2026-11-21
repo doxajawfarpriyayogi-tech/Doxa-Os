@@ -6,59 +6,61 @@
 
 
 <!-- Page Header -->
-<div class="form-page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+<div class="form-page-header expenses-page-header">
     <div class="form-header-left">
-        <div class="page-title-icon" style="background: #FFF7ED; color: #F97316; border-color: #FFEDD5;">
+        <div class="page-title-icon expenses-title-icon">
             <i class="fa-solid fa-coins"></i>
         </div>
         <div class="form-title-wrap">
             <h1 class="form-main-title">Office Petty Cash &amp; Realized Net Profit</h1>
-            <p style="color: #64748B; font-size: 13px; margin: 3px 0 0 0;">
+            <p class="form-subtitle">
                 Monitor daily office expenses, tea &amp; refreshments, software licenses, and calculated net margins.
             </p>
         </div>
-    <button type="button" onclick="openAddExpenseModal()" class="btn-dark-pill expense-header-btn" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); align-self: flex-end; margin-left: auto; width: auto; padding: 6px 14px; font-size: 12px; min-height: 32px;">
-        <i class="fa-solid fa-plus"></i> Add Expense
-    </button>
+    </div>
+    <div class="form-header-actions">
+        <button type="button" onclick="openAddExpenseModal()" class="btn-expense-add">
+            <i class="fa-solid fa-plus"></i> Add Expense
+        </button>
+    </div>
 </div>
 
 <!-- 3 Top Metric Cards -->
-<div class="crm-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-arrow-trend-up"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Realized Revenue</div>
-                <div style="font-size: 22px; font-weight: 800; color: #10B981;">₹{{ number_format($profitData['total_revenue'], 2) }}</div>
-                <div style="font-size: 11px; color: #64748B;">Total payments collected</div>
-            </div>
+<div class="crm-kpi-grid expense-kpi-grid">
+    <!-- Card 1: Total Realized Revenue -->
+    <div class="crm-kpi-card expense-kpi-card">
+        <div class="kpi-icon-orb orb-emerald">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+        </div>
+        <div class="kpi-meta-box">
+            <div class="kpi-meta-label">Total Realized Revenue</div>
+            <div class="kpi-meta-val val-emerald">₹{{ number_format($profitData['total_revenue'], 2) }}</div>
+            <div class="kpi-meta-sub">Total payments collected</div>
         </div>
     </div>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-arrow-trend-down"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Total Office Expenses</div>
-                <div style="font-size: 22px; font-weight: 800; color: #EF4444;">₹{{ number_format($profitData['total_expenses'], 2) }}</div>
-                <div style="font-size: 11px; color: #64748B;">Petty cash &amp; operating costs</div>
-            </div>
+    <!-- Card 2: Total Office Expenses -->
+    <div class="crm-kpi-card expense-kpi-card">
+        <div class="kpi-icon-orb orb-rose">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+        </div>
+        <div class="kpi-meta-box">
+            <div class="kpi-meta-label">Total Office Expenses</div>
+            <div class="kpi-meta-val val-rose">₹{{ number_format($profitData['total_expenses'], 2) }}</div>
+            <div class="kpi-meta-sub">Petty cash &amp; operating costs</div>
         </div>
     </div>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                <i class="fa-solid fa-sack-dollar"></i>
-            </div>
-            <div>
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Real Net Business Profit</div>
-                <div style="font-size: 22px; font-weight: 800; color: #6366F1;">₹{{ number_format($profitData['net_profit'], 2) }}</div>
-                <div style="font-size: 11px; color: #10B981; font-weight: 600;">Margin: {{ $profitData['profit_margin_pct'] }}%</div>
+    <!-- Card 3: Real Net Business Profit -->
+    <div class="crm-kpi-card expense-kpi-card">
+        <div class="kpi-icon-orb orb-indigo">
+            <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+        <div class="kpi-meta-box">
+            <div class="kpi-meta-label">Real Net Business Profit</div>
+            <div class="kpi-meta-val val-indigo">₹{{ number_format($profitData['net_profit'], 2) }}</div>
+            <div class="kpi-meta-sub sub-margin">
+                <span class="margin-badge">Margin: {{ $profitData['profit_margin_pct'] }}%</span>
             </div>
         </div>
     </div>
@@ -66,19 +68,19 @@
 
 <!-- Primary Hero: Full-Width Expense Table Only -->
 <div class="doxa-table-container">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); display: flex; align-items: center; justify-content: space-between; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
-        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="expenses-table-header-bar">
+        <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
             <i class="fa-solid fa-list" style="color: #6366F1;"></i>
             <span>Petty Cash Entries</span>
-            <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
+            <span class="badge-pill badge-pill-slate" style="font-size: 10.5px; padding: 2px 7px;">
                 {{ $expenses->total() ?? count($expenses) }} Entries
             </span>
         </h3>
 
         <!-- Manage Columns Dropdown -->
         <div class="manage-cols-dropdown-wrap" data-table-id="expenses-table">
-            <button type="button" class="btn-manage-cols">
-                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
+            <button type="button" class="btn-manage-cols" style="padding: 4px 10px; font-size: 11.5px; min-height: 28px;">
+                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 9px; color: #94A3B8;"></i>
             </button>
             <div class="manage-cols-popover">
                 <div class="manage-cols-header">
@@ -119,49 +121,67 @@
         <table class="doxa-table" id="expenses-table">
             <thead>
                 <tr>
-                    <th data-col="date" style="width: 14%;">DATE</th>
-                    <th data-col="category" style="width: 18%;">CATEGORY</th>
-                    <th data-col="amount" style="width: 15%;">AMOUNT (₹)</th>
-                    <th data-col="mode" style="width: 13%;">MODE</th>
-                    <th data-col="description" style="width: 20%;">DESCRIPTION</th>
+                    <th data-col="date" style="width: 13%;">DATE</th>
+                    <th data-col="category" style="width: 17%;">CATEGORY</th>
+                    <th data-col="amount" style="width: 12%;">AMOUNT (₹)</th>
+                    <th data-col="mode" style="width: 9%;">MODE</th>
+                    <th data-col="description" style="width: 26%;">DESCRIPTION</th>
                     <th data-col="added_by" style="width: 10%;">ADDED BY</th>
-                    <th data-col="actions" style="width: 10%; text-align: right;">ACTION</th>
+                    <th data-col="actions" style="width: 13%; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($expenses as $exp)
+                @php $receiptPath = $exp->bill_proof_path ?? $exp->bill_proof; @endphp
                 <tr>
-                    <td data-col="date" style="font-family: 'JetBrains Mono', monospace; color: #475569; font-size: 12px;">
+                    <td data-col="date">
                         <a href="javascript:void(0)" 
                            data-expense="{{ htmlspecialchars(json_encode($exp->load(['category', 'addedByUser'])), ENT_QUOTES, 'UTF-8') }}"
                            onclick="openViewExpenseModalFromElem(this)" 
-                           style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" 
-                           title="View Expense Details">
-                            <span>{{ $exp->entry_date ? (is_string($exp->entry_date) && str_contains($exp->entry_date, 'T') ? explode('T', $exp->entry_date)[0] : $exp->entry_date) : 'N/A' }}</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7;"></i>
+                           class="expense-date-link" 
+                           title="Click to view voucher">
+                            <i class="fa-regular fa-calendar-days" style="color: #6366F1; font-size: 11px;"></i>
+                            <span>{{ $exp->entry_date ? \Carbon\Carbon::parse($exp->entry_date)->format('d M Y') : 'N/A' }}</span>
                         </a>
                     </td>
                     <td data-col="category">
-                        <span class="badge-pill badge-pill-blue" style="font-size: 11px;">
-                            {{ $exp->category->name }}
+                        <span class="badge-pill badge-pill-blue" style="font-size: 11px; font-weight: 700; letter-spacing: 0.3px;">
+                            {{ $exp->category->name ?? 'General' }}
                         </span>
                     </td>
-                    <td data-col="amount" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444; font-size: 14px;">
-                        ₹{{ number_format($exp->amount, 2) }}
+                    <td data-col="amount">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444; font-size: 13.5px;">
+                            ₹{{ number_format($exp->amount, 2) }}
+                        </span>
                     </td>
                     <td data-col="mode">
-                        <span class="stage-pill-custom">{{ $exp->payment_mode }}</span>
+                        @php $modeUpper = strtoupper($exp->payment_mode ?? 'CASH'); @endphp
+                        @if($modeUpper === 'CASH')
+                            <span class="badge-pill badge-pill-amber" style="font-size: 10.5px; font-weight: 700;">CASH</span>
+                        @elseif($modeUpper === 'UPI')
+                            <span class="badge-pill badge-pill-purple" style="font-size: 10.5px; font-weight: 700;">UPI</span>
+                        @else
+                            <span class="badge-pill badge-pill-slate" style="font-size: 10.5px; font-weight: 700;">{{ $exp->payment_mode }}</span>
+                        @endif
                     </td>
-                    <td data-col="description" style="font-size: 12.5px; color: #334155;">
+                    <td data-col="description" style="font-size: 12.5px; color: #334155; line-height: 1.45;">
                         {{ $exp->note }}
                     </td>
-                    <td data-col="added_by" style="color: #64748B; font-weight: 600;">
-                        {{ $exp->addedByUser->name }}
+                    <td data-col="added_by" style="color: #64748B; font-weight: 600; font-size: 12px;">
+                        {{ $exp->addedByUser->name ?? 'Admin' }}
                     </td>
                     <td data-col="actions" style="text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-                            @if($exp->bill_proof)
-                            <a href="{{ asset('storage/' . $exp->bill_proof) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1;">
+                            <button type="button" 
+                                    data-expense="{{ htmlspecialchars(json_encode($exp->load(['category', 'addedByUser'])), ENT_QUOTES, 'UTF-8') }}"
+                                    onclick="openViewExpenseModalFromElem(this)" 
+                                    class="btn-table-action" 
+                                    title="View Voucher" 
+                                    style="color: #2563EB; border-color: #DBEAFE; background: #EFF6FF;">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            @if($receiptPath)
+                            <a href="{{ asset('storage/' . $receiptPath) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1; border-color: #E0E7FF; background: #EEF2FF;">
                                 <i class="fa-solid fa-paperclip"></i>
                             </a>
                             @endif
@@ -177,7 +197,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="table-empty-row" style="text-align: center; padding: 40px 20px; color: #64748B;">
+                    <td colspan="7" class="table-empty-row" style="text-align: center; padding: 40px 20px; color: #64748B;">
                         <div style="width: 52px; height: 52px; border-radius: 50%; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px auto;">
                             <i class="fa-solid fa-receipt"></i>
                         </div>
@@ -200,24 +220,31 @@
     <!-- Mobile Expense Cards (Zero Overlap & Zero Cut-Off) -->
     <div class="expenses-mobile-cards" style="display: none; padding: 12px; flex-direction: column; gap: 12px;">
         @forelse($expenses as $exp)
+        @php $receiptPath = $exp->bill_proof_path ?? $exp->bill_proof; @endphp
         <div class="lead-mobile-card" style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
             <!-- Top: Category, Date & Amount -->
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
                 <div>
                     <span class="badge-pill badge-pill-blue" style="font-size: 11px; font-weight: 700;">
-                        {{ $exp->category->name }}
+                        {{ $exp->category->name ?? 'General' }}
                     </span>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 4px; font-family: 'JetBrains Mono', monospace;">
-                        {{ $exp->entry_date }}
+                    <div style="font-size: 11px; color: #64748B; margin-top: 4px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 4px;">
+                        <i class="fa-regular fa-calendar-days" style="color: #6366F1; font-size: 10px;"></i>
+                        <span>{{ $exp->entry_date ? \Carbon\Carbon::parse($exp->entry_date)->format('d M Y') : 'N/A' }}</span>
                     </div>
                 </div>
                 <div style="text-align: right;">
                     <div style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #EF4444; font-size: 15px;">
                         ₹{{ number_format($exp->amount, 2) }}
                     </div>
-                    <span class="stage-pill-custom" style="font-size: 10px; padding: 2px 7px; margin-top: 3px; display: inline-block;">
-                        {{ $exp->payment_mode }}
-                    </span>
+                    @php $modeUpper = strtoupper($exp->payment_mode ?? 'CASH'); @endphp
+                    @if($modeUpper === 'CASH')
+                        <span class="badge-pill badge-pill-amber" style="font-size: 9.5px; font-weight: 700; padding: 1px 6px; margin-top: 3px; display: inline-block;">CASH</span>
+                    @elseif($modeUpper === 'UPI')
+                        <span class="badge-pill badge-pill-purple" style="font-size: 9.5px; font-weight: 700; padding: 1px 6px; margin-top: 3px; display: inline-block;">UPI</span>
+                    @else
+                        <span class="badge-pill badge-pill-slate" style="font-size: 9.5px; font-weight: 700; padding: 1px 6px; margin-top: 3px; display: inline-block;">{{ $exp->payment_mode }}</span>
+                    @endif
                 </div>
             </div>
 
@@ -231,11 +258,11 @@
             <!-- Bottom: Added By & Actions -->
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1F5F9; padding-top: 8px; font-size: 11.5px;">
                 <div style="color: #64748B;">
-                    By: <strong style="color: #334155;">{{ $exp->addedByUser->name }}</strong>
+                    By: <strong style="color: #334155;">{{ $exp->addedByUser->name ?? 'Admin' }}</strong>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                    @if($exp->bill_proof)
-                    <a href="{{ asset('storage/' . $exp->bill_proof) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1; font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center;">
+                    @if($receiptPath)
+                    <a href="{{ asset('storage/' . $receiptPath) }}" target="_blank" class="btn-table-action" title="View Bill Proof" style="color: #6366F1; font-size: 11px; padding: 4px 8px; height: 28px; width: auto; gap: 4px; display: inline-flex; align-items: center;">
                         <i class="fa-solid fa-paperclip"></i> Receipt
                     </a>
                     @endif
@@ -406,7 +433,10 @@ window.openViewExpenseModal = function(exp) {
     const dateEl = document.getElementById('view_exp_date');
     if (dateEl) {
         let d = exp.entry_date || 'N/A';
-        if (typeof d === 'string' && d.includes('T')) d = d.split('T')[0];
+        if (typeof d === 'string') {
+            if (d.includes('T')) d = d.split('T')[0];
+            if (d.includes(' ')) d = d.split(' ')[0];
+        }
         dateEl.innerText = d;
     }
 
@@ -431,7 +461,7 @@ window.openViewExpenseModal = function(exp) {
     if (proofWrap && proofLink) {
         if (proofFile) {
             proofWrap.style.display = 'block';
-            proofLink.href = '/storage/' + proofFile;
+            proofLink.href = '{{ asset("storage") }}/' + proofFile;
         } else {
             proofWrap.style.display = 'none';
         }
@@ -585,4 +615,406 @@ if (document.readyState === 'loading') {
         </div>
     </div>
 </div>
+
+<style>
+/* ==========================================================================
+   OFFICE PETTY CASH & NET PROFIT — ULTRA-COMPACT NO-SCROLL LAYOUT
+   ========================================================================== */
+
+/* Prevent global & container vertical/horizontal overflow on desktop */
+@media (min-width: 1024px) {
+    .content-body:has(.expenses-page-header) {
+        padding: 12px 20px 8px 20px !important;
+    }
+}
+
+/* Page Header */
+.expenses-page-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    width: 100% !important;
+}
+
+.expenses-page-header .form-header-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 1 1 auto !important;
+    min-width: 240px !important;
+}
+
+.expenses-title-icon {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: #FFF7ED !important;
+    color: #F97316 !important;
+    border: 1px solid #FFEDD5 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.12) !important;
+}
+
+.expenses-page-header .form-main-title {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+.expenses-page-header .form-subtitle {
+    color: #64748B !important;
+    font-size: 11.5px !important;
+    margin: 1px 0 0 0 !important;
+    line-height: 1.25 !important;
+}
+
+.expenses-page-header .form-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+}
+
+.btn-expense-add {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 9px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+    transition: all 0.2s ease !important;
+    min-height: 32px !important;
+    text-decoration: none !important;
+}
+
+.btn-expense-add:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.38) !important;
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%) !important;
+}
+
+/* 3-Column Top KPI Metric Cards Grid */
+.expense-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+    width: 100% !important;
+}
+
+@media (max-width: 900px) {
+    .expense-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .expense-kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+.expense-kpi-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 9px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.2s ease-in-out !important;
+    min-height: unset !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+}
+
+.expense-kpi-card:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    border-color: #CBD5E1 !important;
+}
+
+.kpi-icon-orb {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 15px !important;
+    flex-shrink: 0 !important;
+}
+
+.orb-emerald {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #10B981 !important;
+    border: 1px solid rgba(16, 185, 129, 0.2) !important;
+}
+
+.orb-rose {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #EF4444 !important;
+    border: 1px solid rgba(239, 68, 68, 0.2) !important;
+}
+
+.orb-indigo {
+    background: rgba(99, 102, 241, 0.12) !important;
+    color: #6366F1 !important;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+
+.kpi-meta-box {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+}
+
+.kpi-meta-label {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #64748B !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.35px !important;
+    line-height: 1.1 !important;
+}
+
+.kpi-meta-val {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+}
+
+.val-emerald { color: #10B981 !important; }
+.val-rose { color: #EF4444 !important; }
+.val-indigo { color: #6366F1 !important; }
+
+.kpi-meta-sub {
+    font-size: 10.5px !important;
+    color: #64748B !important;
+    margin-top: 1px !important;
+    line-height: 1.1 !important;
+}
+
+.margin-badge {
+    background: #ECFDF5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
+    border-radius: 999px !important;
+    padding: 1px 6px !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    display: inline-block !important;
+}
+
+/* Full-Width Table Container */
+.doxa-table-container {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 6px rgba(15, 23, 42, 0.03) !important;
+    overflow: hidden !important;
+    margin-bottom: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.expenses-table-header-bar {
+    padding: 8px 14px !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.7) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: rgba(248, 250, 252, 0.6) !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+
+.expenses-desktop-view {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+}
+
+@media (max-width: 899px) {
+    .expenses-desktop-view {
+        overflow-x: auto !important;
+    }
+}
+
+#expenses-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+}
+
+#expenses-table thead th {
+    background: #F8FAFC !important;
+    color: #475569 !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    padding: 8px 12px !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+}
+
+#expenses-table tbody td {
+    padding: 8px 12px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+#expenses-table thead th:last-child,
+#expenses-table tbody td:last-child {
+    padding-right: 12px !important;
+    padding-left: 4px !important;
+    text-align: right !important;
+    overflow: visible !important;
+}
+
+#expenses-table tbody tr:hover {
+    background-color: #F8FAFC !important;
+}
+
+.expense-date-link {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #2563EB !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    transition: color 0.15s ease !important;
+    white-space: nowrap !important;
+}
+
+.expense-date-link:hover {
+    color: #1D4ED8 !important;
+    text-decoration: underline !important;
+}
+
+/* Compact Table Action Buttons */
+.table-actions-cell {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+}
+
+.table-actions-cell .btn-table-action {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 7px !important;
+    font-size: 11px !important;
+    border: 1px solid #E2E8F0 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    box-sizing: border-box !important;
+}
+
+/* Compact Pagination */
+.doxa-table-pagination-outside {
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+}
+
+.doxa-table-pagination-outside .pagination,
+.doxa-table-pagination-outside ul {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.doxa-table-pagination-outside .page-link {
+    padding: 3px 9px !important;
+    font-size: 11.5px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Dark Theme Overrides */
+html[data-theme="dark"] .expenses-page-header .form-main-title {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .expenses-page-header .form-subtitle {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .expense-kpi-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .kpi-meta-label,
+html[data-theme="dark"] .kpi-meta-sub {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .doxa-table-container {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .expenses-table-header-bar {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border-bottom-color: #334155 !important;
+}
+
+html[data-theme="dark"] #expenses-table thead th {
+    background: #0F172A !important;
+    color: #94A3B8 !important;
+    border-bottom-color: #334155 !important;
+}
+
+html[data-theme="dark"] #expenses-table tbody td {
+    border-bottom-color: #334155 !important;
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] #expenses-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-theme="dark"] .lead-mobile-card {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+</style>
 @endsection

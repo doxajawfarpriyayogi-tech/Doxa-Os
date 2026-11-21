@@ -51,3 +51,6 @@ Schedule::command('nexus:reconcile-daily-attendance')->dailyAt('23:59');
 
 // 5. Daily Meta Campaign Insights Sync at 06:00 AM
 Schedule::command('meta:sync-insights')->dailyAt('06:00');
+
+// 6. Daily Task Due Date Reminder & Escalations Scan at 09:00 AM
+Schedule::command('doxa:send-task-reminders')->dailyAt('09:00');

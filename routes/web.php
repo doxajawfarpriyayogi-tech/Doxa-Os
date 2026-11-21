@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GlobalSearchController;
 use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\TelecallingController;
@@ -29,6 +30,9 @@ use App\Http\Controllers\Admin\MetaIntegrationController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\TelecallingReportController;
 use App\Http\Controllers\Admin\HrLettersController;
+use App\Http\Controllers\Admin\NotificationPopupController;
+use App\Http\Controllers\Admin\ChatController;
+use App\Http\Controllers\Admin\OfficeFeedbackController;
 use App\Http\Controllers\Webhooks\MetaLeadWebhookController;
 use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +81,18 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
+    // Real-Time Notifications Center & Alerts
+    Route::get('/notifications', [NotificationPopupController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/unread-popup', [NotificationPopupController::class, 'getUnreadPopup'])->name('notifications.unreadPopup');
+    Route::post('/notifications/{notification}/mark-read', [NotificationPopupController::class, 'markRead'])->name('notifications.markRead');
+    Route::post('/notifications/{notification}/toggle-read', [NotificationPopupController::class, 'toggleRead'])->name('notifications.toggleRead');
+    Route::post('/notifications/mark-all-read', [NotificationPopupController::class, 'markAllRead'])->name('notifications.markAllRead');
+    Route::delete('/notifications/{notification}', [NotificationPopupController::class, 'destroy'])->name('notifications.destroy');
+    Route::post('/notifications/clear-all', [NotificationPopupController::class, 'clearAll'])->name('notifications.clearAll');
+
+    // Global Omni Live Instant Search API
+    Route::get('/global-search', [GlobalSearchController::class, 'search'])->name('global.search');
+
     // 1. Dashboard (Owner 360° & Department Operational View)
     Route::middleware('permission:dashboard.view')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -96,7 +112,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     });
 
     // 3.5 Meta Ads Auto-Import Control Center
-    Route::middleware('permission:marketing.view,meta-leads.view,campaign.view')->group(function () {
+    Route::middleware('permission:marketing.edit,campaign.create,meta-leads.import')->group(function () {
         Route::get('/meta-integration', [MetaIntegrationController::class, 'index'])->name('meta-integration.index');
         Route::post('/meta-integration/credentials', [MetaIntegrationController::class, 'updateCredentials'])->name('meta-integration.credentials');
         Route::post('/meta-integration/test', [MetaIntegrationController::class, 'testSimulation'])->name('meta-integration.test');
@@ -151,13 +167,13 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     });
 
     // 3.11 Marketing Reports & Analytics
-    Route::middleware('permission:report.view')->group(function () {
+    Route::middleware('permission:campaign.report')->group(function () {
         Route::get('/marketing/reports', [MarketingReportController::class, 'index'])->name('marketing.reports.index');
         Route::get('/marketing/reports/export', [MarketingReportController::class, 'export'])->name('marketing.reports.export');
     });
 
     // 3.12 Telecalling Reports & Performance Analytics
-    Route::middleware('permission:report.view,telecalling.view')->group(function () {
+    Route::middleware('permission:telecalling.report')->group(function () {
         Route::get('/telecalling/reports', [TelecallingReportController::class, 'index'])->name('telecalling.reports.index');
         Route::get('/telecalling/reports/export', [TelecallingReportController::class, 'export'])->name('telecalling.reports.export');
     });
@@ -236,16 +252,22 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     Route::get('/staff/worklog/create', [StaffWorkLogController::class, 'create'])->name('staff.worklog.create');
     Route::post('/staff/worklog', [StaffWorkLogController::class, 'store'])->name('staff.worklog.store');
 
-    // 12. Staff Attendance & Reports Matrix
+    // 12. Staff Attendance Matrix
     Route::middleware('permission:staff-tracking.view')->group(function () {
         Route::get('/staff/attendance', [StaffAttendanceController::class, 'index'])->name('staff.attendance');
-        Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');
         Route::post('/staff/attendance/mark', [StaffAttendanceController::class, 'markAttendance'])->name('staff.attendance.mark');
         Route::delete('/staff/attendance/{attendance}', [StaffAttendanceController::class, 'destroy'])->name('staff.attendance.destroy');
     });
 
-    Route::middleware('permission:report.view')->group(function () {
+    Route::middleware('permission:staff-tracking.manage')->group(function () {
+        Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');
+    });
+
+    Route::middleware('permission:report.hub')->group(function () {
         Route::get('/reports', [ReportHubController::class, 'index'])->name('reports.index');
+    });
+
+    Route::middleware('permission:task.view')->group(function () {
         Route::get('/staff/reports', [StaffReportController::class, 'index'])->name('staff.reports');
     });
 
@@ -260,8 +282,8 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/renewals/{asset}/invoice', [MaintenanceAssetController::class, 'generateInvoice'])->name('renewals.invoice');
     });
 
-    // 14. Digital Partners & Commission Payouts
-    Route::middleware('permission:client.view')->group(function () {
+    // 14. Digital Partners & Commission Payouts (Restricted to Super Admin)
+    Route::middleware('permission:partner.view')->group(function () {
         Route::get('/partners', [PartnerController::class, 'index'])->name('partners.index');
         Route::post('/partners', [PartnerController::class, 'store'])->name('partners.store');
         Route::put('/partners/{partner}', [PartnerController::class, 'update'])->name('partners.update');
@@ -278,6 +300,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     // Organization Teams
     Route::middleware('permission:team.view')->group(function () {
         Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+        Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
         Route::get('/teams/{team}', [TeamController::class, 'show'])->name('teams.show');
         Route::put('/teams/{team}', [TeamController::class, 'update'])->name('teams.update');
         Route::patch('/teams/{team}/toggle-status', [TeamController::class, 'toggleStatus'])->name('teams.toggleStatus');
@@ -350,6 +373,25 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/app-config', [\App\Http\Controllers\Admin\AppConfigController::class, 'update'])->name('app-config.update');
         Route::post('/smart-cache/clear', [\App\Http\Controllers\Admin\AppConfigController::class, 'clearSmartCache'])->name('smart-cache.clear');
         Route::post('/app-config/test-mail', [\App\Http\Controllers\Admin\AppConfigController::class, 'testMail'])->name('app-config.test-mail');
+    });
+
+    // 18. Doxa Internal Team Chat & Direct Messaging
+    Route::prefix('chat')->name('chat.')->group(function () {
+        Route::get('/', [ChatController::class, 'index'])->name('index');
+        Route::get('/contacts', [ChatController::class, 'getContacts'])->name('contacts');
+        Route::get('/unread-count', [ChatController::class, 'getUnreadCount'])->name('unread-count');
+        Route::get('/messages/{user}', [ChatController::class, 'getMessages'])->name('messages');
+        Route::post('/messages/{user}', [ChatController::class, 'sendMessage'])->name('send');
+        Route::post('/messages/{user}/mark-read', [ChatController::class, 'markRead'])->name('mark-read');
+    });
+
+    // 19. Office Feedback & Suggestions System (Direct to Executive Admin & Super Admin)
+    Route::prefix('office-feedback')->name('office-feedback.')->group(function () {
+        Route::get('/', [OfficeFeedbackController::class, 'index'])->name('index');
+        Route::post('/', [OfficeFeedbackController::class, 'store'])->name('store');
+        Route::get('/{feedback}', [OfficeFeedbackController::class, 'show'])->name('show');
+        Route::patch('/{feedback}/status', [OfficeFeedbackController::class, 'updateStatus'])->name('status');
+        Route::delete('/{feedback}', [OfficeFeedbackController::class, 'destroy'])->name('destroy');
     });
 });
 

@@ -18,9 +18,11 @@
         <a href="{{ route('admin.leads.index') }}" class="btn-view-leads" style="padding: 7px 13px; font-size: 12.5px; border-radius: 10px;">
             <i class="fa-solid fa-users-viewfinder"></i> All Leads
         </a>
+        @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.create'))
         <a href="{{ route('admin.leads.create') }}" class="btn-tele-primary" style="padding: 7px 15px; font-size: 12.5px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-plus"></i> Add Lead
         </a>
+        @endif
     </div>
 </div>
 
@@ -176,8 +178,8 @@
                                             </button>
                                             <div class="tele-dropdown-menu" id="tele-menu-{{ $lead->id }}">
                                                 <a href="{{ route('admin.leads.edit', $lead->id) }}" class="tele-dropdown-item">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                    <span>Edit Lead Details</span>
+                                                    <i class="fa-solid {{ auth()->user()->hasPermission('lead.edit') ? 'fa-pen-to-square' : 'fa-eye' }}"></i>
+                                                    <span>{{ auth()->user()->hasPermission('lead.edit') ? 'Edit Lead Details' : 'View Lead Details' }}</span>
                                                 </a>
                                                 <button type="button" class="tele-dropdown-item" onclick="openFollowupModal('{{ $lead->id }}', '{{ addslashes($lead->name) }}')">
                                                     <i class="fa-regular fa-calendar-plus" style="color: #4F46E5;"></i>
@@ -220,8 +222,8 @@
 
             <!-- Tab 2: Recent Call History -->
             <div id="tab-pane-history" class="tele-tab-pane">
-                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
-                    <table class="tele-table" style="min-width: 700px !important; width: 100%;">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%; scrollbar-width: none; -ms-overflow-style: none;">
+                    <table class="tele-table" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect</th>
@@ -315,8 +317,8 @@
 
             <!-- Tab 3: Dedicated Call Recordings Archive -->
             <div id="tab-pane-recordings" class="tele-tab-pane">
-                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
-                    <table class="tele-table" style="min-width: 750px !important; width: 100%;">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%; scrollbar-width: none; -ms-overflow-style: none;">
+                    <table class="tele-table" style="width: 100%;">
                         <thead>
                             <tr>
                                 <th>Prospect &amp; Contact</th>
@@ -558,6 +560,7 @@
                     <i class="fa-solid fa-arrow-up-right-from-square qa-arrow" style="font-size: 10px;"></i>
                 </a>
 
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.create'))
                 <a href="{{ route('admin.leads.create') }}" class="quick-action-row">
                     <div class="qa-icon-wrap"><i class="fa-solid fa-user-plus"></i></div>
                     <div class="qa-content">
@@ -566,6 +569,7 @@
                     </div>
                     <i class="fa-solid fa-chevron-right qa-arrow"></i>
                 </a>
+                @endif
 
                 <a href="{{ route('admin.leads.index') }}" class="quick-action-row">
                     <div class="qa-icon-wrap"><i class="fa-solid fa-file-import"></i></div>
@@ -627,21 +631,47 @@
 </div>
 
 <script>
-// Toggle Telecalling Three-Dots Dropdown
+// Toggle Telecalling Three-Dots Dropdown (Positions above button & div box so it never clips)
 function toggleTeleDropdown(e, menuId) {
     e.stopPropagation();
+    const btn = e.currentTarget;
     const targetMenu = document.getElementById(menuId);
     if (!targetMenu) return;
     
     const isOpen = targetMenu.classList.contains('show');
     
     // Close all open dropdowns first
-    document.querySelectorAll('.tele-dropdown-menu').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.tele-dropdown-menu').forEach(m => {
+        m.classList.remove('show');
+        m.style.position = '';
+        m.style.top = '';
+        m.style.bottom = '';
+        m.style.left = '';
+        m.style.right = '';
+        m.style.zIndex = '';
+    });
     
     if (!isOpen) {
+        const rect = btn.getBoundingClientRect();
+        
+        // Floating fixed position - escapes table-responsive and div card clipping
+        targetMenu.style.position = 'fixed';
+        targetMenu.style.zIndex = '999999';
+        targetMenu.style.right = (window.innerWidth - rect.right) + 'px';
+        targetMenu.style.left = 'auto';
+        
+        // Position UPWARDS (Above the 3-dot button & div box)
+        targetMenu.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
+        targetMenu.style.top = 'auto';
+        
         targetMenu.classList.add('show');
     }
 }
+
+// Close dropdown on window scroll
+window.addEventListener('scroll', function() {
+    document.querySelectorAll('.tele-dropdown-menu.show').forEach(m => m.classList.remove('show'));
+}, { passive: true });
 
 // Close dropdown on outside click
 document.addEventListener('click', function(e) {

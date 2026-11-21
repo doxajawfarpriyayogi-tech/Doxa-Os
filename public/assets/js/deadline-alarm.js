@@ -82,8 +82,9 @@
         modal.style.cssText = `
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(5px);
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
             z-index: 99999;
             display: flex;
             align-items: center;

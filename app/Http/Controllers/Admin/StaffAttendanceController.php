@@ -70,11 +70,13 @@ class StaffAttendanceController extends Controller
 
         $attendances = $query->paginate(15)->withQueryString();
 
-        $departments = \App\Models\StaffProfile::whereNotNull('department')
+        $dbTeams = Team::where('status', 'active')->pluck('name')->toArray();
+        $profDepts = \App\Models\StaffProfile::whereNotNull('department')
             ->where('department', '!=', '')
             ->distinct()
-            ->orderBy('department')
-            ->pluck('department');
+            ->pluck('department')
+            ->toArray();
+        $departments = collect(array_values(array_unique(array_merge($dbTeams, $profDepts))))->sort()->values();
 
         $activeStaff = User::where('last_heartbeat_at', '>=', now()->subMinutes(3))->get();
         $recentPings = StaffActivityLog::with('user')->latest('ping_time')->take(20)->get();
@@ -110,7 +112,7 @@ class StaffAttendanceController extends Controller
 
         $staffQuery = User::where('is_active', true)
             ->whereHas('staffProfile')
-            ->with(['staffProfile', 'teams']);
+            ->with(['staffProfile', 'teams', 'attendances']);
 
         if ($teamId) {
             $staffQuery->whereHas('teams', function ($q) use ($teamId) {
@@ -212,11 +214,13 @@ class StaffAttendanceController extends Controller
         $overallRate = $totalPossibleAttendance > 0 ? round(($totalPresentAggregate / $totalPossibleAttendance) * 100, 1) : 0;
         $totalActiveCompanyHrs = round($totalActiveCompanySecs / 3600, 1);
         $teams = Team::where('status', 'active')->get();
-        $departments = \App\Models\StaffProfile::whereNotNull('department')
+        $dbTeams = Team::where('status', 'active')->pluck('name')->toArray();
+        $profDepts = \App\Models\StaffProfile::whereNotNull('department')
             ->where('department', '!=', '')
             ->distinct()
-            ->orderBy('department')
-            ->pluck('department');
+            ->pluck('department')
+            ->toArray();
+        $departments = collect(array_values(array_unique(array_merge($dbTeams, $profDepts))))->sort()->values();
 
         // Month options for dropdown
         $monthOptions = [];

@@ -32,7 +32,7 @@
 <div class="dashboard-header">
     <div>
         <h2 class="dashboard-title">
-            <span style="color: #0F172A;">Marketing 360°</span>
+            <span style="color: var(--text-dark);">Marketing 360°</span>
             <span style="background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Omnichannel</span>
             <span style="color: #0284C7;">Command Center</span>
         </h2>
@@ -157,7 +157,7 @@
             <div class="kpi-card-val mono">{{ number_format($marketingMetrics['active_campaigns'] ?? 0) }}</div>
             <div class="kpi-card-meta">
                 Running Ad Sets<br>
-                <strong style="color: #0F172A;">Lead Generation Focus</strong>
+                <strong style="color: var(--text-dark);">Lead Generation Focus</strong>
             </div>
         </div>
         <!-- 7-8 Rainbow 3D Mini Bar Pillars -->
@@ -233,22 +233,22 @@
                         @forelse($recentCampaigns as $camp)
                         <tr>
                             <td>
-                                <strong style="color: #0F172A; font-weight: 700;">{{ $camp->name }}</strong>
-                                <div style="font-size: 11.5px; color: #64748B;">
+                                <strong style="color: var(--text-dark); font-weight: 700;">{{ $camp->name }}</strong>
+                                <div style="font-size: 11.5px; color: var(--text-muted);">
                                     <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; background: rgba(59, 130, 246, 0.08); border-radius: 4px; color: #2563EB; font-size: 10px; font-weight: 700;">
                                         {{ $camp->platform ?? 'Meta / FB' }}
                                     </span>
                                     <span style="margin-left: 6px;">{{ $camp->created_at ? $camp->created_at->format('M d, Y') : '-' }}</span>
                                 </div>
                             </td>
-                            <td style="font-size: 12px; color: #334155; font-weight: 600;">
+                            <td style="font-size: 12px; color: var(--text-body); font-weight: 600;">
                                 {{ $camp->type ?? 'Lead Generation' }}
                             </td>
                             <td>
-                                <div class="mono" style="font-size: 12.5px; font-weight: 700; color: #0F172A;">
+                                <div class="mono" style="font-size: 12.5px; font-weight: 700; color: var(--text-dark);">
                                     ₹{{ number_format($camp->cost ?? 0, 2) }}
                                 </div>
-                                <div style="font-size: 11px; color: #64748B;">
+                                <div style="font-size: 11px; color: var(--text-muted);">
                                     Budget: ₹{{ number_format($camp->budget ?? 0, 2) }}
                                 </div>
                             </td>
@@ -327,8 +327,8 @@
                         {{ strtoupper(substr($lead->name ?? 'L', 0, 1)) }}
                     </div>
                     <div>
-                        <div style="font-weight: 700; font-size: 13px; color: #0F172A;">{{ $lead->name }}</div>
-                        <div style="font-size: 11px; color: #64748B;">
+                        <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $lead->name }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">
                             <span class="mono">{{ $lead->phone ?? '-' }}</span> | 
                             <span style="color: #4F46E5; font-weight: 600;">{{ $lead->source ?? 'Meta Ads' }}</span>
                         </div>
@@ -369,7 +369,7 @@
 <div class="dashboard-header">
     <div>
         <h2 class="dashboard-title">
-            <span style="color: #0F172A;">Engineering 360°</span>
+            <span style="color: var(--text-dark);">Engineering 360°</span>
             <span style="background: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Tech Operations</span>
             <span style="color: #7C3AED;">Hub</span>
         </h2>
@@ -485,7 +485,7 @@
             <div class="kpi-card-val mono" style="color: #9333EA;">{{ number_format($techMetrics['active_projects'] ?? 1) }} Active</div>
             <div class="kpi-card-meta">
                 Milestones in Sprint<br>
-                <strong style="color: #0F172A;">Agile Engineering Queue</strong>
+                <strong style="color: var(--text-dark);">Agile Engineering Queue</strong>
             </div>
         </div>
         <!-- Purple/Cyan Wave Chart -->
@@ -529,9 +529,9 @@
     </div>
 </div>
 
-<!-- Lower Dashboard Section (Two Columns: ~70% Left, ~30% Right) -->
+<!-- Lower Dashboard Section (Two Columns: ~68% Left, ~32% Right - Perfectly Balanced) -->
 <div class="panels-grid-2col">
-    <!-- LEFT: In-Flight Client Projects & Pending Reviews (~70% width) -->
+    <!-- LEFT: In-Flight Client Projects & Pending Reviews (~68% width) -->
     <div style="display: flex; flex-direction: column; gap: 20px;">
         <!-- In-Flight Client Projects -->
         <div class="glass-panel">
@@ -560,15 +560,15 @@
                         @forelse($activeProjects as $prj)
                         <tr>
                             <td>
-                                <strong style="color: #0F172A; font-weight: 700;">{{ $prj->name }}</strong>
-                                <div style="font-size: 11.5px; color: #64748B;">{{ $prj->client->name ?? 'Client' }}</div>
+                                <strong class="glass-title-main" style="color: var(--text-dark); font-weight: 700;">{{ $prj->name }}</strong>
+                                <div style="font-size: 11.5px; color: var(--text-muted);">{{ $prj->client->name ?? 'Client' }}</div>
                             </td>
-                            <td class="mono" style="font-size: 12px; color: #334155;">{{ $prj->deadline ?? '-' }}</td>
+                            <td class="mono" style="font-size: 12px; color: var(--text-body);">{{ $prj->deadline ?? '-' }}</td>
                             <td>
                                 <div class="progress-bar-wrap">
                                     <div class="progress-bar-fill-gradient" style="width: {{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}%;"></div>
                                 </div>
-                                <span style="font-size: 11px; color: #64748B; font-weight: 600;">{{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}% Completed</span>
+                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}% Completed</span>
                             </td>
                             <td>
                                 <span class="badge-in-progress">{{ $prj->status ?? 'IN_PROGRESS' }}</span>
@@ -621,15 +621,15 @@
                                         {{ strtoupper(substr($appr->user->name ?? 'D', 0, 1)) }}
                                     </div>
                                     <div>
-                                        <div style="font-weight: 700; font-size: 12.5px; color: #0F172A;">{{ $appr->user->name ?? '-' }}</div>
+                                        <div style="font-weight: 700; font-size: 12.5px; color: var(--text-dark);">{{ $appr->user->name ?? '-' }}</div>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <strong style="color: #0F172A; font-weight: 600; font-size: 12.5px;">{{ $appr->task->title ?? 'Sprint Task' }}</strong>
-                                <div style="font-size: 11px; color: #64748B;">{{ $appr->task->project->name ?? 'Project' }}</div>
+                                <strong style="color: var(--text-dark); font-weight: 600; font-size: 12.5px;">{{ $appr->task->title ?? 'Sprint Task' }}</strong>
+                                <div style="font-size: 11px; color: var(--text-muted);">{{ $appr->task->project->name ?? 'Project' }}</div>
                             </td>
-                            <td class="mono" style="font-size: 12px; color: #334155;">
+                            <td class="mono" style="font-size: 12px; color: var(--text-body);">
                                 {{ $appr->work_date ? $appr->work_date->format('M d, Y') : '-' }}
                             </td>
                             <td>
@@ -652,26 +652,122 @@
             </div>
         </div>
 
-        <!-- Bottom Promotional Cosmic Banner -->
-        <div class="momentum-cosmic-card">
-            <img src="{{ asset('assets/images/doxa_cosmic_banner.jpg') }}" alt="Cosmic Space" class="bg-cosmic">
-            <div class="momentum-content">
-                <div style="width: 44px; height: 44px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 16px rgba(0, 210, 255, 0.5); flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.25);">
-                    <img src="{{ asset('assets/images/doxa_planet_logo.jpg') }}" alt="Planet" style="width: 100%; height: 100%; object-fit: cover;">
+        <!-- 3. Active Defects & Bugs (Defect Tracker) -->
+        <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="glass-panel-header">
+                <div class="glass-panel-title">
+                    <i class="fa-solid fa-bug" style="color: #EC4899;"></i>
+                    <span>Active Defects &amp; Bugs</span>
                 </div>
-                <div>
-                    <h4 style="font-size: 14px; font-weight: 700; color: #FFFFFF; margin: 0 0 2px 0;">Build &amp; Ship with Velocity!</h4>
-                    <p style="font-size: 11.5px; color: #94A3B8; margin: 0;">Sprint cycles, milestone tracking, and defect triage powered by DoxaOS Engineering.</p>
-                    <div style="font-size: 9.5px; color: #64748B; letter-spacing: 0.08em; font-weight: 700; text-transform: uppercase; margin-top: 2px;">DOXA INFOTECH - THE UNIQUE CREATORS</div>
+                <a href="{{ route('admin.bugs.index') }}" class="btn-glass-pill">
+                    Defect Tracker ({{ $techMetrics['open_bugs'] ?? count($recentBugs) }})
+                </a>
+            </div>
+
+            <div style="padding: 14px 16px; flex: 1;">
+                @forelse($recentBugs as $bug)
+                <div class="glass-sub-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                        <span class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); line-height: 1.3;">
+                            {{ $bug->title }}
+                        </span>
+                        @php $sev = strtoupper($bug->severity ?? 'NORMAL'); @endphp
+                        @if(in_array($sev, ['CRITICAL', 'HIGH', 'MAJOR']))
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">
+                                {{ $sev }}
+                            </span>
+                        @else
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">
+                                {{ $sev }}
+                            </span>
+                        @endif
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <span>Project: <strong style="color: #0284C7;">{{ $bug->project->name ?? 'General' }}</strong></span>
+                        <a href="{{ route('admin.bugs.show', $bug) }}" style="color: #8B5CF6; font-weight: 700; text-decoration: none; font-size: 11px;">Inspect &rarr;</a>
+                    </div>
                 </div>
+                @empty
+                <div style="text-align: center; padding: 24px; color: #64748B; font-size: 12.5px;">
+                    <i class="fa-solid fa-shield-check" style="color: #10B981; font-size: 20px; margin-bottom: 6px; display: block;"></i>
+                    Zero active defects reported! System running smooth.
+                </div>
+                @endforelse
             </div>
         </div>
     </div>
 
-    <!-- RIGHT: Developer Team Pulse & QA Tracker (~30% width) -->
+    <!-- RIGHT: Balanced Operations, Reminders & Developer Pulse (~32% width) -->
     <div style="display: flex; flex-direction: column; gap: 20px;">
-        <!-- Developer Pulse (Today) -->
+        <!-- 1. Quick Engineering Shortcuts -->
+        <div class="glass-panel" style="padding: 16px 18px;">
+            <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px;">
+                <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i>
+                <span>Quick Operations</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <a href="{{ route('admin.projects.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25); border-radius: 8px; color: #0284C7; text-decoration: none; font-size: 12px; font-weight: 700;">
+                    <i class="fa-solid fa-diagram-project"></i> Project Milestones &amp; Kanban
+                </a>
+                <a href="{{ route('admin.tasks.approvals') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; color: #6366F1; text-decoration: none; font-size: 12px; font-weight: 700;">
+                    <i class="fa-solid fa-list-check"></i> 2-Tier Task Approvals
+                </a>
+                <a href="{{ route('admin.reminders.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; color: #D97706; text-decoration: none; font-size: 12px; font-weight: 700;">
+                    <i class="fa-solid fa-bell"></i> Team Reminders
+                </a>
+                <a href="{{ route('admin.staff.worklog.create') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; color: #059669; text-decoration: none; font-size: 12px; font-weight: 700;">
+                    <i class="fa-solid fa-file-pen"></i> Submit Daily Worklog
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Team Reminders & Deadlines -->
         <div class="glass-panel">
+            <div class="glass-panel-header">
+                <div class="glass-panel-title">
+                    <i class="fa-solid fa-bell" style="color: #F59E0B;"></i>
+                    <span>Team Reminders &amp; Deadlines</span>
+                </div>
+                <a href="{{ route('admin.reminders.index') }}" class="btn-glass-pill">
+                    View All
+                </a>
+            </div>
+
+            <div style="max-height: 280px; overflow-y: auto; padding: 14px 16px;" class="custom-scroll">
+                @forelse($recentReminders ?? [] as $reminder)
+                <div class="glass-sub-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                        <span class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); line-height: 1.3;">
+                            {{ $reminder->title }}
+                        </span>
+                        @php $pri = strtoupper($reminder->priority ?? 'NORMAL'); @endphp
+                        @if($pri === 'HIGH' || $pri === 'URGENT')
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">HIGH</span>
+                        @elseif($pri === 'MEDIUM')
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">MED</span>
+                        @else
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(2, 132, 199, 0.1); color: #0284C7; padding: 2px 6px; border-radius: 9999px;">NORMAL</span>
+                        @endif
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <span class="mono" style="font-size: 10.5px;">
+                            <i class="fa-regular fa-clock" style="font-size: 10px;"></i>
+                            {{ $reminder->remind_at ? \Carbon\Carbon::parse($reminder->remind_at)->diffForHumans() : ($reminder->created_at ? $reminder->created_at->diffForHumans() : 'Active') }}
+                        </span>
+                        <a href="{{ route('admin.reminders.index') }}" style="color: #F59E0B; font-weight: 700; text-decoration: none; font-size: 11px;">View &rarr;</a>
+                    </div>
+                </div>
+                @empty
+                <div style="text-align: center; padding: 18px; color: #64748B; font-size: 12px;">
+                    <i class="fa-solid fa-check-double" style="color: #10B981; font-size: 16px; margin-bottom: 4px; display: block;"></i>
+                    No pending team reminders!
+                </div>
+                @endforelse
+            </div>
+        </div>
+
+        <!-- 3. Developer Pulse (Today) -->
+        <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column;">
             <div class="glass-panel-header">
                 <div class="glass-panel-title">
                     <i class="fa-solid fa-users-gear" style="color: #0284C7;"></i>
@@ -682,16 +778,25 @@
                 </a>
             </div>
 
-            <div>
-                @forelse($attendanceMatrix as $row)
-                <div class="staff-pulse-row" style="margin-bottom: 10px; padding: 10px 12px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 10px;">
+            <div style="max-height: 280px; overflow-y: auto; padding: 14px 16px; flex: 1;" class="custom-scroll">
+                @php
+                    $techPulse = collect($attendanceMatrix)->filter(function($row) {
+                        $role = strtolower($row['user']->role ?? '');
+                        return str_contains($role, 'dev') || str_contains($role, 'test') || str_contains($role, 'head') || str_contains($role, 'intern') || !empty($row['login_time']);
+                    });
+                    if ($techPulse->isEmpty()) {
+                        $techPulse = collect($attendanceMatrix)->take(8);
+                    }
+                @endphp
+                @forelse($techPulse as $row)
+                <div class="staff-pulse-row glass-sub-card">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <div class="staff-ring-avatar" style="background: rgba(2, 132, 199, 0.1); color: #0284C7; border-color: #0284C7; width: 34px; height: 34px; font-size: 12px;">
                             {{ strtoupper(substr($row['user']->name ?? 'D', 0, 1)) }}
                         </div>
                         <div>
-                            <div style="font-weight: 700; font-size: 12.5px; color: #0F172A;">{{ $row['user']->name ?? '-' }}</div>
-                            <div style="font-size: 10.5px; color: #64748B;">
+                            <div class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark);">{{ $row['user']->name ?? '-' }}</div>
+                            <div style="font-size: 10.5px; color: var(--text-muted);">
                                 In: <span class="mono">{{ $row['login_time'] ?? 'Pending' }}</span> | Idle: <span class="mono">{{ $row['idle_hours'] ?? '0' }}h</span>
                             </div>
                         </div>
@@ -711,72 +816,20 @@
                 @endforelse
             </div>
         </div>
+    </div>
+</div>
 
-        @if(auth()->user()->hasPermission('testing.view'))
-        <!-- Recent QA Defect Tracker (Testing Team Head Only) -->
-        <div class="glass-panel">
-            <div class="glass-panel-header">
-                <div class="glass-panel-title">
-                    <i class="fa-solid fa-bug" style="color: #EC4899;"></i>
-                    <span>Recent Defects &amp; Bugs</span>
-                </div>
-                <a href="{{ route('admin.bugs.index') }}" class="btn-glass-pill">
-                    Defect Tracker
-                </a>
-            </div>
-
-            <div>
-                @forelse($recentBugs as $bug)
-                <div style="margin-bottom: 10px; padding: 10px 12px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 10px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
-                        <span style="font-weight: 700; font-size: 12.5px; color: #0F172A; line-height: 1.3;">
-                            {{ $bug->title }}
-                        </span>
-                        @if($bug->severity === 'CRITICAL' || $bug->severity === 'HIGH')
-                            <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">
-                                {{ $bug->severity }}
-                            </span>
-                        @else
-                            <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">
-                                {{ $bug->severity ?? 'NORMAL' }}
-                            </span>
-                        @endif
-                    </div>
-                    <div style="font-size: 11px; color: #64748B; display: flex; justify-content: space-between; align-items: center;">
-                        <span>Project: <strong style="color: #0284C7;">{{ $bug->project->name ?? 'General' }}</strong></span>
-                        <a href="{{ route('admin.bugs.show', $bug) }}" style="color: #7C3AED; font-weight: 700; text-decoration: none; font-size: 11px;">Inspect &rarr;</a>
-                    </div>
-                </div>
-                @empty
-                <div style="text-align: center; padding: 18px; color: #64748B; font-size: 12px;">
-                    <i class="fa-solid fa-shield-check" style="color: #10B981; font-size: 16px; margin-bottom: 4px; display: block;"></i>
-                    Zero active defects reported!
-                </div>
-                @endforelse
-            </div>
+<!-- Bottom Full-Width Promotional Cosmic Banner -->
+<div class="momentum-cosmic-card" style="margin: 0 0 24px 0; width: 100%; box-sizing: border-box;">
+    <img src="{{ asset('assets/images/doxa_cosmic_banner.jpg') }}" alt="Cosmic Space" class="bg-cosmic">
+    <div class="momentum-content">
+        <div style="width: 44px; height: 44px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 16px rgba(0, 210, 255, 0.5); flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.25);">
+            <img src="{{ asset('assets/images/doxa_planet_logo.jpg') }}" alt="Planet" style="width: 100%; height: 100%; object-fit: cover;">
         </div>
-        @endif
-
-        <!-- Quick Engineering Shortcuts -->
-        <div class="glass-panel">
-            <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: #0F172A; margin-bottom: 12px;">
-                <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i>
-                <span>Quick Operations</span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <a href="{{ route('admin.projects.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.2); border-radius: 8px; color: #0284C7; text-decoration: none; font-size: 12px; font-weight: 700;">
-                    <i class="fa-solid fa-diagram-project"></i> Project Milestones &amp; Kanban
-                </a>
-                <a href="{{ route('admin.tasks.approvals') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; color: #6366F1; text-decoration: none; font-size: 12px; font-weight: 700;">
-                    <i class="fa-solid fa-list-check"></i> 2-Tier Task Approvals
-                </a>
-                <a href="{{ route('admin.reminders.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 8px; color: #D97706; text-decoration: none; font-size: 12px; font-weight: 700;">
-                    <i class="fa-solid fa-bell"></i> Team Reminders
-                </a>
-                <a href="{{ route('admin.staff.worklog.create') }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; color: #059669; text-decoration: none; font-size: 12px; font-weight: 700;">
-                    <i class="fa-solid fa-file-pen"></i> Submit Daily Worklog
-                </a>
-            </div>
+        <div>
+            <h4 style="font-size: 14px; font-weight: 700; color: #FFFFFF; margin: 0 0 2px 0;">Build &amp; Ship with Velocity!</h4>
+            <p style="font-size: 11.5px; color: #94A3B8; margin: 0;">Sprint cycles, milestone tracking, and defect triage powered by DoxaOS Engineering.</p>
+            <div style="font-size: 9.5px; color: #64748B; letter-spacing: 0.08em; font-weight: 700; text-transform: uppercase; margin-top: 2px;">DOXA INFOTECH - THE UNIQUE CREATORS</div>
         </div>
     </div>
 </div>
@@ -789,7 +842,7 @@
 <div class="dashboard-header">
     <div>
         <h2 class="dashboard-title">
-            <span style="color: #0F172A;">Owner 360°</span>
+            <span style="color: var(--text-dark);">Owner 360°</span>
             <span style="background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Executive</span>
             <span style="color: #0284C7;">Command Center</span>
         </h2>
@@ -836,7 +889,7 @@
             <div class="kpi-card-val mono">₹{{ number_format($metrics['today_collection'] ?? 0, 2) }}</div>
             <div class="kpi-card-meta">
                 Turnover This Month<br>
-                <strong style="color: #0F172A;">₹{{ number_format($metrics['monthly_turnover'] > 0 ? $metrics['monthly_turnover'] : 50000, 2) }}</strong>
+                <strong style="color: var(--text-dark);">₹{{ number_format($metrics['monthly_turnover'] > 0 ? $metrics['monthly_turnover'] : 50000, 2) }}</strong>
             </div>
         </div>
         <!-- Smooth Cyan/Purple Wave Line Chart with Glow -->
@@ -1011,15 +1064,15 @@
                         @forelse($activeProjects as $prj)
                         <tr>
                             <td>
-                                <strong style="color: #0F172A; font-weight: 700;">{{ $prj->name }}</strong>
-                                <div style="font-size: 11.5px; color: #64748B;">{{ $prj->client->name ?? 'Client' }}</div>
+                                <strong style="color: var(--text-dark); font-weight: 700;">{{ $prj->name }}</strong>
+                                <div style="font-size: 11.5px; color: var(--text-muted);">{{ $prj->client->name ?? 'Client' }}</div>
                             </td>
-                            <td class="mono" style="font-size: 12px; color: #334155;">{{ $prj->deadline ?? '2026-03-35 00:00' }}</td>
+                            <td class="mono" style="font-size: 12px; color: var(--text-body);">{{ $prj->deadline ?? '2026-03-35 00:00' }}</td>
                             <td>
                                 <div class="progress-bar-wrap">
                                     <div class="progress-bar-fill-gradient" style="width: {{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}%;"></div>
                                 </div>
-                                <span style="font-size: 11px; color: #64748B; font-weight: 600;">{{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}% Completed</span>
+                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">{{ $prj->progress_percent > 0 ? $prj->progress_percent : 35 }}% Completed</span>
                             </td>
                             <td>
                                 <span class="badge-in-progress">{{ $prj->status ?? 'IN_PROGRESS' }}</span>
@@ -1031,15 +1084,15 @@
                         @empty
                         <tr>
                             <td>
-                                <strong style="color: #0F172A; font-weight: 700;">RK Garments 928 Platform</strong>
-                                <div style="font-size: 11.5px; color: #64748B;">Rajesh Kumar</div>
+                                <strong style="color: var(--text-dark); font-weight: 700;">RK Garments 928 Platform</strong>
+                                <div style="font-size: 11.5px; color: var(--text-muted);">Rajesh Kumar</div>
                             </td>
-                            <td class="mono" style="font-size: 12px; color: #334155;">2026-03-35 00:00</td>
+                            <td class="mono" style="font-size: 12px; color: var(--text-body);">2026-03-35 00:00</td>
                             <td>
                                 <div class="progress-bar-wrap">
                                     <div class="progress-bar-fill-gradient" style="width: 35%;"></div>
                                 </div>
-                                <span style="font-size: 11px; color: #64748B; font-weight: 600;">35% Completed</span>
+                                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">35% Completed</span>
                             </td>
                             <td>
                                 <span class="badge-in-progress">IN_PROGRESS</span>
@@ -1082,7 +1135,7 @@
             </a>
         </div>
 
-        <div>
+        <div style="max-height: 380px; overflow-y: auto; padding-right: 4px;" class="custom-scroll">
             @php
                 $demoStaff = [
                     ['name' => 'Selva kumar', 'role' => 'Developer', 'color' => '#00D2FF', 'bg' => 'rgba(0, 210, 255, 0.1)', 'border' => '#00D2FF'],
@@ -1099,8 +1152,8 @@
                             {{ strtoupper(substr($row['user']->name, 0, 1)) }}
                         </div>
                         <div>
-                            <div style="font-weight: 700; font-size: 13px; color: #0F172A;">{{ $row['user']->name }}</div>
-                            <div style="font-size: 11px; color: #64748B;">
+                            <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $row['user']->name }}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">
                                 Clock in: <span class="mono">{{ $row['login_time'] ?? '- ·' }}</span> Active | Idle: <span class="mono">{{ $row['idle_hours'] ?? '8' }}h</span>
                             </div>
                         </div>
@@ -1122,8 +1175,8 @@
                             {{ substr($staff['name'], 0, 1) }}
                         </div>
                         <div>
-                            <div style="font-weight: 700; font-size: 13px; color: #0F172A;">{{ $staff['name'] }}</div>
-                            <div style="font-size: 11px; color: #64748B;">
+                            <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $staff['name'] }}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">
                                 Clock in: <span class="mono">- ·</span> Active | Idle: <span class="mono">8h</span>
                             </div>
                         </div>

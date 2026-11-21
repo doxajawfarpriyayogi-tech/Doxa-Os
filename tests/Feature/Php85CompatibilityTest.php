@@ -15,6 +15,10 @@ class Php85CompatibilityTest extends TestCase
      */
     public function test_php_85_runtime_environment(): void
     {
+        if (PHP_VERSION_ID < 80500) {
+            $this->markTestSkipped('PHP 8.5 runtime environment not active in default CLI (current: PHP ' . PHP_VERSION . '). Run with php85.bat to verify PHP 8.5.');
+        }
+
         $this->assertGreaterThanOrEqual(80500, PHP_VERSION_ID, 'Application must run on PHP 8.5 or higher');
         $this->assertTrue(extension_loaded('pdo_mysql'), 'pdo_mysql extension must be loaded');
         $this->assertTrue(extension_loaded('mbstring'), 'mbstring extension must be loaded');

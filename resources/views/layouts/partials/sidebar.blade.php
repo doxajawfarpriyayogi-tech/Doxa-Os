@@ -3,7 +3,7 @@
     <div class="sidebar-brand">
         <a href="{{ route('admin.dashboard') }}" class="brand-wrapper">
             <div class="brand-icon-planet">
-                <img src="{{ asset('assets/images/apple-touch-icon.png') }}?v={{ time() }}" alt="Doxa Infotech">
+                <img src="{{ asset('assets/images/apple-touch-icon.png') }}?v=2.2.0" alt="Doxa Infotech">
             </div>
             <div>
                 <div class="brand-name">DOXA OS</div>
@@ -21,14 +21,47 @@
         @foreach($sidebarGroups as $group)
             @if(!empty($group['is_standalone']))
                 {{-- Standalone Top-Level Menu (e.g. Dashboard) --}}
-                @if($user && (empty($group['permission']) || $user->hasPermission($group['permission'])))
+                @php
+                    $isAllowed = true;
+                    if (!empty($group['super_admin_only']) && !$user->isSuperAdmin()) {
+                        $isAllowed = false;
+                    }
+                    if ($isAllowed && !empty($group['head_only']) && !$user->isTeamHead() && !$user->isSuperAdmin()) {
+                        $isAllowed = false;
+                    }
+                    if ($isAllowed && !empty($group['head_roles']) && !$user->isSuperAdmin()) {
+                        $matchesRole = false;
+                        foreach ($group['head_roles'] as $hr) {
+                            if ($user->hasRole($hr) || $user->role === $hr || str_replace('_', '-', $user->role) === $hr) {
+                                $matchesRole = true;
+                                break;
+                            }
+                        }
+                        if (!$matchesRole) {
+                            $isAllowed = false;
+                        }
+                    }
+                    if ($isAllowed && !empty($group['permission']) && !$user->hasPermission($group['permission'])) {
+                        $isAllowed = false;
+                    }
+                @endphp
+                @if($user && $isAllowed)
                     @php
                         $isItemActive = !empty($group['pattern']) && request()->routeIs($group['pattern']);
                         $routeUrl = Route::has($group['route']) ? route($group['route']) : '#';
                     @endphp
                     <a href="{{ $routeUrl }}" class="nav-item-top {{ $isItemActive ? 'active' : '' }}" title="{{ $group['title'] }}">
-                        <i class="{{ $group['icon'] }}"></i>
-                        <span>{{ $group['title'] }}</span>
+                        <i class="{{ $group['icon'] }} nav-icon"></i>
+                        <span class="nav-label">{{ $group['title'] }}</span>
+                        @if($group['id'] === 'office_feedback' && $user->canManageOfficeFeedback() && $user->pendingOfficeFeedbacksCount() > 0)
+                            <span class="nav-badge nav-badge-danger">
+                                {{ $user->pendingOfficeFeedbacksCount() > 99 ? '99+' : $user->pendingOfficeFeedbacksCount() }}
+                            </span>
+                        @elseif(!empty($group['badge']))
+                            <span class="nav-badge nav-badge-gradient">
+                                {{ $group['badge'] }}
+                            </span>
+                        @endif
                     </a>
                 @endif
             @else
@@ -38,7 +71,41 @@
                     $isGroupActive = false;
 
                     if ($user) {
+                        // Strict Zero-Trust: Super Admin only groups
+                        if (!empty($group['super_admin_only']) && !$user->isSuperAdmin()) {
+                            continue;
+                        }
+
+                        // Strict Zero-Trust: Head only groups (e.g. Reports, Organization)
+                        if (!empty($group['head_only']) && !$user->isTeamHead() && !$user->isSuperAdmin()) {
+                            continue;
+                        }
+
+                        // Strict Zero-Trust: Enforce parent group permission if specified
+                        if (!empty($group['permission']) && !$user->hasPermission($group['permission'])) {
+                            continue;
+                        }
+
                         foreach ($group['items'] ?? [] as $item) {
+                            if (!empty($item['super_admin_only']) && !$user->isSuperAdmin()) {
+                                continue;
+                            }
+                            if (!empty($item['head_only']) && !$user->isTeamHead() && !$user->isSuperAdmin()) {
+                                continue;
+                            }
+                            if (!empty($item['head_roles']) && !$user->isSuperAdmin()) {
+                                $matchesRole = false;
+                                foreach ($item['head_roles'] as $hr) {
+                                    if ($user->hasRole($hr) || $user->role === $hr || str_replace('_', '-', $user->role) === $hr) {
+                                        $matchesRole = true;
+                                        break;
+                                    }
+                                }
+                                if (!$matchesRole) {
+                                    continue;
+                                }
+                            }
+
                             if (empty($item['permission']) || $user->hasPermission($item['permission'])) {
                                 $isActive = !empty($item['pattern']) && request()->routeIs($item['pattern']);
                                 if ($isActive) {
@@ -66,11 +133,9 @@
 
                 @if(count($visibleItems) > 0)
                     <div class="nav-section-group {{ $isGroupActive ? 'open has-active-child' : '' }}" data-nav-group="{{ $group['id'] }}">
-                        <button type="button" class="nav-section-header" aria-expanded="{{ $isGroupActive ? 'true' : 'false' }}">
-                            <span style="display: flex; align-items: center; gap: 8px;">
-                                <i class="{{ $group['icon'] }}" style="font-size: 12px; width: 14px; opacity: 0.85;"></i>
-                                <span>{{ $group['title'] }}</span>
-                            </span>
+                        <button type="button" class="nav-section-header" aria-expanded="{{ $isGroupActive ? 'true' : 'false' }}" title="{{ $group['title'] }}">
+                            <i class="{{ $group['icon'] }} nav-icon nav-group-icon"></i>
+                            <span class="nav-label">{{ $group['title'] }}</span>
                             <i class="fa-solid fa-chevron-down nav-section-chevron"></i>
                         </button>
                         <div class="nav-section-body">
@@ -82,13 +147,11 @@
                                             $url = route($item['route'], $item['params'] ?? []);
                                         }
                                     @endphp
-                                    <a href="{{ $url }}" class="nav-menu-item {{ $item['is_active'] ? 'active' : '' }}" title="{{ $item['title'] }}" style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span style="display: flex; align-items: center; gap: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                            <i class="{{ $item['icon'] }}" style="font-size: 12px; width: 14px;"></i>
-                                            <span>{{ $item['title'] }}</span>
-                                        </span>
+                                    <a href="{{ $url }}" class="nav-menu-item {{ $item['is_active'] ? 'active' : '' }}" title="{{ $item['title'] }}">
+                                        <i class="{{ $item['icon'] }} nav-icon nav-sub-icon"></i>
+                                        <span class="nav-label">{{ $item['title'] }}</span>
                                         @if(!empty($item['badge']))
-                                            <span style="font-size: 8.5px; font-weight: 800; background: linear-gradient(135deg, #4F46E5, #06B6D4); color: #fff; padding: 2px 6px; border-radius: 9999px; letter-spacing: 0.5px;">
+                                            <span class="nav-badge nav-badge-gradient">
                                                 {{ $item['badge'] }}
                                             </span>
                                         @endif

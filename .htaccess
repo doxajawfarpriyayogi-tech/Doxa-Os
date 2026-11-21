@@ -11,13 +11,13 @@
 
     # Redirect external browser requests with /public/ to clean URL without /public/
     RewriteCond %{THE_REQUEST} /public/ [NC]
-    RewriteRule ^public/(.*)$ /DoxaOs/$1 [R=301,L,NE]
+    RewriteRule ^public/(.*)$ /Project/DoxaOs/$1 [R=301,L,NE]
 
     # Block direct browser access to sensitive files and core folders
     RewriteRule ^(\.env|artisan|composer\.(json|lock)|package\.(json|lock)) - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)/ - [F,L,NC]
 
     # Rewrite all remaining requests to public/ folder
-    RewriteCond %{REQUEST_URI} !^/DoxaOs/public/ [NC]
+    RewriteCond %{REQUEST_URI} !^/Project/DoxaOs/public/ [NC]
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

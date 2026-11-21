@@ -251,29 +251,29 @@
 
                     <!-- Actions -->
                     <td data-col="actions" style="padding: 16px 24px; text-align: right;">
-                        <div style="display: inline-flex; align-items: center; gap: 7px;">
+                        <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
 
                             <!-- Edit Role -->
-                            <a href="{{ route('admin.roles.edit', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" title="Edit Role" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-pen-to-square" style="font-size: 12px;"></i>
+                            <a href="{{ route('admin.roles.edit', $role) }}" class="btn-table-action" title="Edit Role">
+                                <i class="fa-solid fa-pen-to-square"></i>
                             </a>
 
                             <!-- Assign Users -->
-                            <a href="{{ route('admin.roles.users', $role) }}" style="width: 32px; height: 32px; border-radius: 8px; background: #DCFCE7; border: 1px solid #BBF7D0; color: #16A34A; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" title="Assign Staff Users" onmouseover="this.style.background='#BBF7D0'" onmouseout="this.style.background='#DCFCE7'">
-                                <i class="fa-solid fa-user-plus" style="font-size: 12px;"></i>
+                            <a href="{{ route('admin.roles.users', $role) }}" class="btn-table-action" title="Assign Staff Users">
+                                <i class="fa-solid fa-user-plus" style="color: #6366F1;"></i>
                             </a>
 
                             <!-- Delete Role -->
                             @if($role->slug === 'super-admin')
-                                <button type="button" disabled style="width: 32px; height: 32px; border-radius: 8px; background: #F1F5F9; border: 1px solid #E2E8F0; color: #CBD5E1; display: inline-flex; align-items: center; justify-content: center; cursor: not-allowed;" title="Master Super Admin cannot be deleted">
-                                    <i class="fa-solid fa-lock" style="font-size: 12px;"></i>
+                                <button type="button" disabled class="btn-table-action" style="cursor: not-allowed; opacity: 0.5;" title="Master Super Admin cannot be deleted">
+                                    <i class="fa-solid fa-lock"></i>
                                 </button>
                             @else
                                 <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete the role \'{{ addslashes($role->name) }}\'? Assigned staff will be detached.');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" style="width: 32px; height: 32px; border-radius: 8px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Role" onmouseover="this.style.background='#FCA5A5'; this.style.color='#991B1B'" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626'">
-                                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                                    <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Role" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                        <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
                             @endif

@@ -3,6 +3,15 @@
 @section('title', 'Campaign Management & Ad Performance')
 
 @section('content')
+@php
+    $user = Auth::user();
+    $isIntern = $user && ($user->role === 'intern' || $user->hasRole('digital-marketing-intern') || $user->hasRole('telecalling-intern'));
+    $canCreateCampaign = $user && $user->hasPermission('campaign.create');
+    $canEditCampaign = $user && $user->hasPermission('campaign.edit');
+    $canDeleteCampaign = $user && ($user->hasPermission('campaign.delete') || $user->isSuperAdmin());
+    $canManageMeta = $user && ($user->isSuperAdmin() || $user->hasPermission('marketing.edit') || $user->hasPermission('campaign.edit'));
+@endphp
+
 <!-- Header Area -->
 <div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
     <div>
@@ -14,12 +23,16 @@
         </p>
     </div>
     <div style="display: flex; gap: 10px;">
+        @if($canManageMeta)
         <a href="{{ route('admin.meta-integration.index') }}" class="btn-dark-pill" style="background: rgba(0, 129, 251, 0.1); color: #0081FB; border: 1px solid rgba(0, 129, 251, 0.25);">
             <i class="fa-brands fa-meta"></i> Meta Ads Gateway
         </a>
+        @endif
+        @if($canCreateCampaign)
         <a href="{{ route('admin.campaigns.create') }}" class="btn-dark-pill" style="background: linear-gradient(135deg, #4F46E5, #06B6D4); color: #FFF;">
             <i class="fa-solid fa-plus"></i> New Campaign
         </a>
+        @endif
     </div>
 </div>
 
@@ -44,6 +57,7 @@
         </div>
     </a>
 
+    @if(!$isIntern)
     <a href="{{ ($sort ?? '') === 'budget' ? route('admin.campaigns.index') : route('admin.campaigns.index', ['sort' => 'budget']) }}" 
        class="crm-kpi-card {{ ($sort ?? '') === 'budget' ? 'active-kpi-progress' : '' }}" 
        style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;"
@@ -57,6 +71,19 @@
             <div class="kpi-info-sub" style="font-size: 11px; color: #64748B;">Spent: ₹{{ number_format($totalCost) }}</div>
         </div>
     </a>
+    @else
+    <div class="crm-kpi-card" 
+       style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-radius: 16px; padding: 18px;">
+        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="kpi-info-box">
+            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Intern Learning Track</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #4F46E5;">Active</div>
+            <div class="kpi-info-sub" style="font-size: 11px; color: #64748B;">Campaign Analytics &amp; Leads</div>
+        </div>
+    </div>
+    @endif
 
     <a href="{{ ($sort ?? '') === 'leads' ? route('admin.campaigns.index') : route('admin.campaigns.index', ['sort' => 'leads']) }}" 
        class="crm-kpi-card {{ ($sort ?? '') === 'leads' ? 'active-kpi-hot' : '' }}" 
@@ -129,8 +156,10 @@
                 <tr>
                     <th>CAMPAIGN NAME</th>
                     <th>PLATFORM</th>
+                    @if(!$isIntern)
                     <th>BUDGET / SPENT</th>
-                    <th>LEADS / CPL</th>
+                    @endif
+                    <th>{{ $isIntern ? 'LEADS GENERATED' : 'LEADS / CPL' }}</th>
                     <th>DATES</th>
                     <th>STATUS</th>
                     <th style="text-align: right;">ACTION</th>
@@ -175,15 +204,21 @@
                             </span>
                         @endif
                     </td>
+                    @if(!$isIntern)
                     <td style="padding: 14px 18px;">
-                        <div style="font-weight: 700; color: #0F172A; font-size: 13px;">₹{{ number_format($camp->budget, 2) }}</div>
-                        <div style="font-size: 11.5px; color: #64748B;">Cost: ₹{{ number_format($camp->cost, 2) }}</div>
+                        <div style="font-weight: 700; color: #0F172A; font-size: 13px;">₹{{ number_format((float) ($camp->budget ?? 0), 2) }}</div>
+                        <div style="font-size: 11.5px; color: #64748B;">Cost: ₹{{ number_format((float) ($camp->cost ?? 0), 2) }}</div>
                     </td>
+                    @endif
                     <td style="padding: 14px 18px;">
                         <a href="{{ route('admin.leads.index') }}?campaign_id={{ $camp->id }}" style="font-weight: 800; color: #6366F1; text-decoration: none;">
                             {{ $camp->leads_count }} Leads
                         </a>
+                        @if(!$isIntern)
                         <div style="font-size: 11px; color: #10B981;">CPL: ₹{{ number_format($cpl, 2) }}</div>
+                        @else
+                        <div style="font-size: 11px; color: #10B981;">Pipeline Tracked</div>
+                        @endif
                     </td>
                     <td style="padding: 14px 18px; font-size: 12px; color: #475569;">
                         {{ $camp->start_date ? $camp->start_date->format('d M Y') : '—' }} 
@@ -203,9 +238,13 @@
                     </td>
                     <td style="padding: 14px 18px; text-align: right;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                            @if($canEditCampaign)
                             <a href="{{ route('admin.campaigns.edit', $camp) }}" class="btn-table-action" title="Edit Campaign">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
+                            @endif
+
+                            @if($canDeleteCampaign)
                             <form method="POST" action="{{ route('admin.campaigns.destroy', $camp) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete campaign \'{{ addslashes($camp->name) }}\'?');">
                                 @csrf
                                 @method('DELETE')
@@ -213,12 +252,19 @@
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
+                            @endif
+
+                            @if(!$canEditCampaign && !$canDeleteCampaign)
+                            <button type="button" onclick="showCampaignMetrics({{ $camp->id }})" class="btn-table-action" style="color: #6366F1; border-color: #E0E7FF; background: #EEF2FF; font-weight: 700; font-size: 11px; gap: 4px; padding: 4px 8px;" title="View Performance Metrics">
+                                <i class="fa-solid fa-chart-simple"></i> Metrics
+                            </button>
+                            @endif
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" style="padding: 32px; text-align: center; color: #94A3B8;">
+                    <td colspan="{{ $isIntern ? 6 : 7 }}" style="padding: 32px; text-align: center; color: #94A3B8;">
                         No campaigns found matching criteria.
                     </td>
                 </tr>
@@ -272,6 +318,8 @@ function showCampaignMetrics(campaignId) {
 
     const endpoint = "{{ route('admin.campaigns.performance', ':id') }}".replace(':id', campaignId);
 
+    const isInternUser = {{ $isIntern ? 'true' : 'false' }};
+
     fetch(endpoint, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -291,6 +339,43 @@ function showCampaignMetrics(campaignId) {
     })
     .then(data => {
         title.innerText = data.campaign + ' (' + data.platform + ')';
+        
+        const leadsCard = isInternUser ? `
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Leads Generated</span>
+                    <i class="fa-solid fa-users-viewfinder" style="color: #10B981; font-size: 13px;"></i>
+                </div>
+                <div style="font-size: 18px; font-weight: 800; color: #10B981;">${data.leads || 0} <span style="font-size: 12px; color: #475569; font-weight: 600;">Leads</span></div>
+            </div>
+        ` : `
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Leads / CPL</span>
+                    <i class="fa-solid fa-users-viewfinder" style="color: #10B981; font-size: 13px;"></i>
+                </div>
+                <div style="font-size: 18px; font-weight: 800; color: #10B981;">${data.leads || 0} <span style="font-size: 12px; color: #475569; font-weight: 600;">(₹${Number(data.cpl || 0).toFixed(2)})</span></div>
+            </div>
+        `;
+
+        const budgetCard = isInternUser ? `
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Track Status</span>
+                    <i class="fa-solid fa-circle-check" style="color: #6366F1; font-size: 13px;"></i>
+                </div>
+                <div style="font-size: 15px; font-weight: 800; color: #4F46E5;">● ${data.status}</div>
+            </div>
+        ` : `
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Budget / Spent</span>
+                    <i class="fa-solid fa-wallet" style="color: #8B5CF6; font-size: 13px;"></i>
+                </div>
+                <div style="font-size: 15px; font-weight: 800; color: #0F172A;">₹${Number(data.cost || 0).toLocaleString()} <small style="font-size: 11px; color: #64748B; font-weight: 600;">/ ₹${Number(data.budget || 0).toLocaleString()}</small></div>
+            </div>
+        `;
+
         content.innerHTML = `
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px;">
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
@@ -317,21 +402,9 @@ function showCampaignMetrics(campaignId) {
                     <div style="font-size: 18px; font-weight: 800; color: #0F172A;">${Number(data.clicks || 0).toLocaleString()} <span style="font-size: 12px; color: #6366F1; font-weight: 700;">(${data.ctr || 0}%)</span></div>
                 </div>
 
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Leads / CPL</span>
-                        <i class="fa-solid fa-users-viewfinder" style="color: #10B981; font-size: 13px;"></i>
-                    </div>
-                    <div style="font-size: 18px; font-weight: 800; color: #10B981;">${data.leads || 0} <span style="font-size: 12px; color: #475569; font-weight: 600;">(₹${Number(data.cpl || 0).toFixed(2)})</span></div>
-                </div>
+                ${leadsCard}
 
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span style="color: #64748B; font-size: 11px; font-weight: 700; text-transform: uppercase;">Budget / Spent</span>
-                        <i class="fa-solid fa-wallet" style="color: #8B5CF6; font-size: 13px;"></i>
-                    </div>
-                    <div style="font-size: 15px; font-weight: 800; color: #0F172A;">₹${Number(data.cost || 0).toLocaleString()} <small style="font-size: 11px; color: #64748B; font-weight: 600;">/ ₹${Number(data.budget || 0).toLocaleString()}</small></div>
-                </div>
+                ${budgetCard}
 
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 14px; border-radius: 12px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">

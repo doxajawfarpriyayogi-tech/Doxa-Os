@@ -10,7 +10,11 @@ class LogoutGateService
 {
     public function canLogout(User $user): bool
     {
-        if (in_array($user->role, ['super_admin', 'client', 'digital_partner', 'sub_admin_accounts', 'accountant'], true)) {
+        // Super Admin, Department Heads, and Admins can log out freely
+        if ($user->isSuperAdmin() 
+            || str_ends_with((string)$user->role, '_head') 
+            || $user->isTeamHead() 
+            || in_array($user->role, ['super_admin', 'client', 'digital_partner', 'admin'], true)) {
             return true;
         }
 

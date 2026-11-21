@@ -1,19 +1,24 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Lead — ' . $lead->name)
+@php
+    $canEdit = auth()->user()->hasPermission('lead.edit');
+    $canDelete = auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('lead.delete');
+@endphp
+
+@section('title', ($canEdit ? 'Edit Lead — ' : 'Lead Details — ') . $lead->name)
 
 @section('content')
 <!-- Page Header -->
 <div class="form-page-header">
     <div class="form-header-left">
         <div class="page-title-icon">
-            <i class="fa-solid fa-user-pen"></i>
+            <i class="fa-solid {{ $canEdit ? 'fa-user-pen' : 'fa-id-card' }}"></i>
         </div>
         <div class="form-title-wrap">
             <div class="form-title-row">
-                <h1 class="form-main-title">Edit Lead</h1>
-                <span class="edit-mode-pill">
-                    <i class="fa-solid fa-pen-to-square"></i> Edit Mode
+                <h1 class="form-main-title">{{ $canEdit ? 'Edit Lead' : 'Lead Details' }}</h1>
+                <span class="edit-mode-pill" style="{{ $canEdit ? '' : 'background: #F1F5F9; color: #475569; border-color: #CBD5E1;' }}">
+                    <i class="fa-solid {{ $canEdit ? 'fa-pen-to-square' : 'fa-eye' }}"></i> {{ $canEdit ? 'Edit Mode' : 'View Only' }}
                 </span>
             </div>
         </div>
@@ -21,9 +26,10 @@
 
     <div class="form-header-actions">
         <a href="{{ route('admin.leads.index') }}" class="btn-form-cancel">
-            <i class="fa-solid fa-xmark"></i> Cancel
+            <i class="fa-solid fa-arrow-left"></i> Back to Leads
         </a>
         
+        @if($canDelete)
         <form action="{{ route('admin.leads.destroy', $lead->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete lead #{{ $lead->id }} ({{ $lead->name }})?')">
             @csrf
             @method('DELETE')
@@ -31,17 +37,31 @@
                 <i class="fa-regular fa-trash-can"></i> Delete Lead
             </button>
         </form>
+        @endif
 
+        @if($canEdit)
         <button type="button" class="btn-form-submit" onclick="document.getElementById('leadEditForm').submit()">
             <i class="fa-regular fa-floppy-disk"></i> Update Lead
         </button>
+        @endif
     </div>
 </div>
+
+@if(!$canEdit)
+<div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+    <i class="fa-solid fa-shield-halved" style="color: #2563EB; font-size: 18px;"></i>
+    <div>
+        <div style="font-weight: 700; font-size: 13px; color: #1E3A8A;">View-Only Mode (Intern Access)</div>
+        <div style="font-size: 12px; color: #475569;">You are reviewing prospect details for customer outreach. Lead modifications and reassignment are restricted to Staff & Heads.</div>
+    </div>
+</div>
+@endif
 
 <form action="{{ route('admin.leads.update', $lead->id) }}" method="POST" id="leadEditForm">
     @csrf
     @method('PUT')
     
+    <fieldset {{ $canEdit ? '' : 'disabled' }} style="border: none; padding: 0; margin: 0; min-width: 0;">
     <div class="form-3col-grid">
         <!-- Column 1: Prospect Information -->
         <div class="form-glass-card">
@@ -181,13 +201,15 @@
             <div class="form-card-body">
                 <!-- Assign To Staff -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom" for="assigned_to">Assign To Staff</label>
+                    <label class="form-label-custom" for="assigned_to">Assign To Staff / Intern</label>
                     <div class="select-with-icon-wrap">
                         <i class="fa-regular fa-user input-icon-left"></i>
                         <select name="assigned_to" id="assigned_to" class="form-select-custom">
-                            <option value="">Select staff member</option>
+                            <option value="">Select staff / intern</option>
                             @foreach($telecallers as $staff)
-                                <option value="{{ $staff->id }}" {{ old('assigned_to', $lead->assigned_to) == $staff->id ? 'selected' : '' }}>{{ $staff->name }} ({{ ucfirst($staff->role) }})</option>
+                                <option value="{{ $staff->id }}" {{ old('assigned_to', $lead->assigned_to) == $staff->id ? 'selected' : '' }}>
+                                    {{ $staff->name }} ({{ $staff->isIntern() ? ($staff->staffProfile?->department ? $staff->staffProfile->department . ' Intern' : 'Intern') : ucwords(str_replace('_', ' ', $staff->role)) }})
+                                </option>
                             @endforeach
                         </select>
                         <i class="fa-solid fa-chevron-down select-chevron-right"></i>
@@ -230,61 +252,71 @@
 
     @if($lead->meta_leadgen_id || $lead->source === 'META_ADS')
     <!-- Meta Lead Ads Ingestion Metadata & Raw Form Responses -->
-    <div class="form-glass-card" style="margin-top: 24px; border: 1px solid rgba(24, 119, 242, 0.3); background: rgba(24, 119, 242, 0.03);">
-        <div class="form-card-header" style="border-bottom: 1px solid rgba(24, 119, 242, 0.2);">
+    <div class="form-glass-card meta-payload-card" style="margin-top: 24px;">
+        <div class="form-card-header meta-payload-header">
             <div class="form-card-icon" style="background: linear-gradient(135deg, #1877f2, #9333ea); color: #fff;">
                 <i class="fa-brands fa-meta"></i>
             </div>
             <div>
-                <h3 class="form-card-title" style="color: #1877f2; display: flex; align-items: center; gap: 8px; margin: 0;">
+                <h3 class="form-card-title meta-title-text">
                     Meta Lead Ads (Facebook &amp; Instagram) Auto-Import Payload
-                    <span style="background: rgba(34, 197, 94, 0.15); color: #16a34a; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 9999px;">Verified Inbound</span>
+                    <span class="meta-verified-badge">Verified Inbound</span>
                 </h3>
-                <span style="font-size: 0.78rem; color: #94a3b8;">Captured directly via Facebook Leadgen Webhook &amp; Graph API</span>
+                <span class="meta-subtitle-text">Captured directly via Facebook Leadgen Webhook &amp; Graph API</span>
             </div>
         </div>
         <div class="form-card-body" style="padding: 20px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
-                <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px;">
-                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Meta Leadgen ID</div>
-                    <div style="font-size: 0.95rem; font-weight: 700; color: #f8fafc; font-family: monospace; word-break: break-all;">
-                        {{ $lead->meta_leadgen_id ?? 'N/A' }}
+            <div class="meta-grid-4col">
+                <div class="meta-info-box">
+                    <div class="meta-info-label">Meta Leadgen ID</div>
+                    <div class="meta-info-val meta-val-mono">
+                        <span>{{ $lead->meta_leadgen_id ?? 'N/A' }}</span>
+                        @if(!empty($lead->meta_leadgen_id))
+                            <button type="button" class="btn-meta-copy" onclick="copyMetaValue('{{ $lead->meta_leadgen_id }}', this)" title="Copy ID">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        @endif
                     </div>
                 </div>
-                <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px;">
-                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Campaign Name</div>
-                    <div style="font-size: 0.95rem; font-weight: 700; color: #f8fafc;">
-                        {{ $lead->campaign?->name ?? 'Direct Instant Form' }}
+                <div class="meta-info-box">
+                    <div class="meta-info-label">Campaign Name</div>
+                    <div class="meta-info-val">
+                        <span>{{ $lead->campaign?->name ?? 'Direct Instant Form' }}</span>
                     </div>
                 </div>
-                <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px;">
-                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Ad ID / Adgroup</div>
-                    <div style="font-size: 0.95rem; font-weight: 700; color: #f8fafc; font-family: monospace;">
-                        {{ $lead->meta_ad_id ?? 'N/A' }}
+                <div class="meta-info-box">
+                    <div class="meta-info-label">Ad ID / Adgroup</div>
+                    <div class="meta-info-val meta-val-mono">
+                        <span>{{ $lead->meta_ad_id ?? 'N/A' }}</span>
+                        @if(!empty($lead->meta_ad_id))
+                            <button type="button" class="btn-meta-copy" onclick="copyMetaValue('{{ $lead->meta_ad_id }}', this)" title="Copy Ad ID">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        @endif
                     </div>
                 </div>
-                <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px;">
-                    <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Lead Created Time (Meta)</div>
-                    <div style="font-size: 0.95rem; font-weight: 700; color: #f8fafc;">
-                        {{ $lead->lead_created_time ? $lead->lead_created_time->format('d M Y, h:i A') : ($lead->created_at ? $lead->created_at->format('d M Y, h:i A') : 'N/A') }}
+                <div class="meta-info-box">
+                    <div class="meta-info-label">Lead Created Time (Meta)</div>
+                    <div class="meta-info-val">
+                        <span>{{ $lead->lead_created_time ? $lead->lead_created_time->format('d M Y, h:i A') : ($lead->created_at ? $lead->created_at->format('d M Y, h:i A') : 'N/A') }}</span>
                     </div>
                 </div>
             </div>
 
             @if(!empty($lead->raw_field_data) && is_array($lead->raw_field_data))
-                <div style="margin-top: 15px;">
-                    <h4 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; color: #f8fafc;">
+                <div class="meta-form-answers-section">
+                    <h4 class="meta-answers-title">
                         <i class="fa-solid fa-clipboard-question"></i> Instant Form Questions &amp; Prospect Answers:
                     </h4>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+                    <div class="meta-answers-grid">
                         @foreach($lead->raw_field_data as $field)
                             @php
                                 $label = ucwords(str_replace(['_', '-'], ' ', $field['name'] ?? 'Question'));
                                 $val = $field['values'][0] ?? 'N/A';
                             @endphp
-                            <div style="background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 14px;">
-                                <span style="font-size: 0.75rem; color: #94a3b8; display: block; font-weight: 600;">{{ $label }}</span>
-                                <strong style="font-size: 0.9rem; color: #f8fafc;">{{ $val }}</strong>
+                            <div class="meta-answer-card">
+                                <span class="meta-answer-label">{{ $label }}</span>
+                                <strong class="meta-answer-value">{{ $val }}</strong>
                             </div>
                         @endforeach
                     </div>
@@ -292,6 +324,203 @@
             @endif
         </div>
     </div>
+
+    <style>
+        .meta-payload-card {
+            border: 1px solid rgba(24, 119, 242, 0.28) !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 4px 16px rgba(24, 119, 242, 0.05) !important;
+            border-radius: 16px !important;
+        }
+        .meta-payload-header {
+            border-bottom: 1px solid rgba(24, 119, 242, 0.15) !important;
+            background: rgba(24, 119, 242, 0.04) !important;
+        }
+        .meta-title-text {
+            color: #1877F2 !important;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .meta-verified-badge {
+            background: rgba(34, 197, 94, 0.15);
+            color: #16A34A;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .meta-subtitle-text {
+            font-size: 0.8rem;
+            color: #64748B !important;
+            font-weight: 500;
+        }
+        .meta-grid-4col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .meta-info-box {
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+        .meta-info-box:hover {
+            border-color: rgba(24, 119, 242, 0.4) !important;
+            box-shadow: 0 2px 8px rgba(24, 119, 242, 0.08);
+        }
+        .meta-info-label {
+            font-size: 0.72rem;
+            color: #475569 !important;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .meta-info-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0F172A !important;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .meta-val-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .btn-meta-copy {
+            background: none;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 13px;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+        .btn-meta-copy:hover {
+            color: #1877F2;
+            background: rgba(24, 119, 242, 0.1);
+        }
+        .meta-form-answers-section {
+            margin-top: 10px;
+            padding-top: 16px;
+            border-top: 1px dashed rgba(24, 119, 242, 0.25);
+        }
+        .meta-answers-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #0F172A !important;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .meta-answers-title i {
+            color: #1877F2;
+        }
+        .meta-answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        .meta-answer-card {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-left: 4px solid #1877F2 !important;
+            border-radius: 8px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+        }
+        .meta-answer-label {
+            font-size: 0.74rem;
+            color: #64748B !important;
+            display: block;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 3px;
+        }
+        .meta-answer-value {
+            font-size: 0.95rem;
+            color: #0F172A !important;
+            font-weight: 700;
+            display: block;
+            word-break: break-word;
+        }
+
+        /* Dark Theme Support */
+        html[data-theme="dark"] .meta-payload-card {
+            background: #181D29 !important;
+            border-color: rgba(24, 119, 242, 0.35) !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+        }
+        html[data-theme="dark"] .meta-payload-header {
+            background: rgba(24, 119, 242, 0.12) !important;
+            border-bottom-color: rgba(24, 119, 242, 0.25) !important;
+        }
+        html[data-theme="dark"] .meta-subtitle-text {
+            color: #94A3B8 !important;
+        }
+        html[data-theme="dark"] .meta-info-box {
+            background: rgba(255, 255, 255, 0.04) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        html[data-theme="dark"] .meta-info-label {
+            color: #94A3B8 !important;
+        }
+        html[data-theme="dark"] .meta-info-val {
+            color: #F8FAFC !important;
+        }
+        html[data-theme="dark"] .meta-answers-title {
+            color: #F8FAFC !important;
+        }
+        html[data-theme="dark"] .meta-answer-card {
+            background: rgba(255, 255, 255, 0.04) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            border-left-color: #1877F2 !important;
+        }
+        html[data-theme="dark"] .meta-answer-label {
+            color: #94A3B8 !important;
+        }
+        html[data-theme="dark"] .meta-answer-value {
+            color: #F8FAFC !important;
+        }
+    </style>
+
+    <script>
+    function copyMetaValue(text, btn) {
+        if (!navigator.clipboard) {
+            var temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        } else {
+            navigator.clipboard.writeText(text);
+        }
+        var origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check" style="color: #16A34A;"></i>';
+        setTimeout(function() {
+            btn.innerHTML = origHtml;
+        }, 1500);
+    }
+    </script>
     @endif
+    </fieldset>
 </form>
 @endsection

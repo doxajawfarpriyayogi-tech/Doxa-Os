@@ -28,21 +28,30 @@ class ReminderController extends Controller
         $type = $request->query('type');
         $selectedUserId = $request->query('user_id');
 
-        $query = Reminder::with(['user', 'lead'])
+        $query = Reminder::with(['user', 'lead', 'creator'])
             ->latest('remind_at');
 
-        // Zero-Trust Data Isolation:
-        // Non-Super Admins (e.g. Santhiya - Accounts Head, Staff, Interns) ONLY see their own assigned reminders!
-        if (!$isSuperAdmin) {
-            $query->where('user_id', $user->id);
-        } else {
-            // Super Admin can optionally filter by a specific staff member
+        // Zero-Trust Data Isolation & Department Scoping
+        if ($isSuperAdmin) {
             if (!empty($selectedUserId)) {
                 $query->where('user_id', $selectedUserId);
             }
+        } elseif ($user->isTeamHead()) {
+            if (!empty($selectedUserId)) {
+                $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
+                if (in_array((int)$selectedUserId, $allowedIds, true)) {
+                    $query->where('user_id', $selectedUserId);
+                } else {
+                    $query->where('user_id', $user->id);
+                }
+            } else {
+                $query->where('user_id', $user->id);
+            }
+        } else {
+            $query->where('user_id', $user->id);
         }
 
-        if (!empty($status)) {
+        if (!empty($status) && $status !== 'all') {
             $query->where('status', $status);
         }
 
@@ -54,16 +63,30 @@ class ReminderController extends Controller
 
         // 5 KPI Metrics - Scoped to the user's view
         $kpiQuery = Reminder::query();
-        if (!$isSuperAdmin) {
+        if ($isSuperAdmin) {
+            if (!empty($selectedUserId)) {
+                $kpiQuery->where('user_id', $selectedUserId);
+            }
+        } elseif ($user->isTeamHead()) {
+            if (!empty($selectedUserId)) {
+                $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
+                if (in_array((int)$selectedUserId, $allowedIds, true)) {
+                    $kpiQuery->where('user_id', $selectedUserId);
+                } else {
+                    $kpiQuery->where('user_id', $user->id);
+                }
+            } else {
+                $kpiQuery->where('user_id', $user->id);
+            }
+        } else {
             $kpiQuery->where('user_id', $user->id);
-        } elseif (!empty($selectedUserId)) {
-            $kpiQuery->where('user_id', $selectedUserId);
         }
 
         $totalPending = (clone $kpiQuery)->where('status', 'pending')->count();
         $dueToday     = (clone $kpiQuery)->where('status', 'pending')->whereDate('remind_at', Carbon::today())->count();
         $overdue      = (clone $kpiQuery)->where('status', 'pending')->where('remind_at', '<', now())->count();
         $completed    = (clone $kpiQuery)->where('status', 'completed')->count();
+        $totalAll     = (clone $kpiQuery)->count();
         $leads        = Lead::latest()->take(20)->get();
 
         // Load Registered Heads, Staff, and Interns
@@ -94,6 +117,7 @@ class ReminderController extends Controller
             'dueToday',
             'overdue',
             'completed',
+            'totalAll',
             'leads',
             'staffUsers',
             'heads',
@@ -124,19 +148,33 @@ class ReminderController extends Controller
 
         $businessId = Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $validated['business_id'] = $businessId;
-        $validated['user_id'] = $validated['user_id'] ?? Auth::id();
-        $validated['status'] = 'pending';
+        $validated['created_by']  = Auth::id();
+        $validated['user_id']     = $validated['user_id'] ?? Auth::id();
+        $validated['status']      = 'pending';
 
         $reminder = Reminder::create($validated);
 
         if (!empty($reminder->user_id)) {
             try {
+                $creator = Auth::user();
+                $isAssignedToOther = ((int)$reminder->user_id !== (int)Auth::id());
+                $creatorName = $creator ? $creator->name : 'Head';
+                $creatorRole = $creator ? ucwords(str_replace('_', ' ', $creator->role)) : '';
+
+                $notifTitle = $isAssignedToOther
+                    ? "🔔 Reminder from {$creatorName}: {$reminder->title}"
+                    : "🔔 Reminder: {$reminder->title}";
+
+                $assignedByPrefix = $isAssignedToOther
+                    ? "Assigned by {$creatorName}" . ($creatorRole ? " ({$creatorRole})" : "") . " • "
+                    : "";
+
                 \App\Models\Notification::create([
                     'user_id'    => $reminder->user_id,
                     'type'       => 'REMINDER_ASSIGNED',
-                    'title'      => "🔔 Reminder: {$reminder->title}",
-                    'message'    => "Scheduled for " . ($reminder->remind_at ? \Carbon\Carbon::parse($reminder->remind_at)->format('d M Y, h:i A') : 'soon') . (!empty($reminder->notes) ? " — {$reminder->notes}" : ''),
-                    'action_url' => '/admin/reminders',
+                    'title'      => $notifTitle,
+                    'message'    => $assignedByPrefix . "Scheduled for " . ($reminder->remind_at ? \Carbon\Carbon::parse($reminder->remind_at)->format('d M Y, h:i A') : 'soon') . (!empty($reminder->notes) ? " — {$reminder->notes}" : ''),
+                    'action_url' => route('admin.reminders.index'),
                     'is_read'    => false,
                 ]);
             } catch (\Throwable $e) {
@@ -152,11 +190,41 @@ class ReminderController extends Controller
      */
     public function update(Request $request, Reminder $reminder)
     {
+        $user = auth()->user();
+        $canManage = $reminder->canUserManage($user);
+        $isAssignedUserCompleting = ((int)$user->id === (int)$reminder->user_id && $request->input('status') === 'completed');
+
         abort_unless(
-            auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('reminder.edit') || auth()->user()->hasPermission('reminder.complete'),
+            $canManage || $isAssignedUserCompleting || $user->hasPermission('reminder.complete'),
             403,
             'Zero-Trust RBAC: Access Denied to Edit Reminder.'
         );
+
+        // If the user is only completing their assigned task reminder:
+        if (!$canManage) {
+            $reminder->status = 'completed';
+            $reminder->completed_at = now();
+            $reminder->save();
+
+            try {
+                \App\Models\Notification::where('user_id', $reminder->user_id)
+                    ->where('is_read', false)
+                    ->where(function ($q) use ($reminder) {
+                        $q->where('title', 'like', "%{$reminder->title}%")
+                          ->orWhere('message', 'like', "%{$reminder->title}%");
+                    })
+                    ->update(['is_read' => true]);
+            } catch (\Throwable $e) {}
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Reminder marked as completed successfully.'
+                ]);
+            }
+
+            return back()->with('success', "Reminder marked as completed successfully.");
+        }
 
         $validated = $request->validate([
             'title'     => 'nullable|string|max:191',
@@ -195,6 +263,25 @@ class ReminderController extends Controller
 
         $reminder->save();
 
+        if ($reminder->status === 'completed') {
+            try {
+                \App\Models\Notification::where('user_id', $reminder->user_id)
+                    ->where('is_read', false)
+                    ->where(function ($q) use ($reminder) {
+                        $q->where('title', 'like', "%{$reminder->title}%")
+                          ->orWhere('message', 'like', "%{$reminder->title}%");
+                    })
+                    ->update(['is_read' => true]);
+            } catch (\Throwable $e) {}
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Reminder updated successfully.',
+            ]);
+        }
+
         return back()->with('success', "Reminder updated successfully.");
     }
 
@@ -203,7 +290,12 @@ class ReminderController extends Controller
      */
     public function destroy(Reminder $reminder)
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('reminder.edit'), 403, 'Zero-Trust RBAC: Access Denied.');
+        $user = auth()->user();
+        abort_unless(
+            $reminder->canUserManage($user),
+            403,
+            'Zero-Trust RBAC: Access Denied. You do not have permission to delete this reminder.'
+        );
 
         $title = $reminder->title;
         $reminder->delete();

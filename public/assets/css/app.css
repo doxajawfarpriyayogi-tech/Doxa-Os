@@ -3,8 +3,6 @@
    Ultra-High Fidelity Design System matching reference screenshot
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap');
-
 :root {
   /* Ambient Soft Futuristic Background (#F4F7F9 with pastel gradients) */
   --bg-app: #F4F7F9;
@@ -65,6 +63,9 @@ html, body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden !important;
 }
 
 .app-container {
@@ -73,6 +74,8 @@ html, body {
   position: relative;
   background: transparent;
   width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden !important;
 }
 
 /* ==========================================================================
@@ -395,17 +398,19 @@ html, body {
    TOPBAR HEADER
    ========================================================================== */
 .main-wrapper {
-  flex: 1;
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
   min-width: 0;
   margin-left: var(--sidebar-width, 250px);
   width: calc(100% - var(--sidebar-width, 250px));
-  max-width: 100%;
+  max-width: calc(100vw - var(--sidebar-width, 250px));
+  box-sizing: border-box;
+  overflow-x: clip;
 }
 
 .topbar {
-  height: 60px;
+  height: 68px;
   background: rgba(255, 255, 255, 0.65);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -413,16 +418,41 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 18px;
   position: sticky;
   top: 0;
   z-index: 90;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 12px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.topbar-quick-dock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  flex-shrink: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 2px;
+  min-width: 0;
+}
+
+.topbar-quick-dock::-webkit-scrollbar {
+  display: none;
 }
 
 .active-entity-pill {
@@ -452,7 +482,9 @@ html, body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .user-profile-meta {
@@ -503,13 +535,37 @@ html, body {
   object-fit: cover;
 }
 
+/* Universal Table Scrollbar Suppression - Prevents unwanted bottom scrollbars */
+.table-responsive-wrapper,
+.table-responsive,
+div[style*="overflow-x: auto"] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.table-responsive-wrapper::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar,
+div[style*="overflow-x: auto"]::-webkit-scrollbar {
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
+}
+.table-responsive-wrapper::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb,
+div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
+  display: none !important;
+  background: transparent !important;
+}
+
 /* ==========================================================================
    CONTENT BODY & COMMAND CENTER
    ========================================================================== */
 .content-body {
   padding: 24px 28px;
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .dashboard-header {
@@ -524,14 +580,14 @@ html, body {
 .dashboard-title {
   font-size: 24px;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--text-dark, #0F172A);
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
 
 .dashboard-subtitle {
   font-size: 12.5px;
-  color: #64748B;
+  color: var(--text-muted, #64748B);
   margin-top: 2px;
 }
 
@@ -665,13 +721,13 @@ html, body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #475569;
+  color: var(--text-muted, #475569);
 }
 
 .kpi-card-val {
   font-size: 24px;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--text-dark, #0F172A);
   font-family: var(--font-display);
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -679,7 +735,7 @@ html, body {
 
 .kpi-card-meta {
   font-size: 11.5px;
-  color: #64748B;
+  color: var(--text-muted, #64748B);
   margin-top: 4px;
   line-height: 1.35;
 }
@@ -699,6 +755,7 @@ html, body {
   grid-template-columns: 7fr 3fr;
   gap: 20px;
   margin-bottom: 22px;
+  align-items: start;
 }
 
 @media (max-width: 1150px) {
@@ -731,7 +788,7 @@ html, body {
   gap: 10px;
   font-size: 14.5px;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--text-dark, #0F172A);
   font-family: var(--font-display);
 }
 
@@ -742,7 +799,7 @@ html, body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #1E293B;
+  color: var(--text-dark, #1E293B);
   border: none;
 }
 
@@ -759,7 +816,8 @@ html, body {
 
 .glass-table td {
   padding: 13px 16px;
-  border-bottom: 1px solid rgba(241, 245, 249, 0.8);
+  border-bottom: 1px solid var(--glass-border-subtle, rgba(241, 245, 249, 0.8));
+  color: var(--text-dark, #0F172A);
   font-size: 13px;
   vertical-align: middle;
 }
@@ -1001,10 +1059,10 @@ html[data-theme="dark"] {
   --sidebar-active-border: 1px solid rgba(99, 102, 241, 0.3);
   --sidebar-active-shadow: 0 2px 10px rgba(99, 102, 241, 0.2);
   /* Typography */
-  --text-dark: #E8EAED;
-  --text-body: #C8CDD8;
-  --text-muted: #8A93A6;
-  --text-faint: #525A6B;
+  --text-dark: #F8FAFC;
+  --text-body: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-faint: #64748B;
 }
 
 /* BODY & BASE */
@@ -1194,37 +1252,124 @@ html[data-theme="dark"] .doxa-table-container {
 
 html[data-theme="dark"] .doxa-table thead tr,
 html[data-theme="dark"] .nexus-table thead tr,
-html[data-theme="dark"] .table thead tr {
+html[data-theme="dark"] .table thead tr,
+html[data-theme="dark"] .worklog-table thead tr,
+html[data-theme="dark"] .partners-table thead tr,
+html[data-theme="dark"] .reminders-table thead tr,
+html[data-theme="dark"] .training-table thead tr,
+html[data-theme="dark"] #trainings-table thead tr,
+html[data-theme="dark"] .social-table thead tr,
+html[data-theme="dark"] .meta-table thead tr,
+html[data-theme="dark"] .marketing-table thead tr,
+html[data-theme="dark"] .expenses-table thead tr,
+html[data-theme="dark"] .payments-table thead tr,
+html[data-theme="dark"] .renewals-table thead tr,
+html[data-theme="dark"] #attendance-matrix-table thead tr,
+html[data-theme="dark"] .teams-table thead tr,
+html[data-theme="dark"] .businesses-table thead tr,
+html[data-theme="dark"] #unifiedHrTable thead tr,
+html[data-theme="dark"] .hr-letters-table thead tr,
+html[data-theme="dark"] .doxa-table-container thead tr,
+html[data-theme="dark"] .doxa-table-container tr:first-child:has(th) {
   background: rgba(24, 29, 41, 0.95) !important;
   border-bottom: 1px solid #232938 !important;
 }
 
 html[data-theme="dark"] .doxa-table th,
 html[data-theme="dark"] .nexus-table th,
-html[data-theme="dark"] .table th {
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] .worklog-table th,
+html[data-theme="dark"] .partners-table th,
+html[data-theme="dark"] .reminders-table th,
+html[data-theme="dark"] .training-table th,
+html[data-theme="dark"] #trainings-table th,
+html[data-theme="dark"] .social-table th,
+html[data-theme="dark"] .meta-table th,
+html[data-theme="dark"] .marketing-table th,
+html[data-theme="dark"] .expenses-table th,
+html[data-theme="dark"] .payments-table th,
+html[data-theme="dark"] .renewals-table th,
+html[data-theme="dark"] #attendance-matrix-table th,
+html[data-theme="dark"] .teams-table th,
+html[data-theme="dark"] .businesses-table th,
+html[data-theme="dark"] #unifiedHrTable th,
+html[data-theme="dark"] .hr-letters-table th,
+html[data-theme="dark"] .doxa-table-container th {
   color: #8A93A6 !important;
+  background: rgba(24, 29, 41, 0.95) !important;
+  border-bottom: 1px solid #232938 !important;
 }
 
 html[data-theme="dark"] .doxa-table tbody tr,
 html[data-theme="dark"] .nexus-table tbody tr,
-html[data-theme="dark"] .table tbody tr {
+html[data-theme="dark"] .table tbody tr,
+html[data-theme="dark"] .worklog-table tbody tr,
+html[data-theme="dark"] .partners-table tbody tr,
+html[data-theme="dark"] .reminders-table tbody tr,
+html[data-theme="dark"] .training-table tbody tr,
+html[data-theme="dark"] #trainings-table tbody tr,
+html[data-theme="dark"] .social-table tbody tr,
+html[data-theme="dark"] .meta-table tbody tr,
+html[data-theme="dark"] .marketing-table tbody tr,
+html[data-theme="dark"] .expenses-table tbody tr,
+html[data-theme="dark"] .payments-table tbody tr,
+html[data-theme="dark"] .renewals-table tbody tr,
+html[data-theme="dark"] #attendance-matrix-table tbody tr,
+html[data-theme="dark"] .teams-table tbody tr,
+html[data-theme="dark"] .businesses-table tbody tr,
+html[data-theme="dark"] #unifiedHrTable tbody tr,
+html[data-theme="dark"] .hr-letters-table tbody tr,
+html[data-theme="dark"] .doxa-table-container tbody tr {
   border-bottom: 1px solid #1A2030 !important;
 }
 
 html[data-theme="dark"] .doxa-table tbody tr:hover,
 html[data-theme="dark"] .nexus-table tbody tr:hover,
-html[data-theme="dark"] .table tbody tr:hover {
+html[data-theme="dark"] .table tbody tr:hover,
+html[data-theme="dark"] .worklog-table tbody tr:hover td,
+html[data-theme="dark"] .partners-table tbody tr:hover td,
+html[data-theme="dark"] .reminders-table tbody tr:hover td,
+html[data-theme="dark"] .training-table tbody tr:hover td,
+html[data-theme="dark"] #trainings-table tbody tr:hover td,
+html[data-theme="dark"] .social-table tbody tr:hover td,
+html[data-theme="dark"] .meta-table tbody tr:hover td,
+html[data-theme="dark"] .marketing-table tbody tr:hover td,
+html[data-theme="dark"] .expenses-table tbody tr:hover td,
+html[data-theme="dark"] .payments-table tbody tr:hover td,
+html[data-theme="dark"] .renewals-table tbody tr:hover td,
+html[data-theme="dark"] #attendance-matrix-table tbody tr:hover td,
+html[data-theme="dark"] .doxa-table-container tbody tr:hover td {
   background: rgba(99, 102, 241, 0.05) !important;
 }
 
 html[data-theme="dark"] .doxa-table td,
 html[data-theme="dark"] .nexus-table td,
-html[data-theme="dark"] .table td {
+html[data-theme="dark"] .table td,
+html[data-theme="dark"] .worklog-table td,
+html[data-theme="dark"] .partners-table td,
+html[data-theme="dark"] .reminders-table td,
+html[data-theme="dark"] .training-table td,
+html[data-theme="dark"] #trainings-table td,
+html[data-theme="dark"] .social-table td,
+html[data-theme="dark"] .meta-table td,
+html[data-theme="dark"] .marketing-table td,
+html[data-theme="dark"] .expenses-table td,
+html[data-theme="dark"] .payments-table td,
+html[data-theme="dark"] .renewals-table td,
+html[data-theme="dark"] #attendance-matrix-table td,
+html[data-theme="dark"] .teams-table td,
+html[data-theme="dark"] .businesses-table td,
+html[data-theme="dark"] #unifiedHrTable td,
+html[data-theme="dark"] .hr-letters-table td,
+html[data-theme="dark"] .doxa-table-container td {
   color: #C8CDD8 !important;
 }
 
 html[data-theme="dark"] .table-container-header,
-html[data-theme="dark"] .table-header-inner {
+html[data-theme="dark"] .table-header-inner,
+html[data-theme="dark"] .doxa-table-container > div:first-child,
+html[data-theme="dark"] .doxa-table-container [style*="rgba(248, 250, 252"],
+html[data-theme="dark"] .doxa-table-container [style*="rgba(248,250,252"] {
   background: rgba(24, 29, 41, 0.95) !important;
   border-bottom: 1px solid #232938 !important;
 }
@@ -1554,4 +1699,756 @@ html[data-theme="dark"] .kanban-empty-box {
   border-color: #1A2030 !important;
   color: #525A6B !important;
 }
+
+/* ==========================================================================
+   APP FOOTER LIGHT & DARK THEME
+   ========================================================================== */
+.app-footer {
+  padding: 16px 28px;
+  border-top: 1px solid var(--glass-border, #E2E8F0);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: var(--glass-blur, blur(10px));
+  -webkit-backdrop-filter: var(--glass-blur, blur(10px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  margin-top: auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+html[data-theme="dark"] .app-footer {
+  background: #0B0F19 !important;
+  border-top: 1px solid #1E293B !important;
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .app-footer strong {
+  color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .app-footer span {
+  color: #94A3B8;
+}
+
+html[data-theme="dark"] .app-footer .footer-dot {
+  background: #334155 !important;
+}
+
+html[data-theme="dark"] .app-footer .footer-time {
+  color: #64748B !important;
+}
+
+
+
+/* ==========================================================================
+   GLOBAL OMNI-LIVE SEARCH BAR & RESULTS DROPDOWN ("keela list aaganum")
+   ========================================================================== */
+.topbar-omni-search-wrap {
+  position: relative;
+  flex: 0 0 280px;
+  min-width: 180px;
+  max-width: 360px;
+  margin: 0 6px;
+  z-index: 95;
+}
+
+.topbar-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  border-radius: 9999px;
+  padding: 0 12px;
+  height: 38px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.topbar-search-box:focus-within {
+  background: #FFFFFF;
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 4px 12px rgba(99, 102, 241, 0.08);
+}
+
+.search-leading-icon {
+  font-size: 13px;
+  color: #94A3B8;
+  margin-right: 8px;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.topbar-search-box:focus-within .search-leading-icon {
+  color: #6366F1;
+}
+
+.global-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: #0F172A;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.global-search-input::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.search-kbd-shortcut {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94A3B8;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 6px;
+  pointer-events: none;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.search-clear-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #94A3B8;
+  font-size: 12px;
+  padding: 2px 6px;
+  margin-left: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: 50%;
+  transition: color 0.15s ease;
+}
+
+.search-clear-btn:hover {
+  color: #EF4444;
+}
+
+.search-spinner {
+  color: #6366F1;
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.global-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 420px;
+  max-width: 520px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
+  max-height: 460px;
+  overflow-y: auto;
+  z-index: 999999;
+  animation: searchDropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes searchDropdownFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.search-category-group {
+  padding: 8px 0;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.search-category-group:last-child {
+  border-bottom: none;
+}
+
+.search-category-title {
+  padding: 4px 14px 4px 14px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  text-decoration: none !important;
+  color: #0F172A;
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+
+.search-result-item:hover,
+.search-result-item.selected {
+  background: #F8FAFC;
+  text-decoration: none !important;
+}
+
+.search-item-icon-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.search-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-item-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.search-item-sub {
+  font-size: 11px;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.search-item-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.search-dropdown-footer {
+  padding: 8px 14px;
+  background: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+  font-size: 11px;
+  color: #64748B;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Dark mode search */
+html[data-theme="dark"] .topbar-search-box {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(51, 65, 85, 0.9);
+}
+
+html[data-theme="dark"] .topbar-search-box:focus-within {
+  background: #1E293B;
+  border-color: #818CF8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+html[data-theme="dark"] .global-search-input {
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .search-kbd-shortcut {
+  background: #334155;
+  border-color: #475569;
+  color: #94A3B8;
+}
+
+html[data-theme="dark"] .global-search-dropdown {
+  background: #111827;
+  border-color: #374151;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .search-category-group {
+  border-color: #1F2937;
+}
+
+html[data-theme="dark"] .search-category-title {
+  color: #9CA3AF;
+}
+
+html[data-theme="dark"] .search-result-item:hover,
+html[data-theme="dark"] .search-result-item.selected {
+  background: #1F2937;
+}
+
+html[data-theme="dark"] .search-item-title {
+  color: #F9FAFB;
+}
+
+html[data-theme="dark"] .search-item-sub {
+  color: #9CA3AF;
+}
+
+html[data-theme="dark"] .search-dropdown-footer {
+  background: #0F172A;
+  border-color: #1F2937;
+  color: #9CA3AF;
+}
+
+@media (max-width: 900px) {
+  .topbar-omni-search-wrap {
+    flex: 1;
+    min-width: 140px;
+    margin: 0 6px;
+  }
+  .global-search-dropdown {
+    min-width: 300px;
+    left: -40px;
+    right: -40px;
+  }
+}
+
+/* ==========================================================================
+   DOXA OS UNIFIED DARK THEME ENGINE — GLOBAL SAFEGUARDS (STAFF DIRECTORY STANDARD)
+   ========================================================================== */
+
+/* 1. Global KPI Cards & Stats Grid */
+html[data-theme="dark"] .crm-kpi-card,
+html[data-theme="dark"] .kpi-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .dashboard-kpi-card,
+html[data-theme="dark"] div.crm-kpi-card {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-theme="dark"] .crm-kpi-card .kpi-info-value,
+html[data-theme="dark"] .kpi-info-value {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .crm-kpi-card .kpi-info-label,
+html[data-theme="dark"] .kpi-info-label {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .crm-kpi-card .kpi-info-sub,
+html[data-theme="dark"] .kpi-info-sub {
+    opacity: 0.9;
+}
+
+/* 2. Global Table Containers, Cards & Headers */
+html[data-theme="dark"] .doxa-table-container,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .worklog-table-card,
+html[data-theme="dark"] .teams-table-card,
+html[data-theme="dark"] .hr-table-container {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="dark"] .table-container-header,
+html[data-theme="dark"] .teams-header-card,
+html[data-theme="dark"] .hr-table-filter-bar,
+html[data-theme="dark"] .doxa-table-container > div:first-child {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .table-title-main,
+html[data-theme="dark"] .table-container-header h3,
+html[data-theme="dark"] .doxa-table-container > div:first-child h3,
+html[data-theme="dark"] #currentFilterLabel,
+html[data-theme="dark"] .hr-filter-title-text {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .staff-thead-tr,
+html[data-theme="dark"] .teams-thead-tr,
+html[data-theme="dark"] .doxa-table thead tr,
+html[data-theme="dark"] thead tr,
+html[data-theme="dark"] tr:has(th) {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .doxa-table th,
+html[data-theme="dark"] th {
+    background: rgba(24, 29, 41, 0.98) !important;
+    color: #94A3B8 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+
+/* 3. Search Cards & Toolbars */
+html[data-theme="dark"] .teams-search-card,
+html[data-theme="dark"] .doxa-table-toolbar {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .teams-search-form input,
+html[data-theme="dark"] .teams-search-card input,
+html[data-theme="dark"] #hrTableSearch,
+html[data-theme="dark"] .hr-search-input,
+html[data-theme="dark"] .doxa-table-toolbar input,
+html[data-theme="dark"] .table-search-input,
+html[data-theme="dark"] #contactSearchInput,
+html[data-theme="dark"] #chatMessageInput {
+    background-color: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] select,
+html[data-theme="dark"] select option,
+html[data-theme="dark"] #hrStatusFilter,
+html[data-theme="dark"] .hr-status-select,
+html[data-theme="dark"] .table-filter-select {
+    background-color: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] select option {
+    background-color: #181D29 !important;
+    color: #F8FAFC !important;
+}
+
+/* 4. Team Badges & Pills */
+html[data-theme="dark"] .team-staff-pill {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #6EE7B7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+html[data-theme="dark"] .team-roles-pill {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #A5B4FC !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
+html[data-theme="dark"] .btn-manage-heads {
+    background: #1E293B !important;
+    color: #CBD5E1 !important;
+    border-color: #334155 !important;
+}
+html[data-theme="dark"] .team-head-name {
+    color: #F1F5F9 !important;
+}
+
+/* 5. Chat Application Dark Theme Engine */
+html[data-theme="dark"] .chat-app-wrapper {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border-color: #232938 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme="dark"] .chat-contacts-sidebar {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-color: #232938 !important;
+}
+html[data-theme="dark"] .chat-contacts-sidebar > div:first-child {
+    background: #141923 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .chat-contacts-sidebar h2 {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .chat-contact-item {
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] .chat-contact-item:hover {
+    background: rgba(99, 102, 241, 0.1) !important;
+}
+html[data-theme="dark"] .chat-contact-item.active {
+    background: rgba(99, 102, 241, 0.22) !important;
+    border-left: 3px solid #6366F1 !important;
+}
+html[data-theme="dark"] .chat-contact-item [style*="color: #0F172A"],
+html[data-theme="dark"] .chat-contact-item [style*="color:#0F172A"] {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .chat-main-panel {
+    background: rgba(18, 22, 31, 0.98) !important;
+}
+html[data-theme="dark"] #activeChatHeader {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] #activeContactName {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #chatMessagesContainer {
+    background: #0B0E14 !important;
+}
+html[data-theme="dark"] #chatEmptyStatePlaceholder h3 {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] #chatEmptyStatePlaceholder p {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] #chatEmptyStatePlaceholder div:last-child {
+    background: rgba(99, 102, 241, 0.15) !important;
+    border-color: rgba(99, 102, 241, 0.3) !important;
+    color: #A5B4FC !important;
+}
+html[data-theme="dark"] .chat-bubble.theirs {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] #chatAttachmentPreviewBar {
+    background: #141923 !important;
+    border-color: #232938 !important;
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] #chatInputArea {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-top: 1px solid #232938 !important;
+}
+html[data-theme="dark"] #chatInputArea button:first-child,
+html[data-theme="dark"] button[onclick="refreshActiveConversation()"] {
+    background: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #94A3B8 !important;
+}
+
+/* 6. HR Letters Specific Overrides */
+html[data-theme="dark"] .hr-user-avatar {
+    background: #1E293B !important;
+    color: #93C5FD !important;
+    border: 1px solid #334155 !important;
+}
+html[data-theme="dark"] .hr-user-name,
+html[data-theme="dark"] .hr-name-highlight {
+    color: #F8FAFC !important;
+}
+
+/* 7. Catch-all for stray white containers in Dark Theme */
+html[data-theme="dark"] .crm-kpi-card[style*="background"],
+html[data-theme="dark"] .doxa-table-container[style*="background"],
+html[data-theme="dark"] .teams-search-card[style*="background"],
+html[data-theme="dark"] .teams-header-card[style*="background"] {
+    background: rgba(18, 22, 31, 0.98) !important;
+}
+
+/* ==========================================================================
+   8. DASHBOARD & GLASS DESIGN SYSTEM DARK MODE (HIGH-CONTRAST TEXT & CARDS)
+   ========================================================================== */
+html[data-theme="dark"] .dashboard-title {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .dashboard-title span:not([style*="gradient"]):not([style*="#0284C7"]):not([style*="#7C3AED"]):not([style*="#6366F1"]):not([style*="#EC4899"]):not([style*="#10B981"]) {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .dashboard-subtitle {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .kpi-glass-card {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid rgba(35, 41, 56, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="dark"] .kpi-glass-card:hover {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-color: rgba(99, 102, 241, 0.3) !important;
+}
+html[data-theme="dark"] .kpi-card-title {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .kpi-card-meta {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .kpi-card-val {
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] .glass-panel {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid rgba(35, 41, 56, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="dark"] .glass-panel-header {
+    border-bottom: 1px solid rgba(35, 41, 56, 0.9) !important;
+}
+html[data-theme="dark"] .glass-panel-title {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .glass-panel-title span {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .glass-table td {
+    color: #E2E8F0 !important;
+    border-bottom: 1px solid rgba(35, 41, 56, 0.8) !important;
+}
+html[data-theme="dark"] .glass-table td strong {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .glass-table tr:hover td {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+html[data-theme="dark"] .chromatic-thead th {
+    background: #181D29 !important;
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .progress-bar-wrap {
+    background: #1E293B !important;
+}
+
+/* Glass panel sub-cards (Reminders, attendance items, bug reports) */
+html[data-theme="dark"] .glass-panel div[style*="background: rgba(255, 255, 255"],
+html[data-theme="dark"] .glass-panel div[style*="background:rgba(255, 255, 255"],
+html[data-theme="dark"] .glass-panel div[style*="background: #FFF"],
+html[data-theme="dark"] .glass-panel div[style*="background:#FFF"],
+html[data-theme="dark"] .staff-pulse-row {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #E2E8F0 !important;
+}
+
+/* Universal high-contrast overrides for inline dark color styles in Dark Mode */
+html[data-theme="dark"] [style*="color: #0F172A"],
+html[data-theme="dark"] [style*="color:#0F172A"],
+html[data-theme="dark"] [style*="color: #0f172a"],
+html[data-theme="dark"] [style*="color:#0f172a"] {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] [style*="color: #1E293B"],
+html[data-theme="dark"] [style*="color:#1E293B"],
+html[data-theme="dark"] [style*="color: #1e293b"],
+html[data-theme="dark"] [style*="color:#1e293b"] {
+    color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] [style*="color: #334155"],
+html[data-theme="dark"] [style*="color:#334155"],
+html[data-theme="dark"] [style*="color: #334155;"],
+html[data-theme="dark"] td.mono[style*="color: #334155"] {
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] [style*="color: #475569"],
+html[data-theme="dark"] [style*="color:#475569"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] [style*="color: #64748B"],
+html[data-theme="dark"] [style*="color:#64748B"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .btn-inspect-pill {
+    background: rgba(30, 36, 50, 0.85) !important;
+    border: 1px solid #2D3448 !important;
+    color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .btn-inspect-pill:hover {
+    background: #6366F1 !important;
+    border-color: #6366F1 !important;
+    color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   DASHBOARD SUB-CARDS & GLASS STYLING (GLOBAL PRE-LOADED)
+   ========================================================================== */
+.glass-panel-title {
+    color: var(--text-dark, #0F172A) !important;
+}
+.glass-title-main {
+    color: var(--text-dark, #0F172A) !important;
+}
+.glass-sub-card {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+.glass-sub-card:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(99, 102, 241, 0.35);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* 🌙 High-Contrast Dark Mode Enhancements */
+html[data-theme="dark"] .glass-panel-title,
+html[data-theme="dark"] .glass-panel-title span,
+html[data-theme="dark"] .glass-panel-title strong,
+html[data-theme="dark"] .glass-title-main,
+html[data-theme="dark"] .glass-table td strong,
+html[data-theme="dark"] .glass-table td .glass-title-main {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .glass-panel {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border-color: rgba(35, 41, 56, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="dark"] .glass-panel-header {
+    border-bottom: 1px solid rgba(35, 41, 56, 0.9) !important;
+}
+html[data-theme="dark"] .glass-table td {
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid rgba(35, 41, 56, 0.8) !important;
+}
+html[data-theme="dark"] .chromatic-thead th {
+    background: #181D29 !important;
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .glass-sub-card {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .glass-sub-card:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(99, 102, 241, 0.35) !important;
+}
+html[data-theme="dark"] .glass-sub-card strong,
+html[data-theme="dark"] .glass-sub-card .glass-title-main,
+html[data-theme="dark"] .glass-sub-card span[style*="font-weight: 700"],
+html[data-theme="dark"] .glass-sub-card div[style*="font-weight: 700"] {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .kpi-card-meta strong,
+html[data-theme="dark"] .kpi-glass-card strong {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] [style*="color: var(--text-dark)"],
+html[data-theme="dark"] [style*="color:var(--text-dark)"] {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] [style*="color: var(--text-body)"],
+html[data-theme="dark"] [style*="color:var(--text-body)"] {
+    color: #CBD5E1 !important;
+}
+html[data-theme="dark"] [style*="color: var(--text-muted)"],
+html[data-theme="dark"] [style*="color:var(--text-muted)"] {
+    color: #94A3B8 !important;
+}
+
+
 

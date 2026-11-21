@@ -12,11 +12,15 @@ class StaffRepository
     public function getTodayAttendanceMatrix(): array
     {
         $today = Carbon::today()->toDateString();
-        $staffUsers = User::whereIn('role', ['developer', 'telecaller', 'accountant', 'content_creator', 'field_connect'])
-            ->where('is_active', true)
+        $staffUsers = User::where('is_active', true)
+            ->where('role', '!=', 'super_admin')
+            ->where('role', '!=', 'client')
+            ->where('role', '!=', 'digital_partner')
+            ->whereDoesntHave('roles', fn($r) => $r->where('slug', 'super-admin'))
             ->with(['attendance' => function ($q) use ($today) {
                 $q->whereDate('date', $today);
             }, 'staffProfile'])
+            ->orderBy('name', 'asc')
             ->get();
 
         $matrix = [];

@@ -57,7 +57,7 @@ class SupportTicketController extends Controller
         $businessId = (int)Session::get('active_business_id', Auth::user()->business_id ?? 1);
         $clients = Client::where('is_active', true)->get();
         $projects = Project::where('business_id', $businessId)->get();
-        $developers = User::whereIn('role', ['developer', 'content_creator', 'admin', 'super_admin'])->get();
+        $developers = User::supportEngineers()->orderBy('name')->get();
 
         return view('admin.tickets.create', compact('clients', 'projects', 'developers'));
     }
@@ -115,7 +115,7 @@ class SupportTicketController extends Controller
     public function show(SupportTicket $ticket)
     {
         $ticket->load(['client', 'project', 'assignee', 'creator', 'replies.user']);
-        $developers = User::whereIn('role', ['developer', 'content_creator', 'admin', 'super_admin'])->get();
+        $developers = User::supportEngineers()->orderBy('name')->get();
 
         return view('admin.tickets.show', compact('ticket', 'developers'));
     }
@@ -170,6 +170,8 @@ class SupportTicketController extends Controller
      */
     public function destroy(SupportTicket $ticket)
     {
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('ticket.delete'), 403, 'Zero-Trust RBAC: Access Denied to Delete Tickets.');
+
         $ticketNum = $ticket->ticket_number;
         $ticket->replies()->delete();
         $ticket->delete();
@@ -186,7 +188,7 @@ class SupportTicketController extends Controller
     {
         $validated = $request->validate([
             'subject' => 'required|string|max:191',
-            'category' => 'required|in:billing,technical,bug,feature,general',
+            'category' => 'required|in:bug,change_request,server_issue,payment,question',
             'priority' => 'required|in:low,medium,high,urgent',
             'status' => 'nullable|in:open,in_progress,waiting_client,resolved,closed',
             'assigned_to_id' => 'nullable|exists:users,id',

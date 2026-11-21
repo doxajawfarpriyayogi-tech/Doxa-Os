@@ -19,7 +19,7 @@ class MarketingReportController extends Controller
      */
     public function index(Request $request): View
     {
-        abort_unless(auth()->user()->hasPermission('report.view'), 403, 'Zero-Trust RBAC: Access Denied to Reports.');
+        abort_unless(auth()->user()->isSuperAdmin() || (auth()->user()->isTeamHead() && auth()->user()->hasPermission('campaign.report')), 403, 'Zero-Trust RBAC: Marketing Reports are restricted to Digital Marketing Head.');
 
         $tab = $request->query('tab', 'leads');
 
@@ -77,7 +77,7 @@ class MarketingReportController extends Controller
      */
     public function export(Request $request)
     {
-        abort_unless(auth()->user()->hasPermission('report.export'), 403, 'Zero-Trust RBAC: Access Denied to Export Reports.');
+        abort_unless(auth()->user()->isSuperAdmin() || (auth()->user()->isTeamHead() && auth()->user()->hasPermission('report.export')), 403, 'Zero-Trust RBAC: Marketing Reports Export is restricted to Digital Marketing Head.');
 
         $type = $request->query('type', 'leads');
         $fileName = "marketing_{$type}_report_" . date('Y-m-d') . ".csv";

@@ -12,6 +12,7 @@ use App\Repositories\ProjectRepository;
 use App\Services\Project\ApprovalWorkflowService;
 use App\Services\Project\TaskService;
 use App\Services\Staff\LogoutGateService;
+use App\Services\Staff\TaskNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class WorkLogUploadApiController extends Controller
         protected TaskService $taskService,
         protected LogoutGateService $logoutGate,
         protected ProjectRepository $projectRepository,
-        protected ApprovalWorkflowService $approvalService
+        protected ApprovalWorkflowService $approvalService,
+        protected TaskNotificationService $taskNotificationService
     ) {}
 
     /**
@@ -205,11 +207,14 @@ class WorkLogUploadApiController extends Controller
             'status'          => 'TODO',
         ]);
 
+        // Dispatch instant push & scheduled reminders strictly to assigned staff member
+        $this->taskNotificationService->notifyAssignedStaff($task, $request->user());
+
         $dev = User::find($validated['assigned_to']);
 
         return response()->json([
             'status'  => 'success',
-            'message' => "Task '{$task->title}' assigned to {$dev->name} successfully.",
+            'message' => "Task '{$task->title}' assigned to {$dev->name} successfully. Notifications dispatched.",
             'task'    => $task->load(['project', 'assignedUser']),
         ], 201);
     }

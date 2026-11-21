@@ -58,7 +58,6 @@ trait HasPermissions
             'dashboard.view',
             'reminder.view',
             'reminder.create',
-            'reminder.edit',
             'reminder.complete',
             'training.view',
         ], true)) {
@@ -66,7 +65,21 @@ trait HasPermissions
         }
 
         $permissions = $this->getCachedPermissions();
-        return in_array($permission, $permissions, true);
+        if (in_array($permission, $permissions, true)) {
+            return true;
+        }
+
+        if ($permission === 'accounts.view' && (
+            $this->hasRole('accounts_head') || 
+            $this->hasRole('accounts_staff') || 
+            $this->hasRole('accounts-admin') ||
+            in_array('expense.view', $permissions, true) || 
+            in_array('invoice.view', $permissions, true)
+        )) {
+            return true;
+        }
+
+        return false;
     }
 
     /**

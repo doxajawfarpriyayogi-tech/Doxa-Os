@@ -4,6 +4,9 @@
 
 @section('content')
 
+@php
+    $canManageReminder = auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead() || auth()->user()->hasPermission('reminder.edit');
+@endphp
 
 <!-- Header Area -->
 <div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
@@ -22,18 +25,18 @@
 
 <!-- 4 Top KPI Cards -->
 <div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <div class="crm-kpi-card" style="border-radius: 16px; padding: 18px;">
         <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
             <i class="fa-solid fa-hourglass-start"></i>
         </div>
         <div class="kpi-info-box">
             <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Reminders</div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalPending }}</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800;">{{ $totalPending }}</div>
             <div class="kpi-info-sub" style="font-size: 11px; color: #6366F1;">Scheduled Timers</div>
         </div>
     </div>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <div class="crm-kpi-card" style="border-radius: 16px; padding: 18px;">
         <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
             <i class="fa-solid fa-calendar-day"></i>
         </div>
@@ -44,7 +47,7 @@
         </div>
     </div>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <div class="crm-kpi-card" style="border-radius: 16px; padding: 18px;">
         <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px;">
             <i class="fa-solid fa-bell-slash"></i>
         </div>
@@ -55,13 +58,13 @@
         </div>
     </div>
 
-    <div class="crm-kpi-card" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px;">
+    <div class="crm-kpi-card" style="border-radius: 16px; padding: 18px;">
         <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
             <i class="fa-solid fa-check-double"></i>
         </div>
         <div class="kpi-info-box">
             <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $completed }}</div>
+            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800;">{{ $completed }}</div>
             <div class="kpi-info-sub" style="font-size: 11px; color: #10B981;">Resolved</div>
         </div>
     </div>
@@ -84,17 +87,47 @@
         display: none !important;
     }
 }
+
+/* Dark Theme Overrides for Reminders */
+html[data-theme="dark"] .crm-kpi-card {
+    background: rgba(18, 22, 31, 0.98) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-theme="dark"] .crm-kpi-card .kpi-info-value {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .crm-kpi-card .kpi-info-label {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .doxa-table-container > div:first-child {
+    background: rgba(24, 29, 41, 0.98) !important;
+    border-bottom: 1px solid #232938 !important;
+}
+html[data-theme="dark"] .doxa-table-container h3 {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] select[name="user_id"] {
+    background: #181D29 !important;
+    border-color: #2D3448 !important;
+    color: #F1F5F9 !important;
+}
+html[data-theme="dark"] select[name="user_id"] option,
+html[data-theme="dark"] select[name="user_id"] optgroup {
+    background: #181D29 !important;
+    color: #F8FAFC !important;
+}
 </style>
 
 <!-- Primary Hero: Full-Width Table View Only -->
 <div class="doxa-table-container">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
+    <div class="table-container-header" style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 15px;">
                 <i class="fa-solid fa-list-check"></i>
             </div>
             <div>
-                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <h3 class="table-title-main" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
                     <span>Reminder Schedule</span>
                     <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
                         {{ $reminders->total() ?? count($reminders) }} Reminders
@@ -136,22 +169,22 @@
             <a href="{{ route('admin.reminders.index', array_filter(['status' => 'completed', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ $status === 'completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
                 Completed ({{ $completed }})
             </a>
-            <a href="{{ route('admin.reminders.index', array_filter(['status' => '', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ empty($status) ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
-                All
+            <a href="{{ route('admin.reminders.index', array_filter(['status' => 'all', 'user_id' => request('user_id'), 'type' => request('type')])) }}" class="badge-pill {{ $status === 'all' ? 'badge-pill-purple' : 'badge-pill-slate' }}" style="text-decoration: none; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;">
+                All ({{ $totalAll ?? ($totalPending + $completed) }})
             </a>
         </div>
     </div>
 
     <!-- Desktop Table View -->
     <div class="reminders-desktop-view table-responsive-wrapper" style="overflow-x: auto !important; width: 100%;">
-        <table class="doxa-table" id="reminders-table" style="width: 100%; min-width: 800px; table-layout: auto !important;">
+        <table class="doxa-table" id="reminders-table" style="width: 100%; table-layout: fixed !important; border-collapse: collapse;">
             <thead>
                 <tr>
-                    <th style="width: 26%;">REMINDER &amp; TYPE</th>
-                    <th style="width: 18%;">DUE TIME</th>
-                    <th style="width: 20%;">ASSOCIATED PROSPECT</th>
-                    <th style="width: 24%;">NOTES</th>
-                    <th style="width: 12%; text-align: right;">ACTION</th>
+                    <th style="width: 25%; padding: 12px 14px;">REMINDER &amp; TYPE</th>
+                    <th style="width: 16%; padding: 12px 12px;">DUE TIME</th>
+                    <th style="width: 18%; padding: 12px 12px;">ASSOCIATED PROSPECT</th>
+                    <th style="width: 25%; padding: 12px 12px;">NOTES</th>
+                    <th style="width: 16%; padding: 12px 20px 12px 10px; text-align: right;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -173,6 +206,9 @@
                         'lead_id'    => $rem->lead_id ?? '',
                         'notes'      => $rem->notes ?? 'No notes provided.',
                         'created_at' => $rem->created_at ? $rem->created_at->format('M d, Y') : 'N/A',
+                        'creator_name' => $rem->creator ? $rem->creator->name : null,
+                        'creator_role' => $rem->creator ? ucwords(str_replace('_', ' ', $rem->creator->role)) : null,
+                        'is_assigned_by_other' => ($rem->creator && (int)$rem->created_by !== (int)$rem->user_id),
                     ];
                     $remEditData = [
                         'id'         => $rem->id,
@@ -202,6 +238,12 @@
                                 {{ $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '' }}
                             </span>
                         </div>
+                        @if($rem->creator && (int)$rem->created_by !== (int)$rem->user_id)
+                        <div style="font-size: 11px; color: #64748B; margin-top: 3px; display: flex; align-items: center; gap: 4px;">
+                            <i class="fa-solid fa-user-shield" style="color: #6366F1; font-size: 10px;"></i>
+                            <span>Assigned by: <strong style="color: #334155;">{{ $rem->creator->name }}</strong></span>
+                        </div>
+                        @endif
                     </td>
                     <td>
                         <div style="font-weight: 700; color: {{ $rem->status === 'pending' && $rem->remind_at < now() ? '#EF4444' : '#0F172A' }};">
@@ -220,32 +262,45 @@
                     <td style="color: #475569; font-size: 12px;">
                         {{ $rem->notes ?? '—' }}
                     </td>
-                    <td style="text-align: right;">
-                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                    <td style="padding: 12px 20px 12px 10px; text-align: right; white-space: nowrap;">
+                        <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                            @php
+                                $canManageThisReminder = $rem->canUserManage(auth()->user());
+                            @endphp
 
-                            <!-- Edit Button -->
-                            <button type="button" onclick="openEditReminderModal({{ json_encode($remEditData) }})" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Reminder" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                            <!-- View Details Button (Available to all) -->
+                            <button type="button" onclick="openViewReminderModal({{ json_encode($remViewData) }})" class="btn-table-action" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;" title="View Details">
+                                <i class="fa-solid fa-eye"></i>
                             </button>
+
+                            <!-- Edit Button (Available if user created it or has management authority) -->
+                            @if($canManageThisReminder)
+                            <button type="button" onclick="openEditReminderModal({{ json_encode($remEditData) }})" class="btn-table-action" title="Edit Reminder">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            @endif
 
                             @if($rem->status === 'pending')
                                 <form method="POST" action="{{ route('admin.reminders.update', $rem) }}" style="display: inline;">
                                     @csrf
                                     @method('PUT')
                                     <input type="hidden" name="status" value="completed">
-                                    <button type="submit" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #10B981; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Mark as Completed" onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">
-                                        <i class="fa-solid fa-check" style="font-size: 11.5px;"></i>
+                                    <button type="submit" class="btn-table-action" title="Mark as Completed">
+                                        <i class="fa-solid fa-check" style="color: #10B981;"></i>
                                     </button>
                                 </form>
                             @endif
 
+                            <!-- Delete Button (Available if user created it or has management authority) -->
+                            @if($canManageThisReminder)
                             <form method="POST" action="{{ route('admin.reminders.destroy', $rem) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete reminder \'{{ addslashes($rem->title) }}\'?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn-table-action" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #EF4444; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Reminder" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
-                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Reminder" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -292,6 +347,9 @@
                 'lead_id'    => $rem->lead_id ?? '',
                 'notes'      => $rem->notes ?? 'No notes provided.',
                 'created_at' => $rem->created_at ? $rem->created_at->format('M d, Y') : 'N/A',
+                'creator_name' => $rem->creator ? $rem->creator->name : null,
+                'creator_role' => $rem->creator ? ucwords(str_replace('_', ' ', $rem->creator->role)) : null,
+                'is_assigned_by_other' => ($rem->creator && (int)$rem->created_by !== (int)$rem->user_id),
             ];
             $remEditData = [
                 'id'         => $rem->id,
@@ -323,6 +381,12 @@
                             {{ $rem->user ? ucwords(str_replace('_', ' ', $rem->user->role)) : '' }}
                         </span>
                     </div>
+                    @if($rem->creator && (int)$rem->created_by !== (int)$rem->user_id)
+                    <div style="font-size: 10.5px; color: #64748B; display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+                        <i class="fa-solid fa-user-shield" style="color: #6366F1; font-size: 9.5px;"></i>
+                        <span>Assigned by: <strong style="color: #334155;">{{ $rem->creator->name }}</strong></span>
+                    </div>
+                    @endif
                 </div>
                 <div style="flex-shrink: 0;">
                     @if($rem->status === 'completed')
@@ -370,12 +434,17 @@
 
             <!-- Action Buttons -->
             <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                @php
+                    $canManageThisReminder = $rem->canUserManage(auth()->user());
+                @endphp
                 <button type="button" onclick="openViewReminderModal({{ json_encode($remViewData) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;" title="View Details">
                     <i class="fa-solid fa-eye"></i>
                 </button>
+                @if($canManageThisReminder)
                 <button type="button" onclick="openEditReminderModal({{ json_encode($remEditData) }})" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px;" title="Edit Reminder">
                     <i class="fa-solid fa-pen-to-square"></i>
                 </button>
+                @endif
                 @if($rem->status === 'pending')
                     <form method="POST" action="{{ route('admin.reminders.update', $rem) }}" style="display: inline;">
                         @csrf
@@ -386,6 +455,7 @@
                         </button>
                     </form>
                 @endif
+                @if($canManageThisReminder)
                 <form method="POST" action="{{ route('admin.reminders.destroy', $rem) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete reminder \'{{ addslashes($rem->title) }}\'?');">
                     @csrf
                     @method('DELETE')
@@ -393,6 +463,7 @@
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </form>
+                @endif
             </div>
         </div>
         @empty
@@ -598,6 +669,12 @@ function closeCreateReminderModal() {
                 </div>
             </div>
 
+            <div id="view_rem_creator_box" style="display: none; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 12px; padding: 12px 14px;">
+                <span style="font-size: 11px; font-weight: 700; color: #4338CA; text-transform: uppercase; display: block;"><i class="fa-solid fa-user-shield" style="margin-right: 4px;"></i> Assigned By (Manager / Head)</span>
+                <strong id="view_rem_creator" style="font-size: 13.5px; color: #1E1B4B; display: block; margin-top: 2px;">—</strong>
+                <div id="view_rem_creator_role" style="font-size: 11.5px; color: #4F46E5; font-weight: 700; margin-top: 2px;"></div>
+            </div>
+
             <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px;">
                 <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 6px;">Notes &amp; Checklist</span>
                 <div id="view_rem_notes" style="font-size: 13px; color: #334155; line-height: 1.5; white-space: pre-wrap;">—</div>
@@ -764,6 +841,16 @@ function openViewReminderModal(data) {
 
     document.getElementById('view_rem_user').textContent = data.user_name || 'Unassigned';
     document.getElementById('view_rem_user_role').textContent = data.user_role ? ('Role: ' + data.user_role) : '';
+    
+    const creatorBox = document.getElementById('view_rem_creator_box');
+    if (data.is_assigned_by_other && data.creator_name) {
+        if (creatorBox) creatorBox.style.display = 'block';
+        document.getElementById('view_rem_creator').textContent = data.creator_name;
+        document.getElementById('view_rem_creator_role').textContent = data.creator_role ? ('Role: ' + data.creator_role) : '';
+    } else {
+        if (creatorBox) creatorBox.style.display = 'none';
+    }
+
     document.getElementById('view_rem_lead').textContent = data.lead_name || 'General Marketing';
     document.getElementById('view_rem_lead_phone').textContent = data.lead_phone ? ('Phone: ' + data.lead_phone) : '';
     document.getElementById('view_rem_notes').textContent = data.notes || 'No notes provided.';

@@ -19,7 +19,7 @@ class TelecallingReportController extends Controller
      */
     public function index(Request $request): View
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasAnyPermission(['report.view', 'telecalling.view']), 403, 'Zero-Trust RBAC: Access Denied to Telecalling Reports.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('telecalling.view'), 403, 'Zero-Trust RBAC: Access Denied to Telecalling Reports.');
 
         $range = $request->query('range', 'all');
         $startDate = $request->query('start_date');
@@ -27,7 +27,22 @@ class TelecallingReportController extends Controller
         $selectedUserId = $request->query('user_id');
         $selectedOutcome = $request->query('outcome');
 
+        $authUser = auth()->user();
+        $isSuperAdmin = $authUser->isSuperAdmin() || in_array($authUser->role, ['super_admin', 'admin'], true);
+
         $query = CallLog::query();
+
+        $allowedAgentIds = [];
+        if (!$isSuperAdmin && $authUser->isTeamHead()) {
+            $allowedAgentIds = $authUser->getAssignableStaffAndInterns()->pluck('id')->push($authUser->id)->toArray();
+            $query->whereIn('user_id', $allowedAgentIds);
+            if (!empty($selectedUserId) && $selectedUserId !== 'all' && !in_array((int)$selectedUserId, $allowedAgentIds, true)) {
+                $selectedUserId = null;
+            }
+        } elseif (!$isSuperAdmin && !$authUser->isTeamHead()) {
+            $query->where('user_id', $authUser->id);
+            $selectedUserId = $authUser->id;
+        }
 
         // 1. Date Range Filtering
         switch ($range) {
@@ -180,15 +195,21 @@ class TelecallingReportController extends Controller
             ->withQueryString();
 
         // 8. Available Agents for filter dropdown
-        $agents = User::where('is_active', true)
+        $agentsQuery = User::where('is_active', true)
             ->where(function ($q) {
                 $q->whereHas('callLogs')
                   ->orWhere('role', 'like', '%telecall%')
                   ->orWhere('role', 'like', '%sales%')
                   ->orWhere('role', 'super_admin');
-            })
-            ->orderBy('name')
-            ->get(['id', 'name', 'role']);
+            });
+
+        if (!$isSuperAdmin && $authUser->isTeamHead()) {
+            $agentsQuery->whereIn('id', $allowedAgentIds);
+        } elseif (!$isSuperAdmin && !$authUser->isTeamHead()) {
+            $agentsQuery->where('id', $authUser->id);
+        }
+
+        $agents = $agentsQuery->orderBy('name')->get(['id', 'name', 'role']);
 
         // Time formatters for top cards
         $totalMins = floor($totalDurationSeconds / 60);
@@ -225,7 +246,7 @@ class TelecallingReportController extends Controller
      */
     public function export(Request $request)
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasAnyPermission(['report.export', 'report.view']), 403, 'Zero-Trust RBAC: Access Denied to Export Reports.');
+        abort_unless(auth()->user()->isSuperAdmin() || (auth()->user()->hasPermission('telecalling.view') && auth()->user()->hasPermission('report.export')), 403, 'Zero-Trust RBAC: Access Denied to Export Reports.');
 
         $range = $request->query('range', 'all');
         $startDate = $request->query('start_date');

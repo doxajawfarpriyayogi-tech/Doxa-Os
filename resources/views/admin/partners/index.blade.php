@@ -132,7 +132,7 @@
                             </form>
                         </td>
                         <td style="text-align: right; overflow: visible; padding-right: 18px;">
-                            <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; white-space: nowrap;">
 
                                 <!-- Edit Button -->
                                 <button type="button" onclick="openEditPartnerModal({{ json_encode([
@@ -143,16 +143,16 @@
                                     'commission_type' => $prt->commission_type,
                                     'commission_rate' => $prt->commission_rate,
                                     'update_url' => route('admin.partners.update', $prt)
-                                ]) }})" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Edit Partner" onmouseover="this.style.background='#E0E7FF'" onmouseout="this.style.background='#EEF2FF'">
-                                    <i class="fa-solid fa-pen-to-square" style="font-size: 11.5px;"></i>
+                                ]) }})" class="btn-table-action" title="Edit Partner">
+                                    <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
 
                                 <!-- Delete Button -->
                                 <form method="POST" action="{{ route('admin.partners.destroy', $prt) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete partner \'{{ addslashes($prt->user->name ?? 'Partner') }}\'?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" style="width: 30px; height: 30px; border-radius: 7px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Partner" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
-                                        <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                    <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Partner" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                        <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
                             </div>

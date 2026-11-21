@@ -124,7 +124,9 @@
                         <select name="assigned_to_id" id="assigned_to_id" class="form-select-custom">
                             <option value="">-- Unassigned (Open Queue) --</option>
                             @foreach($developers as $dev)
-                                <option value="{{ $dev->id }}">{{ $dev->name }} ({{ ucfirst($dev->role) }})</option>
+                                <option value="{{ $dev->id }}" {{ old('assigned_to_id') == $dev->id ? 'selected' : '' }}>
+                                    {{ $dev->name }} ({{ $dev->role_display_name }})
+                                </option>
                             @endforeach
                         </select>
                         <i class="fa-solid fa-chevron-down select-chevron-right"></i>

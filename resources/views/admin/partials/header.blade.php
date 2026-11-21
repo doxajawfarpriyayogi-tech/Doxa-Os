@@ -16,7 +16,26 @@
                 <span class="quick-label">Dashboard</span>
             </a>
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('invoice.view'))
+            @php
+                $u = Auth::user();
+                $isSuper = $u && $u->isSuperAdmin();
+                $isHead = $u && $u->isTeamHead();
+                $userRoleStr = strtolower((string)($u->role ?? ''));
+                $userTeamSlugs = $u && $u->relationLoaded('roles') ? $u->roles->pluck('slug')->toArray() : ($u ? $u->roles()->pluck('roles.slug')->toArray() : []);
+
+                $isAccounts = str_contains($userRoleStr, 'account') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'accounts'));
+                $isDev = str_contains($userRoleStr, 'backend') || str_contains($userRoleStr, 'frontend') || str_contains($userRoleStr, 'dev') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'developer'));
+                $isQA = str_contains($userRoleStr, 'test') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'testing'));
+                $isTelecalling = str_contains($userRoleStr, 'telecall') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'telecalling'));
+                $isMarketing = str_contains($userRoleStr, 'market') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'digital-marketing'));
+                $isSales = str_contains($userRoleStr, 'sales') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'product-sales'));
+                $isSupport = str_contains($userRoleStr, 'support') || collect($userTeamSlugs)->contains(fn($s) => str_starts_with($s, 'support'));
+
+                $canManageFeedback = $u && $u->canManageOfficeFeedback();
+                $pendingFeedbackCount = $canManageFeedback ? $u->pendingOfficeFeedbacksCount() : 0;
+            @endphp
+
+            @if($isSuper || ($isAccounts && $u->hasPermission('invoice.view')))
             <a href="{{ route('admin.invoices.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}" title="Accounts & Invoices">
                 <span class="quick-icon-box q-icon-finance">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -25,7 +44,7 @@
             </a>
             @endif
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('project.view'))
+            @if($isSuper || (($isDev || $isQA) && $u->hasPermission('project.view')))
             <a href="{{ route('admin.projects.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.projects.*') ? 'active' : '' }}" title="Projects Hub">
                 <span class="quick-icon-box q-icon-projects">
                     <i class="fa-solid fa-diagram-project"></i>
@@ -34,7 +53,7 @@
             </a>
             @endif
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('lead.view'))
+            @if($isSuper || (($isTelecalling || $isMarketing) && $u->hasPermission('lead.view')))
             <a href="{{ route('admin.leads.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.leads.*') ? 'active' : '' }}" title="Leads & Sales CRM">
                 <span class="quick-icon-box q-icon-leads">
                     <i class="fa-solid fa-users-viewfinder"></i>
@@ -43,7 +62,34 @@
             </a>
             @endif
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('task.view'))
+            @if(!$isSuper && ($isQA || $isDev) && $u->hasPermission('testing.view'))
+            <a href="{{ route('admin.bugs.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.bugs.*') ? 'active' : '' }}" title="Bug Tracker & Defect Management">
+                <span class="quick-icon-box q-icon-bugs">
+                    <i class="fa-solid fa-bug"></i>
+                </span>
+                <span class="quick-label">Bugs</span>
+            </a>
+            @endif
+
+            @if(!$isSuper && $isSupport && $u->hasPermission('support.view'))
+            <a href="{{ route('admin.tickets.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.tickets.*') ? 'active' : '' }}" title="Client Support Tickets">
+                <span class="quick-icon-box q-icon-support">
+                    <i class="fa-solid fa-ticket-simple"></i>
+                </span>
+                <span class="quick-label">Tickets</span>
+            </a>
+            @endif
+
+            @if(!$isSuper && $isSales && $u->hasPermission('client.view'))
+            <a href="{{ route('admin.quotations.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.quotations.*') ? 'active' : '' }}" title="Quotations & Sales Orders">
+                <span class="quick-icon-box q-icon-sales">
+                    <i class="fa-solid fa-building-user"></i>
+                </span>
+                <span class="quick-label">Sales</span>
+            </a>
+            @endif
+
+            @if($isSuper || $isHead)
             <a href="{{ route('admin.tasks.approvals') }}" class="topbar-quick-item {{ request()->routeIs('admin.tasks.*') ? 'active' : '' }}" title="Daily Task Approvals">
                 <span class="quick-icon-box q-icon-tasks">
                     <i class="fa-solid fa-list-check"></i>
@@ -52,7 +98,7 @@
             </a>
             @endif
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('renewal.view'))
+            @if(!$isSuper && (($isAccounts || $isSupport) && $isHead && $u->hasPermission('renewal.view')))
             <a href="{{ route('admin.renewals.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.renewals.*') ? 'active' : '' }}" title="Domain & Asset Renewals">
                 <span class="quick-icon-box q-icon-renewals">
                     <i class="fa-solid fa-arrows-rotate"></i>
@@ -61,7 +107,7 @@
             </a>
             @endif
 
-            @if(Auth::user()->isSuperAdmin() || Auth::user()->hasPermission('staff.view'))
+            @if(!$isSuper && ($isHead && $u->hasPermission('staff.view')))
             <a href="{{ route('admin.staff.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}" title="Staff Directory & Attendance">
                 <span class="quick-icon-box q-icon-staff">
                     <i class="fa-solid fa-users-gear"></i>
@@ -69,6 +115,43 @@
                 <span class="quick-label">Staff</span>
             </a>
             @endif
+
+            <!-- 💬 Team Chat Quick Link -->
+            @php
+                $userUnreadChat = Auth::user() ? Auth::user()->unreadChatMessagesCount() : 0;
+            @endphp
+            <a href="{{ route('admin.chat.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.chat.*') ? 'active' : '' }}" title="Team Chat & Direct Messaging" style="position: relative;">
+                <span class="quick-icon-box q-icon-chat" style="position: relative;">
+                    <i class="fa-solid fa-comments"></i>
+                    <span class="chat-topbar-unread-badge" id="topbarChatUnreadBadge" style="{{ $userUnreadChat > 0 ? '' : 'display: none;' }} position: absolute; top: -4px; right: -6px; background: #EF4444; color: #FFFFFF; font-size: 9px; font-weight: 800; border-radius: 9999px; padding: 1px 5px; min-width: 15px; line-height: 1.2; text-align: center; border: 2px solid #FFFFFF;">
+                        {{ $userUnreadChat > 99 ? '99+' : $userUnreadChat }}
+                    </span>
+                </span>
+                <span class="quick-label">Chat</span>
+            </a>
+
+            <!-- 📋 Daily Work Report Quick Link (Staff & Interns) -->
+            @if(!$isSuper)
+            <a href="{{ route('admin.staff.worklog.create') }}" class="topbar-quick-item {{ request()->routeIs('admin.staff.worklog.*') ? 'active' : '' }}" title="Daily Work Report Submission">
+                <span class="quick-icon-box q-icon-report">
+                    <i class="fa-solid fa-business-time"></i>
+                </span>
+                <span class="quick-label">Daily Report</span>
+            </a>
+            @endif
+
+            <!-- 💬 Office Feedback Quick Link -->
+            <a href="{{ route('admin.office-feedback.index') }}" class="topbar-quick-item {{ request()->routeIs('admin.office-feedback.*') ? 'active' : '' }}" title="{{ $canManageFeedback ? 'Manage Office Feedbacks & Suggestions' : 'Submit Office Feedback & Workplace Suggestions' }}" style="position: relative;">
+                <span class="quick-icon-box q-icon-feedback" style="position: relative;">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    @if($pendingFeedbackCount > 0)
+                    <span style="position: absolute; top: -4px; right: -6px; background: #EF4444; color: #FFFFFF; font-size: 9px; font-weight: 800; border-radius: 9999px; padding: 1px 5px; min-width: 15px; line-height: 1.2; text-align: center; border: 2px solid #FFFFFF;">
+                        {{ $pendingFeedbackCount > 99 ? '99+' : $pendingFeedbackCount }}
+                    </span>
+                    @endif
+                </span>
+                <span class="quick-label">Feedback</span>
+            </a>
         </nav>
     </div>
 
@@ -182,7 +265,10 @@
                     @endif
 
                     <!-- 4. Notifications / Reminders Link -->
-                    <a href="{{ route('admin.reminders.index') }}" class="profile-menu-row">
+                    @php
+                        $userUnreadNotifCount = Auth::user() ? Auth::user()->unreadNotificationsCount() : 0;
+                    @endphp
+                    <a href="{{ route('admin.notifications.index') }}" class="profile-menu-row">
                         <div class="profile-menu-row-icon icon-bell">
                             <i class="fa-regular fa-bell"></i>
                         </div>
@@ -190,7 +276,54 @@
                             <div class="profile-row-title">Notifications</div>
                             <div class="profile-row-sub">System alerts & reminders</div>
                         </div>
-                        <span class="profile-notif-badge">3</span>
+                        <span class="profile-notif-badge" id="profileNotifBadge" data-count="{{ $userUnreadNotifCount }}" style="{{ $userUnreadNotifCount > 0 ? '' : 'display: none;' }}">
+                            {{ $userUnreadNotifCount > 99 ? '99+' : $userUnreadNotifCount }}
+                        </span>
+                        <i class="fa-solid fa-chevron-right profile-row-arrow"></i>
+                    </a>
+
+                    <!-- 5. Team Chat / Messages Link -->
+                    <a href="{{ route('admin.chat.index') }}" class="profile-menu-row">
+                        <div class="profile-menu-row-icon" style="background: rgba(79, 70, 229, 0.1); color: #4F46E5;">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div class="profile-menu-row-content">
+                            <div class="profile-row-title">Team Chat</div>
+                            <div class="profile-row-sub">Direct messaging &amp; channels</div>
+                        </div>
+                        <span class="profile-notif-badge" id="profileChatBadge" style="{{ $userUnreadChat > 0 ? '' : 'display: none;' }}; background: #4F46E5;">
+                            {{ $userUnreadChat > 99 ? '99+' : $userUnreadChat }}
+                        </span>
+                    </a>
+
+                    <!-- 6. Daily Report Submission -->
+                    <a href="{{ route('admin.staff.worklog.create') }}" class="profile-menu-row">
+                        <div class="profile-menu-row-icon" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                            <i class="fa-solid fa-business-time"></i>
+                        </div>
+                        <div class="profile-menu-row-content">
+                            <div class="profile-row-title">Daily Work Report</div>
+                            <div class="profile-row-sub">Submit today's task report</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right profile-row-arrow"></i>
+                    </a>
+
+                    <!-- 7. Office Feedback & Suggestions -->
+                    <a href="{{ route('admin.office-feedback.index') }}" class="profile-menu-row">
+                        <div class="profile-menu-row-icon" style="background: rgba(236, 72, 153, 0.12); color: #DB2777;">
+                            <i class="fa-solid fa-comment-dots"></i>
+                        </div>
+                        <div class="profile-menu-row-content">
+                            <div class="profile-row-title">{{ $canManageFeedback ? 'Office Feedbacks' : 'Office Feedback' }}</div>
+                            <div class="profile-row-sub">{{ $canManageFeedback ? 'Manage workplace feedback & requests' : 'Suggestions & facility feedback' }}</div>
+                        </div>
+                        @if($pendingFeedbackCount > 0)
+                            <span class="profile-notif-badge" style="background: #EF4444; color: #FFF;">
+                                {{ $pendingFeedbackCount > 99 ? '99+' : $pendingFeedbackCount }}
+                            </span>
+                        @else
+                            <i class="fa-solid fa-chevron-right profile-row-arrow"></i>
+                        @endif
                     </a>
                 </div>
 
@@ -319,8 +452,173 @@
 
 <style>
 /* ==========================================================================
-   TOPBAR QUICK ACCESS DOCK (EXECUTIVE SHORTCUTS)
+   TOPBAR QUICK ACCESS DOCK (EXECUTIVE SHORTCUTS) & SEARCH BAR
    ========================================================================== */
+.topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: 68px !important;
+    padding: 0 18px !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+}
+
+.topbar-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important; /* CRITICAL: Clips dock horizontally so it NEVER spills onto search */
+}
+
+.topbar-omni-search-wrap {
+    position: relative !important;
+    flex: 0 0 280px !important;
+    min-width: 180px !important;
+    max-width: 360px !important;
+    margin: 0 6px !important;
+    z-index: 95 !important;
+}
+
+.topbar-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: 9999px;
+    padding: 0 12px;
+    height: 36px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.topbar-search-box:focus-within {
+    background: #FFFFFF;
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 4px 12px rgba(99, 102, 241, 0.08);
+}
+
+.search-leading-icon {
+    font-size: 13px;
+    color: #94A3B8;
+    margin-right: 8px;
+    flex-shrink: 0;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.topbar-search-box:focus-within .search-leading-icon {
+    color: #6366F1;
+}
+
+.global-search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    color: #0F172A;
+    font-family: inherit;
+    font-weight: 500;
+}
+
+.global-search-input::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+}
+
+.search-kbd-shortcut {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+.search-clear-btn {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.search-clear-btn:hover {
+    color: #EF4444;
+}
+
+.search-spinner {
+    color: #6366F1;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.global-search-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #FFFFFF;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.16);
+    max-height: 420px;
+    overflow-y: auto;
+    z-index: 999999;
+}
+
+html[data-theme="dark"] .topbar-search-box {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(51, 65, 85, 0.9);
+}
+
+html[data-theme="dark"] .topbar-search-box:focus-within {
+    background: #1E293B;
+    border-color: #818CF8;
+}
+
+html[data-theme="dark"] .global-search-input {
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] .search-kbd-shortcut {
+    background: #334155;
+    border-color: #475569;
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .global-search-dropdown {
+    background: #111827;
+    border-color: #374151;
+}
+
+.topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+}
+
 .topbar-v-divider {
     width: 1px;
     height: 24px;
@@ -332,30 +630,48 @@
 .topbar-quick-dock {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 5px;
-    background: rgba(241, 245, 249, 0.75);
-    border: 1px solid rgba(226, 232, 240, 0.85);
+    gap: 4px;
+    padding: 3.5px 8px;
+    background: rgba(241, 245, 249, 0.85);
+    border: 1px solid rgba(226, 232, 240, 0.95);
     border-radius: 9999px;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    max-width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.topbar-quick-dock::-webkit-scrollbar {
+    display: none;
 }
 
 .topbar-quick-item {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 12px 5px 6px;
+    gap: 5px;
+    padding: 3px 9px 3px 5px !important;
+    height: 28px;
+    box-sizing: border-box;
     border-radius: 9999px;
     text-decoration: none;
     color: #475569;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
     font-family: inherit;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     white-space: nowrap;
+    flex-shrink: 0;
+    line-height: normal;
 }
 
 .topbar-quick-item:hover {
@@ -373,13 +689,13 @@
 }
 
 .quick-icon-box {
-    width: 26px;
-    height: 26px;
+    width: 21px;
+    height: 21px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 10px;
     transition: transform 0.2s ease;
     flex-shrink: 0;
 }
@@ -395,6 +711,12 @@
 .q-icon-tasks    { background: rgba(6, 182, 212, 0.14);  color: #0891B2; }
 .q-icon-renewals { background: rgba(244, 63, 94, 0.14);  color: #E11D48; }
 .q-icon-staff    { background: rgba(59, 130, 246, 0.14); color: #2563EB; }
+.q-icon-chat     { background: rgba(79, 70, 229, 0.14);  color: #4F46E5; }
+.q-icon-report   { background: rgba(5, 150, 105, 0.14);  color: #059669; }
+.q-icon-bugs     { background: rgba(239, 68, 68, 0.14);  color: #DC2626; }
+.q-icon-support  { background: rgba(14, 165, 233, 0.14); color: #0284C7; }
+.q-icon-sales    { background: rgba(249, 115, 22, 0.14); color: #EA580C; }
+.q-icon-feedback { background: rgba(236, 72, 153, 0.14); color: #DB2777; }
 
 .quick-label {
     line-height: 1;
@@ -428,12 +750,56 @@ html[data-theme="dark"] .topbar-quick-item.active {
     box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);
 }
 
-@media (max-width: 1240px) {
-    .quick-label {
-        display: none;
+/* Keep quick access shortcut labels always fully visible next to their icons */
+.topbar-quick-item .quick-label {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+@media (max-width: 1440px) {
+    .topbar-quick-dock {
+        gap: 3px;
+        padding: 3px 6px;
+        min-height: 34px;
+        overflow-y: hidden;
     }
     .topbar-quick-item {
-        padding: 5px;
+        padding: 2.5px 7px 2.5px 3.5px !important;
+        gap: 4px;
+        font-size: 11px;
+        height: 26px;
+    }
+    .quick-icon-box {
+        width: 19px;
+        height: 19px;
+        font-size: 9px;
+    }
+    .topbar-actions {
+        gap: 8px !important;
+    }
+    .topbar-omni-search-wrap {
+        flex: 0 0 240px !important;
+        min-width: 160px !important;
+    }
+    .btn-pwa-install {
+        padding: 5px 10px !important;
+        font-size: 11px !important;
+    }
+}
+
+@media (max-width: 1240px) {
+    .btn-pwa-install span {
+        display: none !important;
+    }
+    .btn-pwa-install {
+        padding: 6px 10px !important;
+    }
+    .user-role-badge {
+        display: none !important;
+    }
+    .topbar-omni-search-wrap {
+        flex: 0 1 200px !important;
+        min-width: 140px !important;
     }
 }
 
@@ -441,6 +807,10 @@ html[data-theme="dark"] .topbar-quick-item.active {
     .topbar-quick-dock,
     .topbar-v-divider {
         display: none !important;
+    }
+    .topbar-omni-search-wrap {
+        flex: 1 1 auto !important;
+        margin: 0 6px !important;
     }
 }
 
@@ -450,13 +820,14 @@ html[data-theme="dark"] .topbar-quick-item.active {
 .profile-dropdown-wrapper {
     position: relative;
     display: inline-block;
+    flex-shrink: 0;
 }
 
 .profile-trigger-pill {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 14px 4px 5px;
+    padding: 4px 12px 4px 5px;
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 9999px;
@@ -465,6 +836,7 @@ html[data-theme="dark"] .topbar-quick-item.active {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     font-family: inherit;
     text-align: left;
+    flex-shrink: 0;
 }
 
 .profile-trigger-pill:hover,
@@ -479,6 +851,7 @@ html[data-theme="dark"] .topbar-quick-item.active {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    min-width: 0;
 }
 
 .profile-chevron-icon {
@@ -1308,5 +1681,16 @@ function updateThemeIcon(theme) {
 (function() {
     var theme = localStorage.getItem('doxa-theme') || 'light';
     updateThemeIcon(theme);
+
+    // Smooth horizontal scrolling on mouse wheel for topbar dock
+    var quickDock = document.querySelector('.topbar-quick-dock');
+    if (quickDock) {
+        quickDock.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0 && quickDock.scrollWidth > quickDock.clientWidth) {
+                e.preventDefault();
+                quickDock.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+    }
 })();
 </script>

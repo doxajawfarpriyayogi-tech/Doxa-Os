@@ -7,16 +7,16 @@
 /* Clickable KPI Filter Boxes */
 .project-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
 .project-kpi-card {
     background: #FFFFFF;
     border: 1.5px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 16px 18px;
+    border-radius: 12px;
+    padding: 12px 14px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     cursor: pointer;
     transition: all 0.22s ease-in-out;
@@ -44,6 +44,12 @@
     box-shadow: 0 6px 20px rgba(2, 132, 199, 0.12) !important;
 }
 
+.project-kpi-card.active-progress {
+    border-color: #10B981 !important;
+    background: #F0FDF4 !important;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.14) !important;
+}
+
 .project-kpi-card .kpi-indicator {
     width: 22px;
     height: 22px;
@@ -64,6 +70,11 @@
 
 .project-kpi-card.active-service .kpi-indicator {
     background: #0284C7;
+    color: #FFFFFF;
+}
+
+.project-kpi-card.active-progress .kpi-indicator {
+    background: #10B981;
     color: #FFFFFF;
 }
 
@@ -118,6 +129,13 @@
     box-shadow: 0 3px 12px rgba(2, 132, 199, 0.28);
 }
 
+.project-category-pill.active-progress {
+    background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    color: #FFFFFF;
+    border-color: #10B981;
+    box-shadow: 0 3px 12px rgba(16, 185, 129, 0.28);
+}
+
 .pill-count-badge {
     padding: 2px 7px;
     border-radius: 9999px;
@@ -128,7 +146,8 @@
 
 .project-category-pill.active .pill-count-badge,
 .project-category-pill.active-product .pill-count-badge,
-.project-category-pill.active-service .pill-count-badge {
+.project-category-pill.active-service .pill-count-badge,
+.project-category-pill.active-progress .pill-count-badge {
     background: rgba(255, 255, 255, 0.25);
     color: #FFFFFF;
 }
@@ -259,37 +278,58 @@
     border-color: #A5B4FC;
 }
 
-/* CRITICAL RESPONSIVE TABLE FIX: Visible Horizontal Scrollbar & No Clipping */
+/* Fluid Zero-Scroll Responsive Table Engine */
 .doxa-table-container {
-    overflow: visible !important;
+    overflow: hidden !important;
     border-radius: 14px;
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    width: 100% !important;
 }
 
 .table-responsive-wrapper {
     overflow-x: auto !important;
-    scrollbar-width: thin !important;
-    scrollbar-color: #CBD5E1 transparent !important;
     -webkit-overflow-scrolling: touch;
-    width: 100%;
+    width: 100% !important;
+    scrollbar-width: thin;
 }
 
+/* Elegant minimal scrollbar fallback only if viewport is tiny mobile (<600px) */
 .table-responsive-wrapper::-webkit-scrollbar {
-    height: 6px !important;
-    display: block !important;
+    height: 4px;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-track {
-    background: #F8FAFC !important;
-    border-radius: 999px;
+    background: transparent;
 }
 
 .table-responsive-wrapper::-webkit-scrollbar-thumb {
-    background: #CBD5E1 !important;
-    border-radius: 999px !important;
+    background: rgba(203, 213, 225, 0.7);
+    border-radius: 999px;
 }
 
-.table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8 !important;
+#projects-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+}
+
+#projects-table th,
+#projects-table td {
+    padding: 9px 8px !important;
+    vertical-align: middle !important;
+}
+
+#projects-table th:first-child,
+#projects-table td:first-child {
+    padding-left: 14px !important;
+}
+
+#projects-table th:last-child,
+#projects-table td:last-child {
+    padding-right: 14px !important;
 }
 
 /* Action button sizes to prevent cut off */
@@ -302,9 +342,9 @@
 }
 
 .table-actions-cell .btn-table-action {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
     padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -322,12 +362,144 @@
     z-index: 4;
     border-bottom: 1.5px solid #E2E8F0;
 }
+
+/* ========================================================
+   PROJECTS HUB DARK THEME HIGH-CONTRAST OVERRIDES
+   ======================================================== */
+html[data-theme="dark"] .project-kpi-card {
+    background: #181D29 !important;
+    border-color: #232938 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .project-kpi-card:hover {
+    border-color: #6366F1 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .project-kpi-card .kpi-indicator {
+    background: #232938;
+    color: transparent;
+}
+
+html[data-theme="dark"] .project-kpi-card.active {
+    background: rgba(79, 70, 229, 0.18) !important;
+    border-color: #6366F1 !important;
+}
+html[data-theme="dark"] .project-kpi-card.active .kpi-indicator {
+    background: #6366F1 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .project-kpi-card.active-service {
+    background: rgba(2, 132, 199, 0.18) !important;
+    border-color: #38BDF8 !important;
+}
+html[data-theme="dark"] .project-kpi-card.active-service .kpi-indicator {
+    background: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .project-kpi-card.active-progress {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: #34D399 !important;
+}
+html[data-theme="dark"] .project-kpi-card.active-progress .kpi-indicator {
+    background: #10B981 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .project-kpi-card [style*="color: #0F172A"],
+html[data-theme="dark"] .project-kpi-card [style*="color:#0F172A"] {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .project-kpi-card [style*="color: #64748B"],
+html[data-theme="dark"] .project-kpi-card [style*="color:#64748B"],
+html[data-theme="dark"] .project-kpi-card [style*="color: #6B7280"],
+html[data-theme="dark"] .project-kpi-card [style*="color:#6B7280"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .project-category-pill {
+    background: #181D29 !important;
+    border-color: #232938 !important;
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .project-category-pill:hover {
+    background: #232938 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .project-category-pill.active {
+    background: #4F46E5 !important;
+    border-color: #6366F1 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .project-category-pill .pill-count-badge {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: inherit !important;
+}
+
+/* Projects Table Dark Overrides */
+html[data-theme="dark"] .doxa-table thead th {
+    background: #181D29 !important;
+    border-bottom: 1.5px solid #232938 !important;
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] #projects-table .table-user-name {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] #projects-table td div[style*="color: #1E293B"],
+html[data-theme="dark"] #projects-table td div[style*="color:#1E293B"] {
+    color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] #projects-table td div[style*="color: #581C87"],
+html[data-theme="dark"] #projects-table td div[style*="color:#581C87"] {
+    color: #C084FC !important;
+}
+
+html[data-theme="dark"] #projects-table td div[style*="color: #64748B"],
+html[data-theme="dark"] #projects-table td div[style*="color:#64748B"],
+html[data-theme="dark"] #projects-table td div[style*="color: #6B7280"],
+html[data-theme="dark"] #projects-table td div[style*="color:#6B7280"] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .badge-platform {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .project-url-link-preview {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .badge-type-product {
+    background: rgba(124, 58, 237, 0.15) !important;
+    border-color: rgba(124, 58, 237, 0.3) !important;
+    color: #C084FC !important;
+}
+
+html[data-theme="dark"] .badge-type-service {
+    background: rgba(2, 132, 199, 0.15) !important;
+    border-color: rgba(2, 132, 199, 0.3) !important;
+    color: #38BDF8 !important;
+}
 </style>
 @endpush
 
 @section('content')
 <!-- Page Header -->
-<div class="form-page-header" style="margin-bottom: 20px;">
+<div class="form-page-header" style="margin-bottom: 14px;">
     <div class="form-header-left">
         <div class="page-title-icon" style="background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); color: #4F46E5; border-color: #C7D2FE;">
             <i class="fa-solid fa-diagram-project"></i>
@@ -349,7 +521,7 @@
 <!-- 4 Executive KPI Metric Cards (Clickable) -->
 <div class="project-kpi-grid">
     <!-- 1. All Projects -->
-    <a href="{{ route('admin.projects.index') }}" class="project-kpi-card {{ !request('type') ? 'active' : '' }}" title="View all company and client projects">
+    <a href="{{ route('admin.projects.index') }}" class="project-kpi-card {{ !request('type') && !request('status') ? 'active' : '' }}" title="View all company and client projects">
         <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(15, 23, 42, 0.06); color: #0F172A; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;">
@@ -406,7 +578,7 @@
     </a>
 
     <!-- 4. Active & In Progress -->
-    <div class="project-kpi-card" style="cursor: default;" title="Active development and deliveries">
+    <a href="{{ route('admin.projects.index', ['status' => 'IN_PROGRESS']) }}" class="project-kpi-card {{ request('status') === 'IN_PROGRESS' ? 'active-progress' : '' }}" title="Filter Active In-Progress Projects">
         <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;">
@@ -418,14 +590,16 @@
                     <div style="font-size: 10.5px; color: #64748B; margin-top: 2px;">{{ $stats['completed'] }} Launches Completed</div>
                 </div>
             </div>
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);"></div>
+            <div class="kpi-indicator">
+                <i class="fa-solid fa-check"></i>
+            </div>
         </div>
-    </div>
+    </a>
 </div>
 
 <!-- Category Tabs / Pills Switcher -->
-<div class="project-category-pills">
-    <a href="{{ route('admin.projects.index') }}" class="project-category-pill {{ !request('type') ? 'active' : '' }}">
+<div class="project-category-pills" style="margin-bottom: 12px;">
+    <a href="{{ route('admin.projects.index') }}" class="project-category-pill {{ !request('type') && !request('status') ? 'active' : '' }}">
         <i class="fa-solid fa-folder-tree"></i>
         <span>All Projects</span>
         <span class="pill-count-badge">{{ $stats['total'] }}</span>
@@ -440,24 +614,29 @@
         <span>Client Projects</span>
         <span class="pill-count-badge">{{ $stats['service'] }}</span>
     </a>
+    <a href="{{ route('admin.projects.index', ['status' => 'IN_PROGRESS']) }}" class="project-category-pill {{ request('status') === 'IN_PROGRESS' ? 'active-progress' : '' }}">
+        <i class="fa-solid fa-bars-progress"></i>
+        <span>In Progress</span>
+        <span class="pill-count-badge">{{ $stats['in_progress'] }}</span>
+    </a>
 </div>
 
 <!-- Table Search, Filter & Column Adjust Toolbar -->
-<form method="GET" action="{{ route('admin.projects.index') }}" class="doxa-table-toolbar" style="margin-bottom: 16px;">
+<form method="GET" action="{{ route('admin.projects.index') }}" class="doxa-table-toolbar" style="margin-bottom: 14px; padding: 10px 16px; align-items: center;">
     @if(request('type'))
         <input type="hidden" name="type" value="{{ request('type') }}">
     @endif
 
-    <div class="table-toolbar-left" style="flex-wrap: wrap; gap: 8px;">
+    <div class="table-toolbar-left" style="display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap;">
         <!-- Search Input -->
-        <div class="table-search-box">
+        <div class="table-search-box" style="min-width: 170px; max-width: 240px; flex: 1;">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" name="search" class="table-search-input" value="{{ request('search') }}" placeholder="Search project name, client...">
+            <input type="text" name="search" class="table-search-input" value="{{ request('search') }}" placeholder="Search project name, client..." autocomplete="off">
         </div>
 
         <!-- Project Type Filter (if not locked by pill) -->
         @if(!request('type'))
-        <select name="type" class="table-filter-select">
+        <select name="type" class="table-filter-select" style="max-width: 140px;">
             <option value="">All Categories</option>
             <option value="product" {{ request('type') == 'product' ? 'selected' : '' }}>🚀 In-House Products</option>
             <option value="service" {{ request('type') == 'service' ? 'selected' : '' }}>💼 Client Projects</option>
@@ -465,7 +644,7 @@
         @endif
 
         <!-- Status Filter -->
-        <select name="status" class="table-filter-select">
+        <select name="status" class="table-filter-select" style="max-width: 130px;">
             <option value="">All Statuses</option>
             <option value="NOT_STARTED" {{ request('status') == 'NOT_STARTED' ? 'selected' : '' }}>Not Started</option>
             <option value="IN_PROGRESS" {{ request('status') == 'IN_PROGRESS' ? 'selected' : '' }}>In Progress</option>
@@ -475,7 +654,7 @@
         </select>
 
         <!-- Platform Filter -->
-        <select name="platform" class="table-filter-select">
+        <select name="platform" class="table-filter-select" style="max-width: 140px;">
             <option value="">All Platforms</option>
             <option value="web" {{ request('platform') == 'web' ? 'selected' : '' }}>🌐 Web Applications</option>
             <option value="mobile_app" {{ request('platform') == 'mobile_app' ? 'selected' : '' }}>📱 Mobile Apps</option>
@@ -483,18 +662,21 @@
             <option value="saas" {{ request('platform') == 'saas' ? 'selected' : '' }}>☁️ SaaS Software</option>
         </select>
 
-        <button type="submit" class="btn-table-filter">
-            <i class="fa-solid fa-filter"></i> Apply
-        </button>
+        <!-- Action Buttons Group (Apply & Reset stay together) -->
+        <div class="table-toolbar-actions" style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <button type="submit" class="btn-table-filter">
+                <i class="fa-solid fa-filter"></i> Apply
+            </button>
 
-        @if(request()->hasAny(['search', 'status', 'platform']) || request('type'))
-        <a href="{{ route('admin.projects.index') }}" class="btn-table-reset">
-            <i class="fa-solid fa-rotate-left"></i> Reset
-        </a>
-        @endif
+            @if(request()->hasAny(['search', 'status', 'platform']) || request('type'))
+            <a href="{{ route('admin.projects.index') }}" class="btn-table-reset" title="Reset all filters">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
+            @endif
+        </div>
     </div>
 
-    <div class="table-toolbar-right">
+    <div class="table-toolbar-right" style="flex-shrink: 0;">
         <div class="manage-cols-dropdown-wrap" data-table-id="projects-table">
             <button type="button" class="btn-manage-cols">
                 <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
@@ -546,17 +728,17 @@
 <!-- Data Table Container with Full Horizontal Visibility -->
 <div class="doxa-table-container">
     <div class="table-responsive-wrapper">
-        <table class="doxa-table" id="projects-table" style="min-width: 980px; width: 100%;">
+        <table class="doxa-table" id="projects-table" style="width: 100%;">
             <thead>
                 <tr>
-                    <th data-col="project" style="min-width: 220px;">Project &amp; Platform</th>
-                    <th data-col="view_link" style="width: 110px; min-width: 105px;">View Link</th>
-                    <th data-col="category" style="width: 90px; min-width: 85px;">Category</th>
-                    <th data-col="client" style="min-width: 170px;">Client / Entity</th>
-                    <th data-col="timeline" style="width: 120px; min-width: 115px;">Timeline</th>
-                    <th data-col="progress" style="width: 130px; min-width: 120px;">Progress</th>
-                    <th data-col="status" style="width: 105px; min-width: 95px;">Status</th>
-                    <th data-col="actions" style="width: 135px; min-width: 130px; text-align: right; padding-right: 16px;">Action</th>
+                    <th data-col="project" style="min-width: 175px;">Project &amp; Platform</th>
+                    <th data-col="view_link" style="width: 85px; text-align: center;">View Link</th>
+                    <th data-col="category" style="width: 75px;">Category</th>
+                    <th data-col="client" style="min-width: 125px;">Client / Entity</th>
+                    <th data-col="timeline" style="width: 95px;">Timeline</th>
+                    <th data-col="progress" style="width: 95px;">Progress</th>
+                    <th data-col="status" style="width: 90px;">Status</th>
+                    <th data-col="actions" style="width: 95px; text-align: right; padding-right: 14px;">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -567,9 +749,9 @@
                     
                     // Platform metadata
                     $platformIcons = [
-                        'web'        => ['icon' => 'fa-globe', 'label' => 'Web App / Portal'],
+                        'web'        => ['icon' => 'fa-globe', 'label' => 'Web App'],
                         'mobile_app' => ['icon' => 'fa-mobile-screen', 'label' => 'Mobile App'],
-                        'ecosystem'  => ['icon' => 'fa-cubes', 'label' => 'Full Ecosystem'],
+                        'ecosystem'  => ['icon' => 'fa-cubes', 'label' => 'Ecosystem'],
                         'saas'       => ['icon' => 'fa-cloud', 'label' => 'SaaS Software'],
                     ];
                     $platform = $platformIcons[$prj->platform_type] ?? ['icon' => 'fa-laptop-code', 'label' => ucfirst($prj->platform_type ?? 'Software')];
@@ -578,23 +760,23 @@
                 <tr>
                     <!-- 1. Project Name & Platform -->
                     <td data-col="project">
-                        <div class="table-user-cell">
-                            <div class="table-user-avatar {{ $isProduct ? 'avatar-purple-soft' : 'avatar-blue-soft' }}" style="{{ $isProduct ? 'background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;' : 'background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD;' }}">
+                        <div class="table-user-cell" style="display: flex; align-items: center; gap: 9px;">
+                            <div class="table-user-avatar {{ $isProduct ? 'avatar-purple-soft' : 'avatar-blue-soft' }}" style="width: 32px; height: 32px; min-width: 32px; border-radius: 8px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; {{ $isProduct ? 'background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF;' : 'background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD;' }}">
                                 {{ $initials }}
                             </div>
-                            <div class="table-user-meta">
-                                <div>
-                                    <a href="{{ route('admin.projects.show', $prj) }}" class="table-user-name" style="font-weight: 700; font-size: 13px; color: #0F172A;" title="Open Project Workspace">
+                            <div class="table-user-meta" style="min-width: 0;">
+                                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px;">
+                                    <a href="{{ route('admin.projects.show', $prj) }}" class="table-user-name" style="font-weight: 700; font-size: 12.5px; color: #0F172A; text-decoration: none;" title="{{ $prj->name }}">
                                         {{ $prj->name }}
                                     </a>
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap;">
-                                    <span class="badge-platform">
+                                <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap;">
+                                    <span class="badge-platform" style="font-size: 9.5px; padding: 1px 5px;">
                                         <i class="fa-solid {{ $platform['icon'] }}"></i> {{ $platform['label'] }}
                                     </span>
                                     @if($prj->live_url)
-                                        <a href="{{ $prj->live_url }}" target="_blank" rel="noopener noreferrer" class="project-url-link-preview" title="Open {{ $prj->live_url }}">
-                                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px;"></i> {{ $host ?: 'Open Link' }}
+                                        <a href="{{ $prj->live_url }}" target="_blank" rel="noopener noreferrer" class="project-url-link-preview" style="font-size: 9.5px; padding: 1px 5px; max-width: 110px;" title="Open {{ $prj->live_url }}">
+                                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 8px;"></i> {{ $host ?: 'Link' }}
                                         </a>
                                     @endif
                                 </div>
@@ -603,18 +785,19 @@
                     </td>
 
                     <!-- 2. Dedicated View Link Column -->
-                    <td data-col="view_link" style="white-space: nowrap;">
+                    <td data-col="view_link" style="white-space: nowrap; text-align: center;">
                         @if($prj->live_url)
                             <a href="{{ $prj->live_url }}" target="_blank" rel="noopener noreferrer" 
                                class="btn-open-live {{ $isProduct ? 'btn-open-live-product' : 'btn-open-live-service' }}" 
+                               style="padding: 3px 8px; font-size: 10.5px; gap: 4px;"
                                title="Click to view live {{ $prj->name }} ({{ $prj->live_url }})">
-                                <span class="live-dot"></span>
-                                <span>View Link</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+                                <span class="live-dot" style="width: 5px; height: 5px;"></span>
+                                <span>View</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 8.5px;"></i>
                             </a>
                         @else
-                            <button type="button" onclick="openQuickUrlModal({{ $prj->id }}, '{{ addslashes($prj->name) }}', '')" class="btn-table-action" style="font-size: 11px; color: #64748B; background: #F8FAFC; border-color: #CBD5E1; padding: 3px 8px; width: auto !important; height: auto !important; border-radius: 6px;">
-                                <i class="fa-solid fa-plus"></i> Add Link
+                            <button type="button" onclick="openQuickUrlModal({{ $prj->id }}, '{{ addslashes($prj->name) }}', '')" class="btn-table-action" style="font-size: 10px; color: #64748B; background: #F8FAFC; border-color: #CBD5E1; padding: 2px 6px; width: auto !important; height: auto !important; border-radius: 5px;">
+                                <i class="fa-solid fa-plus"></i> Link
                             </button>
                         @endif
                     </td>
@@ -622,11 +805,11 @@
                     <!-- 3. Category Badge -->
                     <td data-col="category" style="white-space: nowrap;">
                         @if($isProduct)
-                            <span class="badge-type-product">
-                                <i class="fa-solid fa-rocket"></i> In-House
+                            <span class="badge-type-product" style="font-size: 9.5px; padding: 2px 6px;">
+                                <i class="fa-solid fa-rocket"></i> Product
                             </span>
                         @else
-                            <span class="badge-type-service">
+                            <span class="badge-type-service" style="font-size: 9.5px; padding: 2px 6px;">
                                 <i class="fa-solid fa-briefcase"></i> Client
                             </span>
                         @endif
@@ -635,37 +818,36 @@
                     <!-- 4. Client / Entity -->
                     <td data-col="client">
                         @if($isProduct)
-                            <div style="font-weight: 700; color: #581C87; font-size: 12.5px;">
-                                <i class="fa-solid fa-building-circle-check" style="color: #7E22CE; margin-right: 3px;"></i>
-                                {{ $prj->client ? $prj->client->name : 'Doxa In-House Products' }}
+                            <div style="font-weight: 700; color: #581C87; font-size: 11.5px; line-height: 1.25;">
+                                {{ $prj->client ? $prj->client->name : 'Doxa In-House' }}
                             </div>
-                            <div style="font-size: 10.5px; color: #6B7280;">Internal Intellectual Property</div>
+                            <div style="font-size: 9.5px; color: #6B7280;">Internal IP</div>
                         @else
-                            <div style="font-weight: 600; color: #1E293B; font-size: 12.5px;">
+                            <div style="font-weight: 600; color: #1E293B; font-size: 11.5px; line-height: 1.25;">
                                 {{ $prj->client ? $prj->client->name : 'Client Project' }}
                             </div>
                             @if($prj->client && $prj->client->company_name && trim(strtolower($prj->client->company_name)) !== trim(strtolower($prj->client->name)))
-                                <div style="font-size: 10.5px; color: #64748B;">{{ $prj->client->company_name }}</div>
+                                <div style="font-size: 9.5px; color: #64748B; line-height: 1.2;">{{ $prj->client->company_name }}</div>
                             @endif
                         @endif
                     </td>
 
                     <!-- 5. Timeline (Combined Start & Deadline to save horizontal space) -->
                     <td data-col="timeline" style="white-space: nowrap;">
-                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #1E293B; font-weight: 600;">
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1E293B; font-weight: 600;">
                             {{ $prj->deadline ? \Carbon\Carbon::parse($prj->deadline)->format('M d, Y') : 'N/A' }}
                         </div>
-                        <div style="font-size: 10.5px; color: #94A3B8; margin-top: 2px;">
+                        <div style="font-size: 9.5px; color: #94A3B8; margin-top: 1px;">
                             Start: {{ $prj->start_date ? \Carbon\Carbon::parse($prj->start_date)->format('M d, Y') : 'N/A' }}
                         </div>
                     </td>
 
                     <!-- 6. Progress -->
                     <td data-col="progress">
-                        <div style="background: #F1F5F9; border-radius: 999px; height: 7px; width: 100px; overflow: hidden; margin-bottom: 3px;">
+                        <div style="background: #F1F5F9; border-radius: 999px; height: 6px; width: 65px; overflow: hidden; margin-bottom: 2px;">
                             <div style="background: {{ $isProduct ? 'linear-gradient(90deg, #7C3AED, #6366F1)' : 'linear-gradient(90deg, #0284C7, #10B981)' }}; width: {{ $prj->progress_percent }}%; height: 100%; border-radius: 999px;"></div>
                         </div>
-                        <span style="font-size: 10.5px; font-weight: 700; color: #64748B; font-family: 'JetBrains Mono', monospace;">{{ $prj->progress_percent }}% Completed</span>
+                        <span style="font-size: 9.5px; font-weight: 700; color: #64748B; font-family: 'JetBrains Mono', monospace;">{{ $prj->progress_percent }}%</span>
                     </td>
 
                     <!-- 7. Status -->
@@ -680,32 +862,29 @@
                             ];
                             $st = $statusClasses[$prj->status] ?? ['bg' => '#F1F5F9', 'color' => '#475569', 'border' => '#CBD5E1'];
                         @endphp
-                        <span style="display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 10.5px; font-weight: 700; background: {{ $st['bg'] }}; color: {{ $st['color'] }}; border: 1px solid {{ $st['border'] }};">
+                        <span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700; background: {{ $st['bg'] }}; color: {{ $st['color'] }}; border: 1px solid {{ $st['border'] }};">
                             {{ str_replace('_', ' ', $prj->status) }}
                         </span>
                     </td>
 
                     <!-- 8. Actions (Never Cut Off) -->
-                    <td data-col="actions" style="text-align: right; padding-right: 16px; white-space: nowrap;">
-                        <div class="table-actions-cell">
-                            @if($prj->live_url)
-                                <a href="{{ $prj->live_url }}" target="_blank" rel="noopener noreferrer" class="btn-table-action" style="color: #4F46E5; background: #EEF2FF; border-color: #C7D2FE;" title="Open Live Project">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </a>
-                            @endif
+                    <td data-col="actions" style="text-align: right; padding-right: 14px; white-space: nowrap;">
+                        <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;">
                             <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="View Milestones &amp; Kanban">
                                 <i class="fa-solid fa-folder-tree"></i>
                             </a>
                             <button type="button" onclick="openQuickUrlModal({{ $prj->id }}, '{{ addslashes($prj->name) }}', '{{ addslashes($prj->live_url ?? '') }}')" class="btn-table-action" title="Edit View Link">
                                 <i class="fa-solid fa-link"></i>
                             </button>
-                            <form method="POST" action="{{ route('admin.projects.destroy', $prj) }}" style="display: inline-flex; margin: 0;" onsubmit="return confirm('Are you sure you want to permanently delete project \'{{ addslashes($prj->name) }}\'?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Project">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </form>
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.delete'))
+                                <form method="POST" action="{{ route('admin.projects.destroy', $prj) }}" style="display: inline-flex; margin: 0;" onsubmit="return confirm('Are you sure you want to permanently delete project \'{{ addslashes($prj->name) }}\'?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Project">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

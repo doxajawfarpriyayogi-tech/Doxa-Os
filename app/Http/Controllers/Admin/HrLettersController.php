@@ -22,13 +22,43 @@ class HrLettersController extends Controller
     {
         abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasAnyPermission(['staff.view', 'staff.edit']), 403, 'Zero-Trust RBAC: Access Denied to HR Desk.');
 
+        $authUser = auth()->user();
+        $isSuperAdmin = $authUser->isSuperAdmin();
+
         $tab = $request->query('tab', 'all');
         $search = $request->query('search');
 
-        // Fetch all raw collections
-        $allOffers = HrOfferLetter::with(['issuer', 'user'])->latest()->get();
-        $allResignations = HrResignation::with(['user.staffProfile', 'reviewer'])->latest()->get();
-        $allCertificates = HrInternCertificate::with(['internUser', 'issuer'])->latest()->get();
+        if ($isSuperAdmin) {
+            // Fetch all raw collections (Company-wide for Super Admin only)
+            $allOffers = HrOfferLetter::with(['issuer', 'user'])->latest()->get();
+            $allResignations = HrResignation::with(['user.staffProfile', 'reviewer'])->latest()->get();
+            $allCertificates = HrInternCertificate::with(['internUser', 'issuer'])->latest()->get();
+        } else {
+            // Strict Zero-Trust Data Isolation: Staff, Team Heads, and Interns ONLY see their own records!
+            $allOffers = HrOfferLetter::with(['issuer', 'user'])
+                ->where(function($q) use ($authUser) {
+                    $q->where('candidate_email', $authUser->email)
+                      ->orWhere('user_id', $authUser->id);
+                    if (!empty($authUser->phone)) {
+                        $q->orWhere('candidate_phone', $authUser->phone);
+                    }
+                })
+                ->latest()
+                ->get();
+
+            $allResignations = HrResignation::with(['user.staffProfile', 'reviewer'])
+                ->where('user_id', $authUser->id)
+                ->latest()
+                ->get();
+
+            $allCertificates = HrInternCertificate::with(['internUser', 'issuer'])
+                ->where(function($q) use ($authUser) {
+                    $q->where('intern_user_id', $authUser->id)
+                      ->orWhere('intern_email', $authUser->email);
+                })
+                ->latest()
+                ->get();
+        }
 
         // 1. Build Unified Records Collection (Combining all 3 into one table)
         $unifiedRecords = collect();
@@ -122,31 +152,48 @@ class HrLettersController extends Controller
         $certificates = HrInternCertificate::with(['internUser', 'issuer'])->latest()->paginate(15, ['*'], 'certs_page')->withQueryString();
 
         // 3. Executive KPI Counters
-        $totalOffers = HrOfferLetter::count();
-        $activeOffers = HrOfferLetter::whereIn('status', ['ISSUED', 'ACCEPTED'])->count();
-        $joinedOffers = HrOfferLetter::where('status', 'JOINED')->count();
+        if ($isSuperAdmin) {
+            $totalOffers = HrOfferLetter::count();
+            $activeOffers = HrOfferLetter::whereIn('status', ['ISSUED', 'ACCEPTED'])->count();
+            $joinedOffers = HrOfferLetter::where('status', 'JOINED')->count();
 
-        $totalResignations = HrResignation::count();
-        $pendingResignations = HrResignation::whereIn('status', ['SUBMITTED', 'UNDER_REVIEW'])->count();
-        $relievedCount = HrResignation::where('status', 'RELIEVED')->count();
+            $totalResignations = HrResignation::count();
+            $pendingResignations = HrResignation::whereIn('status', ['SUBMITTED', 'UNDER_REVIEW'])->count();
+            $relievedCount = HrResignation::where('status', 'RELIEVED')->count();
 
-        $issuedCertificatesCount = HrInternCertificate::count();
-        $totalInterns = User::where('role', 'like', '%intern%')->count();
+            $issuedCertificatesCount = HrInternCertificate::count();
+            $totalInterns = User::where('role', 'like', '%intern%')->count();
+        } else {
+            $totalOffers = $allOffers->count();
+            $activeOffers = $allOffers->whereIn('status', ['ISSUED', 'ACCEPTED'])->count();
+            $joinedOffers = $allOffers->where('status', 'JOINED')->count();
+
+            $totalResignations = $allResignations->count();
+            $pendingResignations = $allResignations->whereIn('status', ['SUBMITTED', 'UNDER_REVIEW'])->count();
+            $relievedCount = $allResignations->where('status', 'RELIEVED')->count();
+
+            $issuedCertificatesCount = $allCertificates->count();
+            $totalInterns = $authUser->isIntern() ? 1 : 0;
+        }
 
         // Dropdown Data
-        $staffUsers = User::where('is_active', true)->orderBy('name')->get();
-        $internUsers = User::where('role', 'like', '%intern%')->orderBy('name')->get();
+        $staffUsers = $isSuperAdmin ? User::where('is_active', true)->orderBy('name')->get() : collect([$authUser]);
+        $internUsers = $isSuperAdmin ? User::where('role', 'like', '%intern%')->orderBy('name')->get() : ($authUser->isIntern() ? collect([$authUser]) : collect());
 
-        $departments = [
-            'Software Development',
-            'Full Stack Web',
-            'Digital Marketing & Meta Ads',
-            'Telecalling & Sales',
-            'Accounts & Finance',
-            'Quality Assurance & Testing',
-            'UI/UX & Product Design',
-            'Human Resources'
-        ];
+        $departments = array_values(array_unique(array_merge(
+            \App\Models\Team::where('status', 'active')->orderBy('name')->pluck('name')->toArray(),
+            [
+                'Software Development',
+                'Full Stack Web',
+                'Digital Marketing & Meta Ads',
+                'Telecalling & Sales',
+                'Accounts & Finance',
+                'Quality Assurance & Testing',
+                'UI/UX & Product Design',
+                'Human Resources'
+            ]
+        )));
+        sort($departments);
 
         return view('admin.hr-letters.index', compact(
             'tab',
@@ -165,7 +212,8 @@ class HrLettersController extends Controller
             'totalInterns',
             'staffUsers',
             'internUsers',
-            'departments'
+            'departments',
+            'isSuperAdmin'
         ));
     }
 
@@ -175,7 +223,7 @@ class HrLettersController extends Controller
 
     public function storeOffer(Request $request): RedirectResponse
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasAnyPermission(['staff.edit']), 403, 'Unauthorized.');
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin has authority to issue employment offer letters.');
 
         $validated = $request->validate([
             'candidate_name'           => 'required|string|max:191',
@@ -218,6 +266,8 @@ class HrLettersController extends Controller
 
     public function updateOfferStatus(Request $request, HrOfferLetter $offer): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can update offer letter status.');
+
         $validated = $request->validate([
             'status' => 'required|in:DRAFT,ISSUED,ACCEPTED,JOINED,DECLINED',
         ]);
@@ -230,6 +280,17 @@ class HrLettersController extends Controller
 
     public function printOffer(HrOfferLetter $offer): View
     {
+        $authUser = auth()->user();
+        if (!$authUser->isSuperAdmin()) {
+            abort_unless(
+                $offer->candidate_email === $authUser->email ||
+                $offer->user_id === $authUser->id ||
+                (!empty($authUser->phone) && $offer->candidate_phone === $authUser->phone),
+                403,
+                'Zero-Trust RBAC: Access Denied to view this offer letter.'
+            );
+        }
+
         $business = Business::find(session('active_business_id', auth()->user()->business_id ?? 1))
             ?? Business::first()
             ?? (object)[
@@ -248,6 +309,8 @@ class HrLettersController extends Controller
 
     public function destroyOffer(HrOfferLetter $offer): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can delete offer letters.');
+
         $offer->delete();
         return back()->with('success', "Offer Letter {$offer->reference_no} deleted.");
     }
@@ -258,8 +321,10 @@ class HrLettersController extends Controller
 
     public function storeResignation(Request $request): RedirectResponse
     {
+        $isSuperAdmin = auth()->user()->isSuperAdmin();
+
         $validated = $request->validate([
-            'user_id'                     => 'required|exists:users,id',
+            'user_id'                     => $isSuperAdmin ? 'required|exists:users,id' : 'nullable',
             'resignation_date'            => 'required|date',
             'requested_last_working_date' => 'required|date|after_or_equal:resignation_date',
             'notice_period_days'          => 'nullable|integer|min:0',
@@ -269,10 +334,11 @@ class HrLettersController extends Controller
         ]);
 
         $refNo = 'DOXA-RES-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        $targetUserId = $isSuperAdmin ? ($validated['user_id'] ?? auth()->id()) : auth()->id();
 
         HrResignation::create([
             'reference_no'                => $refNo,
-            'user_id'                     => $validated['user_id'],
+            'user_id'                     => $targetUserId,
             'resignation_date'            => $validated['resignation_date'],
             'requested_last_working_date' => $validated['requested_last_working_date'],
             'notice_period_days'          => $validated['notice_period_days'] ?? 30,
@@ -280,15 +346,17 @@ class HrLettersController extends Controller
             'reason_details'              => $validated['reason_details'],
             'handover_notes'              => $validated['handover_notes'],
             'status'                      => 'SUBMITTED',
-            'reviewed_by'                 => auth()->id(),
+            'reviewed_by'                 => $isSuperAdmin ? auth()->id() : null,
         ]);
 
         return redirect()->route('admin.hr-letters.index', ['tab' => 'resignations'])
-            ->with('success', "Resignation {$refNo} registered successfully.");
+            ->with('success', "Resignation application {$refNo} registered successfully.");
     }
 
     public function updateResignationStatus(Request $request, HrResignation $resignation): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can review or update resignation status.');
+
         $validated = $request->validate([
             'status'                     => 'required|in:SUBMITTED,UNDER_REVIEW,APPROVED,RELIEVED,WITHDRAWN,REJECTED',
             'approved_last_working_date' => 'nullable|date',
@@ -318,6 +386,11 @@ class HrLettersController extends Controller
 
     public function printRelieving(HrResignation $resignation): View
     {
+        $authUser = auth()->user();
+        if (!$authUser->isSuperAdmin()) {
+            abort_unless($resignation->user_id === $authUser->id, 403, 'Zero-Trust RBAC: Access Denied to view this relieving letter.');
+        }
+
         $business = Business::find(session('active_business_id', auth()->user()->business_id ?? 1))
             ?? Business::first()
             ?? (object)[
@@ -336,6 +409,8 @@ class HrLettersController extends Controller
 
     public function destroyResignation(HrResignation $resignation): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can delete resignation records.');
+
         $resignation->delete();
         return back()->with('success', "Resignation record {$resignation->reference_no} deleted.");
     }
@@ -346,6 +421,8 @@ class HrLettersController extends Controller
 
     public function storeCertificate(Request $request): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin has authority to issue intern course completion certificates.');
+
         $validated = $request->validate([
             'intern_user_id'    => 'nullable|exists:users,id',
             'intern_name'       => 'required|string|max:191',
@@ -386,6 +463,11 @@ class HrLettersController extends Controller
 
     public function printCertificate(HrInternCertificate $certificate): View
     {
+        $authUser = auth()->user();
+        if (!$authUser->isSuperAdmin()) {
+            abort_unless($certificate->intern_user_id === $authUser->id || $certificate->intern_email === $authUser->email, 403, 'Zero-Trust RBAC: Access Denied to view this certificate.');
+        }
+
         $business = Business::find(session('active_business_id', auth()->user()->business_id ?? 1))
             ?? Business::first()
             ?? (object)[
@@ -404,6 +486,8 @@ class HrLettersController extends Controller
 
     public function destroyCertificate(HrInternCertificate $certificate): RedirectResponse
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Only Super Admin can delete intern certificates.');
+
         $certificate->delete();
         return back()->with('success', "Intern Certificate {$certificate->certificate_no} deleted.");
     }

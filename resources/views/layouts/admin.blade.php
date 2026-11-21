@@ -34,6 +34,7 @@
     <!-- Global Modals Partial -->
     @include('admin.partials.dialer-modal')
     @include('admin.partials.modal-confirm')
+    @include('admin.partials.task-popup-modal')
 
     <!-- Master Scripts Partial -->
     @include('admin.partials.scripts')

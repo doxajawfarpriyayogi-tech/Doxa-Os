@@ -165,6 +165,10 @@
             const isSavedCollapsed = localStorage.getItem('doxa-sidebar-collapsed') === 'true';
             if (isSavedCollapsed) {
                 sidebar.classList.add('collapsed');
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            } else {
+                sidebar.classList.remove('collapsed');
+                document.documentElement.classList.remove('sidebar-is-collapsed');
             }
         }
 
@@ -179,6 +183,7 @@
             } else {
                 // Desktop: toggle compact icon mode
                 const isNowCollapsed = sidebar.classList.toggle('collapsed');
+                document.documentElement.classList.toggle('sidebar-is-collapsed', isNowCollapsed);
                 localStorage.setItem('doxa-sidebar-collapsed', isNowCollapsed ? 'true' : 'false');
             }
         }
@@ -259,5 +264,308 @@
                 }
             });
         });
+
+        // ----------------------------------------------------------------------
+        // Universal Instant Live Table Search Engine
+        // ----------------------------------------------------------------------
+        initUniversalLiveSearch();
+
+        // ----------------------------------------------------------------------
+        // Global Omni-Live Topbar Search Engine ("keela list aaganum")
+        // ----------------------------------------------------------------------
+        initGlobalOmniSearch();
     });
+
+    function initGlobalOmniSearch() {
+        const wrap = document.getElementById('topbarOmniSearchWrap');
+        if (!wrap) return;
+
+        const input = document.getElementById('globalOmniSearchInput');
+        const dropdown = document.getElementById('globalSearchDropdown');
+        const inner = document.getElementById('globalSearchDropdownInner');
+        const clearBtn = document.getElementById('globalSearchClearBtn');
+        const spinner = document.getElementById('globalSearchSpinner');
+        const searchUrl = wrap.getAttribute('data-search-url') || '/admin/global-search';
+
+        if (!input || !dropdown || !inner) return;
+
+        let debounceTimer = null;
+        let selectedIndex = -1;
+        let currentAbort = null;
+
+        // Keyboard shortcut: '/' or 'Ctrl+K' / 'Cmd+K' to focus
+        document.addEventListener('keydown', function (e) {
+            if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) &&
+                document.activeElement !== input &&
+                !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                input.focus();
+                input.select();
+            } else if (e.key === 'Escape' && dropdown.style.display !== 'none') {
+                closeDropdown();
+            }
+        });
+
+        // Typing in the input
+        input.addEventListener('input', function () {
+            const query = this.value.trim();
+            if (clearBtn) clearBtn.style.display = query ? 'flex' : 'none';
+
+            if (query.length < 1) {
+                closeDropdown();
+                return;
+            }
+
+            clearTimeout(debounceTimer);
+            if (spinner) spinner.style.display = 'block';
+
+            debounceTimer = setTimeout(() => {
+                fetchResults(query);
+            }, 180);
+        });
+
+        // Clear button
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                clearBtn.style.display = 'none';
+                closeDropdown();
+                input.focus();
+            });
+        }
+
+        // Click outside to close
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) {
+                closeDropdown();
+            }
+        });
+
+        // Focus again if input has value
+        input.addEventListener('focus', function () {
+            if (this.value.trim().length >= 1 && inner.children.length > 0) {
+                dropdown.style.display = 'block';
+            }
+        });
+
+        // Keyboard navigation (ArrowDown, ArrowUp, Enter)
+        input.addEventListener('keydown', function (e) {
+            const items = dropdown.querySelectorAll('.search-result-item');
+            if (dropdown.style.display === 'none' || items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1) % items.length;
+                updateSelection(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                updateSelection(items);
+            } else if (e.key === 'Enter') {
+                if (selectedIndex >= 0 && items[selectedIndex]) {
+                    e.preventDefault();
+                    window.location.href = items[selectedIndex].href;
+                }
+            }
+        });
+
+        function updateSelection(items) {
+            items.forEach((item, idx) => {
+                if (idx === selectedIndex) {
+                    item.classList.add('selected');
+                    item.scrollIntoView({ block: 'nearest' });
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+
+        function closeDropdown() {
+            dropdown.style.display = 'none';
+            selectedIndex = -1;
+            if (spinner) spinner.style.display = 'none';
+        }
+
+        function fetchResults(query) {
+            if (currentAbort) {
+                currentAbort.abort();
+            }
+            currentAbort = new AbortController();
+
+            const url = searchUrl + '?q=' + encodeURIComponent(query);
+
+            fetch(url, {
+                signal: currentAbort.signal,
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (spinner) spinner.style.display = 'none';
+                renderDropdown(data, query);
+            })
+            .catch(err => {
+                if (err.name !== 'AbortError') {
+                    if (spinner) spinner.style.display = 'none';
+                }
+            });
+        }
+
+        function renderDropdown(data, query) {
+            selectedIndex = -1;
+            const categories = data.categories || {};
+            const keys = Object.keys(categories);
+
+            if (keys.length === 0 || data.total === 0) {
+                inner.innerHTML = `
+                    <div style="text-align: center; padding: 28px 16px; color: #94A3B8;">
+                        <i class="fa-solid fa-magnifying-glass" style="font-size: 26px; margin-bottom: 8px; opacity: 0.4; display: block;"></i>
+                        <div style="font-weight: 700; font-size: 13px; color: #475569;">No results found for "${escapeHtml(query)}"</div>
+                        <div style="font-size: 11.5px; margin-top: 4px;">Try searching by project, staff name, lead, task or invoice number.</div>
+                    </div>
+                `;
+                dropdown.style.display = 'block';
+                return;
+            }
+
+            let html = '';
+            keys.forEach(catName => {
+                const list = categories[catName];
+                if (!list || list.length === 0) return;
+
+                html += `<div class="search-category-group">`;
+                html += `<div class="search-category-title"><i class="fa-solid fa-folder-open" style="font-size: 10px;"></i> ${escapeHtml(catName)} <span style="font-size: 9px; opacity: 0.7;">(${list.length})</span></div>`;
+
+                list.forEach(item => {
+                    const icon = item.icon || 'fa-solid fa-arrow-up-right-from-square';
+                    const badge = item.badge ? `<span class="search-item-badge" style="background: rgba(99, 102, 241, 0.12); color: ${item.badge_color || '#6366F1'};">${escapeHtml(item.badge)}</span>` : '';
+
+                    html += `
+                        <a href="${item.url}" class="search-result-item" title="${escapeHtml(item.title)}">
+                            <div class="search-item-icon-box" style="background: rgba(99, 102, 241, 0.1); color: ${item.badge_color || '#6366F1'};">
+                                <i class="${icon}"></i>
+                            </div>
+                            <div class="search-item-content">
+                                <div class="search-item-title">${escapeHtml(item.title)}</div>
+                                <div class="search-item-sub">${escapeHtml(item.subtitle)}</div>
+                            </div>
+                            ${badge}
+                        </a>
+                    `;
+                });
+
+                html += `</div>`;
+            });
+
+            html += `
+                <div class="search-dropdown-footer">
+                    <span>${data.total} results found</span>
+                    <span style="font-size: 10px; opacity: 0.8;">Navigate: <strong style="font-family: monospace;">↑ ↓</strong> Select: <strong style="font-family: monospace;">↵</strong> Close: <strong style="font-family: monospace;">ESC</strong></span>
+                </div>
+            `;
+
+            inner.innerHTML = html;
+            dropdown.style.display = 'block';
+        }
+    }
+
+    function initUniversalLiveSearch() {
+        const searchInputs = document.querySelectorAll('.table-search-input, input[name="search"], input[type="search"], #hrTableSearch, input[id*="tableSearch" i], input[id*="TableSearch" i]');
+
+        searchInputs.forEach(input => {
+            if (input.id === 'globalOmniSearchInput') return; // Do not process global topbar input here
+
+            input.setAttribute('autocomplete', 'off');
+            input.setAttribute('autocorrect', 'off');
+            input.setAttribute('spellcheck', 'false');
+
+            input.addEventListener('input', function () {
+                const query = this.value.toLowerCase().trim();
+                
+                // Find associated table in the current card, wrapper, or page
+                let container = this.closest('.doxa-table-toolbar')?.parentElement || 
+                                this.closest('.table-container') || 
+                                this.closest('.glass-panel') ||
+                                this.closest('.doxa-table-container') ||
+                                this.closest('form')?.parentElement ||
+                                document;
+                let table = container.querySelector('.doxa-table, .glass-table, .table, table');
+                if (!table) return;
+
+                const tbody = table.querySelector('tbody');
+                if (!tbody) return;
+
+                const rows = tbody.querySelectorAll('tr:not(.live-search-empty-row):not(.table-empty-row)');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const rowText = (row.innerText || row.textContent).toLowerCase();
+                    if (!query || rowText.includes(query)) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                // Check or toggle empty row
+                let emptyRow = tbody.querySelector('.live-search-empty-row');
+                if (query && visibleCount === 0) {
+                    if (!emptyRow) {
+                        emptyRow = document.createElement('tr');
+                        emptyRow.className = 'live-search-empty-row';
+                        const colCount = table.querySelectorAll('thead th').length || 7;
+                        emptyRow.innerHTML = `<td colspan="${colCount}" style="text-align: center; padding: 32px 16px; color: #94A3B8; font-size: 13px;">
+                            <i class="fa-solid fa-magnifying-glass" style="font-size: 24px; margin-bottom: 8px; display: block; opacity: 0.5;"></i>
+                            No matching records found for "<strong style="color: #475569;">${escapeHtml(query)}</strong>"
+                        </td>`;
+                        tbody.appendChild(emptyRow);
+                    } else {
+                        emptyRow.style.display = '';
+                        emptyRow.querySelector('strong').innerText = query;
+                    }
+                } else if (emptyRow) {
+                    emptyRow.style.display = 'none';
+                }
+            });
+
+            // Enter key submits the parent form if full server-side search across all paginated pages is wanted
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const form = this.closest('form');
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // --------------------------------------------------------------------------
+    // Remove Anti-FOUC preload transition suppression smoothly on load
+    // --------------------------------------------------------------------------
+    function removePreload() {
+        if (document.documentElement.classList.contains('preload')) {
+            requestAnimationFrame(function() {
+                document.documentElement.classList.remove('preload');
+            });
+        }
+    }
+    if (document.readyState === 'complete') {
+        removePreload();
+    } else {
+        window.addEventListener('load', removePreload);
+        setTimeout(removePreload, 800);
+    }
 })();

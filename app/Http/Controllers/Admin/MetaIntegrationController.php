@@ -23,6 +23,14 @@ class MetaIntegrationController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(
+            auth()->user()->isSuperAdmin() || 
+            auth()->user()->hasPermission('campaign.create') || 
+            auth()->user()->hasPermission('marketing.edit'), 
+            403, 
+            'Zero-Trust RBAC: Access Denied to Meta Ads Gateway.'
+        );
+
         $verifyToken = config('services.meta.verify_token', env('META_WEBHOOK_VERIFY_TOKEN', 'doxa_meta_verify_token_2026'));
         $pageAccessToken = config('services.meta.page_access_token', env('META_PAGE_ACCESS_TOKEN', ''));
         $appSecret = config('services.meta.app_secret', env('META_APP_SECRET', ''));

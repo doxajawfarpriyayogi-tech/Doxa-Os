@@ -35,6 +35,41 @@ class TeamController extends Controller
     }
 
     /**
+     * Store a newly created team in storage.
+     */
+    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(
+            auth()->user()->hasPermission('team.edit') || auth()->user()->isSuperAdmin(),
+            403,
+            'Zero-Trust RBAC: Access Denied to Create Team.'
+        );
+
+        $validated = $request->validate([
+            'name'        => 'required|string|max:100',
+            'slug'        => 'nullable|string|max:100|unique:teams,slug',
+            'description' => 'nullable|string',
+            'status'      => 'nullable|in:active,inactive',
+        ]);
+
+        if (empty($validated['slug'])) {
+            $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+            $origSlug = $validated['slug'];
+            $i = 1;
+            while (Team::where('slug', $validated['slug'])->exists()) {
+                $validated['slug'] = $origSlug . '-' . $i++;
+            }
+        }
+
+        $validated['status'] = $validated['status'] ?? 'active';
+        $validated['created_by'] = auth()->id();
+
+        $team = Team::create($validated);
+
+        return back()->with('success', "Team '{$team->name}' created successfully.");
+    }
+
+    /**
      * Update an existing team.
      */
     public function update(Request $request, Team $team): \Illuminate\Http\RedirectResponse

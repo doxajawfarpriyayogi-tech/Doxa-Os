@@ -87,7 +87,7 @@
                     </span>
                 @endif
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 @if($todayAttendance && $todayAttendance->punch_in)
                     {{ \Carbon\Carbon::parse($todayAttendance->punch_in)->format('h:i A') }}
                 @else
@@ -112,7 +112,7 @@
                     {{ $avgProgress }}% Avg
                 </span>
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 {{ $completedModules }} / {{ $totalModules }} <span style="font-size: 13px; font-weight: 600; color: #64748B;">Completed</span>
             </div>
             <!-- Progress Bar -->
@@ -134,7 +134,7 @@
                     {{ $myTasks->count() }} Total
                 </span>
             </div>
-            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+            <div class="kpi-card-val mono" style="font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                 {{ $pendingTasks }} <span style="font-size: 13px; font-weight: 600; color: #64748B;">Pending Tasks</span>
             </div>
             <div class="kpi-card-meta" style="font-size: 11.5px; color: #64748B;">
@@ -153,7 +153,7 @@
                         <span class="kpi-card-title" style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">DAILY WORK REPORT</span>
                     </div>
                 </div>
-                <div style="font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">
                     Mandatory EOD Report
                 </div>
                 <div style="font-size: 11.5px; color: #64748B; margin-bottom: 12px;">
@@ -174,7 +174,7 @@
             <!-- Section 1: Active Intern Learning & Upskilling Modules -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 12px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-solid fa-book-open-reader" style="color: #6366F1;"></i>
                         <span>My Assigned Training &amp; Upskilling Modules</span>
                     </div>
@@ -198,20 +198,20 @@
                             @forelse($myTrainings as $t)
                             <tr style="border-bottom: 1px solid rgba(241, 245, 249, 0.9);">
                                 <td style="padding: 14px;">
-                                    <div style="font-weight: 700; font-size: 13px; color: #0F172A;">
+                                    <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">
                                         {{ $t->topic }}
                                     </div>
                                     <div style="font-size: 11px; color: #64748B;">
                                         Date: {{ \Carbon\Carbon::parse($t->training_date)->format('M d, Y') }}
                                     </div>
                                 </td>
-                                <td style="padding: 14px; font-size: 12px; color: #334155;">
+                                <td style="padding: 14px; font-size: 12px; color: var(--text-body);">
                                     <span style="font-weight: 600; color: #4338CA;">
                                         {{ $t->trainer_name ?? ($teamHead->name ?? 'Team Lead') }}
                                     </span>
                                 </td>
                                 <td style="padding: 14px; width: 140px;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">
                                         <span>{{ $t->progress_percent }}%</span>
                                     </div>
                                     <div style="width: 100%; height: 5px; background: #E2E8F0; border-radius: 9999px; overflow: hidden;">
@@ -252,7 +252,7 @@
             <!-- Section 2: My Assigned Sprint Tasks & Deliverables -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 12px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-solid fa-list-check" style="color: #EC4899;"></i>
                         <span>My Assigned Sprint Deliverables</span>
                     </div>
@@ -276,7 +276,7 @@
                             @forelse($myTasks as $task)
                             <tr style="border-bottom: 1px solid rgba(241, 245, 249, 0.9);">
                                 <td style="padding: 14px;">
-                                    <div style="font-weight: 700; font-size: 13px; color: #0F172A;">
+                                    <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">
                                         {{ $task->title }}
                                     </div>
                                     <div style="font-size: 11px; color: #64748B;">
@@ -334,7 +334,7 @@
             <!-- Team Colleagues Widget -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-solid fa-users" style="color: #38BDF8;"></i>
                         <span>{{ $primaryTeam->name ?? 'Department' }} Members</span>
                     </div>
@@ -348,7 +348,7 @@
                                 {{ strtoupper(substr($member->name, 0, 1)) }}
                             </div>
                             <div>
-                                <div style="font-size: 12.5px; font-weight: 700; color: #0F172A;">
+                                <div style="font-size: 12.5px; font-weight: 700; color: var(--text-dark);">
                                     {{ $member->name }}
                                 </div>
                                 <div style="font-size: 10.5px; color: #64748B;">
@@ -370,7 +370,7 @@
 
             <!-- Quick Action Shortcuts -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
-                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 14px;">
+                <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px;">
                     <i class="fa-solid fa-bolt" style="color: #F59E0B;"></i>
                     <span>Intern Quick Actions</span>
                 </div>
@@ -397,7 +397,7 @@
             <!-- Personal Reminders & Follow-ups -->
             <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
                 <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0F172A;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-dark);">
                         <i class="fa-regular fa-bell" style="color: #6366F1;"></i>
                         <span>My Reminders</span>
                     </div>
@@ -409,7 +409,7 @@
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     @forelse($myReminders as $rem)
                     <div style="padding: 8px 12px; background: rgba(248, 250, 252, 0.9); border-radius: 8px; border-left: 3px solid #6366F1; font-size: 12px;">
-                        <div style="font-weight: 700; color: #0F172A;">{{ $rem->title }}</div>
+                        <div style="font-weight: 700; color: var(--text-dark);">{{ $rem->title }}</div>
                         <div style="font-size: 10.5px; color: #64748B;">
                             {{ $rem->remind_at ? \Carbon\Carbon::parse($rem->remind_at)->format('M d, h:i A') : '' }}
                         </div>

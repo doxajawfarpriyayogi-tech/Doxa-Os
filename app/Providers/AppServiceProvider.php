@@ -32,8 +32,30 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.custom');
         Paginator::defaultSimpleView('vendor.pagination.custom');
 
-        if (request()->server('HTTP_X_FORWARDED_PROTO') === 'https' || request()->isSecure() || str_contains(request()->header('host', ''), 'trycloudflare.com') || str_contains(request()->header('host', ''), 'lhr.life')) {
+        $host = request()->header('x-forwarded-host') ?: request()->header('host', '');
+        $isCloudflare = str_contains($host, 'trycloudflare.com') 
+            || str_contains($host, 'cloudflare') 
+            || str_contains($host, 'lhr.life')
+            || request()->header('cf-ray') !== null
+            || request()->header('cf-connecting-ip') !== null;
+
+        $isHttps = request()->server('HTTP_X_FORWARDED_PROTO') === 'https'
+            || request()->header('x-forwarded-proto') === 'https'
+            || request()->isSecure()
+            || $isCloudflare;
+
+        if ($isHttps) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
+        if ($isCloudflare && !empty($host)) {
+            \Illuminate\Support\Facades\URL::forceRootUrl("https://{$host}");
+        } elseif (request()->getHost() === '127.0.0.1' && request()->getPort() == 8000) {
+            \Illuminate\Support\Facades\URL::forceRootUrl("http://127.0.0.1:8000");
+        } elseif (request()->getHost() === 'localhost' && request()->getPort() == 8000) {
+            \Illuminate\Support\Facades\URL::forceRootUrl("http://localhost:8000");
+        } elseif ($appUrl = config('app.url')) {
+            \Illuminate\Support\Facades\URL::forceRootUrl($appUrl);
         }
     }
 }

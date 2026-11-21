@@ -56,7 +56,7 @@ class PaymentController extends Controller
 
     public function destroy(Payment $payment)
     {
-        abort_unless(auth()->user()->hasPermission('payment.delete') || auth()->user()->hasPermission('payment.view') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        abort_unless(auth()->user()->hasPermission('payment.delete') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
 
         $invoice = $payment->invoice;
         $receiptNum = $payment->receipt_number;
