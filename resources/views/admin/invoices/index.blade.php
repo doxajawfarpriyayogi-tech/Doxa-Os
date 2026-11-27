@@ -122,7 +122,6 @@
                         <div>
                             <a href="{{ route('admin.invoices.show', $inv) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view invoice {{ $inv->invoice_number }}">
                                 <span>{{ $inv->invoice_number }}</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
                             </a>
                         </div>
                         <div style="font-size: 11px; color: #64748B;">{{ $inv->invoice_date }}</div>

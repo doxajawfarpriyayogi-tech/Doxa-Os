@@ -49,7 +49,7 @@ return [
                     'permission' => 'staff.view',
                 ],
                 [
-                    'title'      => 'Staff Attendance',
+                    'title'      => 'Attendance Matrix',
                     'icon'       => 'fa-solid fa-user-clock',
                     'route'      => 'admin.staff.attendance',
                     'pattern'    => 'admin.staff.attendance',
@@ -248,13 +248,6 @@ return [
                     'badge'      => 'HUB',
                 ],
                 [
-                    'title'      => 'Attendance Report',
-                    'icon'       => 'fa-solid fa-calendar-days',
-                    'route'      => 'admin.staff.attendance.report',
-                    'pattern'    => 'admin.staff.attendance.report',
-                    'permission' => 'staff-tracking.view',
-                ],
-                [
                     'title'      => 'Salary & Payroll Report',
                     'icon'       => 'fa-solid fa-money-check-dollar',
                     'route'      => 'admin.salaries.index',
@@ -403,25 +396,7 @@ return [
             'is_standalone' => true,
         ],
 
-        // 14. Staff Tracking & Attendance (Dedicated Real Sub-pages - Head & Admin Only)
-        [
-            'id'         => 'staff_tracking',
-            'title'      => 'Staff Tracking',
-            'icon'       => 'fa-solid fa-user-clock',
-            'permission' => 'staff-tracking.view',
-            'head_only'  => true,
-            'items'      => [
-                [
-                    'title'      => 'Attendance Matrix',
-                    'icon'       => 'fa-solid fa-calendar-check',
-                    'route'      => 'admin.staff.attendance',
-                    'pattern'    => 'admin.staff.attendance',
-                    'permission' => 'staff-tracking.view',
-                ],
-            ],
-        ],
-
-        // 15. Audit & Security (Direct Standalone - Super Admin Only)
+        // 14. Audit & Security (Direct Standalone - Super Admin Only)
         [
             'id'            => 'audit',
             'title'         => 'Audit Trails',

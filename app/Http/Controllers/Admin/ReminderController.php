@@ -37,18 +37,30 @@ class ReminderController extends Controller
                 $query->where('user_id', $selectedUserId);
             }
         } elseif ($user->isTeamHead()) {
+            $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
             if (!empty($selectedUserId)) {
-                $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
                 if (in_array((int)$selectedUserId, $allowedIds, true)) {
-                    $query->where('user_id', $selectedUserId);
+                    $query->where(function($q) use ($selectedUserId) {
+                        $q->where('user_id', $selectedUserId)
+                          ->orWhere('created_by', $selectedUserId);
+                    });
                 } else {
-                    $query->where('user_id', $user->id);
+                    $query->where(function($q) use ($user) {
+                        $q->where('user_id', $user->id)
+                          ->orWhere('created_by', $user->id);
+                    });
                 }
             } else {
-                $query->where('user_id', $user->id);
+                $query->where(function($q) use ($user, $allowedIds) {
+                    $q->whereIn('user_id', $allowedIds)
+                      ->orWhere('created_by', $user->id);
+                });
             }
         } else {
-            $query->where('user_id', $user->id);
+            $query->where(function($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('created_by', $user->id);
+            });
         }
 
         if (!empty($status) && $status !== 'all') {
@@ -68,18 +80,30 @@ class ReminderController extends Controller
                 $kpiQuery->where('user_id', $selectedUserId);
             }
         } elseif ($user->isTeamHead()) {
+            $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
             if (!empty($selectedUserId)) {
-                $allowedIds = $user->getAssignableStaffAndInterns()->pluck('id')->push($user->id)->toArray();
                 if (in_array((int)$selectedUserId, $allowedIds, true)) {
-                    $kpiQuery->where('user_id', $selectedUserId);
+                    $kpiQuery->where(function($q) use ($selectedUserId) {
+                        $q->where('user_id', $selectedUserId)
+                          ->orWhere('created_by', $selectedUserId);
+                    });
                 } else {
-                    $kpiQuery->where('user_id', $user->id);
+                    $kpiQuery->where(function($q) use ($user) {
+                        $q->where('user_id', $user->id)
+                          ->orWhere('created_by', $user->id);
+                    });
                 }
             } else {
-                $kpiQuery->where('user_id', $user->id);
+                $kpiQuery->where(function($q) use ($user, $allowedIds) {
+                    $q->whereIn('user_id', $allowedIds)
+                      ->orWhere('created_by', $user->id);
+                });
             }
         } else {
-            $kpiQuery->where('user_id', $user->id);
+            $kpiQuery->where(function($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('created_by', $user->id);
+            });
         }
 
         $totalPending = (clone $kpiQuery)->where('status', 'pending')->count();
@@ -93,6 +117,8 @@ class ReminderController extends Controller
         $staffUsers = User::where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'role']);
+
+        // Load all active heads, staff, interns, and admins so reminders can be assigned across the organization
 
         $heads = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_head'));
         $staffList = $staffUsers->filter(fn($u) => str_ends_with((string)$u->role, '_staff') || $u->role === 'staff');

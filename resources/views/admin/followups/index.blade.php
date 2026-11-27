@@ -114,6 +114,22 @@
             </thead>
             <tbody>
                 @forelse($followUps as $fu)
+                @php
+                    $lead = $fu->lead;
+                    $cleanPhone = $lead ? preg_replace('/[^0-9]/', '', $lead->phone) : '';
+                    $fuData = [
+                        'prospect' => $lead?->name ?? ('Prospect #' . $fu->lead_id),
+                        'company' => $lead?->company_name ?? 'Individual Prospect',
+                        'phone' => $lead?->phone ?? '',
+                        'clean_phone' => $cleanPhone,
+                        'source' => $lead?->source ?? 'Direct',
+                        'stage' => $lead?->stage ?? 'NEW',
+                        'assigned_staff' => $lead?->assignedUser?->name ?? 'Unassigned',
+                        'scheduled_at' => $fu->scheduled_at ? $fu->scheduled_at->format('d M Y, h:i A') : 'N/A',
+                        'status' => $fu->status,
+                        'notes' => $fu->note ?? 'No follow-up notes recorded.'
+                    ];
+                @endphp
                 <tr style="border-bottom: 1px solid #F1F5F9;">
                     <td style="padding: 12px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         <a href="{{ route('admin.leads.show', $fu->lead) }}" style="font-weight: 700; color: #0F172A; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view prospect {{ $fu->lead?->name }}">
@@ -144,16 +160,9 @@
                     </td>
                     <td style="padding: 12px 24px 12px 10px; text-align: right; white-space: nowrap;">
                         <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                            <a href="{{ route('admin.leads.edit', $fu->lead) }}" class="btn-table-action" title="Edit Lead / Follow-up">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </a>
-                            <form method="POST" action="{{ route('admin.followups.destroy', $fu) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this follow-up?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Follow-up" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </form>
+                            <button type="button" class="btn-table-action" onclick="openViewFollowupModal({{ json_encode($fuData) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Follow-up Details">
+                                <i class="fa-solid fa-eye" style="font-size: 12px;"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -240,18 +249,9 @@
                         <i class="fa-brands fa-whatsapp"></i>
                     </a>
                 @endif
-                @if($lead)
-                    <a href="{{ route('admin.leads.edit', $lead) }}" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; text-decoration: none;" title="Edit Lead / Follow-up">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </a>
-                @endif
-                <form method="POST" action="{{ route('admin.followups.destroy', $fu) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to permanently delete this follow-up?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-table-action" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: #DC2626; border: 1px solid #FECACA; background: #FEF2F2;" title="Delete Follow-up">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </form>
+                <button type="button" class="btn-table-action" onclick="openViewFollowupModal({{ json_encode($fuData) }})" style="width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; cursor: pointer;" title="View Follow-up Details">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
         </div>
         @empty
@@ -269,4 +269,112 @@
     {{ $followUps->links() }}
 </div>
 @endif
+
+<!-- Modal: Follow-up View Details -->
+<div id="viewFollowupModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 520px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="padding: 18px 22px; background: linear-gradient(135deg, #F8FAFC, #EEF2FF); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #C7D2FE;">
+                    <i class="fa-solid fa-eye"></i>
+                </div>
+                <div>
+                    <h3 id="fu_modal_prospect" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">Prospect Details</h3>
+                    <span id="fu_modal_company" style="font-size: 11.5px; color: #64748B;">Company Name</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeViewFollowupModal()" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #64748B; cursor: pointer;">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Scheduled Time</div>
+                    <div id="fu_modal_time" style="font-size: 13px; font-weight: 700; color: #0F172A; margin-top: 3px;"></div>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Assigned Staff</div>
+                    <div id="fu_modal_staff" style="font-size: 13px; font-weight: 700; color: #4F46E5; margin-top: 3px;"></div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Lead Stage / Source</div>
+                    <div id="fu_modal_stage_source" style="font-size: 12.5px; font-weight: 600; color: #0F172A; margin-top: 3px;"></div>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Status</div>
+                    <div id="fu_modal_status" style="font-size: 12.5px; font-weight: 700; margin-top: 3px;"></div>
+                </div>
+            </div>
+
+            <!-- Follow-up Notes -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 5px;">
+                    <i class="fa-regular fa-note-sticky" style="color: #6366F1; margin-right: 4px;"></i> Follow-up Discussion Notes
+                </div>
+                <div id="fu_modal_notes" style="font-size: 12.5px; color: #1E293B; line-height: 1.5; white-space: pre-wrap;"></div>
+            </div>
+
+            <!-- Quick Communication Bar -->
+            <div id="fu_modal_comm_bar" style="display: flex; gap: 8px;">
+                <a id="fu_modal_call_btn" href="#" class="btn btn-primary" style="flex: 1; justify-content: center; height: 36px; font-size: 12px;">
+                    <i class="fa-solid fa-phone"></i> Call Prospect
+                </a>
+                <a id="fu_modal_wa_btn" href="#" target="_blank" class="btn" style="background: #16A34A; color: #FFF; padding: 0 14px; height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="padding: 12px 22px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end;">
+            <button type="button" onclick="closeViewFollowupModal()" style="padding: 7px 18px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; font-weight: 700; font-size: 12px; cursor: pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openViewFollowupModal(data) {
+    document.getElementById('fu_modal_prospect').innerText = data.prospect;
+    document.getElementById('fu_modal_company').innerText = data.company || 'Individual Prospect';
+    document.getElementById('fu_modal_time').innerText = data.scheduled_at;
+    document.getElementById('fu_modal_staff').innerText = data.assigned_staff;
+    document.getElementById('fu_modal_stage_source').innerText = data.stage + ' • ' + data.source;
+    
+    const statusEl = document.getElementById('fu_modal_status');
+    statusEl.innerText = data.status;
+    statusEl.style.color = (data.status === 'COMPLETED') ? '#10B981' : '#6366F1';
+
+    document.getElementById('fu_modal_notes').innerText = data.notes || 'No notes recorded.';
+
+    const callBtn = document.getElementById('fu_modal_call_btn');
+    const waBtn = document.getElementById('fu_modal_wa_btn');
+    const commBar = document.getElementById('fu_modal_comm_bar');
+
+    if (data.phone) {
+        commBar.style.display = 'flex';
+        callBtn.href = 'tel:' + data.phone;
+        waBtn.href = 'https://wa.me/91' + data.clean_phone + '?text=Hello%20' + encodeURIComponent(data.prospect);
+    } else {
+        commBar.style.display = 'none';
+    }
+
+    const modal = document.getElementById('viewFollowupModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeViewFollowupModal() {
+    const modal = document.getElementById('viewFollowupModal');
+    if (modal) modal.style.display = 'none';
+}
+
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('viewFollowupModal');
+    if (e.target === modal) closeViewFollowupModal();
+});
+</script>
 @endsection

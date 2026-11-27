@@ -6,9 +6,9 @@
 
 
 <!-- Header Area -->
-<div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="crm-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
     <div>
-        <h1 class="crm-title" style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0;">
+        <h1 class="crm-title" style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0;">
             <i class="fa-solid fa-graduation-cap" style="color: #6366F1; margin-right: 8px;"></i>
             @if(auth()->user()->isIntern())
                 My Training &amp; Upskilling
@@ -16,7 +16,7 @@
                 Intern Training &amp; Upskilling
             @endif
         </h1>
-        <p style="color: #64748B; font-size: 13px; margin: 4px 0 0 0;">
+        <p style="color: #64748B; font-size: 12.5px; margin: 3px 0 0 0;">
             @if(auth()->user()->isIntern())
                 Track your personal training sessions, learning milestones, and mentor evaluation.
             @else
@@ -25,65 +25,65 @@
         </p>
     </div>
     @if(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead())
-    <button type="button" onclick="openAssignTrainingModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+    <button type="button" onclick="openAssignTrainingModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); padding: 8px 16px; font-size: 12.5px;">
         <i class="fa-solid fa-plus"></i> Assign Training
     </button>
     @endif
 </div>
 
 <!-- 4 Top KPI Cards -->
-<div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+<div class="crm-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
     <!-- Metric 1: Training Modules -->
-    <a href="{{ route('admin.trainings.index') }}" class="crm-kpi-card {{ empty($status) ? 'active-kpi-total' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Show All Modules">
-        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+    <a href="{{ route('admin.trainings.index') }}" class="crm-kpi-card {{ empty($status) ? 'active-kpi-total' : '' }}" style="background: #FFF; border-radius: 14px; padding: 12px 16px; text-decoration: none; color: inherit; cursor: pointer;" title="Show All Modules">
+        <div class="kpi-avatar-box" style="width: 38px; height: 38px; border-radius: 10px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 16px;">
             <i class="fa-solid fa-book-open"></i>
         </div>
         <div class="kpi-info-box">
-            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Training Modules</div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0F172A;">{{ $totalTrainings }}</div>
-            <div class="kpi-info-sub" style="font-size: 11px; color: #6366F1;">Curriculum Sessions</div>
+            <div class="kpi-info-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Training Modules</div>
+            <div class="kpi-info-value" style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $totalTrainings }}</div>
+            <div class="kpi-info-sub" style="font-size: 10.5px; color: #6366F1;">Curriculum Sessions</div>
         </div>
     </a>
 
-    <!-- Metric 2: Active Interns / Scheduled Modules for Intern -->
-    <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="crm-kpi-card {{ ($status ?? '') === 'Scheduled' ? 'active-kpi-new' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Scheduled">
-        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-            <i class="fa-solid {{ auth()->user()->isIntern() ? 'fa-calendar-check' : 'fa-user-graduate' }}"></i>
+    <!-- Metric 2: Scheduled Modules -->
+    <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="crm-kpi-card {{ ($status ?? '') === 'Scheduled' ? 'active-kpi-new' : '' }}" style="background: #FFF; border-radius: 14px; padding: 12px 16px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Scheduled">
+        <div class="kpi-avatar-box" style="width: 38px; height: 38px; border-radius: 10px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+            <i class="fa-solid fa-calendar-check"></i>
         </div>
         <div class="kpi-info-box">
-            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">
-                {{ auth()->user()->isIntern() ? 'Scheduled' : 'Active Interns' }}
+            <div class="kpi-info-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">
+                Scheduled
             </div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #0EA5E9;">
-                {{ auth()->user()->isIntern() ? $scheduledCount : $totalInterns }}
+            <div class="kpi-info-value" style="font-size: 20px; font-weight: 800; color: #0EA5E9; line-height: 1.2;">
+                {{ $scheduledCount }}
             </div>
-            <div class="kpi-info-sub" style="font-size: 11px; color: #0EA5E9;">
-                {{ auth()->user()->isIntern() ? 'Upcoming Sessions' : 'In Training' }}
+            <div class="kpi-info-sub" style="font-size: 10.5px; color: #0EA5E9;">
+                {{ !auth()->user()->isIntern() ? "Across {$totalInterns} Interns" : 'Upcoming Sessions' }}
             </div>
         </div>
     </a>
 
     <!-- Metric 3: In Progress -->
-    <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="crm-kpi-card {{ ($status ?? '') === 'In Progress' ? 'active-kpi-progress' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter In Progress Trainings">
-        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+    <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="crm-kpi-card {{ ($status ?? '') === 'In Progress' ? 'active-kpi-progress' : '' }}" style="background: #FFF; border-radius: 14px; padding: 12px 16px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter In Progress Trainings">
+        <div class="kpi-avatar-box" style="width: 38px; height: 38px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 16px;">
             <i class="fa-solid fa-spinner"></i>
         </div>
         <div class="kpi-info-box">
-            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">In Progress</div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #F59E0B;">{{ $inProgressCount }}</div>
-            <div class="kpi-info-sub" style="font-size: 11px; color: #F59E0B;">Under Review</div>
+            <div class="kpi-info-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">In Progress</div>
+            <div class="kpi-info-value" style="font-size: 20px; font-weight: 800; color: #F59E0B; line-height: 1.2;">{{ $inProgressCount }}</div>
+            <div class="kpi-info-sub" style="font-size: 10.5px; color: #F59E0B;">Under Review</div>
         </div>
     </a>
 
     <!-- Metric 4: Completed -->
-    <a href="{{ route('admin.trainings.index') }}?status=Completed" class="crm-kpi-card {{ ($status ?? '') === 'Completed' ? 'active-kpi-won' : '' }}" style="background: #FFF; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Completed Trainings">
-        <div class="kpi-avatar-box" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+    <a href="{{ route('admin.trainings.index') }}?status=Completed" class="crm-kpi-card {{ ($status ?? '') === 'Completed' ? 'active-kpi-won' : '' }}" style="background: #FFF; border-radius: 14px; padding: 12px 16px; text-decoration: none; color: inherit; cursor: pointer;" title="Filter Completed Trainings">
+        <div class="kpi-avatar-box" style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 16px;">
             <i class="fa-solid fa-award"></i>
         </div>
         <div class="kpi-info-box">
-            <div class="kpi-info-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
-            <div class="kpi-info-value" style="font-size: 22px; font-weight: 800; color: #10B981;">{{ $completedCount }}</div>
-            <div class="kpi-info-sub" style="font-size: 11px; color: #10B981;">Passed Evaluation</div>
+            <div class="kpi-info-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Completed</div>
+            <div class="kpi-info-value" style="font-size: 20px; font-weight: 800; color: #10B981; line-height: 1.2;">{{ $completedCount }}</div>
+            <div class="kpi-info-sub" style="font-size: 10.5px; color: #10B981;">Passed Evaluation</div>
         </div>
     </a>
 </div>
@@ -138,38 +138,77 @@
         flex-shrink: 0;
     }
 }
+html[data-theme="dark"] .table-search-box {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+}
+html[data-theme="dark"] .table-search-box input {
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .table-search-box input::placeholder {
+    color: #64748B !important;
+}
+html[data-theme="dark"] .btn-table-reset {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #94A3B8 !important;
+}
 </style>
 
 <!-- Primary Hero: Full-Width Table View Only -->
 <div class="doxa-table-container">
-    <div style="padding: 16px 20px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 15px;">
+    <div style="padding: 12px 18px; border-bottom: 1px solid rgba(226, 232, 240, 0.8); display: flex; justify-content: space-between; align-items: center; background: rgba(248, 250, 252, 0.6); flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 13px;">
                 <i class="fa-solid fa-graduation-cap"></i>
             </div>
             <div>
-                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
                     <span>{{ auth()->user()->isIntern() ? 'My Training Work History' : 'Intern Training Work History' }}</span>
-                    <span class="badge-pill badge-pill-slate" style="font-size: 11px;">
+                    <span class="badge-pill badge-pill-slate" style="font-size: 10.5px; padding: 2px 7px;">
                         {{ $trainings->total() ?? count($trainings) }} Sessions
                     </span>
                 </h3>
             </div>
         </div>
 
-        <div class="training-filter-pills">
-            <a href="{{ route('admin.trainings.index') }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}">
-                All ({{ $totalTrainings }})
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <!-- Instant Live & Server-Side Search Box -->
+            <form method="GET" action="{{ route('admin.trainings.index') }}" style="display: inline-flex; align-items: center; margin: 0;">
+                @if(!empty($status))
+                    <input type="hidden" name="status" value="{{ $status }}">
+                @endif
+                <div class="table-search-box" style="min-width: 190px; max-width: 260px; height: 30px; background: #FFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); transition: all 0.2s;">
+                    <i class="fa-solid fa-magnifying-glass" style="font-size: 11px; color: #94A3B8;"></i>
+                    <input type="text" name="search" class="table-search-input" value="{{ request('search', $search ?? '') }}" placeholder="Search topic, intern, trainer..." autocomplete="off" spellcheck="false" style="border: none; outline: none; background: transparent; font-size: 11.5px; color: #0F172A; width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500;">
+                    @if(request('search'))
+                        <a href="{{ route('admin.trainings.index', array_filter(['status' => $status])) }}" style="color: #94A3B8; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center;" title="Clear search">
+                            <i class="fa-solid fa-xmark"></i>
+                        </a>
+                    @endif
+                </div>
+            </form>
+
+            <div class="training-filter-pills" style="display: inline-flex; align-items: center; gap: 4px;">
+                <a href="{{ route('admin.trainings.index', array_filter(['search' => request('search')])) }}" class="badge-pill {{ empty($status) ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="padding: 3px 8px; font-size: 11px;">
+                    All ({{ $totalTrainings }})
+                </a>
+                <a href="{{ route('admin.trainings.index', array_filter(['status' => 'Scheduled', 'search' => request('search')])) }}" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}" style="padding: 3px 8px; font-size: 11px;">
+                    Scheduled ({{ $scheduledCount }})
+                </a>
+                <a href="{{ route('admin.trainings.index', array_filter(['status' => 'In Progress', 'search' => request('search')])) }}" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}" style="padding: 3px 8px; font-size: 11px;">
+                    In Progress ({{ $inProgressCount }})
+                </a>
+                <a href="{{ route('admin.trainings.index', array_filter(['status' => 'Completed', 'search' => request('search')])) }}" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}" style="padding: 3px 8px; font-size: 11px;">
+                    Completed ({{ $completedCount }})
+                </a>
+            </div>
+
+            @if(request('search') || !empty($status))
+            <a href="{{ route('admin.trainings.index') }}" class="btn-table-reset" style="padding: 3px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; border-radius: 6px; background: #F1F5F9; color: #64748B; font-weight: 600; border: 1px solid #E2E8F0;" title="Reset all filters">
+                <i class="fa-solid fa-rotate-left"></i> Reset
             </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Scheduled" class="badge-pill {{ $status === 'Scheduled' ? 'badge-pill-blue' : 'badge-pill-slate' }}">
-                Scheduled ({{ $scheduledCount }})
-            </a>
-            <a href="{{ route('admin.trainings.index') }}?status=In Progress" class="badge-pill {{ $status === 'In Progress' ? 'badge-pill-amber' : 'badge-pill-slate' }}">
-                In Progress ({{ $inProgressCount }})
-            </a>
-            <a href="{{ route('admin.trainings.index') }}?status=Completed" class="badge-pill {{ $status === 'Completed' ? 'badge-pill-green' : 'badge-pill-slate' }}">
-                Completed ({{ $completedCount }})
-            </a>
+            @endif
         </div>
     </div>
 
@@ -178,67 +217,67 @@
         <table class="doxa-table training-table" id="trainings-table" style="width: 100% !important; table-layout: fixed !important; border-collapse: collapse;">
             <thead>
                 <tr>
-                    <th style="width: 25%; padding: 12px 14px;">TOPIC &amp; NOTES</th>
-                    <th style="width: 16%; padding: 12px 12px;">INTERN</th>
-                    <th style="width: 13%; padding: 12px 12px;">TRAINER</th>
-                    <th style="width: 11%; padding: 12px 12px;">DATE</th>
-                    <th style="width: 11%; padding: 12px 12px;">PROGRESS</th>
-                    <th style="width: 11%; padding: 12px 12px;">STATUS</th>
-                    <th style="width: 13%; padding: 12px 24px 12px 10px; text-align: right;">ACTION</th>
+                    <th style="width: 25%; padding: 8px 12px; font-size: 11px;">TOPIC &amp; NOTES</th>
+                    <th style="width: 16%; padding: 8px 12px; font-size: 11px;">INTERN</th>
+                    <th style="width: 13%; padding: 8px 12px; font-size: 11px;">TRAINER</th>
+                    <th style="width: 11%; padding: 8px 12px; font-size: 11px;">DATE</th>
+                    <th style="width: 11%; padding: 8px 12px; font-size: 11px;">PROGRESS</th>
+                    <th style="width: 11%; padding: 8px 12px; font-size: 11px;">STATUS</th>
+                    <th style="width: 13%; padding: 8px 20px 8px 10px; text-align: right; font-size: 11px;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($trainings as $tr)
-                <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
-                    <td style="padding: 12px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <a href="javascript:void(0)" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view training session details">
+                <tr style="border-bottom: 1px solid #F1F5F9; font-size: 12px;">
+                    <td style="padding: 7px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <a href="javascript:void(0)" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view training session details">
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->topic }}</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
                         </a>
-                        <div style="font-size: 11.5px; color: #64748B; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->notes ?? 'No notes added.' }}</div>
+                        <div style="font-size: 11px; color: #64748B; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->notes ?? 'No notes added.' }}</div>
                     </td>
-                    <td style="padding: 12px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        <strong style="color: #0F172A; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->name }}</strong>
-                        <div style="font-size: 11px; color: #64748B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->email }}</div>
+                    <td style="padding: 7px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        <strong style="color: #0F172A; font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->name }}</strong>
+                        <div style="font-size: 10.5px; color: #64748B; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $tr->intern?->email }}</div>
                     </td>
-                    <td style="padding: 12px 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    <td style="padding: 7px 12px; font-size: 12px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         {{ $tr->trainer?->name ?? 'Head of Marketing' }}
                     </td>
-                    <td style="padding: 12px 12px; font-size: 12px; color: #64748B; white-space: nowrap;">
+                    <td style="padding: 7px 12px; font-size: 11.5px; color: #64748B; white-space: nowrap;">
                         {{ $tr->training_date->format('d M Y') }}
                     </td>
-                    <td style="padding: 12px 12px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="flex: 1; height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                    <td style="padding: 7px 12px;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <div style="flex: 1; height: 5px; background: #E2E8F0; border-radius: 999px; overflow: hidden;">
                                 <div style="width: {{ $tr->progress_percent }}%; height: 100%; background: #2563EB;"></div>
                             </div>
-                            <span style="font-size: 11px; font-weight: 700; color: #334155;">{{ $tr->progress_percent }}%</span>
+                            <span style="font-size: 10.5px; font-weight: 700; color: #334155;">{{ $tr->progress_percent }}%</span>
                         </div>
                     </td>
-                    <td style="padding: 12px 12px; white-space: nowrap;">
+                    <td style="padding: 7px 12px; white-space: nowrap;">
                         @if($tr->status === 'Completed')
-                            <span class="badge-pill badge-pill-green" style="font-size: 11px;">Completed</span>
+                            <span class="badge-pill badge-pill-green" style="font-size: 10px; padding: 2px 7px;">Completed</span>
                         @elseif($tr->status === 'In Progress')
-                            <span class="badge-pill badge-pill-amber" style="font-size: 11px;">In Progress</span>
+                            <span class="badge-pill badge-pill-amber" style="font-size: 10px; padding: 2px 7px;">In Progress</span>
                         @else
-                            <span class="badge-pill badge-pill-blue" style="font-size: 11px;">{{ $tr->status }}</span>
+                            <span class="badge-pill badge-pill-blue" style="font-size: 10px; padding: 2px 7px;">{{ $tr->status }}</span>
                         @endif
                     </td>
-                    <td style="padding: 12px 24px 12px 10px; text-align: right; white-space: nowrap;">
-                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                    <td style="padding: 7px 20px 7px 10px; text-align: right; white-space: nowrap;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
                             @if(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead())
-                                <button type="button" onclick="openEditTrainingModal({{ json_encode($tr) }})" class="btn-table-action" title="Edit Training Session">
+                                <button type="button" onclick="openEditTrainingModal({{ json_encode($tr) }})" class="btn-table-action" style="width: 28px; height: 28px; font-size: 11.5px;" title="Edit Training Session">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
                                 <form method="POST" action="{{ route('admin.trainings.destroy', $tr) }}" style="display: inline;" onsubmit="return confirm('Delete training record \'{{ addslashes($tr->topic) }}\'?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Record" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                    <button type="submit" class="btn-table-action" style="width: 28px; height: 28px; font-size: 11.5px; color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Record" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
                             @else
-                                <button type="button" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" class="btn-table-action" title="View Training Details">
+                                <button type="button" onclick="openViewTrainingModal({{ json_encode($tr->load(['intern', 'trainer'])) }})" class="btn-table-action" style="width: 28px; height: 28px; font-size: 11.5px;" title="View Training Details">
                                     <i class="fa-solid fa-eye"></i>
                                 </button>
                             @endif
@@ -355,7 +394,7 @@
 
 <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
 @if(method_exists($trainings, 'links'))
-<div class="doxa-table-pagination-outside" style="margin-top: 16px;">
+<div class="doxa-table-pagination-outside" style="margin-top: 10px; margin-bottom: 16px;">
     {{ $trainings->links() }}
 </div>
 @endif
@@ -399,9 +438,22 @@
                                 Assigned Intern <span style="color: #EF4444;">*</span>
                             </label>
                             <select name="intern_id" required style="width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 9px 12px; font-size: 13px; background: #FFF; font-weight: 600;">
-                                @foreach($interns as $intern)
-                                    <option value="{{ $intern->id }}">{{ $intern->name }} ({{ $intern->email }})</option>
-                                @endforeach
+                                @if(isset($departmentInterns) && $departmentInterns->isNotEmpty() && isset($otherInterns) && $otherInterns->isNotEmpty())
+                                    <optgroup label="My Department Interns ({{ $departmentInterns->count() }})">
+                                        @foreach($departmentInterns as $intern)
+                                            <option value="{{ $intern->id }}">{{ $intern->name }} ({{ $intern->email }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                    <optgroup label="Other Department Interns ({{ $otherInterns->count() }})">
+                                        @foreach($otherInterns as $intern)
+                                            <option value="{{ $intern->id }}">{{ $intern->name }} ({{ $intern->email }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @else
+                                    @foreach($interns as $intern)
+                                        <option value="{{ $intern->id }}">{{ $intern->name }} ({{ $intern->email }})</option>
+                                    @endforeach
+                                @endif
                             </select>
                         </div>
 

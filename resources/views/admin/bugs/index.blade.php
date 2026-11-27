@@ -14,53 +14,6 @@
         </div>
     </div>
     <div class="form-header-actions">
-        <!-- Manage Columns Dropdown -->
-        <div class="manage-cols-dropdown-wrap" data-table-id="bugs-table">
-            <button type="button" class="btn-manage-cols">
-                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
-            </button>
-            <div class="manage-cols-popover">
-                <div class="manage-cols-header">
-                    <span class="manage-cols-title">Manage Columns</span>
-                    <button type="button" class="btn-reset-cols">Reset</button>
-                </div>
-                <div class="manage-cols-list">
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="bug_id" checked>
-                        <span>Bug #</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="summary" checked>
-                        <span>Bug Summary</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="project" checked>
-                        <span>Project</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="severity" checked>
-                        <span>Severity</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="env" checked>
-                        <span>Environment</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="assignee" checked>
-                        <span>Assignee</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="status" checked>
-                        <span>Status</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="actions" checked>
-                        <span>Action</span>
-                    </label>
-                </div>
-            </div>
-        </div>
-
         <a href="{{ route('admin.bugs.create') }}" class="btn-form-submit" style="background: #EF4444; border-color: #DC2626; text-decoration: none !important;">
             <i class="fa-solid fa-plus"></i> Report New Bug
         </a>
@@ -139,8 +92,76 @@
         <button type="submit" class="btn-form-cancel">
             <i class="fa-solid fa-filter"></i> Filter
         </button>
+
+        @if(request()->hasAny(['search', 'project_id', 'severity', 'status']))
+        <a href="{{ route('admin.bugs.index') }}" class="btn-table-reset" style="text-decoration: none;" title="Reset filters">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+        </a>
+        @endif
+
+        <!-- Manage Columns Dropdown -->
+        <div class="manage-cols-dropdown-wrap" data-table-id="bugs-table" style="flex-shrink: 0;">
+            <button type="button" class="btn-manage-cols">
+                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
+            </button>
+            <div class="manage-cols-popover">
+                <div class="manage-cols-header">
+                    <span class="manage-cols-title">Manage Columns</span>
+                    <button type="button" class="btn-reset-cols">Reset</button>
+                </div>
+                <div class="manage-cols-list">
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="bug_id" checked>
+                        <span>Bug #</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="summary" checked>
+                        <span>Bug Summary</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="project" checked>
+                        <span>Project</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="severity" checked>
+                        <span>Severity</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="env" checked>
+                        <span>Environment</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="assignee" checked>
+                        <span>Assignee</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="status" checked>
+                        <span>Status</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="actions" checked>
+                        <span>Action</span>
+                    </label>
+                </div>
+            </div>
+        </div>
     </form>
 </div>
+
+<style>
+#bugs-table th[data-col="bug_id"],
+#bugs-table td[data-col="bug_id"] {
+    white-space: nowrap !important;
+    min-width: 115px !important;
+    width: 115px !important;
+}
+#bugs-table td[data-col="bug_id"] a {
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+}
+</style>
 
 <!-- Bugs Table -->
 <div class="doxa-table-container">
@@ -148,7 +169,7 @@
         <table class="doxa-table" id="bugs-table">
             <thead>
                 <tr>
-                    <th data-col="bug_id">Bug #</th>
+                    <th data-col="bug_id" style="white-space: nowrap !important; min-width: 115px; width: 115px;">Bug #</th>
                     <th data-col="summary">Bug Summary</th>
                     <th data-col="project">Project</th>
                     <th data-col="severity">Severity</th>
@@ -161,10 +182,10 @@
             <tbody>
                 @forelse($bugs as $bug)
                 <tr>
-                    <td data-col="bug_id">
-                        <a href="{{ route('admin.bugs.show', $bug) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" onmouseover="this.style.color='#DC2626'; this.style.textDecoration='underline';" onmouseout="this.style.color='#EF4444'; this.style.textDecoration='none';" title="Click to view bug #BUG-{{ $bug->id }}">
-                            <span>#BUG-{{ $bug->id }}</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7;"></i>
+                    <td data-col="bug_id" style="white-space: nowrap !important; min-width: 115px; width: 115px;">
+                        <a href="{{ route('admin.bugs.show', $bug) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #EF4444; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap !important;" onmouseover="this.style.color='#DC2626'; this.style.textDecoration='underline';" onmouseout="this.style.color='#EF4444'; this.style.textDecoration='none';" title="Click to view bug #BUG-{{ $bug->id }}">
+                            <span style="white-space: nowrap !important;">#BUG-{{ $bug->id }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px; opacity: 0.7; flex-shrink: 0;"></i>
                         </a>
                     </td>
                     <td data-col="summary">

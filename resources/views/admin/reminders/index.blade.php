@@ -137,29 +137,35 @@ html[data-theme="dark"] select[name="user_id"] optgroup {
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;">
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead())
                 <form method="GET" action="{{ route('admin.reminders.index') }}" style="margin: 0; display: inline-flex; align-items: center; margin-right: 4px;">
                     @if(!empty($status))
                         <input type="hidden" name="status" value="{{ $status }}">
                     @endif
                     <select name="user_id" onchange="this.form.submit()" style="font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #fff; color: #1E293B; font-weight: 600; cursor: pointer; outline: none;">
-                        <option value="">👥 All Reminders (Company-Wide)</option>
+                        <option value="">{{ auth()->user()->isSuperAdmin() ? '👥 All Reminders (Company-Wide)' : '👥 All Department Reminders' }}</option>
                         <option value="{{ auth()->id() }}" {{ request('user_id') == auth()->id() ? 'selected' : '' }}>👤 My Reminders Only</option>
+                        @if($heads->isNotEmpty())
                         <optgroup label="👑 Department Heads">
                             @foreach($heads as $h)
                                 <option value="{{ $h->id }}" {{ request('user_id') == $h->id ? 'selected' : '' }}>{{ $h->name }} ({{ ucwords(str_replace('_', ' ', $h->role)) }})</option>
                             @endforeach
                         </optgroup>
+                        @endif
+                        @if($staffList->isNotEmpty())
                         <optgroup label="💼 Staff Members">
                             @foreach($staffList as $st)
                                 <option value="{{ $st->id }}" {{ request('user_id') == $st->id ? 'selected' : '' }}>{{ $st->name }} ({{ ucwords(str_replace('_', ' ', $st->role)) }})</option>
                             @endforeach
                         </optgroup>
+                        @endif
+                        @if($internList->isNotEmpty())
                         <optgroup label="🎓 Interns">
                             @foreach($internList as $in)
                                 <option value="{{ $in->id }}" {{ request('user_id') == $in->id ? 'selected' : '' }}>{{ $in->name }} (Intern)</option>
                             @endforeach
                         </optgroup>
+                        @endif
                     </select>
                 </form>
             @endif
@@ -226,7 +232,6 @@ html[data-theme="dark"] select[name="user_id"] optgroup {
                     <td>
                         <a href="javascript:void(0)" onclick="openViewReminderModal({{ json_encode($remViewData) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#2563EB'; this.style.textDecoration='underline';" onmouseout="this.style.color='#0F172A'; this.style.textDecoration='none';" title="Click to view reminder details">
                             <span>{{ $rem->title }}</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65;"></i>
                         </a>
                         <div style="font-size: 11px; color: #6366F1; text-transform: uppercase; font-weight: 700; margin-top: 2px;">
                             {{ $types[$rem->type] ?? $rem->type }}
@@ -369,7 +374,6 @@ html[data-theme="dark"] select[name="user_id"] optgroup {
                 <div style="min-width: 0; flex: 1;">
                     <a href="javascript:void(0)" onclick="openViewReminderModal({{ json_encode($remViewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #0F172A; text-decoration: none; display: flex; align-items: center; gap: 5px;">
                         <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $rem->title }}</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; color: #6366F1; flex-shrink: 0;"></i>
                     </a>
                     <div style="font-size: 11px; color: #6366F1; font-weight: 700; text-transform: uppercase; margin-top: 2px;">
                         {{ $types[$rem->type] ?? $rem->type }}

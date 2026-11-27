@@ -147,7 +147,7 @@
             </div>
 
             <!-- Action Controls -->
-            <div>
+            <div style="display: flex; gap: 8px; align-items: flex-start;">
                 <form method="POST" action="{{ route('admin.projects.milestones.update', [$project, $m]) }}" style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
                     @csrf
                     @method('PATCH')
@@ -171,6 +171,16 @@
                     </label>
                     @endif
                 </form>
+
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.edit'))
+                <form method="POST" action="{{ route('admin.projects.milestones.destroy', [$project, $m]) }}" onsubmit="return confirm('Are you sure you want to permanently delete milestone \'{{ addslashes($m->name) }}\'?');" style="margin: 0; display: inline-block;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-action-icon" style="width: 32px; height: 32px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Milestone">
+                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                    </button>
+                </form>
+                @endif
             </div>
         </div>
         @empty

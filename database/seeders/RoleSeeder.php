@@ -38,8 +38,10 @@ class RoleSeeder extends Seeder
                 'status'         => 'active',
                 'permissions'    => [
                     'dashboard.view', 'team.view', 'staff.view', 'staff.assign',
-                    'marketing.view', 'campaign.view', 'campaign.create', 'campaign.edit', 'campaign.report',
-                    'social-media.view', 'social-media.create', 'social-media.edit',
+                    'lead.view', 'lead.create', 'lead.edit', 'lead.assign',
+                    'marketing.view', 'campaign.view', 'campaign.create', 'campaign.edit', 'campaign.delete', 'campaign.report',
+                    'social-media.view', 'social-media.create', 'social-media.edit', 'social-media.delete', 'social-media.schedule',
+                    'meta-leads.view', 'meta-leads.import',
                     'report.view', 'report.export',
                     'reminder.view', 'reminder.create', 'notification.view',
                 ],
@@ -53,6 +55,7 @@ class RoleSeeder extends Seeder
                 'status'         => 'active',
                 'permissions'    => [
                     'dashboard.view', 'team.view', 'staff.view',
+                    'lead.view', 'lead.create',
                     'marketing.view', 'campaign.view', 'campaign.create', 'campaign.edit',
                     'social-media.view', 'social-media.create', 'social-media.edit',
                     'reminder.view', 'reminder.create', 'notification.view',

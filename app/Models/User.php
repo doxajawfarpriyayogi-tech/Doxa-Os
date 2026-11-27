@@ -317,7 +317,12 @@ class User extends Authenticatable
                       })
                       ->orWhere(function ($sub) {
                           $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%marketing%'));
+                              ->where(function($sub2) {
+                                  $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%marketing%'))
+                                       ->orWhereHas('teams', fn($t) => $t->where('name', 'like', '%marketing%')->orWhere('slug', 'like', '%marketing%'))
+                                       ->orWhere('email', 'like', '%.mkt.%')
+                                       ->orWhere('email', 'like', '%market%');
+                              });
                       });
                 })->orderBy('name')->get();
             }

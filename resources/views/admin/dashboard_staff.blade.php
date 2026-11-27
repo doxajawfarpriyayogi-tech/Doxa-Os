@@ -3,6 +3,98 @@
 @section('title', 'Staff Operations & Project Hub — DoxaOS')
 
 @section('content')
+<style>
+/* ========================================================
+   STAFF DASHBOARD - LIGHT & DARK THEME ENGINE
+   ======================================================== */
+.staff-team-member-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 10px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    transition: all 0.15s ease;
+}
+
+.staff-report-card {
+    padding: 12px 14px;
+    background: rgba(248, 250, 252, 0.85);
+    border-radius: 10px;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+}
+
+.staff-reminder-card {
+    padding: 12px 14px;
+    background: rgba(248, 250, 252, 0.85);
+    border-radius: 10px;
+    border-left: 3px solid #6366F1;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.staff-status-banner {
+    background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95));
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+
+/* Dark Theme Engine */
+html[data-theme="dark"] .staff-dashboard-wrapper .kpi-glass-card,
+html[data-theme="dark"] .staff-dashboard-wrapper .glass-panel {
+    background: rgba(18, 22, 31, 0.95) !important;
+    border: 1px solid #232938 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="dark"] .staff-dashboard-wrapper .glass-panel-header {
+    border-bottom: 1px solid #232938 !important;
+}
+
+html[data-theme="dark"] .staff-dashboard-wrapper .glass-panel-title,
+html[data-theme="dark"] .staff-dashboard-wrapper .kpi-card-val {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .staff-team-member-card,
+html[data-theme="dark"] .staff-report-card,
+html[data-theme="dark"] .staff-reminder-card {
+    background: #181D29 !important;
+    border-color: #2D3448 !important;
+}
+
+html[data-theme="dark"] .staff-member-name,
+html[data-theme="dark"] .staff-item-title {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .staff-member-designation,
+html[data-theme="dark"] .staff-item-meta {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .staff-status-banner {
+    background: linear-gradient(135deg, rgba(24, 29, 41, 0.98), rgba(18, 22, 31, 0.98)) !important;
+    border-color: #2D3448 !important;
+}
+
+html[data-theme="dark"] .staff-status-title {
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .staff-quick-tool-btn {
+    background: #181D29 !important;
+    border: 1px solid #2D3448 !important;
+}
+html[data-theme="dark"] .staff-quick-tool-btn:hover {
+    background: #232938 !important;
+}
+</style>
+
 <div class="staff-dashboard-wrapper">
     <!-- Top Hero Welcome & Team Identity Banner -->
     <div class="momentum-cosmic-card" style="margin-bottom: 24px; padding: 24px 28px; position: relative; overflow: hidden; border-radius: 16px; background: linear-gradient(135deg, #0F172A 0%, #0369A1 60%, #0284C7 100%); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4);">
@@ -244,10 +336,10 @@
 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     @forelse($myWorkLogs as $wl)
-                    <div style="padding: 12px 14px; background: rgba(248, 250, 252, 0.85); border-radius: 10px; border: 1px solid rgba(226, 232, 240, 0.7);">
+                    <div class="staff-report-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <span style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $wl->work_description }}</span>
-                            <span class="mono" style="font-weight: 800; color: #6366F1; font-size: 12px;">{{ $wl->hours_spent }} hrs</span>
+                            <span class="staff-item-title" style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ !empty($wl->work_description) ? $wl->work_description : ($wl->task->title ?? 'Daily Operational Task Worklog') }}</span>
+                            <span class="mono" style="font-weight: 800; color: #6366F1; font-size: 12px;">{{ $wl->hours_spent ? $wl->hours_spent . ' hrs' : '1 hr' }}</span>
                         </div>
                         <div style="font-size: 11px; color: #64748B;">
                             Logged on: {{ \Carbon\Carbon::parse($wl->created_at)->format('M d, Y h:i A') }}
@@ -258,6 +350,57 @@
                         No previous work logs submitted yet.
                     </div>
                     @endforelse
+                </div>
+            </div>
+
+            <!-- Upcoming Reminders & Task Deadlines -->
+            <div class="glass-panel" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 20px;">
+                <div class="glass-panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 12px;">
+                    <div class="glass-panel-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--text-dark);">
+                        <i class="fa-solid fa-bell" style="color: #F59E0B;"></i>
+                        <span>Upcoming Reminders &amp; Deadlines</span>
+                    </div>
+                    <a href="{{ route('admin.reminders.index') }}" style="font-size: 11.5px; font-weight: 700; color: #6366F1; text-decoration: none;">
+                        View All <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                    </a>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    @forelse($myReminders as $rem)
+                    <div class="staff-reminder-card">
+                        <div>
+                            <div class="staff-item-title" style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $rem->title }}</div>
+                            <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
+                                <i class="fa-regular fa-clock"></i> {{ $rem->remind_at ? \Carbon\Carbon::parse($rem->remind_at)->format('M d, Y h:i A') : 'No due date' }}
+                            </div>
+                        </div>
+                        <span style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; {{ $rem->status === 'completed' ? 'background: rgba(16, 185, 129, 0.15); color: #059669;' : 'background: rgba(99, 102, 241, 0.12); color: #6366F1;' }}">
+                            {{ strtoupper($rem->status) }}
+                        </span>
+                    </div>
+                    @empty
+                    <div style="text-align: center; color: #64748B; font-size: 12px; padding: 18px;">
+                        No pending reminders scheduled.
+                    </div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Operational Shift Status & Quick Action Card -->
+            <div class="glass-panel staff-status-banner">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <div class="staff-status-title" style="font-size: 13.5px; font-weight: 800; color: var(--text-dark);">Operational Shift Status: Normal</div>
+                            <div style="font-size: 11px; color: #64748B;">All internal deliverables &amp; workflows active</div>
+                        </div>
+                    </div>
+                    <a href="{{ route('admin.staff.worklog.create') }}" class="btn-dark-pill" style="padding: 7px 14px; font-size: 11.5px; text-decoration: none; background: #0284C7; color: #FFF; border-radius: 8px;">
+                        <i class="fa-solid fa-plus"></i> New Worklog
+                    </a>
                 </div>
             </div>
 
@@ -275,16 +418,16 @@
 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     @forelse($teamMembers as $member)
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: rgba(248, 250, 252, 0.8); border-radius: 10px; border: 1px solid rgba(226, 232, 240, 0.6);">
+                    <div class="staff-team-member-card">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(2, 132, 199, 0.15); color: #0284C7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;">
                                 {{ strtoupper(substr($member->name, 0, 1)) }}
                             </div>
                             <div>
-                                <div style="font-size: 12.5px; font-weight: 700; color: var(--text-dark);">
+                                <div class="staff-member-name" style="font-size: 12.5px; font-weight: 700; color: var(--text-dark);">
                                     {{ $member->name }}
                                 </div>
-                                <div style="font-size: 10.5px; color: #64748B;">
+                                <div class="staff-member-designation" style="font-size: 10.5px; color: #64748B;">
                                     {{ $member->staffProfile->designation ?? ucwords(str_replace('_', ' ', $member->role)) }}
                                 </div>
                             </div>
@@ -309,15 +452,15 @@
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="{{ route('admin.staff.worklog.create') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.2); border-radius: 10px; color: #0284C7; text-decoration: none; font-size: 12.5px; font-weight: 700;">
+                    <a href="{{ route('admin.staff.worklog.create') }}" class="staff-quick-tool-btn" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.2); border-radius: 10px; color: #0284C7; text-decoration: none; font-size: 12.5px; font-weight: 700;">
                         <i class="fa-solid fa-clock"></i> Submit Daily Worklog
                     </a>
 
-                    <a href="{{ route('admin.reminders.index') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px; color: #059669; text-decoration: none; font-size: 12.5px; font-weight: 700;">
+                    <a href="{{ route('admin.reminders.index') }}" class="staff-quick-tool-btn" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px; color: #059669; text-decoration: none; font-size: 12.5px; font-weight: 700;">
                         <i class="fa-solid fa-bell"></i> Set Reminder
                     </a>
 
-                    <a href="{{ route('admin.bugs.create') }}" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.2); border-radius: 10px; color: #DB2777; text-decoration: none; font-size: 12.5px; font-weight: 700;">
+                    <a href="{{ route('admin.bugs.create') }}" class="staff-quick-tool-btn" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.2); border-radius: 10px; color: #DB2777; text-decoration: none; font-size: 12.5px; font-weight: 700;">
                         <i class="fa-solid fa-bug"></i> Log Defect / Bug
                     </a>
                 </div>

@@ -10,20 +10,44 @@
 .notif-kpi-card {
     background: #FFFFFF;
     border: 1.5px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 18px;
+    border-radius: 14px;
+    padding: 12px 16px;
     box-shadow: 0 1px 3px rgba(15,23,42,0.04);
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     height: 100%;
-    min-height: 104px;
+    min-height: 74px;
     box-sizing: border-box;
+    cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background-color 0.15s;
 }
 .notif-kpi-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+.notif-kpi-card.active-total {
+    border-color: #6366F1 !important;
+    background: #EEF2FF !important;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.18) !important;
+}
+.notif-kpi-card.active-unread {
+    border-color: #EF4444 !important;
+    background: #FEF2F2 !important;
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.18) !important;
+}
+.notif-kpi-card.unread-pending {
+    border-color: #C7D2FE;
+}
+.notif-kpi-card.active-task {
+    border-color: #0EA5E9 !important;
+    background: #F0F9FF !important;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.18) !important;
+}
+.notif-kpi-card.active-today {
+    border-color: #10B981 !important;
+    background: #F0FDF4 !important;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.18) !important;
 }
 .crm-header {
     width: 100%;
@@ -81,6 +105,22 @@ html[data-theme="dark"] .notif-kpi-card {
 html[data-theme="dark"] .notif-kpi-card:hover {
     border-color: #6366F1 !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="dark"] .notif-kpi-card.active-total {
+    background: rgba(99, 102, 241, 0.2) !important;
+    border-color: #818CF8 !important;
+}
+html[data-theme="dark"] .notif-kpi-card.active-unread {
+    background: rgba(239, 68, 68, 0.2) !important;
+    border-color: #F87171 !important;
+}
+html[data-theme="dark"] .notif-kpi-card.active-task {
+    background: rgba(14, 165, 233, 0.2) !important;
+    border-color: #38BDF8 !important;
+}
+html[data-theme="dark"] .notif-kpi-card.active-today {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border-color: #34D399 !important;
 }
 html[data-theme="dark"] .notif-kpi-label {
     color: #94A3B8 !important;
@@ -226,62 +266,74 @@ html[data-theme="dark"] .empty-state-card p {
 <!-- ============================================================================== -->
 <!-- 📊 KPI STATISTICS CARDS -->
 <!-- ============================================================================== -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; align-items: stretch; width: 100%; box-sizing: border-box;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; align-items: stretch; width: 100%; box-sizing: border-box;">
     <!-- 1. Total Notifications -->
-    <a href="{{ route('admin.notifications.index') }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column;">
-        <div class="notif-kpi-card">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+    @php
+        $isAllActive = empty($type) && ($filter === 'all' || empty($filter));
+    @endphp
+    <a href="{{ route('admin.notifications.index') }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column; cursor: pointer;" title="Show All Notifications">
+        <div class="notif-kpi-card {{ $isAllActive ? 'active-total' : '' }}">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                 <i class="fa-regular fa-bell"></i>
             </div>
             <div>
-                <div class="notif-kpi-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Alerts</div>
-                <div class="notif-kpi-val" style="font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $totalCount }}</div>
-                <div style="font-size: 11px; color: #6366F1; font-weight: 600;">All activity history</div>
+                <div class="notif-kpi-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Alerts</div>
+                <div class="notif-kpi-val" style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $totalCount }}</div>
+                <div style="font-size: 10.5px; color: #6366F1; font-weight: 600;">All activity history</div>
             </div>
         </div>
     </a>
 
     <!-- 2. Unread Alerts -->
-    <a href="{{ route('admin.notifications.index', ['filter' => 'unread']) }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column;">
-        <div class="notif-kpi-card" style="{{ $unreadCount > 0 ? 'border-color: #C7D2FE;' : '' }}">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+    @php
+        $isUnreadActive = ($filter === 'unread');
+    @endphp
+    <a href="{{ $isUnreadActive ? route('admin.notifications.index') : route('admin.notifications.index', ['filter' => 'unread']) }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column; cursor: pointer;" title="{{ $isUnreadActive ? 'Clear Unread Filter' : 'Filter Unread Notifications' }}">
+        <div class="notif-kpi-card {{ $isUnreadActive ? 'active-unread' : ($unreadCount > 0 ? 'unread-pending' : '') }}">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                 <i class="fa-solid fa-bell {{ $unreadCount > 0 ? 'fa-shake' : '' }}"></i>
             </div>
             <div>
-                <div class="notif-kpi-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Unread Notifications</div>
-                <div class="notif-kpi-val" style="font-size: 22px; font-weight: 800; color: {{ $unreadCount > 0 ? '#EF4444' : '#0F172A' }}; line-height: 1.2;">{{ $unreadCount }}</div>
-                <div style="font-size: 11px; color: #EF4444; font-weight: 600;">Requires attention</div>
+                <div class="notif-kpi-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Unread Notifications</div>
+                <div class="notif-kpi-val" style="font-size: 20px; font-weight: 800; color: {{ $unreadCount > 0 ? '#EF4444' : '#0F172A' }}; line-height: 1.2;">{{ $unreadCount }}</div>
+                <div style="font-size: 10.5px; color: #EF4444; font-weight: 600;">Requires attention</div>
             </div>
         </div>
     </a>
 
     <!-- 3. Task Assignments -->
-    <a href="{{ route('admin.notifications.index', ['type' => 'TASK_ASSIGNED']) }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column;">
-        <div class="notif-kpi-card">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+    @php
+        $isTaskActive = ($type === 'TASK_ASSIGNED');
+    @endphp
+    <a href="{{ $isTaskActive ? route('admin.notifications.index') : route('admin.notifications.index', ['type' => 'TASK_ASSIGNED']) }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column; cursor: pointer;" title="{{ $isTaskActive ? 'Clear Task Filter' : 'Filter Assigned Tasks' }}">
+        <div class="notif-kpi-card {{ $isTaskActive ? 'active-task' : '' }}">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(14, 165, 233, 0.12); color: #0EA5E9; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                 <i class="fa-solid fa-list-check"></i>
             </div>
             <div>
-                <div class="notif-kpi-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Assigned Tasks</div>
-                <div class="notif-kpi-val" style="font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $taskCount }}</div>
-                <div style="font-size: 11px; color: #0EA5E9; font-weight: 600;">Project & sprint work</div>
+                <div class="notif-kpi-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Assigned Tasks</div>
+                <div class="notif-kpi-val" style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $taskCount }}</div>
+                <div style="font-size: 10.5px; color: #0EA5E9; font-weight: 600;">Project & sprint work</div>
             </div>
         </div>
     </a>
 
     <!-- 4. Today's Alerts -->
-    <div style="height: 100%; display: flex; flex-direction: column;">
-        <div class="notif-kpi-card">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+    @php
+        $isTodayActive = ($filter === 'today');
+    @endphp
+    <a href="{{ $isTodayActive ? route('admin.notifications.index') : route('admin.notifications.index', ['filter' => 'today']) }}" style="text-decoration: none; color: inherit; height: 100%; display: flex; flex-direction: column; cursor: pointer;" title="{{ $isTodayActive ? 'Clear Today Filter' : 'Filter Today\'s Alerts' }}">
+        <div class="notif-kpi-card {{ $isTodayActive ? 'active-today' : '' }}">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
                 <i class="fa-solid fa-calendar-day"></i>
             </div>
             <div>
-                <div class="notif-kpi-label" style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Received Today</div>
-                <div class="notif-kpi-val" style="font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $todayCount }}</div>
-                <div style="font-size: 11px; color: #10B981; font-weight: 600;">Today's timeline</div>
+                <div class="notif-kpi-label" style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Received Today</div>
+                <div class="notif-kpi-val" style="font-size: 20px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $todayCount }}</div>
+                <div style="font-size: 10.5px; color: #10B981; font-weight: 600;">Today's timeline</div>
             </div>
         </div>
-    </div>
+    </a>
 </div>
 
 <!-- ============================================================================== -->
@@ -290,52 +342,74 @@ html[data-theme="dark"] .empty-state-card p {
 <div class="notif-filter-bar">
     <!-- Filter Pills -->
     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <a href="{{ route('admin.notifications.index', array_merge(request()->except(['filter', 'page']), ['filter' => 'all'])) }}"
-           class="notif-filter-pill {{ $filter === 'all' && empty($type) ? 'active' : '' }}"
-           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; {{ $filter === 'all' && empty($type) ? 'background: #4F46E5; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' }}">
+        @php
+            $isAllActive = ($filter === 'all' || empty($filter)) && empty($type) && empty($search);
+        @endphp
+        <a href="{{ route('admin.notifications.index') }}"
+           onclick="window.location.href='{{ route('admin.notifications.index') }}'; return true;"
+           class="notif-filter-pill {{ $isAllActive ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $isAllActive ? 'background: #4F46E5; color: #FFFFFF; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
             All ({{ $totalCount }})
         </a>
 
-        <a href="{{ route('admin.notifications.index', array_merge(request()->except(['filter', 'type', 'page']), ['filter' => 'unread'])) }}"
-           class="notif-filter-pill {{ $filter === 'unread' ? 'active' : '' }}"
-           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; {{ $filter === 'unread' ? 'background: #EF4444; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' }}">
+        <a href="{{ route('admin.notifications.index', ['filter' => 'unread']) }}"
+           class="notif-filter-pill {{ $filter === 'unread' && empty($search) ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $filter === 'unread' && empty($search) ? 'background: #EF4444; color: #FFFFFF; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
             Unread ({{ $unreadCount }})
         </a>
 
-        <a href="{{ route('admin.notifications.index', array_merge(request()->except(['filter', 'type', 'page']), ['filter' => 'read'])) }}"
-           class="notif-filter-pill {{ $filter === 'read' ? 'active' : '' }}"
-           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; {{ $filter === 'read' ? 'background: #10B981; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' }}">
+        <a href="{{ route('admin.notifications.index', ['filter' => 'read']) }}"
+           class="notif-filter-pill {{ $filter === 'read' && empty($search) ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $filter === 'read' && empty($search) ? 'background: #10B981; color: #FFFFFF; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
             Read
         </a>
 
-        <a href="{{ route('admin.notifications.index', array_merge(request()->except(['filter', 'type', 'page']), ['type' => 'TASK_ASSIGNED'])) }}"
-           class="notif-filter-pill {{ $type === 'TASK_ASSIGNED' ? 'active' : '' }}"
-           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; {{ $type === 'TASK_ASSIGNED' ? 'background: #6366F1; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' }}">
+        <a href="{{ route('admin.notifications.index', ['filter' => 'today']) }}"
+           class="notif-filter-pill {{ $filter === 'today' && empty($search) ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $filter === 'today' && empty($search) ? 'background: #059669; color: #FFFFFF; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
+            📅 Today ({{ $todayCount }})
+        </a>
+
+        <a href="{{ route('admin.notifications.index', ['type' => 'TASK_ASSIGNED']) }}"
+           class="notif-filter-pill {{ $type === 'TASK_ASSIGNED' && empty($search) ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $type === 'TASK_ASSIGNED' && empty($search) ? 'background: #6366F1; color: #FFFFFF; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
             🎯 Tasks ({{ $taskCount }})
         </a>
 
-        <a href="{{ route('admin.notifications.index', array_merge(request()->except(['filter', 'type', 'page']), ['type' => 'TASK_DUE_REMINDER'])) }}"
-           class="notif-filter-pill {{ $type === 'TASK_DUE_REMINDER' ? 'active' : '' }}"
-           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; {{ $type === 'TASK_DUE_REMINDER' ? 'background: #D97706; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' }}">
+        <a href="{{ route('admin.notifications.index', ['type' => 'TASK_DUE_REMINDER']) }}"
+           class="notif-filter-pill {{ $type === 'TASK_DUE_REMINDER' && empty($search) ? 'active' : '' }}"
+           style="text-decoration: none; padding: 7px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; transition: all 0.15s; cursor: pointer !important; display: inline-flex; align-items: center; {{ $type === 'TASK_DUE_REMINDER' && empty($search) ? 'background: #D97706; color: #FFFFFF; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);' : 'background: #F1F5F9; color: #475569;' }}">
             ⏰ Deadlines
         </a>
     </div>
 
     <!-- Search Box -->
-    <form action="{{ route('admin.notifications.index') }}" method="GET" style="display: flex; gap: 8px; align-items: center; margin: 0; min-width: 240px; flex: 1; max-width: 360px;">
+    <form id="notifSearchForm" action="{{ route('admin.notifications.index') }}" method="GET" style="display: flex; gap: 8px; align-items: center; margin: 0; min-width: 250px; flex: 1; max-width: 400px;">
         @if(!empty($filter) && $filter !== 'all')
             <input type="hidden" name="filter" value="{{ $filter }}">
         @endif
         @if(!empty($type))
             <input type="hidden" name="type" value="{{ $type }}">
         @endif
-        <div style="position: relative; width: 100%;">
-            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px;"></i>
-            <input type="text" name="search" class="notif-search-input" value="{{ $search ?? '' }}" placeholder="Search alerts & tasks..." 
-                   style="width: 100%; padding: 8px 12px 8px 34px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A; background: #F8FAFC; outline: none; transition: border 0.15s;">
+        <div style="position: relative; width: 100%; display: flex; align-items: center;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; color: #94A3B8; font-size: 13px; pointer-events: none;"></i>
+            <input type="text" id="notifSearchInput" name="search" class="notif-search-input" value="{{ $search ?? '' }}" placeholder="Search alerts & tasks..." 
+                   autocomplete="off"
+                   style="width: 100%; padding: 8px 32px 8px 34px; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A; background: #F8FAFC; outline: none; transition: border 0.15s;">
+            <!-- Instant Clear Button inside input -->
+            <button type="button" id="notifSearchClearBtn" onclick="clearNotifSearch()" 
+                    style="position: absolute; right: 9px; background: none; border: none; color: #94A3B8; cursor: pointer; padding: 4px; display: {{ !empty($search) ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; font-size: 14px;"
+                    title="Clear search text">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </button>
         </div>
-        @if(!empty($search))
-            <a href="{{ route('admin.notifications.index', request()->except(['search', 'page'])) }}" style="color: #64748B; font-size: 12px; text-decoration: none; padding: 6px 10px; background: #E2E8F0; border-radius: 8px;">Clear</a>
+        <button type="submit" class="btn-dark-pill" style="background: #4F46E5; color: #FFF; border: none; padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;" title="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        @if(!empty($search) || !empty($type) || ($filter && $filter !== 'all'))
+            <a href="{{ route('admin.notifications.index') }}" onclick="window.location.href='{{ route('admin.notifications.index') }}'; return true;" style="color: #64748B; font-size: 12px; font-weight: 700; text-decoration: none; padding: 7px 11px; background: #E2E8F0; border-radius: 8px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;" title="Reset all filters & search">
+                <i class="fa-solid fa-rotate-left" style="font-size: 11px;"></i> Reset
+            </a>
         @endif
     </form>
 </div>
@@ -350,7 +424,11 @@ html[data-theme="dark"] .empty-state-card p {
             $isTask = $notif->type === 'TASK_ASSIGNED';
             $isDeadline = $notif->type === 'TASK_DUE_REMINDER';
         @endphp
-        <div class="notif-card" style="border: 1.5px solid {{ $isUnread ? '#C7D2FE' : '#E2E8F0' }}; border-left: 5px solid {{ $isUnread ? '#4F46E5' : ($isTask ? '#0EA5E9' : '#94A3B8') }}; box-shadow: {{ $isUnread ? '0 4px 14px rgba(79, 70, 229, 0.08)' : '0 1px 3px rgba(15, 23, 42, 0.03)' }}; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; min-width: 0;">
+        <div class="notif-card" 
+             @if(!empty($notif->action_url))
+             onclick="if(!event.target.closest('button, form, a')) { markNotifReadQuick({{ $notif->id }}); window.location.href='{{ $notif->action_url }}'; }"
+             @endif
+             style="cursor: {{ !empty($notif->action_url) ? 'pointer' : 'default' }}; border: 1.5px solid {{ $isUnread ? '#C7D2FE' : '#E2E8F0' }}; border-left: 5px solid {{ $isUnread ? '#4F46E5' : ($isTask ? '#0EA5E9' : '#94A3B8') }}; box-shadow: {{ $isUnread ? '0 4px 14px rgba(79, 70, 229, 0.08)' : '0 1px 3px rgba(15, 23, 42, 0.03)' }}; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; min-width: 0; padding: 14px 18px;">
             
             <!-- Left Info Area -->
             <div style="display: flex; gap: 14px; flex: 1 1 auto; min-width: 0; align-items: flex-start;">
@@ -460,7 +538,7 @@ html[data-theme="dark"] .empty-state-card p {
                 @endif
             </p>
             @if(!empty($search) || !empty($type) || $filter !== 'all')
-                <a href="{{ route('admin.notifications.index') }}" class="btn-dark-pill" style="background: #4F46E5; color: #FFF; text-decoration: none; padding: 9px 18px; font-size: 12.5px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px;">
+                <a href="{{ route('admin.notifications.index') }}" onclick="window.location.href='{{ route('admin.notifications.index') }}'; return true;" class="btn-dark-pill" style="background: #4F46E5; color: #FFF; text-decoration: none; padding: 9px 18px; font-size: 12.5px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;">
                     <i class="fa-solid fa-rotate-left"></i> View All Notifications
                 </a>
             @endif
@@ -489,6 +567,41 @@ function markNotifReadQuick(id) {
         }
     }).catch(() => {});
 }
+
+function clearNotifSearch() {
+    const input = document.getElementById('notifSearchInput');
+    if (input) {
+        input.value = '';
+    }
+    // Clean redirect to base notifications
+    window.location.href = "{{ route('admin.notifications.index') }}";
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('notifSearchInput');
+    const clearBtn = document.getElementById('notifSearchClearBtn');
+    const searchForm = document.getElementById('notifSearchForm');
+
+    if (searchInput && clearBtn) {
+        searchInput.addEventListener('input', function() {
+            if (this.value.trim().length > 0) {
+                clearBtn.style.display = 'inline-flex';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+        });
+    }
+
+    if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', function(e) {
+            // When search input is completely empty, do a clean redirect
+            if (!searchInput.value.trim()) {
+                e.preventDefault();
+                window.location.href = "{{ route('admin.notifications.index') }}";
+            }
+        });
+    }
+});
 </script>
 
 @endsection

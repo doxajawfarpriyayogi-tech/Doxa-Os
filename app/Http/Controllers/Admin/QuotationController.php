@@ -7,7 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Billing\StoreQuotationRequest;
 use App\Models\Client;
 use App\Models\Lead;
+use App\Models\Business;
 use App\Models\Quotation;
+use App\Models\QuotationItem;
+use Illuminate\Support\Facades\DB;
 use App\Models\ServiceMaster;
 use App\Repositories\BillingRepository;
 use App\Services\Billing\DynamicPdfService;
@@ -91,20 +94,119 @@ class QuotationController extends Controller
 
     public function edit(Quotation $quotation)
     {
-        return redirect()->route('admin.quotations.show', $quotation);
+        $quotation->load(['business', 'client', 'lead', 'items']);
+        $clients = Client::where('is_active', true)->get();
+        $leads = Lead::latest()->get();
+        $services = ServiceMaster::where('is_active', true)->get();
+        $selectedLeadId = $quotation->lead_id;
+
+        return view('admin.quotations.edit', compact('quotation', 'clients', 'leads', 'services', 'selectedLeadId'));
     }
 
     public function update(Request $request, Quotation $quotation)
     {
         $validated = $request->validate([
-            'status' => 'nullable|in:DRAFT,SENT,ACCEPTED,REJECTED,CONVERTED',
+            'client_id' => 'nullable|exists:clients,id',
+            'lead_id' => 'nullable|exists:leads,id',
+            'quotation_date' => 'nullable|date',
             'valid_until' => 'nullable|date',
-            'terms_conditions' => 'nullable|string',
-            'payment_terms' => 'nullable|string',
+            'status' => 'nullable|in:DRAFT,SENT,ACCEPTED,REJECTED,CONVERTED',
+            'discount_amount' => 'nullable|numeric|min:0',
             'timeline_weeks' => 'nullable|integer',
+            'tech_stack' => 'nullable|array',
+            'scope_of_work' => 'nullable|array',
+            'payment_terms' => 'nullable|string',
+            'terms_conditions' => 'nullable|string',
+            'deliverables' => 'nullable|string',
+            'items' => 'nullable|array|min:1',
+            'items.*.description' => 'required_with:items|string',
+            'items.*.quantity' => 'required_with:items|numeric|min:0.01',
+            'items.*.unit_price' => 'required_with:items|numeric|min:0',
+            'items.*.gst_rate' => 'nullable|numeric',
+            'items.*.hsn_sac_code' => 'nullable|string',
+            'items.*.discount_percent' => 'nullable|numeric',
         ]);
 
-        $quotation->update(array_filter($validated, fn($val) => $val !== null));
+        DB::transaction(function () use ($quotation, $validated) {
+            $business = $quotation->business ?? Business::find($quotation->business_id ?? 1);
+            $clientId = $validated['client_id'] ?? $quotation->client_id;
+            $client = $clientId ? Client::find($clientId) : null;
+            $isInterState = $client && $client->state_code && $business && $client->state_code !== $business->state_code;
+            $isGst = $business && $business->gst_mode === 'GST_REGISTERED';
+
+            if (!empty($validated['items'])) {
+                $subtotal = 0.0;
+                $cgstTotal = 0.0;
+                $sgstTotal = 0.0;
+                $igstTotal = 0.0;
+                $taxableTotal = 0.0;
+                $discountAmount = (float)($validated['discount_amount'] ?? $quotation->discount_amount ?? 0);
+
+                // Delete old items and insert updated ones
+                $quotation->items()->delete();
+
+                foreach ($validated['items'] as $item) {
+                    $qty = (float)$item['quantity'];
+                    $rate = (float)$item['unit_price'];
+                    $disc = (float)($item['discount_percent'] ?? 0);
+                    $gstRate = $isGst ? (float)($item['gst_rate'] ?? 18) : 0;
+
+                    $gross = $qty * $rate;
+                    $taxable = $gross - ($gross * ($disc / 100));
+                    $taxableTotal += $taxable;
+                    $subtotal += $gross;
+
+                    if ($isGst) {
+                        if ($isInterState) {
+                            $igstTotal += ($taxable * ($gstRate / 100));
+                        } else {
+                            $half = $gstRate / 2;
+                            $cgstTotal += ($taxable * ($half / 100));
+                            $sgstTotal += ($taxable * ($half / 100));
+                        }
+                    }
+
+                    $tax = $isGst ? ($taxable * ($gstRate / 100)) : 0;
+                    QuotationItem::create([
+                        'quotation_id' => $quotation->id,
+                        'description' => $item['description'],
+                        'hsn_sac_code' => $item['hsn_sac_code'] ?? '998311',
+                        'quantity' => $qty,
+                        'unit_price' => $rate,
+                        'discount_percent' => $disc,
+                        'taxable_value' => $taxable,
+                        'gst_rate' => $gstRate,
+                        'total' => $taxable + $tax,
+                    ]);
+                }
+
+                $taxableTotal -= $discountAmount;
+                $totalAmount = max(0, $taxableTotal + $cgstTotal + $sgstTotal + $igstTotal);
+
+                $quotation->update([
+                    'client_id' => $clientId,
+                    'lead_id' => $validated['lead_id'] ?? $quotation->lead_id,
+                    'quotation_date' => $validated['quotation_date'] ?? $quotation->quotation_date,
+                    'valid_until' => $validated['valid_until'] ?? $quotation->valid_until,
+                    'status' => $validated['status'] ?? $quotation->status,
+                    'subtotal' => $subtotal,
+                    'discount_amount' => $discountAmount,
+                    'taxable_amount' => $taxableTotal,
+                    'cgst_amount' => $cgstTotal,
+                    'sgst_amount' => $sgstTotal,
+                    'igst_amount' => $igstTotal,
+                    'total_amount' => $totalAmount,
+                    'timeline_weeks' => $validated['timeline_weeks'] ?? $quotation->timeline_weeks,
+                    'tech_stack' => $validated['tech_stack'] ?? $quotation->tech_stack,
+                    'scope_of_work' => $validated['scope_of_work'] ?? $quotation->scope_of_work,
+                    'payment_terms' => $validated['payment_terms'] ?? $quotation->payment_terms,
+                    'terms_conditions' => $validated['terms_conditions'] ?? $quotation->terms_conditions,
+                    'deliverables' => $validated['deliverables'] ?? $quotation->deliverables,
+                ]);
+            } else {
+                $quotation->update(array_filter($validated, fn($val) => $val !== null));
+            }
+        });
 
         return redirect()->route('admin.quotations.show', $quotation)
             ->with('success', "Quotation #{$quotation->quotation_number} updated successfully.");

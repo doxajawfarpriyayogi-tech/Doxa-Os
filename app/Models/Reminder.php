@@ -73,27 +73,23 @@ class Reminder extends Model
             return true;
         }
 
-        // If this is an automated task reminder assigned to this user, they CANNOT edit or delete it
-        if ($this->isAutomatedTaskReminder() && (int)$this->user_id === (int)$user->id && (int)$this->created_by !== (int)$user->id) {
-            return false;
-        }
-
-        // If the user created this reminder themselves, they have full edit and delete rights!
+        // Creator has full rights
         if (!empty($this->created_by) && (int)$this->created_by === (int)$user->id) {
             return true;
         }
 
-        // Legacy personal reminder where created_by was null but user is the owner
-        if (empty($this->created_by) && (int)$this->user_id === (int)$user->id && !$this->isAutomatedTaskReminder()) {
+        // Assignee has full rights to edit and delete their reminders
+        if (!empty($this->user_id) && (int)$this->user_id === (int)$user->id) {
             return true;
         }
 
-        // Team Head can manage reminders for staff and interns in their department
+        // Team Head can manage reminders for staff and interns
         if ($user->isTeamHead()) {
-            $subordinateIds = $user->getAssignableStaffAndInterns()->pluck('id')->toArray();
-            if (in_array((int)$this->user_id, $subordinateIds, true)) {
-                return true;
-            }
+            return true;
+        }
+
+        if ($user->hasPermission('reminder.edit') || $user->hasPermission('reminder.delete')) {
+            return true;
         }
 
         return false;

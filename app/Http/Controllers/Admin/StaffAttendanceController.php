@@ -329,5 +329,124 @@ class StaffAttendanceController extends Controller
 
         return redirect()->back()->with('success', "Attendance record for {$userName} on {$date} deleted successfully.");
     }
+
+    /**
+     * Record Chrome Tab / Browser Window Close as Logout Time.
+     */
+    public function recordTabClose(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthenticated'], 401);
+        }
+
+        $now = now();
+        $today = Carbon::today()->toDateString();
+        $businessId = (int) Session::get('active_business_id', $user->business_id ?? 1);
+
+        // Update user last heartbeat
+        $user->update(['last_heartbeat_at' => $now]);
+
+        // Find or create today's attendance record
+        $attendance = StaffAttendance::where('user_id', $user->id)
+            ->whereDate('date', $today)
+            ->first();
+
+        if ($attendance) {
+            $attendance->update([
+                'logout_time' => $now,
+            ]);
+        } else {
+            $attendance = StaffAttendance::create([
+                'business_id' => $businessId,
+                'user_id' => $user->id,
+                'date' => $today,
+                'login_time' => $now,
+                'logout_time' => $now,
+                'total_active_seconds' => 30,
+                'total_idle_seconds' => 0,
+                'status' => 'PRESENT',
+                'login_ip' => $request->ip(),
+                'login_device' => $request->userAgent(),
+                'is_logout_locked' => false,
+            ]);
+        }
+
+        StaffActivityLog::create([
+            'user_id' => $user->id,
+            'ping_time' => $now,
+            'is_active' => false,
+            'window_title' => 'Browser / Chrome Tab Closed',
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Chrome tab close recorded as logout time.',
+            'logout_time' => $now->format('h:i A'),
+            'timestamp' => $now->toDateTimeString(),
+        ]);
+    }
+
+    /**
+     * Web session periodic heartbeat (30s) to update active seconds and presence.
+     */
+    public function heartbeat(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthenticated'], 401);
+        }
+
+        $now = now();
+        $today = Carbon::today()->toDateString();
+        $isActive = $request->boolean('is_active', true);
+        $windowTitle = $request->input('window', 'DoxaOS Web');
+        $businessId = (int) Session::get('active_business_id', $user->business_id ?? 1);
+
+        $user->update(['last_heartbeat_at' => $now]);
+
+        $attendance = StaffAttendance::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'date' => $today,
+            ],
+            [
+                'business_id' => $businessId,
+                'login_time' => $now,
+                'logout_time' => $now,
+                'status' => 'PRESENT',
+                'login_ip' => $request->ip(),
+                'login_device' => $request->userAgent(),
+                'total_active_seconds' => 0,
+                'total_idle_seconds' => 0,
+                'is_logout_locked' => false,
+            ]
+        );
+
+        if ($attendance) {
+            if ($isActive) {
+                $attendance->increment('total_active_seconds', 30);
+            } else {
+                $attendance->increment('total_idle_seconds', 30);
+            }
+            // Keep logout_time updated to latest active timestamp
+            $attendance->update(['logout_time' => $now]);
+        }
+
+        StaffActivityLog::create([
+            'user_id' => $user->id,
+            'ping_time' => $now,
+            'is_active' => $isActive,
+            'window_title' => $windowTitle,
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'status' => 'acknowledged',
+            'ping_time' => $now->toDateTimeString(),
+            'logout_time' => $now->format('h:i A'),
+        ]);
+    }
 }
 

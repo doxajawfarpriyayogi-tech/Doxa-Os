@@ -283,6 +283,32 @@ class ProjectController extends Controller
     }
 
     /**
+     * Delete Project Milestone.
+     */
+    public function destroyMilestone(Project $project, ProjectMilestone $milestone)
+    {
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.edit'), 403, 'Zero-Trust RBAC: Access Denied to Delete Milestone.');
+
+        $name = $milestone->name;
+        $milestone->delete();
+
+        // Recalculate project progress based on remaining milestones
+        $totalMilestones = $project->milestones()->count();
+        if ($totalMilestones > 0) {
+            $completedCount = $project->milestones()->whereIn('status', ['completed', 'approved'])->count();
+            $project->progress_percent = (int)round(($completedCount / $totalMilestones) * 100);
+            if ($project->progress_percent >= 100) {
+                $project->status = 'COMPLETED';
+            }
+        } else {
+            $project->progress_percent = 0;
+        }
+        $project->save();
+
+        return back()->with('success', "Milestone '{$name}' deleted successfully.");
+    }
+
+    /**
      * Store credentials or link to project vault.
      */
     public function storeCredential(Request $request, Project $project)

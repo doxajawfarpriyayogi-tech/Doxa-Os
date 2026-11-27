@@ -66,7 +66,7 @@
 .doxa-table th,
 .nexus-table th,
 .table th {
-  padding: 12px 13px;
+  padding: 9px 12px;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 11px;
   font-weight: 700;
@@ -98,7 +98,7 @@
 .doxa-table td,
 .nexus-table td,
 .table td {
-  padding: 12px 13px;
+  padding: 8px 12px;
   vertical-align: middle;
   font-size: 12.5px;
   color: #334155;
@@ -111,8 +111,9 @@
 .doxa-table td:last-child,
 .nexus-table td:last-child,
 .table td:last-child {
-  padding-right: 20px !important;
+  padding-right: 28px !important;
   text-align: right !important;
+  min-width: 120px;
 }
 
 /* User / Lead Name with Initial Avatar */
@@ -123,14 +124,14 @@
 }
 
 .table-user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -532,25 +533,27 @@
 }
 
 .doxa-table-footer {
-  padding: 14px 4px 20px 4px;
-  border-top: none;
-  background: transparent;
+  padding: 10px 18px;
+  background: rgba(248, 250, 252, 0.8);
+  border-top: 1px solid #E2E8F0;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   width: 100%;
   box-sizing: border-box;
 }
 
 .doxa-table-footer > div {
-  width: 100%;
-  display: flex;
-  justify-content: flex-start;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
 }
 
 .doxa-table-pagination-outside {
-  margin-top: 14px;
-  margin-bottom: 24px;
+  margin-top: 8px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -824,60 +827,63 @@ html[data-theme="dark"] .page-item.disabled .page-link {
    ========================================================================== */
 .doxa-table-toolbar {
   position: relative;
-  z-index: 60;
+  z-index: 120;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(226, 232, 240, 0.85);
   border-radius: 14px;
-  padding: 10px 16px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 14px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+  flex-wrap: wrap;
+  overflow: visible !important;
 }
 
 .table-toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  flex-wrap: wrap;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  flex-wrap: nowrap !important;
 }
 
 .table-toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
 }
 
 .table-search-box {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 240px;
-  max-width: 320px;
-  flex: 1;
+  min-width: 130px;
+  max-width: 200px;
+  flex: 1 1 160px;
 }
 
 .table-search-box i {
   position: absolute;
-  left: 12px;
+  left: 11px;
   color: #94A3B8;
-  font-size: 13px;
+  font-size: 12.5px;
   pointer-events: none;
 }
 
 .table-search-input {
   width: 100%;
-  padding: 8px 12px 8px 34px;
+  padding: 7px 10px 7px 30px;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #0F172A;
   outline: none;
   font-family: 'Inter', sans-serif;
@@ -890,16 +896,21 @@ html[data-theme="dark"] .page-item.disabled .page-link {
 }
 
 .table-filter-select {
-  padding: 8px 12px;
+  padding: 7px 10px;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: #334155;
   outline: none;
   cursor: pointer;
   font-family: 'Inter', sans-serif;
+  max-width: 145px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  flex-shrink: 1;
 }
 
 .table-toolbar-actions {
@@ -990,7 +1001,7 @@ html[data-theme="dark"] .btn-table-reset:hover {
     border: 1px solid rgba(226, 232, 240, 0.85);
     border-radius: 16px;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-    margin-bottom: 24px;
+    margin-bottom: 14px;
     overflow: hidden !important;
 }
 
@@ -1068,9 +1079,11 @@ div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb:hover {
     flex-shrink: 0 !important;
 }
 
-/* Specific rules for Partners table to prevent status and action clipping */
+/* Specific rules for Partners and Worklog table to prevent status and action clipping */
 .partners-table th:nth-last-child(2),
-.partners-table td:nth-last-child(2) {
+.partners-table td:nth-last-child(2),
+.worklog-table th:nth-last-child(2),
+.worklog-table td:nth-last-child(2) {
     text-align: center !important;
     overflow: visible !important;
     text-overflow: clip !important;
@@ -1078,12 +1091,16 @@ div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb:hover {
 }
 
 .partners-table th:last-child,
-.partners-table td:last-child {
+.partners-table td:last-child,
+.worklog-table th:last-child,
+.worklog-table td:last-child {
     text-align: right !important;
     overflow: visible !important;
     text-overflow: clip !important;
     white-space: nowrap !important;
     padding-right: 18px !important;
+    min-width: 105px !important;
+    width: 105px !important;
 }
 
 .partners-table,
@@ -1129,6 +1146,11 @@ div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb:hover {
     white-space: nowrap !important;
     padding: 12px 14px !important;
     vertical-align: middle !important;
+}
+
+.training-table th, .training-table td,
+#trainings-table th, #trainings-table td {
+    padding: 8px 12px !important;
 }
 
 .partners-table th,

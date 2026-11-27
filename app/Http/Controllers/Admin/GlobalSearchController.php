@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bug;
+use App\Models\InternTraining;
 use App\Models\Invoice;
 use App\Models\Lead;
 use App\Models\Project;
@@ -154,7 +155,7 @@ class GlobalSearchController extends Controller
         if ($user->isSuperAdmin() || $user->hasPermission('lead.view')) {
             $leads = Lead::where(function ($q) use ($query) {
                 $q->where('name', 'like', "%{$query}%")
-                    ->orWhere('company', 'like', "%{$query}%")
+                    ->orWhere('company_name', 'like', "%{$query}%")
                     ->orWhere('email', 'like', "%{$query}%")
                     ->orWhere('phone', 'like', "%{$query}%");
             })->take(5)->get();
@@ -163,7 +164,7 @@ class GlobalSearchController extends Controller
                 $categories['Leads CRM'] = $leads->map(function ($l) {
                     return [
                         'id' => 'lead_' . $l->id,
-                        'title' => $l->name . ($l->company ? " ({$l->company})" : ''),
+                        'title' => $l->name . ($l->company_name ? " ({$l->company_name})" : ''),
                         'subtitle' => ($l->phone ?: $l->email ?: 'No contact') . ' · Stage: ' . ($l->stage ?? 'NEW'),
                         'url' => route('admin.leads.show', $l->id),
                         'icon' => 'fa-solid fa-users-viewfinder',
@@ -243,6 +244,39 @@ class GlobalSearchController extends Controller
                 ];
             })->toArray();
             $totalResults += count($categories['Reminders & Deadlines']);
+        }
+
+        // 9. Intern Training Modules & Sessions
+        if ($user->isSuperAdmin() || $user->hasPermission('training.view')) {
+            $trainingsQuery = InternTraining::with(['intern', 'trainer'])
+                ->where(function ($q) use ($query) {
+                    $q->where('topic', 'like', "%{$query}%")
+                      ->orWhere('notes', 'like', "%{$query}%")
+                      ->orWhereHas('intern', function ($iq) use ($query) {
+                          $iq->where('name', 'like', "%{$query}%");
+                      });
+                });
+
+            if ($user->isIntern()) {
+                $trainingsQuery->where('intern_id', $user->id);
+            }
+
+            $trainings = $trainingsQuery->take(5)->get();
+
+            if ($trainings->isNotEmpty()) {
+                $categories['Intern Training'] = $trainings->map(function ($tr) {
+                    return [
+                        'id' => 'tr_' . $tr->id,
+                        'title' => $tr->topic,
+                        'subtitle' => 'Intern: ' . ($tr->intern->name ?? 'N/A') . ' · Status: ' . ($tr->status ?? 'Scheduled'),
+                        'url' => route('admin.trainings.index', ['search' => $tr->topic]),
+                        'icon' => 'fa-solid fa-graduation-cap',
+                        'badge' => $tr->status ?? 'SCHEDULED',
+                        'badge_color' => '#6366F1'
+                    ];
+                })->toArray();
+                $totalResults += count($categories['Intern Training']);
+            }
         }
 
         return response()->json([

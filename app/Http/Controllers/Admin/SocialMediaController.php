@@ -24,9 +24,15 @@ class SocialMediaController extends Controller
         $platform = $request->query('platform');
         $campaignId = $request->query('campaign_id');
         $search = $request->query('search');
+        $sort = $request->query('sort');
 
-        $query = SocialPost::with(['campaign', 'user'])
-            ->latest('id');
+        $query = SocialPost::with(['campaign', 'user']);
+
+        if ($sort === 'engagement') {
+            $query->orderByRaw('(COALESCE(likes, 0) + COALESCE(comments, 0) + COALESCE(shares, 0)) DESC');
+        } else {
+            $query->latest('id');
+        }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -78,7 +84,8 @@ class SocialMediaController extends Controller
             'status',
             'platform',
             'campaignId',
-            'search'
+            'search',
+            'sort'
         ));
     }
 

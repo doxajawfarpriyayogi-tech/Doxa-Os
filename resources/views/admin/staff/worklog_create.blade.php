@@ -214,13 +214,13 @@ html[data-theme="dark"] #view_modal_tomorrow {
         <table class="doxa-table worklog-table">
             <thead>
                 <tr class="staff-thead-tr">
-                    <th style="width: 11%;">DATE</th>
+                    <th style="width: 12%;">DATE</th>
                     <th style="width: 17%;">EMPLOYEE</th>
-                    <th style="width: 25%;">TASK &amp; PROJECT</th>
-                    <th style="width: 13%;">PROGRESS</th>
-                    <th style="width: 18%;">DELIVERABLES SUMMARY</th>
-                    <th style="width: 9%; text-align: center;">STATUS</th>
-                    <th style="width: 7%; text-align: right;">ACTION</th>
+                    <th style="width: 23%;">TASK &amp; PROJECT</th>
+                    <th style="width: 12%;">PROGRESS</th>
+                    <th style="width: 19%;">DELIVERABLES SUMMARY</th>
+                    <th style="width: 8%; text-align: center;">STATUS</th>
+                    <th style="width: 105px; min-width: 105px; text-align: right; white-space: nowrap; overflow: visible !important; text-overflow: clip !important;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -305,25 +305,39 @@ html[data-theme="dark"] #view_modal_tomorrow {
                     </td>
 
                     <!-- Action -->
-                    <td style="text-align: right;">
-                        <button type="button" class="worklog-action-btn" onclick="viewWorkLogDetails({{ json_encode([
-                            'id' => $log->id,
-                            'date' => \Carbon\Carbon::parse($log->work_date)->format('d M Y (l)'),
-                            'employee' => $log->user->name ?? 'Staff',
-                            'role' => ucwords(str_replace('_', ' ', $log->user->role ?? 'Employee')),
-                            'task' => $log->task->title ?? 'General Task',
-                            'project' => $log->task->project->name ?? 'General',
-                            'progress' => $log->completion_pct,
-                            'completed' => $log->completed_summary,
-                            'pending' => $log->pending_summary,
-                            'tomorrow' => $log->tomorrow_plan,
-                            'status' => $log->status,
-                            'media_url' => ($log->media && $log->media->first()) ? asset('storage/' . $log->media->first()->file_path_or_url) : null,
-                            'media_type' => ($log->media && $log->media->first()) ? $log->media->first()->media_type : null,
-                            'staging_url' => ($log->media && $log->media->where('media_type', 'STAGING_LINK')->first()) ? $log->media->where('media_type', 'STAGING_LINK')->first()->file_path_or_url : null
-                        ]) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #DBEAFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Full Report" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
-                            <i class="fa-solid fa-file-lines" style="font-size: 12px;"></i>
-                        </button>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                            <button type="button" class="worklog-action-btn" onclick="viewWorkLogDetails({{ json_encode([
+                                'id' => $log->id,
+                                'date' => \Carbon\Carbon::parse($log->work_date)->format('d M Y (l)'),
+                                'employee' => $log->user->name ?? 'Staff',
+                                'role' => ucwords(str_replace('_', ' ', $log->user->role ?? 'Employee')),
+                                'task' => $log->task->title ?? 'General Task',
+                                'project' => $log->task->project->name ?? 'General',
+                                'progress' => $log->completion_pct,
+                                'completed' => $log->completed_summary,
+                                'pending' => $log->pending_summary,
+                                'tomorrow' => $log->tomorrow_plan,
+                                'status' => $log->status,
+                                'delete_url' => route('admin.staff.worklog.destroy', $log->id),
+                                'can_delete' => (auth()->id() === $log->user_id || auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead()),
+                                'media_url' => ($log->media && $log->media->first()) ? asset('storage/' . $log->media->first()->file_path_or_url) : null,
+                                'media_type' => ($log->media && $log->media->first()) ? $log->media->first()->media_type : null,
+                                'staging_url' => ($log->media && $log->media->where('media_type', 'STAGING_LINK')->first()) ? $log->media->where('media_type', 'STAGING_LINK')->first()->file_path_or_url : null
+                            ]) }})" style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; border: 1px solid #DBEAFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="View Full Report">
+                                <i class="fa-solid fa-file-lines" style="font-size: 12px;"></i>
+                            </button>
+
+                            @if(auth()->id() === $log->user_id || auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead())
+                            <form method="POST" action="{{ route('admin.staff.worklog.destroy', $log->id) }}" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this work log submission?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-action-icon" style="width: 32px; height: 32px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Work Submission">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11.5px;"></i>
+                                </button>
+                            </form>
+                            @endif
+                        </div>
                     </td>
                 </tr>
                 @empty
@@ -345,7 +359,7 @@ html[data-theme="dark"] #view_modal_tomorrow {
 </div>
 
 @if(method_exists($workLogs, 'links'))
-<div class="doxa-table-pagination-outside" style="margin-bottom: 24px;">
+<div class="doxa-table-pagination-outside" style="margin-bottom: 12px;">
     {{ $workLogs->links() }}
 </div>
 @endif
@@ -576,8 +590,17 @@ html[data-theme="dark"] #view_modal_tomorrow {
             </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; padding: 14px 24px; border-top: 1px solid #F1F5F9; background: #F8FAFC;">
-            <button type="button" onclick="closeViewWorkLogModal()" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569; font-weight: 700; cursor: pointer; font-size: 12.5px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-top: 1px solid #F1F5F9; background: #F8FAFC;">
+            <div id="view_modal_delete_wrap" style="display: none;">
+                <form id="view_modal_delete_form" method="POST" action="" onsubmit="return confirm('Are you sure you want to delete this work log submission?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; font-weight: 700; cursor: pointer; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-trash-can"></i> Delete Submission
+                    </button>
+                </form>
+            </div>
+            <button type="button" onclick="closeViewWorkLogModal()" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569; font-weight: 700; cursor: pointer; font-size: 12.5px; margin-left: auto;">
                 Close
             </button>
         </div>
@@ -631,6 +654,17 @@ function viewWorkLogDetails(data) {
     }
 
     proofWrap.style.display = hasProof ? 'block' : 'none';
+
+    const delWrap = document.getElementById('view_modal_delete_wrap');
+    const delForm = document.getElementById('view_modal_delete_form');
+    if (delWrap && delForm) {
+        if (data.can_delete && data.delete_url) {
+            delForm.action = data.delete_url;
+            delWrap.style.display = 'block';
+        } else {
+            delWrap.style.display = 'none';
+        }
+    }
 
     const modal = document.getElementById('viewWorkLogModal');
     if (modal) modal.style.display = 'flex';

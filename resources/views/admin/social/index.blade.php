@@ -79,7 +79,7 @@
     </a>
 
     <!-- Metric 4: Total Engagement -->
-    <a href="{{ route('admin.social-media.index') }}?sort=engagement" class="social-kpi-card {{ request('sort') === 'engagement' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer;" title="Sort by Engagement (Likes + Comments + Shares)">
+    <a href="{{ route('admin.social-media.index') }}?sort=engagement" class="social-kpi-card {{ request('sort') === 'engagement' ? 'active' : '' }}" style="text-decoration: none; color: inherit; cursor: pointer; {{ request('sort') === 'engagement' ? 'border-color: #F59E0B; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2);' : '' }}" title="Sort by Engagement (Likes + Comments + Shares)">
         <div class="kpi-avatar-box" style="background: rgba(245, 158, 11, 0.12); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.18);">
             <i class="fa-solid fa-heart"></i>
         </div>
@@ -133,18 +133,11 @@
             <i class="fa-solid fa-filter"></i> Apply
         </button>
 
-        @if(!empty($search) || !empty($platform) || !empty($campaignId) || !empty($status))
+        @if(!empty($search) || !empty($platform) || !empty($campaignId) || !empty($status) || !empty($sort))
             <a href="{{ route('admin.social-media.index') }}" class="btn-table-reset">
                 <i class="fa-solid fa-rotate-left"></i> Reset
             </a>
         @endif
-    </div>
-
-    <!-- Right Toolbar Actions -->
-    <div class="table-toolbar-right">
-        <button type="button" onclick="openCreatePostModal()" class="btn-manage-cols" style="color: #4F46E5; border-color: rgba(79, 70, 229, 0.3); background: #EEF2FF;">
-            <i class="fa-solid fa-plus"></i> Add Post
-        </button>
     </div>
 </form>
 
@@ -153,7 +146,7 @@
 <!-- ============================================================ -->
 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
     <!-- Table Header with Quick Status Filters -->
-    <div style="padding: 16px 20px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+    <div style="padding: 16px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 32px; height: 32px; border-radius: 8px; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 15px;">
                 <i class="fa-solid fa-table-list"></i>
@@ -185,27 +178,28 @@
 
     <!-- Main Table -->
     <div class="table-responsive-wrapper social-desktop-view" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
-        <table class="doxa-table" id="social-posts-table" style="width: 100%; min-width: 960px; border-collapse: collapse; text-align: left;">
+        <table class="doxa-table" id="social-posts-table" style="width: 100%; min-width: 980px; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid #F1F5F9; background: #F8FAFC;">
-                    <th style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 260px;">POST &amp; COPY</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 130px;">PLATFORM</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 150px;">CAMPAIGN</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">SCHEDULE</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 140px;">ENGAGEMENT</th>
-                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; min-width: 140px;">STATUS &amp; ACTION</th>
+                    <th style="padding: 12px 14px 12px 24px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 220px; max-width: 300px;">POST &amp; COPY</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 110px; width: 120px;">PLATFORM</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 130px; max-width: 180px;">CAMPAIGN</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 120px; width: 130px;">SCHEDULE</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 120px; width: 130px;">ENGAGEMENT</th>
+                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; min-width: 105px; width: 115px;">STATUS</th>
+                    <th style="padding: 12px 28px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; min-width: 125px; width: 125px;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($posts as $post)
                 <tr style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Post Title & Content Preview -->
-                    <td style="padding: 11px 14px 11px 20px;">
-                        <a href="javascript:void(0)" onclick="openViewPostModal({{ json_encode($post) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view full post details">
-                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $post->title }}</span>
+                    <td style="padding: 11px 14px 11px 24px; max-width: 300px;">
+                        <a href="javascript:void(0)" onclick="openViewPostModal({{ json_encode($post) }})" style="color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; max-width: 100%;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view full post details">
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;">{{ $post->title }}</span>
                             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7; flex-shrink: 0;"></i>
                         </a>
-                        <div style="font-size: 12px; color: #64748B; margin-top: 3px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $post->content }}">
+                        <div style="font-size: 12px; color: #64748B; margin-top: 3px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" title="{{ $post->content }}">
                             {{ Str::limit($post->content ?? 'No caption provided.', 55) }}
                         </div>
                         @if($post->media_url)
@@ -252,9 +246,9 @@
                     </td>
 
                     <!-- Associated Campaign -->
-                    <td style="padding: 11px 10px;">
+                    <td style="padding: 11px 10px; max-width: 170px;">
                         @if($post->campaign)
-                            <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $post->campaign->name }}">
+                            <div style="font-weight: 700; color: #1E293B; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;" title="{{ $post->campaign->name }}">
                                 {{ $post->campaign->name }}
                             </div>
                             <span class="badge-pill badge-pill-blue" style="font-size: 10px; margin-top: 3px;">
@@ -317,34 +311,35 @@
                         @endif
                     </td>
 
-                    <!-- Status & Actions -->
-                    <td style="padding: 11px 20px 11px 10px; text-align: right;">
-                        <div style="margin-bottom: 6px;">
-                            @if($post->status === 'Published')
-                                <span class="badge-pill badge-pill-green" style="font-size: 11px;">
-                                    <i class="fa-solid fa-check"></i> Published
-                                </span>
-                            @elseif($post->status === 'Scheduled')
-                                <span class="badge-pill badge-pill-purple" style="font-size: 11px;">
-                                    <i class="fa-regular fa-clock"></i> Scheduled
-                                </span>
-                            @elseif($post->status === 'Draft')
-                                <span class="badge-pill badge-pill-amber" style="font-size: 11px;">
-                                    <i class="fa-solid fa-pencil"></i> Draft
-                                </span>
-                            @else
-                                <span class="badge-pill badge-pill-red" style="font-size: 11px;">
-                                    {{ $post->status }}
-                                </span>
-                            @endif
-                        </div>
+                    <!-- Status -->
+                    <td style="padding: 11px 10px; white-space: nowrap;">
+                        @if($post->status === 'Published')
+                            <span class="badge-pill badge-pill-green" style="font-size: 11px;">
+                                <i class="fa-solid fa-check"></i> Published
+                            </span>
+                        @elseif($post->status === 'Scheduled')
+                            <span class="badge-pill badge-pill-purple" style="font-size: 11px;">
+                                <i class="fa-regular fa-clock"></i> Scheduled
+                            </span>
+                        @elseif($post->status === 'Draft')
+                            <span class="badge-pill badge-pill-amber" style="font-size: 11px;">
+                                <i class="fa-solid fa-pencil"></i> Draft
+                            </span>
+                        @else
+                            <span class="badge-pill badge-pill-red" style="font-size: 11px;">
+                                {{ $post->status }}
+                            </span>
+                        @endif
+                    </td>
 
-                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
-
+                    <!-- Actions -->
+                    <td style="padding: 11px 28px 11px 10px; text-align: right; white-space: nowrap; min-width: 125px; width: 125px;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 8px; margin-right: 4px;">
                             <!-- Edit Button -->
                             <button type="button" 
                                 onclick="openEditPostModal({{ json_encode($post) }})"
                                 class="btn-table-action" 
+                                style="flex-shrink: 0;"
                                 title="Edit Post">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
@@ -353,7 +348,7 @@
                             <form method="POST" action="{{ route('admin.social-media.destroy', $post) }}" style="display: inline;" onsubmit="return confirm('Delete this post permanently?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2;" title="Delete Post" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+                                <button type="submit" class="btn-table-action" style="color: #DC2626; border-color: #FECACA; background: #FEF2F2; flex-shrink: 0;" title="Delete Post" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </form>
@@ -362,7 +357,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="table-empty-row" style="text-align: center; padding: 50px 20px; color: #64748B;">
+                    <td colspan="7" class="table-empty-row" style="text-align: center; padding: 50px 20px; color: #64748B;">
                         <div style="width: 56px; height: 56px; border-radius: 50%; background: #EEF2FF; color: #6366F1; border: 1px solid rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
                             <i class="fa-solid fa-share-nodes"></i>
                         </div>
@@ -560,7 +555,7 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ route('admin.social-media.store') }}">
+        <form method="POST" action="{{ route('admin.social-media.store') }}" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
             @csrf
             <div class="social-modal-body">
                 <div style="display: flex; flex-direction: column; gap: 14px;">
@@ -669,7 +664,7 @@
             </button>
         </div>
 
-        <form id="editPostForm" method="POST" action="">
+        <form id="editPostForm" method="POST" action="" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden;">
             @csrf
             @method('PUT')
             <div class="social-modal-body">

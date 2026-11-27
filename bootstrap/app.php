@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
 
+        $middleware->validateCsrfTokens(except: [
+            'admin/staff/attendance/tab-close',
+        ]);
+
         $middleware->redirectTo(
             guests: '/login',
             users: '/admin/dashboard'

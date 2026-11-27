@@ -18,9 +18,10 @@ class NotificationPopupController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $filter = $request->query('filter', 'all'); // 'all', 'unread', 'read'
+        $filter = $request->query('filter', 'all'); // 'all', 'unread', 'read', 'today'
         $type = $request->query('type');
-        $search = $request->query('search');
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) && trim($rawSearch) !== '' ? trim($rawSearch) : null;
 
         $query = Notification::where('user_id', $user->id);
 
@@ -28,6 +29,8 @@ class NotificationPopupController extends Controller
             $query->where('is_read', false);
         } elseif ($filter === 'read') {
             $query->where('is_read', true);
+        } elseif ($filter === 'today') {
+            $query->whereDate('created_at', today());
         }
 
         if (!empty($type)) {

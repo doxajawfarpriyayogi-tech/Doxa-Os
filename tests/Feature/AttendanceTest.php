@@ -36,4 +36,25 @@ class AttendanceTest extends TestCase
             $this->markTestSkipped('No intern found in database to test.');
         }
     }
+
+    public function test_record_tab_close_calculates_logout_time(): void
+    {
+        $user = User::where('is_active', true)->whereNotIn('role', ['super_admin', 'client', 'digital_partner'])->first();
+        $this->assertNotNull($user);
+
+        $response = $this->actingAs($user)->postJson(route('admin.staff.attendance.tab-close'), [
+            'reason' => 'tab_close',
+            'closed_at' => now()->toISOString(),
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonStructure(['status', 'message', 'logout_time', 'timestamp']);
+
+        $attendance = StaffAttendance::where('user_id', $user->id)
+            ->whereDate('date', today()->toDateString())
+            ->first();
+
+        $this->assertNotNull($attendance);
+        $this->assertNotNull($attendance->logout_time);
+    }
 }

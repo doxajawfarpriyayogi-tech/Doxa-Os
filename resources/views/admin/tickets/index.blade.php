@@ -14,53 +14,6 @@
         </div>
     </div>
     <div class="form-header-actions">
-        <!-- Manage Columns Dropdown -->
-        <div class="manage-cols-dropdown-wrap" data-table-id="tickets-table">
-            <button type="button" class="btn-manage-cols">
-                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
-            </button>
-            <div class="manage-cols-popover">
-                <div class="manage-cols-header">
-                    <span class="manage-cols-title">Manage Columns</span>
-                    <button type="button" class="btn-reset-cols">Reset</button>
-                </div>
-                <div class="manage-cols-list">
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="ticket_num" checked>
-                        <span>Ticket #</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="subject" checked>
-                        <span>Subject &amp; Client</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="category" checked>
-                        <span>Category</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="priority" checked>
-                        <span>Priority</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="sla" checked>
-                        <span>SLA Due</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="assignee" checked>
-                        <span>Assignee</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="status" checked>
-                        <span>Status</span>
-                    </label>
-                    <label class="col-checkbox-label">
-                        <input type="checkbox" data-col="actions" checked>
-                        <span>Action</span>
-                    </label>
-                </div>
-            </div>
-        </div>
-
         <a href="{{ route('admin.tickets.create') }}" class="btn-form-submit" style="text-decoration: none !important;">
             <i class="fa-solid fa-plus"></i> Raise Support Ticket
         </a>
@@ -140,6 +93,59 @@
         <button type="submit" class="btn-form-cancel">
             <i class="fa-solid fa-filter"></i> Filter
         </button>
+
+        @if(request()->hasAny(['search', 'category', 'priority', 'status']))
+        <a href="{{ route('admin.tickets.index') }}" class="btn-table-reset" style="text-decoration: none;" title="Reset filters">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+        </a>
+        @endif
+
+        <!-- Manage Columns Dropdown -->
+        <div class="manage-cols-dropdown-wrap" data-table-id="tickets-table" style="flex-shrink: 0;">
+            <button type="button" class="btn-manage-cols">
+                <i class="fa-solid fa-sliders"></i> Columns <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
+            </button>
+            <div class="manage-cols-popover">
+                <div class="manage-cols-header">
+                    <span class="manage-cols-title">Manage Columns</span>
+                    <button type="button" class="btn-reset-cols">Reset</button>
+                </div>
+                <div class="manage-cols-list">
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="ticket_num" checked>
+                        <span>Ticket #</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="subject" checked>
+                        <span>Subject &amp; Client</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="category" checked>
+                        <span>Category</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="priority" checked>
+                        <span>Priority</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="sla" checked>
+                        <span>SLA Due</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="assignee" checked>
+                        <span>Assignee</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="status" checked>
+                        <span>Status</span>
+                    </label>
+                    <label class="col-checkbox-label">
+                        <input type="checkbox" data-col="actions" checked>
+                        <span>Action</span>
+                    </label>
+                </div>
+            </div>
+        </div>
     </form>
 </div>
 

@@ -51,11 +51,14 @@
         <div class="kpi-info-box">
             <div class="kpi-info-label">Total Leads</div>
             <div class="kpi-info-value" id="kpi-total-leads">{{ $totalLeads ?? (isset($leads) ? $leads->total() : 0) }}</div>
-            <div class="kpi-info-sub">All time leads</div>
+            <div class="kpi-info-sub">
+                @if($activeKpi === 'total')
+                    <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
+                @else
+                    All time leads
+                @endif
+            </div>
         </div>
-        @if($activeKpi === 'total')
-            <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
-        @endif
     </a>
 
     @php
@@ -70,11 +73,14 @@
         <div class="kpi-info-box">
             <div class="kpi-info-label">New Leads</div>
             <div class="kpi-info-value" id="kpi-new-leads">{{ $newLeads ?? 0 }}</div>
-            <div class="kpi-info-sub">Leads in new stage</div>
+            <div class="kpi-info-sub">
+                @if($activeKpi === 'new')
+                    <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
+                @else
+                    Leads in new stage
+                @endif
+            </div>
         </div>
-        @if($activeKpi === 'new')
-            <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
-        @endif
     </a>
 
     @php
@@ -89,11 +95,14 @@
         <div class="kpi-info-box">
             <div class="kpi-info-label">In Progress</div>
             <div class="kpi-info-value" id="kpi-progress-leads">{{ $inProgressLeads ?? 0 }}</div>
-            <div class="kpi-info-sub">Leads in pipeline</div>
+            <div class="kpi-info-sub">
+                @if($activeKpi === 'in_progress')
+                    <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
+                @else
+                    Leads in pipeline
+                @endif
+            </div>
         </div>
-        @if($activeKpi === 'in_progress')
-            <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
-        @endif
     </a>
 
     @php
@@ -108,11 +117,14 @@
         <div class="kpi-info-box">
             <div class="kpi-info-label">Hot Leads</div>
             <div class="kpi-info-value" id="kpi-hot-leads">{{ $hotLeads ?? 0 }}</div>
-            <div class="kpi-info-sub">High priority leads</div>
+            <div class="kpi-info-sub">
+                @if($activeKpi === 'hot')
+                    <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
+                @else
+                    High priority leads
+                @endif
+            </div>
         </div>
-        @if($activeKpi === 'hot')
-            <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
-        @endif
     </a>
 
     @php
@@ -127,11 +139,14 @@
         <div class="kpi-info-box">
             <div class="kpi-info-label">Converted Won</div>
             <div class="kpi-info-value" id="kpi-won-leads">{{ $wonLeads ?? 0 }}</div>
-            <div class="kpi-info-sub">Successfully closed</div>
+            <div class="kpi-info-sub">
+                @if($activeKpi === 'won')
+                    <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
+                @else
+                    Successfully closed
+                @endif
+            </div>
         </div>
-        @if($activeKpi === 'won')
-            <span class="kpi-active-badge"><i class="fa-solid fa-check"></i> Active</span>
-        @endif
     </a>
 </div>
 
@@ -171,7 +186,7 @@
             <input type="text" name="search" class="table-search-input" value="{{ request('search') }}" placeholder="Search by name, email, phone, company...">
         </div>
 
-        <select name="source" class="table-filter-select">
+        <select name="source" class="table-filter-select" style="max-width: 130px;">
             <option value="">All Sources</option>
             @if(isset($sources))
                 @foreach($sources as $src)
@@ -186,7 +201,7 @@
             @endif
         </select>
 
-        <select name="assigned_to" class="table-filter-select">
+        <select name="assigned_to" class="table-filter-select" style="max-width: 140px;">
             <option value="">All Assignees</option>
             @if(isset($telecallers))
                 @foreach($telecallers as $staff)
@@ -195,7 +210,7 @@
             @endif
         </select>
 
-        <select name="temperature" class="table-filter-select">
+        <select name="temperature" class="table-filter-select" style="max-width: 145px;">
             <option value="">Lead Temperature</option>
             <option value="HOT" {{ request('temperature') == 'HOT' ? 'selected' : '' }}>🔥 Hot</option>
             <option value="WARM" {{ request('temperature') == 'WARM' ? 'selected' : '' }}>⚡ Warm</option>
@@ -568,7 +583,7 @@
 
 <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
 @if(isset($leads) && method_exists($leads, 'links'))
-<div class="doxa-table-pagination-outside">
+<div class="doxa-table-pagination-outside" style="margin-top: 8px; margin-bottom: 10px;">
     {{ $leads->links() }}
 </div>
 @endif

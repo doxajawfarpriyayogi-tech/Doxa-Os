@@ -166,14 +166,11 @@
 
 /* Active Indicator Badge inside Metric Card */
 .kpi-active-badge {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 2.5px 7px;
+  letter-spacing: 0.3px;
+  padding: 2px 7px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;

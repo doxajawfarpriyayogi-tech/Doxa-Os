@@ -651,50 +651,6 @@
                 </table>
             </div>
         </div>
-
-        <!-- 3. Active Defects & Bugs (Defect Tracker) -->
-        <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column;">
-            <div class="glass-panel-header">
-                <div class="glass-panel-title">
-                    <i class="fa-solid fa-bug" style="color: #EC4899;"></i>
-                    <span>Active Defects &amp; Bugs</span>
-                </div>
-                <a href="{{ route('admin.bugs.index') }}" class="btn-glass-pill">
-                    Defect Tracker ({{ $techMetrics['open_bugs'] ?? count($recentBugs) }})
-                </a>
-            </div>
-
-            <div style="padding: 14px 16px; flex: 1;">
-                @forelse($recentBugs as $bug)
-                <div class="glass-sub-card">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
-                        <span class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); line-height: 1.3;">
-                            {{ $bug->title }}
-                        </span>
-                        @php $sev = strtoupper($bug->severity ?? 'NORMAL'); @endphp
-                        @if(in_array($sev, ['CRITICAL', 'HIGH', 'MAJOR']))
-                            <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">
-                                {{ $sev }}
-                            </span>
-                        @else
-                            <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">
-                                {{ $sev }}
-                            </span>
-                        @endif
-                    </div>
-                    <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                        <span>Project: <strong style="color: #0284C7;">{{ $bug->project->name ?? 'General' }}</strong></span>
-                        <a href="{{ route('admin.bugs.show', $bug) }}" style="color: #8B5CF6; font-weight: 700; text-decoration: none; font-size: 11px;">Inspect &rarr;</a>
-                    </div>
-                </div>
-                @empty
-                <div style="text-align: center; padding: 24px; color: #64748B; font-size: 12.5px;">
-                    <i class="fa-solid fa-shield-check" style="color: #10B981; font-size: 20px; margin-bottom: 6px; display: block;"></i>
-                    Zero active defects reported! System running smooth.
-                </div>
-                @endforelse
-            </div>
-        </div>
     </div>
 
     <!-- RIGHT: Balanced Operations, Reminders & Developer Pulse (~32% width) -->
@@ -815,6 +771,52 @@
                 </div>
                 @endforelse
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Active Defects & Bugs (Full-Width Responsive Panel) -->
+<div class="glass-panel" style="margin-bottom: 20px;">
+    <div class="glass-panel-header">
+        <div class="glass-panel-title">
+            <i class="fa-solid fa-bug" style="color: #EC4899;"></i>
+            <span>Active Defects &amp; Bugs</span>
+        </div>
+        <a href="{{ route('admin.bugs.index') }}" class="btn-glass-pill">
+            Defect Tracker ({{ $techMetrics['open_bugs'] ?? count($recentBugs) }})
+        </a>
+    </div>
+
+    <div style="padding: 14px 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px;">
+            @forelse($recentBugs as $bug)
+            <div class="glass-sub-card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                    <span class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); line-height: 1.3;">
+                        {{ $bug->title }}
+                    </span>
+                    @php $sev = strtoupper($bug->severity ?? 'NORMAL'); @endphp
+                    @if(in_array($sev, ['CRITICAL', 'HIGH', 'MAJOR']))
+                        <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">
+                            {{ $sev }}
+                        </span>
+                    @else
+                        <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">
+                            {{ $sev }}
+                        </span>
+                    @endif
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                    <span>Project: <strong style="color: #0284C7;">{{ $bug->project->name ?? 'General' }}</strong></span>
+                    <a href="{{ route('admin.bugs.show', $bug) }}" style="color: #8B5CF6; font-weight: 700; text-decoration: none; font-size: 11px;">Inspect &rarr;</a>
+                </div>
+            </div>
+            @empty
+            <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: #64748B; font-size: 12.5px;">
+                <i class="fa-solid fa-shield-check" style="color: #10B981; font-size: 20px; margin-bottom: 6px; display: block;"></i>
+                Zero active defects reported! System running smooth.
+            </div>
+            @endforelse
         </div>
     </div>
 </div>
@@ -1123,70 +1125,118 @@
         </div>
     </div>
 
-    <!-- RIGHT: Staff Pulse (Today) (~30% width) -->
-    <div class="glass-panel">
-        <div class="glass-panel-header">
-            <div class="glass-panel-title">
-                <i class="fa-solid fa-wave-square" style="color: #8B5CF6;"></i>
-                <span>Staff Pulse (Today)</span>
+    <!-- RIGHT: Balanced Operations, Staff Pulse & Team Reminders (~30% width) -->
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- 1. Staff Pulse (Today) -->
+        <div class="glass-panel">
+            <div class="glass-panel-header">
+                <div class="glass-panel-title">
+                    <i class="fa-solid fa-wave-square" style="color: #8B5CF6;"></i>
+                    <span>Staff Pulse (Today)</span>
+                </div>
+                <a href="{{ route('admin.staff.attendance') }}" class="btn-glass-pill">
+                    Full Clock
+                </a>
             </div>
-            <a href="{{ route('admin.staff.attendance') }}" class="btn-glass-pill">
-                Full Clock
-            </a>
+
+            <div style="max-height: 250px; overflow-y: auto; padding-right: 4px;" class="custom-scroll">
+                @php
+                    $demoStaff = [
+                        ['name' => 'Selva kumar', 'role' => 'Developer', 'color' => '#00D2FF', 'bg' => 'rgba(0, 210, 255, 0.1)', 'border' => '#00D2FF'],
+                        ['name' => 'Yogeshwari', 'role' => 'Telecaller', 'color' => '#EC4899', 'bg' => 'rgba(236, 72, 153, 0.1)', 'border' => '#EC4899'],
+                        ['name' => 'Santhiya', 'role' => 'Accountant', 'color' => '#10B981', 'bg' => 'rgba(16, 185, 129, 0.1)', 'border' => '#10B981'],
+                    ];
+                @endphp
+
+                @if(count($attendanceMatrix) > 0)
+                    @foreach($attendanceMatrix as $row)
+                    <div class="staff-pulse-row">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="staff-ring-avatar" style="background: rgba(139, 92, 246, 0.1); color: #8B5CF6; border-color: #8B5CF6;">
+                                {{ strtoupper(substr($row['user']->name, 0, 1)) }}
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $row['user']->name }}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">
+                                    Clock in: <span class="mono">{{ $row['login_time'] ?? '- ·' }}</span> Active | Idle: <span class="mono">{{ $row['idle_hours'] ?? '8' }}h</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            @if($row['has_report'])
+                                <span class="badge-locked" style="background: #10B981;">Report In</span>
+                            @else
+                                <span class="badge-locked">Locked</span>
+                            @endif
+                        </div>
+                    </div>
+                    @endforeach
+                @else
+                    @foreach($demoStaff as $staff)
+                    <div class="staff-pulse-row">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="staff-ring-avatar" style="background: {{ $staff['bg'] }}; color: {{ $staff['color'] }}; border-color: {{ $staff['border'] }};">
+                                {{ substr($staff['name'], 0, 1) }}
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $staff['name'] }}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">
+                                    Clock in: <span class="mono">- ·</span> Active | Idle: <span class="mono">8h</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge-locked">Locked</span>
+                        </div>
+                    </div>
+                    @endforeach
+                @endif
+            </div>
         </div>
 
-        <div style="max-height: 380px; overflow-y: auto; padding-right: 4px;" class="custom-scroll">
-            @php
-                $demoStaff = [
-                    ['name' => 'Selva kumar', 'role' => 'Developer', 'color' => '#00D2FF', 'bg' => 'rgba(0, 210, 255, 0.1)', 'border' => '#00D2FF'],
-                    ['name' => 'Yogeshwari', 'role' => 'Telecaller', 'color' => '#EC4899', 'bg' => 'rgba(236, 72, 153, 0.1)', 'border' => '#EC4899'],
-                    ['name' => 'Santhiya', 'role' => 'Accountant', 'color' => '#10B981', 'bg' => 'rgba(16, 185, 129, 0.1)', 'border' => '#10B981'],
-                ];
-            @endphp
+        <!-- 2. Team Reminders & Deadlines -->
+        <div class="glass-panel">
+            <div class="glass-panel-header">
+                <div class="glass-panel-title">
+                    <i class="fa-solid fa-bell" style="color: #F59E0B;"></i>
+                    <span>Team Reminders &amp; Deadlines</span>
+                </div>
+                <a href="{{ route('admin.reminders.index') }}" class="btn-glass-pill">
+                    View All
+                </a>
+            </div>
 
-            @if(count($attendanceMatrix) > 0)
-                @foreach($attendanceMatrix as $row)
-                <div class="staff-pulse-row">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div class="staff-ring-avatar" style="background: rgba(139, 92, 246, 0.1); color: #8B5CF6; border-color: #8B5CF6;">
-                            {{ strtoupper(substr($row['user']->name, 0, 1)) }}
-                        </div>
-                        <div>
-                            <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $row['user']->name }}</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">
-                                Clock in: <span class="mono">{{ $row['login_time'] ?? '- ·' }}</span> Active | Idle: <span class="mono">{{ $row['idle_hours'] ?? '8' }}h</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        @if($row['has_report'])
-                            <span class="badge-locked" style="background: #10B981;">Report In</span>
+            <div style="max-height: 250px; overflow-y: auto; padding: 14px 16px;" class="custom-scroll">
+                @forelse($recentReminders ?? [] as $reminder)
+                <div class="glass-sub-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+                        <span class="glass-title-main" style="font-weight: 700; font-size: 12.5px; color: var(--text-dark); line-height: 1.3;">
+                            {{ $reminder->title }}
+                        </span>
+                        @php $pri = strtoupper($reminder->priority ?? 'NORMAL'); @endphp
+                        @if($pri === 'HIGH' || $pri === 'URGENT')
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #DC2626; padding: 2px 6px; border-radius: 9999px;">HIGH</span>
+                        @elseif($pri === 'MEDIUM')
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(245, 158, 11, 0.12); color: #D97706; padding: 2px 6px; border-radius: 9999px;">MED</span>
                         @else
-                            <span class="badge-locked">Locked</span>
+                            <span style="font-size: 9px; font-weight: 800; background: rgba(2, 132, 199, 0.1); color: #0284C7; padding: 2px 6px; border-radius: 9999px;">NORMAL</span>
                         @endif
                     </div>
-                </div>
-                @endforeach
-            @else
-                @foreach($demoStaff as $staff)
-                <div class="staff-pulse-row">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div class="staff-ring-avatar" style="background: {{ $staff['bg'] }}; color: {{ $staff['color'] }}; border-color: {{ $staff['border'] }};">
-                            {{ substr($staff['name'], 0, 1) }}
-                        </div>
-                        <div>
-                            <div style="font-weight: 700; font-size: 13px; color: var(--text-dark);">{{ $staff['name'] }}</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">
-                                Clock in: <span class="mono">- ·</span> Active | Idle: <span class="mono">8h</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <span class="badge-locked">Locked</span>
+                    <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <span class="mono" style="font-size: 10.5px;">
+                            <i class="fa-regular fa-clock" style="font-size: 10px;"></i>
+                            {{ $reminder->remind_at ? \Carbon\Carbon::parse($reminder->remind_at)->diffForHumans() : ($reminder->created_at ? $reminder->created_at->diffForHumans() : 'Active') }}
+                        </span>
+                        <a href="{{ route('admin.reminders.index') }}" style="color: #F59E0B; font-weight: 700; text-decoration: none; font-size: 11px;">View &rarr;</a>
                     </div>
                 </div>
-                @endforeach
-            @endif
+                @empty
+                <div style="text-align: center; padding: 18px; color: #64748B; font-size: 12px;">
+                    <i class="fa-solid fa-check-double" style="color: #10B981; font-size: 16px; margin-bottom: 4px; display: block;"></i>
+                    No pending team reminders!
+                </div>
+                @endforelse
+            </div>
         </div>
     </div>
 </div>

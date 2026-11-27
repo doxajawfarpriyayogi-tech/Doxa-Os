@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="page-header-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<div class="page-header-wrap" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 12px;">
     <div style="display: flex; align-items: center; gap: 16px;">
         <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border: 1px solid #C7D2FE; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);">
             <i class="fa-solid fa-people-group"></i>
@@ -33,11 +33,14 @@
 </div>
 
 <!-- Search Bar -->
-<div class="teams-search-card" style="border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-    <form method="GET" action="{{ route('admin.teams.index') }}" class="teams-search-form" style="display: flex; align-items: center; gap: 14px;">
+<div class="teams-search-card" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+    <form method="GET" action="{{ route('admin.teams.index') }}" id="teamsSearchForm" class="teams-search-form" style="display: flex; align-items: center; gap: 14px;">
         <div style="position: relative; flex: 1; min-width: 0;">
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px;"></i>
-            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search teams by name..." style="width: 100%; box-sizing: border-box; padding: 9px 14px 9px 36px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none;">
+            <input type="text" id="teamsLiveSearch" name="search" value="{{ $search ?? '' }}" placeholder="Live search teams by name, slug, department head or keyword..." autocomplete="off" style="width: 100%; box-sizing: border-box; padding: 9px 36px 9px 36px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; font-family: 'Plus Jakarta Sans', sans-serif; outline: none; transition: border-color 0.2s, box-shadow 0.2s;">
+            <button type="button" id="teamsSearchClearBtn" style="display: {{ empty($search) ? 'none' : 'flex' }}; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; padding: 4px; font-size: 13px;" title="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
         </div>
         <div class="teams-search-actions" style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
             <button type="submit" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;">
@@ -53,15 +56,15 @@
 </div>
 
 <!-- Teams Table Card -->
-<div class="doxa-table-container teams-table-card" style="border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 24px;">
-    <div class="teams-header-card table-container-header" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+<div class="doxa-table-container teams-table-card" style="border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02); overflow: hidden; margin-bottom: 8px;">
+    <div class="teams-header-card table-container-header" style="padding: 11px 18px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-sitemap" style="color: #6366F1; font-size: 16px;"></i>
-            <h3 class="table-title-main" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800; margin: 0;">
-                All Operating Teams ({{ $teams->count() }})
+            <i class="fa-solid fa-sitemap" style="color: #6366F1; font-size: 15px;"></i>
+            <h3 class="table-title-main" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; margin: 0;">
+                All Operating Teams (<span id="teamsMatchCount">{{ $teams->count() }}</span>)
             </h3>
         </div>
-        <span class="teams-badge-infra" style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 9999px;">
+        <span class="teams-badge-infra" style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">
             Active Infrastructure
         </span>
     </div>
@@ -71,12 +74,12 @@
         <table class="doxa-table teams-table" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
             <thead>
                 <tr class="teams-thead-tr staff-thead-tr" style="border-bottom: 1px solid #F1F5F9;">
-                    <th style="padding: 12px 14px 12px 20px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 28%;">TEAM / DEPARTMENT</th>
-                    <th style="padding: 12px 12px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 23%;">DEPARTMENT HEAD</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 12%;">MEMBERS</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">ROLES</th>
-                    <th style="padding: 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">STATUS</th>
-                    <th style="padding: 12px 20px 12px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 15%;">ACTIONS</th>
+                    <th style="padding: 9px 12px 9px 18px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 28%;">TEAM / DEPARTMENT</th>
+                    <th style="padding: 9px 12px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; width: 23%;">DEPARTMENT HEAD</th>
+                    <th style="padding: 9px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 12%;">MEMBERS</th>
+                    <th style="padding: 9px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">ROLES</th>
+                    <th style="padding: 9px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; width: 11%;">STATUS</th>
+                    <th style="padding: 9px 18px 9px 10px; font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; width: 15%;">ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -110,22 +113,22 @@
                 @endphp
                 <tr class="teams-table-row" style="border-bottom: 1px solid #F8FAFC; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                     <!-- Team Info (Clickable Link to View Single Team Data) -->
-                    <td style="padding: 11px 12px 11px 20px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="width: 34px; height: 34px; border-radius: 9px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; text-decoration: none; transition: transform 0.15s ease;" title="Click to view team details" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+                    <td style="padding: 7px 12px 7px 18px;">
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; text-decoration: none; transition: transform 0.15s ease;" title="Click to view team details" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
                                 <i class="fa-solid fa-people-group"></i>
                             </a>
                             <div style="min-width: 0; flex: 1;">
-                                <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.15s ease; max-width: 100%;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $team->name }}">
+                                <a href="javascript:void(0)" onclick="openViewTeamModal({{ json_encode($viewData) }})" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: all 0.15s ease; max-width: 100%;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view single data for {{ $team->name }}">
                                     <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $team->name }}</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.65; flex-shrink: 0;"></i>
+                                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.65; flex-shrink: 0;"></i>
                                 </a>
                                 @if($team->description)
-                                <div style="font-size: 11px; color: #94A3B8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $team->description }}">
+                                <div style="font-size: 10.5px; color: #94A3B8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $team->description }}">
                                     {{ $team->description }}
                                 </div>
                                 @else
-                                <div style="font-family: monospace; font-size: 10.5px; color: #94A3B8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                <div style="font-family: monospace; font-size: 10px; color: #94A3B8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                     {{ $team->slug }}
                                 </div>
                                 @endif
@@ -134,15 +137,15 @@
                     </td>
 
                     <!-- Department Head -->
-                    <td style="padding: 11px 12px;">
+                    <td style="padding: 7px 12px;">
                         @if($head)
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;">
+                            <div style="width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;">
                                 {{ strtoupper(substr($head->name, 0, 1)) }}
                             </div>
                             <div style="min-width: 0; flex: 1;">
-                                <div class="team-head-name" style="font-size: 12px; font-weight: 700; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $head->name }}">{{ $head->name }}</div>
-                                <div style="font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $head->email }}">{{ $head->email }}</div>
+                                <div class="team-head-name" style="font-size: 11.5px; font-weight: 700; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $head->name }}">{{ $head->name }}</div>
+                                <div style="font-size: 10px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $head->email }}">{{ $head->email }}</div>
                             </div>
                         </div>
                         @else
@@ -153,32 +156,32 @@
                     </td>
 
                     <!-- Members Count -->
-                    <td style="padding: 11px 10px; text-align: center;">
-                        <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" class="team-staff-pill" style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Staff">
+                    <td style="padding: 7px 10px; text-align: center;">
+                        <a href="{{ route('admin.staff.index', ['team_id' => $team->id]) }}" class="team-staff-pill" style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Staff">
                             <i class="fa-solid fa-users" style="font-size: 9.5px;"></i> {{ $team->users_count }} Staff
                         </a>
                     </td>
 
                     <!-- Roles Count -->
-                    <td style="padding: 11px 10px; text-align: center;">
-                        <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" class="team-roles-pill" style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Roles">
+                    <td style="padding: 7px 10px; text-align: center;">
+                        <a href="{{ route('admin.roles.index', ['team_id' => $team->id]) }}" class="team-roles-pill" style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;" title="View Roles">
                             <i class="fa-solid fa-shield-halved" style="font-size: 9.5px;"></i> {{ $team->roles_count }} Roles
                         </a>
                     </td>
 
                     <!-- Status -->
-                    <td style="padding: 11px 10px; text-align: center;">
+                    <td style="padding: 7px 10px; text-align: center;">
                         @if(auth()->user()->isSuperAdmin())
                         <form method="POST" action="{{ route('admin.teams.toggleStatus', $team) }}" style="display: inline;">
                             @csrf
                             @method('PATCH')
                             <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;" title="Click to toggle Active/Inactive">
                                 @if($team->status === 'active')
-                                <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                     <span style="width: 5px; height: 5px; border-radius: 50%; background: #16A34A;"></span> Active
                                 </span>
                                 @else
-                                <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                     <span style="width: 5px; height: 5px; border-radius: 50%; background: #DC2626;"></span> Inactive
                                 </span>
                                 @endif
@@ -186,11 +189,11 @@
                         </form>
                         @else
                             @if($team->status === 'active')
-                            <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="background: #DCFCE7; color: #15803D; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                                 <span style="width: 5px; height: 5px; border-radius: 50%; background: #16A34A;"></span> Active
                             </span>
                             @else
-                            <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <span style="background: #FEE2E2; color: #DC2626; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                                 <span style="width: 5px; height: 5px; border-radius: 50%; background: #DC2626;"></span> Inactive
                             </span>
                             @endif
@@ -198,7 +201,7 @@
                     </td>
 
                     <!-- Actions -->
-                    <td style="padding: 11px 16px 11px 6px; text-align: right;">
+                    <td style="padding: 7px 18px 7px 6px; text-align: right;">
                         <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;">
 
                             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('team.edit'))
@@ -382,6 +385,19 @@
         </div>
         @endforelse
     </div>
+
+    <!-- Teams Table Integrated Footer / Pagination Bar -->
+    <div class="doxa-table-footer teams-table-bottom-bar">
+        <div class="teams-pagination-summary" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; color: #64748B;">
+            Showing <strong style="color: #0F172A;" id="teamsShowingCount">{{ $teams->firstItem() ?? ($teams->count() > 0 ? 1 : 0) }}</strong> to <strong style="color: #0F172A;" id="teamsShowingLast">{{ $teams->lastItem() ?? $teams->count() }}</strong> of <strong style="color: #0F172A;" id="teamsTotalCount">{{ $teams->total() }}</strong> operating teams
+        </div>
+
+        @if(isset($teams) && method_exists($teams, 'links'))
+        <div class="teams-pagination-controls" style="display: flex; align-items: center; margin-left: auto;">
+            {{ $teams->links() }}
+        </div>
+        @endif
+    </div>
 </div>
 
 <style>
@@ -433,12 +449,6 @@
     }
 }
 </style>
-
-@if(isset($teams) && method_exists($teams, 'links'))
-<div class="doxa-table-pagination-outside">
-    {{ $teams->links() }}
-</div>
-@endif
 
 <!-- Modal: Add Team -->
 <div id="addTeamModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
@@ -742,11 +752,154 @@ function openEditTeamModal(data) {
     document.getElementById('edit_team_status').value = data.status || 'active';
     document.getElementById('editTeamModal').style.display = 'flex';
 }
+
+// Live Search for Teams
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('teamsLiveSearch');
+    const clearBtn = document.getElementById('teamsSearchClearBtn');
+    if (!searchInput) return;
+
+    const desktopRows = document.querySelectorAll('.teams-table-row');
+    const mobileCards = document.querySelectorAll('.teams-mobile-cards > div');
+    const titleCount = document.getElementById('teamsMatchCount');
+    const summaryCount = document.getElementById('teamsShowingCount');
+    const summaryLast = document.getElementById('teamsShowingLast');
+    const summaryTotal = document.getElementById('teamsTotalCount');
+    const paginationControls = document.querySelector('.teams-pagination-controls');
+    const initialTotal = {{ $teams->total() }};
+    const initialCount = {{ $teams->count() }};
+    const initialFirst = {{ $teams->firstItem() ?? ($teams->count() > 0 ? 1 : 0) }};
+    const initialLast = {{ $teams->lastItem() ?? $teams->count() }};
+
+    function filterTeams() {
+        const query = searchInput.value.toLowerCase().trim();
+        if (clearBtn) {
+            clearBtn.style.display = query.length > 0 ? 'flex' : 'none';
+        }
+
+        let matchCount = 0;
+
+        // Desktop Table Rows Filter
+        desktopRows.forEach(function(row) {
+            const text = row.innerText.toLowerCase();
+            const matches = !query || text.includes(query);
+            row.style.display = matches ? '' : 'none';
+            if (matches) matchCount++;
+        });
+
+        // Mobile Cards Filter
+        mobileCards.forEach(function(card) {
+            const text = card.innerText.toLowerCase();
+            const matches = !query || text.includes(query);
+            card.style.display = matches ? '' : 'none';
+        });
+
+        // Handle empty table state if 0 matches
+        let noMatchRow = document.getElementById('teamsNoMatchRow');
+        const tbody = document.querySelector('.teams-table tbody');
+        if (tbody) {
+            if (matchCount === 0 && query) {
+                if (!noMatchRow) {
+                    noMatchRow = document.createElement('tr');
+                    noMatchRow.id = 'teamsNoMatchRow';
+                    noMatchRow.innerHTML = `<td colspan="6" style="padding: 36px 20px; text-align: center; color: #64748B; font-size: 13px;">
+                        <i class="fa-solid fa-magnifying-glass" style="font-size: 20px; color: #94A3B8; margin-bottom: 8px; display: block;"></i>
+                        No operating teams found matching "<strong>${escapeHtml(query)}</strong>"
+                    </td>`;
+                    tbody.appendChild(noMatchRow);
+                }
+            } else if (noMatchRow) {
+                noMatchRow.remove();
+            }
+        }
+
+        // Update counts
+        if (titleCount) titleCount.innerText = query ? matchCount : initialCount;
+        if (summaryCount) summaryCount.innerText = matchCount > 0 ? 1 : 0;
+        if (summaryLast) summaryLast.innerText = matchCount;
+        if (summaryTotal) summaryTotal.innerText = query ? matchCount : initialTotal;
+
+        // Toggle pagination visibility when filtered
+        if (paginationControls) {
+            paginationControls.style.display = query ? 'none' : 'flex';
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+
+    searchInput.addEventListener('input', filterTeams);
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            filterTeams();
+            searchInput.focus();
+        });
+    }
+
+    // Run on initial load if search has pre-filled value
+    if (searchInput.value.trim().length > 0) {
+        filterTeams();
+    }
+});
 </script>
 
 @push('styles')
 <style>
+/* Teams Page Compact Height & Minimal Spacing */
+.content-body {
+    padding: 16px 28px 8px 28px !important;
+}
+.teams-table-card {
+    margin-bottom: 6px !important;
+}
+.doxa-table-footer.teams-table-bottom-bar {
+    padding: 10px 18px !important;
+    border-top: 1px solid rgba(226, 232, 240, 0.85) !important;
+    background: rgba(248, 250, 252, 0.75) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    border-radius: 0 0 14px 14px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+.doxa-table-footer .doxa-pagination-wrapper {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+.doxa-table-footer > div {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+/* Eliminate large gap below pagination to footer */
+.main-wrapper {
+    min-height: auto !important;
+}
+.app-footer {
+    margin-top: 8px !important;
+    padding: 10px 28px !important;
+}
+
 /* Teams Dark Theme Overrides */
+html[data-theme="dark"] .doxa-table-footer.teams-table-bottom-bar {
+    background: rgba(24, 29, 41, 0.95) !important;
+    border-top-color: #232938 !important;
+}
+html[data-theme="dark"] .teams-pagination-summary {
+    color: #94A3B8 !important;
+}
+html[data-theme="dark"] .teams-pagination-summary strong {
+    color: #F1F5F9 !important;
+}
 html[data-theme="dark"] .teams-search-card {
     background: rgba(18, 22, 31, 0.98) !important;
     border: 1px solid #232938 !important;

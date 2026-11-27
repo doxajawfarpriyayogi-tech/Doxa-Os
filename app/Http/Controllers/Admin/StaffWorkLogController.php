@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Project\StoreWorkLogRequest;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskWorkLog;
 use App\Services\Project\TaskService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class StaffWorkLogController extends Controller
 {
@@ -105,5 +107,37 @@ class StaffWorkLogController extends Controller
 
         return redirect()->route('admin.staff.worklog.create')
             ->with('success', 'Daily Work Report submitted successfully. Logout unlocked!');
+    }
+
+    public function destroy(TaskWorkLog $workLog)
+    {
+        $user = Auth::user();
+
+        // Authorization check: User must be author of the log, super admin, or team head
+        $isAuthor = (int)$workLog->user_id === (int)$user->id;
+        $canManage = $user->isSuperAdmin() || $user->isTeamHead() || $user->hasPermission('task.delete');
+
+        if (!$isAuthor && !$canManage) {
+            return back()->with('error', 'Zero-Trust RBAC: Access Denied. You are not authorized to delete this work log.');
+        }
+
+        // Delete associated files from storage
+        if ($workLog->media) {
+            foreach ($workLog->media as $m) {
+                if ($m->media_type !== 'STAGING_LINK' && $m->file_path_or_url) {
+                    Storage::disk('public')->delete($m->file_path_or_url);
+                }
+            }
+            $workLog->media()->delete();
+        }
+
+        // Delete approval records if any
+        if (method_exists($workLog, 'approval')) {
+            $workLog->approval()->delete();
+        }
+
+        $workLog->delete();
+
+        return back()->with('success', 'Work log submission deleted successfully.');
     }
 }

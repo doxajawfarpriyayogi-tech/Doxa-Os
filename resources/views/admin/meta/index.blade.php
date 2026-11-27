@@ -102,17 +102,17 @@
         </div>
 
         <!-- Filter: Campaign -->
-        <select name="campaign_id" class="table-filter-select" onchange="this.form.submit()">
+        <select name="campaign_id" class="table-filter-select" onchange="this.form.submit()" style="max-width: 160px;">
             <option value="">All Meta Campaigns</option>
             @foreach($campaigns as $camp)
                 <option value="{{ $camp->id }}" {{ ($campaignFilter ?? '') == $camp->id ? 'selected' : '' }}>
-                    {{ Str::limit($camp->name, 28) }}
+                    {{ Str::limit($camp->name, 22) }}
                 </option>
             @endforeach
         </select>
 
         <!-- Filter: Staff Assignment -->
-        <select name="staff_id" class="table-filter-select" onchange="this.form.submit()">
+        <select name="staff_id" class="table-filter-select" onchange="this.form.submit()" style="max-width: 140px;">
             <option value="">All Telecallers</option>
             <option value="unassigned" {{ ($staffFilter ?? '') === 'unassigned' ? 'selected' : '' }}>⚠️ Unassigned Leads</option>
             @foreach($staffMembers as $staff)
@@ -950,7 +950,12 @@
 
                 <div style="margin-bottom: 14px;">
                     <label class="meta-input-label">App Secret <span style="font-weight: 500; color: #94A3B8; text-transform: none;">(Optional for SHA256 appsecret_proof)</span></label>
-                    <input type="password" name="app_secret" value="{{ $appSecret }}" placeholder="Facebook App Secret" class="meta-code-input">
+                    <div style="position: relative;">
+                        <input type="password" id="modalAppSecretInput" name="app_secret" value="{{ $appSecret }}" placeholder="Facebook App Secret" class="meta-code-input" style="padding-right: 38px;">
+                        <button type="button" onclick="togglePasswordVisibility('modalAppSecretInput', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; padding: 0;" title="Toggle Visibility">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">

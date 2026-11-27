@@ -1,6 +1,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="app-url" content="{{ url('/') }}">
+<meta name="heartbeat-url" content="{{ route('admin.staff.attendance.heartbeat') }}">
+<meta name="tab-close-url" content="{{ route('admin.staff.attendance.tab-close') }}">
 <title>@yield('title', 'Dashboard') — Doxa Business OS</title>
 
 <!-- Favicons & App Icons -->
@@ -58,10 +61,17 @@
         color: #0F172A;
         margin: 0;
         padding: 0;
+        overflow-x: clip !important;
         --text-dark: #0F172A;
         --text-body: #334155;
         --text-muted: #64748B;
         --text-faint: #94A3B8;
+    }
+    .app-container {
+        overflow-x: clip !important;
+    }
+    .main-wrapper {
+        overflow-x: clip !important;
     }
     html[data-theme="dark"], html[data-theme="dark"] body {
         background-color: #0B0E14 !important;
@@ -95,13 +105,25 @@
         display: none !important;
     }
 
-    /* Instant topbar layout guard so it never overlaps or shifts on load */
+    /* Instant topbar layout guard so it never overlaps or shifts on load & stays sticky */
     .topbar {
         height: 68px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
         box-sizing: border-box !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1000 !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    }
+    html[data-theme="dark"] .topbar {
+        background: rgba(15, 19, 27, 0.96) !important;
+        border-bottom: 1px solid #232938 !important;
     }
     .topbar-left {
         min-width: 0 !important;

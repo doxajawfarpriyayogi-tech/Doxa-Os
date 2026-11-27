@@ -29,6 +29,13 @@ class CloseIdleActivitySessionsCommand extends Command
             if ($attendance) {
                 // Add idle chunk
                 $attendance->increment('total_idle_seconds', 60);
+
+                // If user is offline past cutoff, reconcile logout_time with their last heartbeat
+                if ($user->last_heartbeat_at) {
+                    $attendance->update([
+                        'logout_time' => $user->last_heartbeat_at,
+                    ]);
+                }
             }
         }
 

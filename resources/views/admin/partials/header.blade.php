@@ -155,6 +155,22 @@
         </nav>
     </div>
 
+    <!-- 🔍 Universal Omni-Live Instant Search Engine -->
+    <div class="topbar-omni-search-wrap" id="topbarOmniSearchWrap" data-search-url="{{ route('admin.global.search') }}">
+        <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass search-leading-icon"></i>
+            <input type="text" id="globalOmniSearchInput" class="global-search-input" placeholder="Search anything..." autocomplete="off" spellcheck="false">
+            <span class="search-kbd-shortcut">/</span>
+            <i class="fa-solid fa-spinner fa-spin search-spinner" id="globalSearchSpinner" style="display: none;"></i>
+            <button type="button" class="search-clear-btn" id="globalSearchClearBtn" style="display: none;" title="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="global-search-dropdown" id="globalSearchDropdown" style="display: none;">
+            <div id="globalSearchDropdownInner"></div>
+        </div>
+    </div>
+
     <div class="topbar-actions">
         <!-- 💻 Desktop & Mobile PWA 1-Click Install Button -->
         <button type="button" class="btn-pwa-install" id="topbarInstallBtn" onclick="triggerPWAInstall()" title="Install DOXA OS as Desktop Application">
@@ -415,7 +431,10 @@
                         <label class="form-label-bold">Current Password <span style="font-weight: 400; color: #94A3B8;">(required only if changing password)</span></label>
                         <div class="input-with-icon">
                             <i class="fa-solid fa-key"></i>
-                            <input type="password" name="current_password" id="profileInputCurrentPassword" class="form-input-styled" placeholder="Enter current password">
+                            <input type="password" name="current_password" id="profileInputCurrentPassword" class="form-input-styled" placeholder="Enter current password" style="padding-right: 38px;">
+                            <button type="button" class="btn-toggle-password" onclick="doxaTogglePasswordVisibility('profileInputCurrentPassword', this)" title="Show/Hide password" tabindex="-1">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -424,14 +443,20 @@
                             <label class="form-label-bold">New Password</label>
                             <div class="input-with-icon">
                                 <i class="fa-solid fa-lock"></i>
-                                <input type="password" name="password" id="profileInputNewPassword" class="form-input-styled" placeholder="Min 6 characters">
+                                <input type="password" name="password" id="profileInputNewPassword" class="form-input-styled" placeholder="Min 6 characters" style="padding-right: 38px;">
+                                <button type="button" class="btn-toggle-password" onclick="doxaTogglePasswordVisibility('profileInputNewPassword', this)" title="Show/Hide password" tabindex="-1">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
                             </div>
                         </div>
                         <div class="form-group-item">
                             <label class="form-label-bold">Confirm Password</label>
                             <div class="input-with-icon">
                                 <i class="fa-solid fa-lock-open"></i>
-                                <input type="password" name="password_confirmation" id="profileInputPasswordConfirm" class="form-input-styled" placeholder="Re-enter new password">
+                                <input type="password" name="password_confirmation" id="profileInputPasswordConfirm" class="form-input-styled" placeholder="Re-enter new password" style="padding-right: 38px;">
+                                <button type="button" class="btn-toggle-password" onclick="doxaTogglePasswordVisibility('profileInputPasswordConfirm', this)" title="Show/Hide password" tabindex="-1">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -465,24 +490,29 @@
     max-width: 100% !important;
     position: sticky !important;
     top: 0 !important;
-    z-index: 90 !important;
+    z-index: 1000 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
 }
 
 .topbar-left {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
     min-width: 0 !important;
-    flex: 1 1 auto !important;
-    overflow: hidden !important; /* CRITICAL: Clips dock horizontally so it NEVER spills onto search */
+    flex: 0 0 auto !important;
+    overflow: visible !important;
 }
 
 .topbar-omni-search-wrap {
     position: relative !important;
-    flex: 0 0 280px !important;
-    min-width: 180px !important;
-    max-width: 360px !important;
-    margin: 0 6px !important;
+    flex: 0 1 240px !important;
+    min-width: 140px !important;
+    max-width: 280px !important;
+    margin: 0 10px 0 14px !important;
     z-index: 95 !important;
 }
 
@@ -614,24 +644,24 @@ html[data-theme="dark"] .global-search-dropdown {
 .topbar-actions {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 10px !important;
     flex-shrink: 0 !important;
     margin-left: auto !important;
 }
 
 .topbar-v-divider {
     width: 1px;
-    height: 24px;
+    height: 22px;
     background: rgba(203, 213, 225, 0.7);
-    margin: 0 4px;
+    margin: 0 3px;
     flex-shrink: 0;
 }
 
 .topbar-quick-dock {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 3.5px 8px;
+    gap: 3px;
+    padding: 3px 6px;
     background: rgba(241, 245, 249, 0.85);
     border: 1px solid rgba(226, 232, 240, 0.95);
     border-radius: 9999px;
@@ -639,14 +669,14 @@ html[data-theme="dark"] .global-search-dropdown {
     -webkit-backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
     max-width: 100%;
-    min-height: 36px;
+    min-height: 34px;
     box-sizing: border-box;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
     scroll-behavior: smooth;
-    flex-shrink: 1;
+    flex-shrink: 0;
     min-width: 0;
 }
 
@@ -657,15 +687,16 @@ html[data-theme="dark"] .global-search-dropdown {
 .topbar-quick-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 9px 3px 5px !important;
-    height: 28px;
+    gap: 4px;
+    padding: 2.5px 7.5px 2.5px 4px !important;
+    height: 27px;
     box-sizing: border-box;
     border-radius: 9999px;
     text-decoration: none;
     color: #475569;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     font-family: inherit;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -689,8 +720,8 @@ html[data-theme="dark"] .global-search-dropdown {
 }
 
 .quick-icon-box {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -750,36 +781,55 @@ html[data-theme="dark"] .topbar-quick-item.active {
     box-shadow: 0 4px 14px rgba(99, 102, 241, 0.2);
 }
 
-/* Keep quick access shortcut labels always fully visible next to their icons */
+/* Dynamic Quick Access Shortcut Labels */
 .topbar-quick-item .quick-label {
     display: inline-block;
     white-space: nowrap;
+    transition: max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.2s ease;
 }
 
-@media (max-width: 1440px) {
+@media (max-width: 1300px) {
     .topbar-quick-dock {
         gap: 3px;
-        padding: 3px 6px;
-        min-height: 34px;
+        padding: 2.5px 5px;
+        min-height: 32px;
         overflow-y: hidden;
+        overflow-x: auto;
     }
     .topbar-quick-item {
-        padding: 2.5px 7px 2.5px 3.5px !important;
-        gap: 4px;
+        padding: 2.5px 4.5px !important;
+        gap: 0;
         font-size: 11px;
         height: 26px;
     }
+    .topbar-quick-item .quick-label {
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        margin-left: 0;
+    }
+    .topbar-quick-item.active,
+    .topbar-quick-item:hover {
+        padding: 2.5px 7.5px 2.5px 4px !important;
+        gap: 4px;
+    }
+    .topbar-quick-item.active .quick-label,
+    .topbar-quick-item:hover .quick-label {
+        max-width: 120px;
+        opacity: 1;
+        margin-left: 3px;
+    }
     .quick-icon-box {
-        width: 19px;
-        height: 19px;
-        font-size: 9px;
+        width: 20px;
+        height: 20px;
+        font-size: 10px;
     }
     .topbar-actions {
         gap: 8px !important;
     }
     .topbar-omni-search-wrap {
-        flex: 0 0 240px !important;
-        min-width: 160px !important;
+        flex: 0 1 190px !important;
+        min-width: 130px !important;
     }
     .btn-pwa-install {
         padding: 5px 10px !important;
@@ -787,19 +837,19 @@ html[data-theme="dark"] .topbar-quick-item.active {
     }
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1100px) {
     .btn-pwa-install span {
         display: none !important;
     }
     .btn-pwa-install {
-        padding: 6px 10px !important;
+        padding: 5px 9px !important;
     }
     .user-role-badge {
         display: none !important;
     }
     .topbar-omni-search-wrap {
-        flex: 0 1 200px !important;
-        min-width: 140px !important;
+        flex: 0 1 160px !important;
+        min-width: 110px !important;
     }
 }
 
@@ -826,8 +876,8 @@ html[data-theme="dark"] .topbar-quick-item.active {
 .profile-trigger-pill {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 4px 12px 4px 5px;
+    gap: 8px;
+    padding: 3px 10px 3px 4px;
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 9999px;
@@ -1258,6 +1308,29 @@ html[data-theme="dark"] .profile-ios-slider { background-color: #334155; }
     pointer-events: none;
 }
 
+.btn-toggle-password {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    padding: 6px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    z-index: 2;
+}
+.btn-toggle-password:hover {
+    color: #4F46E5;
+    background: rgba(99, 102, 241, 0.08);
+}
+
 .form-input-styled {
     width: 100%;
     height: 40px;
@@ -1507,6 +1580,25 @@ function doxaCloseEditProfileModal() {
 function doxaCloseModalOnBackdrop(e) {
     if (e.target === document.getElementById('editProfileModal')) {
         doxaCloseEditProfileModal();
+    }
+}
+
+function doxaTogglePasswordVisibility(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    var icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    } else {
+        input.type = 'password';
+        if (icon) {
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
     }
 }
 

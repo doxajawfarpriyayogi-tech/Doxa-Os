@@ -73,8 +73,8 @@
 <!-- Main 2-Column Workspace Grid -->
 <div class="tele-main-grid">
     <!-- Left Column: Master Workspace with Clean Tabs -->
-    <div>
-        <div class="tele-panel" style="margin-bottom: 0;">
+    <div style="display: flex; flex-direction: column;">
+        <div class="tele-panel" style="margin-bottom: 0; flex: 1; display: flex; flex-direction: column;">
             <!-- Tabs Navigation Bar -->
             <div class="tele-tabs-bar">
                 <div class="tele-nav-tabs">
@@ -112,8 +112,8 @@
             </div>
 
             <!-- Tab 1: Active Calling Queue -->
-            <div id="tab-pane-queue" class="tele-tab-pane active">
-                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%;">
+            <div id="tab-pane-queue" class="tele-tab-pane active" style="flex: 1;">
+                <div class="table-responsive" style="overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; width: 100%; min-height: 280px;">
                     <table class="tele-table" id="queueTable" style="min-width: 650px !important; width: 100%;">
                         <thead>
                             <tr>
@@ -464,7 +464,7 @@
 
         <!-- Pagination Placed Outside / Below Container & Left-Aligned -->
         @if(isset($assignedLeads) && method_exists($assignedLeads, 'links'))
-        <div id="teleQueuePagination" class="doxa-table-pagination-outside" style="margin-top: 14px;">
+        <div id="teleQueuePagination" class="doxa-table-pagination-outside" style="margin-top: 8px; margin-bottom: 8px;">
             {{ $assignedLeads->links() }}
         </div>
         @endif

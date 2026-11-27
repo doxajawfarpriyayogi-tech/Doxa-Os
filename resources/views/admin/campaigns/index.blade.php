@@ -8,7 +8,7 @@
     $isIntern = $user && ($user->role === 'intern' || $user->hasRole('digital-marketing-intern') || $user->hasRole('telecalling-intern'));
     $canCreateCampaign = $user && $user->hasPermission('campaign.create');
     $canEditCampaign = $user && $user->hasPermission('campaign.edit');
-    $canDeleteCampaign = $user && ($user->hasPermission('campaign.delete') || $user->isSuperAdmin());
+    $canDeleteCampaign = $user && ($user->hasPermission('campaign.delete') || $user->hasPermission('campaign.edit') || $user->isSuperAdmin());
     $canManageMeta = $user && ($user->isSuperAdmin() || $user->hasPermission('marketing.edit') || $user->hasPermission('campaign.edit'));
 @endphp
 
@@ -162,7 +162,7 @@
                     <th>{{ $isIntern ? 'LEADS GENERATED' : 'LEADS / CPL' }}</th>
                     <th>DATES</th>
                     <th>STATUS</th>
-                    <th style="text-align: right;">ACTION</th>
+                    <th style="text-align: right; padding-right: 28px; min-width: 120px;">ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -175,7 +175,6 @@
                         <div>
                             <a href="javascript:void(0)" onclick="showCampaignMetrics({{ $camp->id }})" style="font-weight: 700; color: #0F172A; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.color='#4F46E5'" onmouseout="this.style.color='#0F172A'" title="Click to view campaign details">
                                 <span>{{ $camp->name }}</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; color: #6366F1; opacity: 0.7;"></i>
                             </a>
                         </div>
                         @if($camp->meta_campaign_id)
@@ -236,8 +235,8 @@
                             <span style="background: rgba(100, 116, 139, 0.15); color: #64748B; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 6px;">{{ $camp->status }}</span>
                         @endif
                     </td>
-                    <td style="padding: 14px 18px; text-align: right;">
-                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 6px;">
+                    <td style="padding: 14px 28px 14px 18px; text-align: right; min-width: 120px;">
+                        <div class="table-actions-cell" style="justify-content: flex-end; display: inline-flex; align-items: center; gap: 8px; margin-right: 4px;">
                             @if($canEditCampaign)
                             <a href="{{ route('admin.campaigns.edit', $camp) }}" class="btn-table-action" title="Edit Campaign">
                                 <i class="fa-solid fa-pen-to-square"></i>

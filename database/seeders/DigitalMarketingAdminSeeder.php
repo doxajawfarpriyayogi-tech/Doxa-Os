@@ -43,12 +43,14 @@ class DigitalMarketingAdminSeeder extends Seeder
             ['module' => 'Marketing', 'slug' => 'campaign.view', 'name' => 'View Campaigns', 'description' => 'Browse digital advertising campaigns.'],
             ['module' => 'Marketing', 'slug' => 'campaign.create', 'name' => 'Create Campaign', 'description' => 'Launch ad campaigns.'],
             ['module' => 'Marketing', 'slug' => 'campaign.edit', 'name' => 'Edit Campaign', 'description' => 'Update ad budget and targeting.'],
+            ['module' => 'Marketing', 'slug' => 'campaign.delete', 'name' => 'Delete Campaign', 'description' => 'Permanently delete ad campaigns.'],
             ['module' => 'Marketing', 'slug' => 'campaign.report', 'name' => 'Marketing Analytics', 'description' => 'Review campaign conversions and ROI.'],
 
             // Social Media
             ['module' => 'Marketing', 'slug' => 'social-media.view', 'name' => 'View Social Media', 'description' => 'Monitor social media lead funnels.'],
             ['module' => 'Marketing', 'slug' => 'social-media.create', 'name' => 'Create Social Post', 'description' => 'Draft social campaigns.'],
             ['module' => 'Marketing', 'slug' => 'social-media.edit', 'name' => 'Edit Social Post', 'description' => 'Modify social media schedules.'],
+            ['module' => 'Marketing', 'slug' => 'social-media.delete', 'name' => 'Delete Social Post', 'description' => 'Delete social media posts.'],
             ['module' => 'Marketing', 'slug' => 'social-media.schedule', 'name' => 'Schedule Social Post', 'description' => 'Schedule and publish social posts.'],
 
             // Follow-ups

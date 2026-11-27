@@ -118,7 +118,6 @@
                         <div>
                             <a href="{{ route('admin.quotations.show', $q) }}" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1D4ED8'; this.style.textDecoration='underline';" onmouseout="this.style.color='#2563EB'; this.style.textDecoration='none';" title="Click to view proposal {{ $q->quotation_number }}">
                                 <span>{{ $q->quotation_number }}</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
                             </a>
                         </div>
                         <div style="font-size: 11px; color: #64748B; margin-top: 2px;">{{ $q->quotation_date }}</div>

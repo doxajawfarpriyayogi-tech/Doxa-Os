@@ -31,6 +31,8 @@ class InternTrainingController extends Controller
             $baseCountQuery = InternTraining::where('intern_id', $viewer->id);
             $totalInterns = 1;
             $interns = collect([$viewer]);
+            $departmentInterns = $interns;
+            $otherInterns = collect();
         } elseif ($viewer->isStaff()) {
             // Staff sees interns in their team / department
             $teamIds = $viewer->teams()->pluck('teams.id')->toArray();
@@ -50,29 +52,56 @@ class InternTrainingController extends Controller
 
             $query->whereHas('intern', $internFilter);
             $baseCountQuery = InternTraining::whereHas('intern', $internFilter);
-            $totalInterns = User::where($internFilter)->count();
-            $interns = User::where($internFilter)->get();
+            $departmentInterns = User::where($internFilter)->orderBy('name')->get();
+            $totalInterns = $departmentInterns->count();
+            $otherInterns = User::where('role', 'like', '%intern%')->whereNotIn('id', $departmentInterns->pluck('id'))->orderBy('name')->get();
+            $interns = $departmentInterns->concat($otherInterns);
         } elseif ($viewer->isTeamHead() && !$viewer->isSuperAdmin() && !in_array($viewer->role, ['super_admin', 'admin'], true)) {
-            // Team Head sees ONLY interns in their assigned team / department
-            $allowedInternIds = $viewer->getAssignableStaffAndInterns()->where('role', 'intern')->pluck('id')->toArray();
+            // Team Head sees interns in their assigned team / department or sessions they mentor
+            $departmentInterns = $viewer->getAssignableStaffAndInterns()->where('role', 'intern')->sortBy('name')->values();
+            $allowedInternIds = $departmentInterns->pluck('id')->toArray();
 
             $internFilter = function ($iq) use ($allowedInternIds) {
                 $iq->whereIn('users.id', $allowedInternIds);
             };
 
-            $query->whereHas('intern', $internFilter);
-            $baseCountQuery = InternTraining::whereHas('intern', $internFilter);
+            $query->where(function ($q) use ($internFilter, $viewer) {
+                $q->whereHas('intern', $internFilter)
+                  ->orWhere('trainer_id', $viewer->id);
+            });
+            $baseCountQuery = InternTraining::where(function ($q) use ($internFilter, $viewer) {
+                $q->whereHas('intern', $internFilter)
+                  ->orWhere('trainer_id', $viewer->id);
+            });
             $totalInterns = count($allowedInternIds);
-            $interns = User::whereIn('id', $allowedInternIds)->orderBy('name')->get();
+            $otherInterns = User::where('role', 'like', '%intern%')->whereNotIn('id', $allowedInternIds)->orderBy('name')->get();
+            $interns = $departmentInterns->concat($otherInterns);
         } else {
             // Super Admin sees all interns
             $baseCountQuery = InternTraining::query();
             $totalInterns = User::where('role', 'like', '%intern%')->count();
-            $interns = User::where('role', 'like', '%intern%')->get();
+            $interns = User::where('role', 'like', '%intern%')->orderBy('name')->get();
+            $departmentInterns = $interns;
+            $otherInterns = collect();
         }
 
         if (!empty($status)) {
             $query->where('status', $status);
+        }
+
+        $search = trim((string) $request->query('search', ''));
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('topic', 'like', "%{$search}%")
+                  ->orWhere('notes', 'like', "%{$search}%")
+                  ->orWhereHas('intern', function ($iq) use ($search) {
+                      $iq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('trainer', function ($tq) use ($search) {
+                      $tq->where('name', 'like', "%{$search}%");
+                  });
+            });
         }
 
         $trainings = $query->paginate(10)->withQueryString();
@@ -94,9 +123,12 @@ class InternTrainingController extends Controller
             'completedCount',
             'totalInterns',
             'interns',
+            'departmentInterns',
+            'otherInterns',
             'trainers',
             'statuses',
-            'status'
+            'status',
+            'search'
         ));
     }
 

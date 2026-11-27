@@ -235,7 +235,7 @@ class DashboardController extends Controller
             'todo'        => Task::where('status', 'TODO')->count(),
         ];
 
-        $recentReminders = Reminder::latest()->take(4)->get();
+        $recentReminders = Reminder::latest()->take(6)->get();
 
         $telecallingMetrics = [
             'total_leads'       => Lead::count(),

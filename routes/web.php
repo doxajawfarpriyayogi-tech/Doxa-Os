@@ -224,6 +224,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('projects/{project}/tasks', [ProjectController::class, 'storeTask'])->name('projects.tasks.store');
         Route::post('projects/{project}/milestones', [ProjectController::class, 'storeMilestone'])->name('projects.milestones.store');
         Route::patch('projects/{project}/milestones/{milestone}', [ProjectController::class, 'updateMilestoneStatus'])->name('projects.milestones.update');
+        Route::delete('projects/{project}/milestones/{milestone}', [ProjectController::class, 'destroyMilestone'])->name('projects.milestones.destroy');
         Route::post('projects/{project}/credentials', [ProjectController::class, 'storeCredential'])->name('projects.credentials.store');
         Route::delete('projects/{project}/credentials/{credential}', [ProjectController::class, 'deleteCredential'])->name('projects.credentials.destroy');
     });
@@ -251,6 +252,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     // 11. Staff Daily Work Submission (Logout Gate)
     Route::get('/staff/worklog/create', [StaffWorkLogController::class, 'create'])->name('staff.worklog.create');
     Route::post('/staff/worklog', [StaffWorkLogController::class, 'store'])->name('staff.worklog.store');
+    Route::delete('/staff/worklog/{workLog}', [StaffWorkLogController::class, 'destroy'])->name('staff.worklog.destroy');
 
     // 12. Staff Attendance Matrix
     Route::middleware('permission:staff-tracking.view')->group(function () {
@@ -258,6 +260,10 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
         Route::post('/staff/attendance/mark', [StaffAttendanceController::class, 'markAttendance'])->name('staff.attendance.mark');
         Route::delete('/staff/attendance/{attendance}', [StaffAttendanceController::class, 'destroy'])->name('staff.attendance.destroy');
     });
+
+    // Real-Time Staff Heartbeat & Chrome Tab Close Logout (All authenticated staff)
+    Route::post('/staff/attendance/heartbeat', [StaffAttendanceController::class, 'heartbeat'])->name('staff.attendance.heartbeat');
+    Route::post('/staff/attendance/tab-close', [StaffAttendanceController::class, 'recordTabClose'])->name('staff.attendance.tab-close');
 
     Route::middleware('permission:staff-tracking.manage')->group(function () {
         Route::get('/staff/attendance/report', [StaffAttendanceController::class, 'report'])->name('staff.attendance.report');

@@ -90,7 +90,7 @@
     margin-bottom: 14px !important;
 }
 .doxa-table-footer {
-    padding: 12px 20px;
+    padding: 10px 18px;
     border-top: 1px solid rgba(226, 232, 240, 0.85);
     background: rgba(248, 250, 252, 0.65);
     display: flex;
@@ -99,6 +99,11 @@
     flex-wrap: wrap;
     gap: 12px;
     border-radius: 0 0 16px 16px;
+}
+.doxa-table-footer > div {
+    width: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
 }
 .doxa-table-footer .doxa-pagination-wrapper {
     margin-top: 0 !important;
@@ -268,6 +273,50 @@ html[data-theme="dark"] .doxa-table-footer {
 }
 html[data-theme="dark"] .doxa-table-footer strong {
     color: #F3F4F6 !important;
+}
+
+/* Single Data View Link & Row Styling */
+.report-user-name-link {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2563EB;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.report-user-name-link:hover {
+    color: #1D4ED8;
+    text-decoration: underline;
+}
+.report-table-row {
+    transition: background 0.15s ease;
+}
+.report-table-row:hover {
+    background: #F8FAFC;
+}
+html[data-theme="dark"] .report-user-name-link {
+    color: #60A5FA !important;
+}
+html[data-theme="dark"] .report-user-name-link:hover {
+    color: #93C5FD !important;
+}
+html[data-theme="dark"] .report-table-row:hover {
+    background: rgba(99, 102, 241, 0.08) !important;
+}
+html[data-theme="dark"] #reportDetailModal .modal-content-card {
+    background: #181D29 !important;
+    border-color: #232938 !important;
+}
+html[data-theme="dark"] #reportDetailModal .modal-info-box {
+    background: #1E2536 !important;
+    border-color: #2D374D !important;
+}
+html[data-theme="dark"] #reportDetailModal .modal-text-light {
+    color: #F1F5F9 !important;
 }
 </style>
 
@@ -450,34 +499,70 @@ html[data-theme="dark"] .doxa-table-footer strong {
             </thead>
             <tbody>
                 @forelse($staffReports as $rep)
-                <tr>
+                @php
+                    $reportData = [
+                        'id'            => $rep->id,
+                        'employee'      => $rep->user->name ?? 'Staff Member',
+                        'email'         => $rep->user->email ?? '',
+                        'role'          => $rep->user->staffProfile->designation ?? ucwords(str_replace('_', ' ', $rep->user->role)),
+                        'avatar'        => strtoupper(substr($rep->user->name ?? 'U', 0, 1)),
+                        'task'          => $rep->task->title ?? ('Task #' . $rep->task_id),
+                        'task_id'       => $rep->task_id,
+                        'project'       => $rep->task->project->name ?? 'General Project',
+                        'date'          => $rep->work_date ? \Carbon\Carbon::parse($rep->work_date)->format('d M, Y') : $date,
+                        'submitted_at'  => $rep->submitted_at ? \Carbon\Carbon::parse($rep->submitted_at)->format('d M Y, h:i A') : ($rep->created_at ? $rep->created_at->format('d M Y, h:i A') : 'N/A'),
+                        'progress'      => ($rep->completion_pct ?? 0) . '%',
+                        'status'        => $rep->status,
+                        'summary'       => $rep->completed_summary ?? 'No accomplished summary provided.',
+                        'blockers'      => $rep->pending_summary ?: 'None',
+                        'has_blockers'  => !empty($rep->pending_summary),
+                        'tomorrow_plan' => $rep->tomorrow_plan ?? '',
+                        'decision_url'  => route('admin.tasks.worklogs.decide', $rep),
+                        'can_decide'    => $isManager && ($rep->status === 'SUBMITTED' || $rep->status === 'PENDING'),
+                        'media'         => $rep->media->map(function($m) {
+                            return [
+                                'type' => $m->media_type,
+                                'url'  => $m->media_type === 'STAGING_LINK' ? $m->file_path_or_url : asset('storage/' . $m->file_path_or_url),
+                            ];
+                        })->values()->toArray(),
+                        'reviewer'      => $rep->approval?->reviewer?->name,
+                        'reviewed_at'   => $rep->approval?->decided_at ? \Carbon\Carbon::parse($rep->approval->decided_at)->format('d M Y, h:i A') : null,
+                        'rework_notes'  => $rep->approval?->rework_notes,
+                    ];
+                @endphp
+                <tr class="report-table-row">
                     <td>
-                        <div class="report-user-name">{{ $rep->user->name }}</div>
+                        <a href="javascript:void(0)" onclick="openReportModal({{ json_encode($reportData) }})" class="report-user-name-link" title="Click to view single work report details">
+                            <span>{{ $rep->user->name }}</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.7;"></i>
+                        </a>
                         <div class="report-user-role">{{ $rep->user->staffProfile->designation ?? ucwords(str_replace('_', ' ', $rep->user->role)) }}</div>
                     </td>
                     <td>
-                        <div class="report-task-title" title="{{ $rep->task->title ?? '' }}">{{ $rep->task->title ?? 'Task #' . $rep->task_id }}</div>
+                        <div class="report-task-title" onclick="openReportModal({{ json_encode($reportData) }})" style="cursor: pointer;" title="Click to view report details: {{ $rep->task->title ?? '' }}">
+                            {{ $rep->task->title ?? 'Task #' . $rep->task_id }}
+                        </div>
                         <div class="report-project-badge">
                             <i class="fa-solid fa-folder-tree" style="font-size: 9px;"></i> 
                             <span>{{ $rep->task->project->name ?? 'General' }}</span>
                         </div>
                     </td>
-                    <td style="max-width: 280px;">
+                    <td style="max-width: 280px; cursor: pointer;" onclick="openReportModal({{ json_encode($reportData) }})" title="Click to view full summary">
                         <div class="report-summary-text">{{ $rep->completed_summary }}</div>
                     </td>
-                    <td style="max-width: 220px;">
+                    <td style="max-width: 220px; cursor: pointer;" onclick="openReportModal({{ json_encode($reportData) }})" title="Click to view blockers">
                         @if($rep->pending_summary)
                             <div class="report-blocker-text">{{ $rep->pending_summary }}</div>
                         @else
                             <span class="report-blocker-none">—</span>
                         @endif
                     </td>
-                    <td>
+                    <td style="cursor: pointer;" onclick="openReportModal({{ json_encode($reportData) }})">
                         <span class="badge-custom badge-purple font-mono" style="font-size: 12px; font-weight: 700;">
                             {{ $rep->completion_pct }}%
                         </span>
                     </td>
-                    <td>
+                    <td style="cursor: pointer;" onclick="openReportModal({{ json_encode($reportData) }})">
                         @if($rep->status === 'APPROVED')
                             <span class="badge-custom badge-green"><i class="fa-solid fa-check" style="font-size: 10px; margin-right: 3px;"></i> APPROVED</span>
                         @elseif($rep->status === 'REWORK_REQUESTED')
@@ -501,23 +586,6 @@ html[data-theme="dark"] .doxa-table-footer strong {
                     </td>
                     <td style="text-align: right; white-space: nowrap; padding-right: 18px;">
                         <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;">
-                            <!-- Inspect Detail Button -->
-                            <button type="button" class="btn-table-dial" onclick="openReportModal({{ json_encode([
-                                'id' => $rep->id,
-                                'employee' => $rep->user->name,
-                                'role' => $rep->user->staffProfile->designation ?? ucwords(str_replace('_', ' ', $rep->user->role)),
-                                'task' => $rep->task->title ?? 'Task #' . $rep->task_id,
-                                'project' => $rep->task->project->name ?? 'General',
-                                'summary' => $rep->completed_summary,
-                                'blockers' => $rep->pending_summary ?: 'None',
-                                'progress' => $rep->completion_pct . '%',
-                                'status' => $rep->status,
-                                'date' => $rep->work_date ? $rep->work_date->format('d M Y') : $date,
-                                'decision_url' => route('admin.tasks.worklogs.decide', $rep)
-                            ]) }})" title="View Full Report" style="width: 30px; height: 30px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
-                                <i class="fa-regular fa-eye" style="font-size: 11px;"></i>
-                            </button>
-
                             @if($isManager)
                                 @if($rep->status === 'SUBMITTED' || $rep->status === 'PENDING')
                                     <!-- Quick Approve Form -->
@@ -540,6 +608,16 @@ html[data-theme="dark"] .doxa-table-footer strong {
                                         <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
                                     </a>
                                 @endif
+                            @endif
+
+                            @if(auth()->id() === $rep->user_id || auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead())
+                            <form method="POST" action="{{ route('admin.staff.worklog.destroy', $rep->id) }}" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this work report?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" title="Delete Report" style="width: 30px; height: 30px; border-radius: 8px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 11px;"></i>
+                                </button>
+                            </form>
                             @endif
                         </div>
                     </td>
@@ -575,64 +653,110 @@ html[data-theme="dark"] .doxa-table-footer strong {
     </div>
 </div>
 
-<!-- Report Detail Modal -->
-<div id="reportDetailModal" onclick="if(event.target===this)closeReportModal()" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 18px;">
-    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); overflow: hidden; border: 1px solid #E2E8F0;">
-        <div style="background: linear-gradient(135deg, #4F46E5, #6366F1); padding: 18px 22px; color: #FFF; display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 16px;">
-                    <i class="fa-solid fa-file-lines"></i>
+<!-- Report Detail Modal (Single Data View) -->
+<div id="reportDetailModal" onclick="if(event.target===this)closeReportModal()" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 18px;">
+    <div class="modal-content-card" style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 560px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Modal Header -->
+        <div style="background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); padding: 16px 20px; color: #FFF; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div id="modalUserAvatar" style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #FFFFFF; flex-shrink: 0;">
+                    U
                 </div>
                 <div>
-                    <h3 id="modalEmployeeName" style="font-size: 15px; font-weight: 800; margin: 0; line-height: 1.2;">Work Report Details</h3>
-                    <div id="modalEmployeeRole" style="font-size: 11px; color: #E0E7FF; font-weight: 600;">Staff Member</div>
+                    <h3 id="modalEmployeeName" style="font-size: 15px; font-weight: 800; margin: 0; line-height: 1.2; color: #FFFFFF;">Work Report Details</h3>
+                    <div id="modalEmployeeRole" style="font-size: 11.5px; color: #BFDBFE; font-weight: 600; margin-top: 2px;">Staff Member</div>
                 </div>
             </div>
-            <button type="button" onclick="closeReportModal()" style="background: rgba(255, 255, 255, 0.15); border: none; border-radius: 8px; width: 28px; height: 28px; color: #FFF; font-size: 13px; cursor: pointer;">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="modalStatusBadge" style="padding: 4px 10px; border-radius: 9999px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;">SUBMITTED</span>
+                <button type="button" onclick="closeReportModal()" style="background: rgba(255, 255, 255, 0.2); border: none; border-radius: 8px; width: 28px; height: 28px; color: #FFF; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
         </div>
 
-        <div style="padding: 20px; max-height: 70vh; overflow-y: auto;">
+        <!-- Modal Body -->
+        <div style="padding: 20px; max-height: 72vh; overflow-y: auto;">
+            <!-- Task & Project Info Grid -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
-                    <span style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Task &amp; Project</span>
-                    <strong id="modalTaskTitle" style="font-size: 13px; color: #0F172A; display: block; margin-top: 2px;">-</strong>
-                    <span id="modalProjectName" style="font-size: 11px; color: #4F46E5; font-weight: 700;">-</span>
+                <div class="modal-info-box" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <span style="font-size: 10px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; display: block;">Task &amp; Project</span>
+                    <strong id="modalTaskTitle" class="modal-text-light" style="font-size: 13px; color: #0F172A; display: block; margin-top: 2px; word-break: break-word;">-</strong>
+                    <div style="margin-top: 4px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #4F46E5; font-weight: 700; background: #EEF2FF; padding: 2px 8px; border-radius: 6px;">
+                        <i class="fa-solid fa-folder-tree" style="font-size: 9.5px;"></i>
+                        <span id="modalProjectName">-</span>
+                    </div>
                 </div>
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
-                    <span style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block;">Date &amp; Progress</span>
-                    <strong id="modalDate" style="font-size: 13px; color: #0F172A; display: block; margin-top: 2px;">-</strong>
-                    <span id="modalProgress" style="font-size: 11px; color: #059669; font-weight: 700;">-</span>
+                <div class="modal-info-box" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px;">
+                    <span style="font-size: 10px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; display: block;">Date &amp; Progress</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 2px;">
+                        <strong id="modalDate" class="modal-text-light" style="font-size: 13px; color: #0F172A;">-</strong>
+                        <span id="modalProgress" style="font-size: 11.5px; color: #7C3AED; font-weight: 800; background: #F5F3FF; padding: 2px 8px; border-radius: 6px;">0%</span>
+                    </div>
+                    <div id="modalSubmittedAt" style="font-size: 10.5px; color: #94A3B8; margin-top: 5px;">
+                        <i class="fa-regular fa-clock"></i> <span>-</span>
+                    </div>
                 </div>
             </div>
 
+            <!-- Accomplished Work Summary -->
             <div style="margin-bottom: 12px;">
-                <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; display: block; margin-bottom: 4px;">Accomplished Summary</label>
-                <div id="modalSummary" style="font-size: 13px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; line-height: 1.5; white-space: pre-wrap;"></div>
+                <label style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i class="fa-solid fa-circle-check" style="color: #10B981;"></i> Accomplished Work Summary
+                </label>
+                <div id="modalSummary" class="modal-info-box modal-text-light" style="font-size: 12.5px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; line-height: 1.5; white-space: pre-wrap;"></div>
             </div>
 
-            <div style="margin-bottom: 14px;">
-                <label style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; display: block; margin-bottom: 4px;">Pending Blockers</label>
-                <div id="modalBlockers" style="font-size: 13px; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 10px 12px; line-height: 1.4;"></div>
+            <!-- Pending Blockers -->
+            <div style="margin-bottom: 12px;">
+                <label style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: #EF4444;"></i> Pending Blockers &amp; Roadblocks
+                </label>
+                <div id="modalBlockers" style="font-size: 12.5px; color: #1E293B; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; line-height: 1.4;"></div>
             </div>
 
-            @if($isManager)
-            <div id="modalManagerActions" style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid #F1F5F9; padding-top: 14px; margin-top: 10px;">
+            <!-- Tomorrow Plan (if any) -->
+            <div id="modalTomorrowPlanWrap" style="margin-bottom: 12px; display: none;">
+                <label style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i class="fa-solid fa-calendar-day" style="color: #3B82F6;"></i> Tomorrow's Plan
+                </label>
+                <div id="modalTomorrowPlan" style="font-size: 12.5px; color: #1E293B; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 12px; line-height: 1.4; white-space: pre-wrap;"></div>
+            </div>
+
+            <!-- Media Attachments (if any) -->
+            <div id="modalMediaWrap" style="margin-bottom: 12px; display: none;">
+                <label style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i class="fa-solid fa-paperclip" style="color: #6366F1;"></i> Attached Deliverables / Links
+                </label>
+                <div id="modalMediaList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+            </div>
+
+            <!-- Reviewer Notes (if any) -->
+            <div id="modalReviewNotesWrap" style="margin-bottom: 12px; display: none;">
+                <label style="font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i class="fa-solid fa-user-check" style="color: #10B981;"></i> Manager Review Feedback
+                </label>
+                <div class="modal-info-box" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; font-size: 12px;">
+                    <div id="modalReviewerInfo" class="modal-text-light" style="font-weight: 700; color: #0F172A; margin-bottom: 4px;"></div>
+                    <div id="modalReworkNotes" style="color: #DC2626; line-height: 1.4;"></div>
+                </div>
+            </div>
+
+            <!-- Manager Action Buttons (Only when report is pending review) -->
+            <div id="modalManagerActions" style="display: none; gap: 8px; justify-content: flex-end; border-top: 1px solid #F1F5F9; padding-top: 14px; margin-top: 14px;">
                 <form id="modalApproveForm" method="POST" action="" style="margin: 0;">
                     @csrf
-                    <button type="submit" name="decision" value="APPROVED" style="background: #10B981; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                    <button type="submit" name="decision" value="APPROVED" style="background: #10B981; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);">
                         <i class="fa-solid fa-check"></i> Approve Report
                     </button>
                 </form>
                 <form id="modalReworkForm" method="POST" action="" style="margin: 0;">
                     @csrf
-                    <button type="submit" name="decision" value="REWORK_REQUESTED" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                    <button type="submit" name="decision" value="REWORK_REQUESTED" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-rotate-left"></i> Request Rework
                     </button>
                 </form>
             </div>
-            @endif
         </div>
     </div>
 </div>
@@ -642,17 +766,107 @@ function openReportModal(data) {
     if (!data) return;
     document.getElementById('modalEmployeeName').innerText = data.employee || 'Staff Report';
     document.getElementById('modalEmployeeRole').innerText = data.role || '';
+    document.getElementById('modalUserAvatar').innerText = data.avatar || 'U';
     document.getElementById('modalTaskTitle').innerText = data.task || '-';
     document.getElementById('modalProjectName').innerText = data.project || '-';
     document.getElementById('modalDate').innerText = data.date || '-';
     document.getElementById('modalProgress').innerText = data.progress || '0%';
     document.getElementById('modalSummary').innerText = data.summary || '-';
-    document.getElementById('modalBlockers').innerText = data.blockers || 'None';
 
+    // Submitted at
+    const submittedAtEl = document.getElementById('modalSubmittedAt');
+    if (submittedAtEl) {
+        submittedAtEl.innerHTML = '<i class="fa-regular fa-clock"></i> Submitted: ' + (data.submitted_at || 'N/A');
+    }
+
+    // Status Badge
+    const statusBadge = document.getElementById('modalStatusBadge');
+    if (statusBadge) {
+        if (data.status === 'APPROVED') {
+            statusBadge.innerText = 'APPROVED';
+            statusBadge.style.background = '#DCFCE7';
+            statusBadge.style.color = '#15803D';
+        } else if (data.status === 'REWORK_REQUESTED') {
+            statusBadge.innerText = 'REWORK';
+            statusBadge.style.background = '#FEE2E2';
+            statusBadge.style.color = '#DC2626';
+        } else {
+            statusBadge.innerText = 'SUBMITTED';
+            statusBadge.style.background = '#FEF3C7';
+            statusBadge.style.color = '#B45309';
+        }
+    }
+
+    // Blockers
+    const blockersEl = document.getElementById('modalBlockers');
+    if (blockersEl) {
+        if (data.has_blockers) {
+            blockersEl.innerText = data.blockers;
+            blockersEl.style.color = '#DC2626';
+            blockersEl.style.background = '#FEF2F2';
+            blockersEl.style.borderColor = '#FECACA';
+        } else {
+            blockersEl.innerText = 'No blockers reported';
+            blockersEl.style.color = '#15803D';
+            blockersEl.style.background = '#F0FDF4';
+            blockersEl.style.borderColor = '#BBF7D0';
+        }
+    }
+
+    // Tomorrow plan
+    const tomorrowWrap = document.getElementById('modalTomorrowPlanWrap');
+    const tomorrowEl = document.getElementById('modalTomorrowPlan');
+    if (tomorrowWrap && tomorrowEl) {
+        if (data.tomorrow_plan && data.tomorrow_plan.trim().length > 0) {
+            tomorrowEl.innerText = data.tomorrow_plan;
+            tomorrowWrap.style.display = 'block';
+        } else {
+            tomorrowWrap.style.display = 'none';
+        }
+    }
+
+    // Media Attachments
+    const mediaWrap = document.getElementById('modalMediaWrap');
+    const mediaList = document.getElementById('modalMediaList');
+    if (mediaWrap && mediaList) {
+        if (data.media && data.media.length > 0) {
+            mediaList.innerHTML = data.media.map(function(m) {
+                return '<a href="' + m.url + '" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 8px; color: #4F46E5; font-size: 11.5px; font-weight: 700; text-decoration: none;" title="' + m.type + '"><i class="fa-solid fa-paperclip"></i> ' + (m.type || 'Attachment') + ' <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9px;"></i></a>';
+            }).join('');
+            mediaWrap.style.display = 'block';
+        } else {
+            mediaWrap.style.display = 'none';
+        }
+    }
+
+    // Review Notes
+    const reviewWrap = document.getElementById('modalReviewNotesWrap');
+    const reviewInfo = document.getElementById('modalReviewerInfo');
+    const reviewNotes = document.getElementById('modalReworkNotes');
+    if (reviewWrap && reviewInfo && reviewNotes) {
+        if (data.reviewer || data.rework_notes) {
+            reviewInfo.innerHTML = '<i class="fa-solid fa-user-shield"></i> Reviewed by <strong>' + (data.reviewer || 'Manager') + '</strong>' + (data.reviewed_at ? ' on ' + data.reviewed_at : '');
+            reviewNotes.innerText = data.rework_notes ? ('Notes: ' + data.rework_notes) : '';
+            reviewNotes.style.display = data.rework_notes ? 'block' : 'none';
+            reviewWrap.style.display = 'block';
+        } else {
+            reviewWrap.style.display = 'none';
+        }
+    }
+
+    // Manager Action Forms
+    const managerActions = document.getElementById('modalManagerActions');
     const approveForm = document.getElementById('modalApproveForm');
     const reworkForm = document.getElementById('modalReworkForm');
-    if (approveForm && data.decision_url) approveForm.action = data.decision_url;
-    if (reworkForm && data.decision_url) reworkForm.action = data.decision_url;
+    if (managerActions) {
+        if (data.can_decide) {
+            if (approveForm && data.decision_url) approveForm.action = data.decision_url;
+            if (reworkForm && data.decision_url) reworkForm.action = data.decision_url;
+            managerActions.style.display = 'flex';
+        } else {
+            managerActions.style.display = 'none';
+        }
+    }
 
     const modal = document.getElementById('reportDetailModal');
     if (modal) modal.style.display = 'flex';

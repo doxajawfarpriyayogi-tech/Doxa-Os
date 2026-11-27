@@ -48,8 +48,17 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
+        $basePath = '';
+        $reqUri = request()->getRequestUri() ?? '';
+        $configuredPath = parse_url(config('app.url') ?? '', PHP_URL_PATH);
+        if (str_starts_with($reqUri, '/Project/DoxaOs') || str_contains(request()->getBaseUrl() ?? '', 'Project/DoxaOs')) {
+            $basePath = '/Project/DoxaOs';
+        } elseif (!$isCloudflare && !empty($configuredPath) && request()->getPort() != 8000) {
+            $basePath = rtrim($configuredPath, '/');
+        }
+
         if ($isCloudflare && !empty($host)) {
-            \Illuminate\Support\Facades\URL::forceRootUrl("https://{$host}");
+            \Illuminate\Support\Facades\URL::forceRootUrl("https://{$host}{$basePath}");
         } elseif (request()->getHost() === '127.0.0.1' && request()->getPort() == 8000) {
             \Illuminate\Support\Facades\URL::forceRootUrl("http://127.0.0.1:8000");
         } elseif (request()->getHost() === 'localhost' && request()->getPort() == 8000) {

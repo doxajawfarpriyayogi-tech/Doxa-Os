@@ -69,6 +69,13 @@ trait HasPermissions
             return true;
         }
 
+        if (in_array($permission, ['lead.create', 'lead.edit', 'campaign.delete', 'social-media.delete'], true) && (
+            $this->hasRole('digital_marketing_head') || 
+            $this->hasRole('digital-marketing-admin')
+        )) {
+            return true;
+        }
+
         if ($permission === 'accounts.view' && (
             $this->hasRole('accounts_head') || 
             $this->hasRole('accounts_staff') || 
