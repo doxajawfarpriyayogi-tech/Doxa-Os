@@ -256,9 +256,29 @@
             });
         });
 
-        // Auto-close mobile drawer when navigation link is clicked
-        document.querySelectorAll('.sidebar .nav-item-top, .sidebar a.nav-menu-item').forEach(link => {
+        // Preserve sidebar scroll position across page navigation
+        if (sidebar) {
+            const savedSidebarScroll = sessionStorage.getItem('doxa-sidebar-scroll');
+            if (savedSidebarScroll !== null) {
+                sidebar.scrollTop = parseInt(savedSidebarScroll, 10) || 0;
+            } else {
+                const activeNavItem = sidebar.querySelector('.nav-menu-item.active, .nav-item-top.active');
+                if (activeNavItem) {
+                    activeNavItem.scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            sidebar.addEventListener('scroll', () => {
+                sessionStorage.setItem('doxa-sidebar-scroll', String(sidebar.scrollTop));
+            }, { passive: true });
+        }
+
+        // Auto-close mobile drawer & save scroll position when navigation link is clicked
+        document.querySelectorAll('.sidebar .nav-item-top, .sidebar a.nav-menu-item, .sidebar .sidebar-help-card a').forEach(link => {
             link.addEventListener('click', () => {
+                if (sidebar) {
+                    sessionStorage.setItem('doxa-sidebar-scroll', String(sidebar.scrollTop));
+                }
                 if (window.innerWidth <= 991) {
                     closeMobileSidebarNavigation();
                 }

@@ -193,11 +193,21 @@ class AuthController extends Controller
         ]);
 
         $loginInput = trim($credentials['email_or_phone']);
+        $normalizedEmail = strtolower($loginInput);
+        $digitsOnly = preg_replace('/\D/', '', $loginInput);
+        $normalizedPhone = (strlen($digitsOnly) > 10 && (str_starts_with($digitsOnly, '91') || str_starts_with($digitsOnly, '0')))
+            ? substr($digitsOnly, -10)
+            : $digitsOnly;
 
-        $user = User::where('email', $loginInput)
-            ->orWhere('personal_email', $loginInput)
-            ->orWhere('phone', $loginInput)
-            ->first();
+        $user = User::where(function ($query) use ($loginInput, $normalizedEmail, $normalizedPhone) {
+            $query->whereRaw('LOWER(email) = ?', [$normalizedEmail])
+                ->orWhereRaw('LOWER(personal_email) = ?', [$normalizedEmail])
+                ->orWhere('phone', $loginInput);
+
+            if (!empty($normalizedPhone)) {
+                $query->orWhere('phone', $normalizedPhone);
+            }
+        })->first();
 
         $passwordMatches = false;
         if ($user) {

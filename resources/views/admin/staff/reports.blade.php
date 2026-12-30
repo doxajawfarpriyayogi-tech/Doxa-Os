@@ -368,9 +368,11 @@ html[data-theme="dark"] #reportDetailModal .modal-text-light {
             <i class="fa-solid fa-file-signature"></i>
         </div>
         <div class="kpi-info-box" style="width: 100%; min-width: 0;">
-            <div class="kpi-info-label" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="kpi-info-label" style="display: flex; align-items: center; justify-content: space-between; padding-right: {{ empty($statusFilter) ? '48px' : '0' }};">
                 <span>{{ $isManager ? 'Total Reports' : 'My Filed Reports' }}</span>
+                @if(!empty($statusFilter))
                 <i class="fa-solid fa-arrow-right" style="font-size: 10px; color: #94A3B8; opacity: 0.7;"></i>
+                @endif
             </div>
             <div class="kpi-info-value" style="color: #2563EB;">{{ $totalCount ?? $staffReports->total() }}</div>
             <div class="kpi-info-sub">{{ $isManager ? 'All reports filed on ' . $date : 'Submitted on ' . $date }}</div>

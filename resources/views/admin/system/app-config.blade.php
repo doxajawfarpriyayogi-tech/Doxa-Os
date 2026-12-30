@@ -65,7 +65,7 @@
             </div>
             <div>
                 <div style="font-size: 11.5px; color: #64748B; font-weight: 600; text-transform: uppercase;">SMTP Gateway</div>
-                <div style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ $systemInfo['mail_host'] }}:{{ $systemInfo['mail_port'] }}</div>
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); word-break: break-all; line-height: 1.3;">{{ $systemInfo['mail_host'] }}:{{ $systemInfo['mail_port'] }}</div>
             </div>
         </div>
     </div>
@@ -73,13 +73,13 @@
     <!-- Navigation Tabs -->
     <div class="config-tabs-nav">
         @php $activeTab = request('tab', 'cache'); @endphp
-        <button type="button" class="config-tab-btn {{ $activeTab === 'cache' ? 'active' : '' }}" onclick="switchConfigTab('cache')">
+        <button type="button" class="config-tab-btn {{ $activeTab === 'cache' ? 'active' : '' }}" onclick="switchConfigTab('cache', this)">
             <i class="fa-solid fa-bolt"></i> ⚡ Smart Cache Engine
         </button>
-        <button type="button" class="config-tab-btn {{ $activeTab === 'mail' ? 'active' : '' }}" onclick="switchConfigTab('mail')">
+        <button type="button" class="config-tab-btn {{ $activeTab === 'mail' ? 'active' : '' }}" onclick="switchConfigTab('mail', this)">
             <i class="fa-regular fa-envelope"></i> Mail &amp; SMTP
         </button>
-        <button type="button" class="config-tab-btn {{ $activeTab === 'security' ? 'active' : '' }}" onclick="switchConfigTab('security')">
+        <button type="button" class="config-tab-btn {{ $activeTab === 'security' ? 'active' : '' }}" onclick="switchConfigTab('security', this)">
             <i class="fa-solid fa-shield-halved"></i> Security &amp; Sessions
         </button>
     </div>
@@ -224,7 +224,7 @@
                 </form>
 
                 <!-- Right: Test Email Box -->
-                <div style="background: rgba(22, 29, 48, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 22px;">
+                <div style="background: var(--surface-elevated, #F8FAFC); border: 1px solid var(--border, #E2E8F0); border-radius: 16px; padding: 22px;">
                     <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-paper-plane" style="color: #6366F1;"></i> Test SMTP Delivery
                     </h3>
@@ -294,11 +294,11 @@
 
 
 <script>
-function switchConfigTab(tabId) {
+function switchConfigTab(tabId, btnEl) {
     document.querySelectorAll('.config-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.config-tab-pane').forEach(pane => pane.classList.remove('active'));
 
-    const btn = event.currentTarget;
+    const btn = btnEl || (typeof event !== 'undefined' && event.currentTarget);
     if (btn) btn.classList.add('active');
 
     const targetPane = document.getElementById('tab-' + tabId);
@@ -385,4 +385,56 @@ function doxaSendTestMail() {
     });
 }
 </script>
+
+<style>
+.cache-box {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #0F172A !important;
+    border-radius: 14px;
+    padding: 18px;
+}
+.cache-box h3 { color: #0F172A !important; }
+.cache-box p { color: #475569 !important; }
+.btn-cache-action {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border: 1px solid #CBD5E1 !important;
+}
+.btn-cache-action.btn-cache-all {
+    background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+}
+.config-tab-btn {
+    color: #475569 !important;
+    background: #F1F5F9 !important;
+    border: 1px solid #E2E8F0 !important;
+    opacity: 1 !important;
+}
+.config-tab-btn.active {
+    background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+}
+html[data-theme="dark"] .cache-box {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border-color: rgba(71, 85, 105, 0.6) !important;
+    color: #F8FAFC !important;
+}
+html[data-theme="dark"] .cache-box h3 { color: #F8FAFC !important; }
+html[data-theme="dark"] .cache-box p { color: #94A3B8 !important; }
+html[data-theme="dark"] .btn-cache-action {
+    background: #1E293B !important;
+    color: #F1F5F9 !important;
+    border-color: #334155 !important;
+}
+html[data-theme="dark"] .config-tab-btn {
+    background: #1E293B !important;
+    color: #CBD5E1 !important;
+    border-color: #334155 !important;
+}
+</style>
+
 @endsection

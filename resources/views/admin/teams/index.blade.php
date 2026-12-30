@@ -12,7 +12,7 @@
         <div>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; margin: 0;">Organization Teams</h1>
-                <span style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">8 DEPARTMENTS</span>
+                <span style="background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">{{ method_exists($teams, 'total') ? $teams->total() : $teams->count() }} DEPARTMENTS</span>
             </div>
         </div>
     </div>

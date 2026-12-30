@@ -124,7 +124,7 @@
                                 <span>{{ $inv->invoice_number }}</span>
                             </a>
                         </div>
-                        <div style="font-size: 11px; color: #64748B;">{{ $inv->invoice_date }}</div>
+                        <div style="font-size: 11px; color: #64748B;">{{ $inv->invoice_date ? \Carbon\Carbon::parse($inv->invoice_date)->format('d M Y') : '—' }}</div>
                     </td>
                     <td data-col="client">
                         <div class="table-user-cell">
@@ -140,7 +140,7 @@
                         </div>
                     </td>
                     <td data-col="due_date" style="font-family: 'JetBrains Mono', monospace; color: #475569;">
-                        {{ $inv->due_date }}
+                        {{ $inv->due_date ? \Carbon\Carbon::parse($inv->due_date)->format('d M Y') : '—' }}
                     </td>
                     <td data-col="total" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #0F172A;">
                         ₹{{ number_format($inv->total_amount, 2) }}

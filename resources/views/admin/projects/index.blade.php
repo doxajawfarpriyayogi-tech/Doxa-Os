@@ -870,13 +870,31 @@ html[data-theme="dark"] .badge-type-service {
                     <!-- 8. Actions (Never Cut Off) -->
                     <td data-col="actions" style="text-align: right; padding-right: 14px; white-space: nowrap;">
                         <div class="table-actions-cell" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;">
-                            <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="View Milestones &amp; Kanban">
-                                <i class="fa-solid fa-folder-tree"></i>
+                            <a href="{{ route('admin.projects.show', $prj) }}" class="btn-table-action" title="View Project Details &amp; Milestones">
+                                <i class="fa-solid fa-eye"></i>
                             </a>
+                            @if(!auth()->user()->isStaff() && !auth()->user()->isIntern())
+                            <button type="button" onclick="openEditProjectModal({{ json_encode([
+                                'id' => $prj->id,
+                                'name' => $prj->name,
+                                'project_type' => $prj->project_type ?? 'service',
+                                'platform_type' => $prj->platform_type ?? 'web',
+                                'client_id' => $prj->client_id,
+                                'start_date' => $prj->start_date ? \Carbon\Carbon::parse($prj->start_date)->format('Y-m-d') : '',
+                                'deadline' => $prj->deadline ? \Carbon\Carbon::parse($prj->deadline)->format('Y-m-d') : '',
+                                'status' => $prj->status,
+                                'progress_percent' => $prj->progress_percent ?? 0,
+                                'live_url' => $prj->live_url ?? '',
+                                'description' => $prj->description ?? '',
+                                'update_url' => route('admin.projects.update', $prj)
+                            ]) }})" class="btn-table-action" title="Edit Project">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            @endif
                             <button type="button" onclick="openQuickUrlModal({{ $prj->id }}, '{{ addslashes($prj->name) }}', '{{ addslashes($prj->live_url ?? '') }}')" class="btn-table-action" title="Edit View Link">
                                 <i class="fa-solid fa-link"></i>
                             </button>
-                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.delete'))
+                            @if(!auth()->user()->isStaff() && !auth()->user()->isIntern() || auth()->user()->isSuperAdmin())
                                 <form method="POST" action="{{ route('admin.projects.destroy', $prj) }}" style="display: inline-flex; margin: 0;" onsubmit="return confirm('Are you sure you want to permanently delete project \'{{ addslashes($prj->name) }}\'?');">
                                     @csrf
                                     @method('DELETE')
@@ -953,8 +971,159 @@ html[data-theme="dark"] .badge-type-service {
     </div>
 </div>
 
+<!-- Edit Project Modal -->
+<div id="editProjectModal" class="doxa-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 1px solid #E2E8F0; margin: 20px;">
+        <div style="padding: 18px 22px; background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: #4F46E5; color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                    <i class="fa-solid fa-folder-tree"></i>
+                </div>
+                <div>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: #0F172A;">Edit Project Details</h3>
+                    <p id="editModalProjectName" style="margin: 2px 0 0 0; font-size: 12px; color: #64748B; font-weight: 600;">Project</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditProjectModal()" style="border: none; background: none; font-size: 18px; color: #64748B; cursor: pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="editProjectForm" method="POST" style="padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+            @csrf
+            @method('PUT')
+            <div class="form-group-custom">
+                <label class="form-label-custom">Project Name <span class="required-star">*</span></label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-solid fa-folder-tree input-icon-left"></i>
+                    <input type="text" id="editPrjName" name="name" class="form-control-custom" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Project Type <span class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <select id="editPrjType" name="project_type" class="form-select-custom no-icon" required>
+                            <option value="service">Service-Based (Client)</option>
+                            <option value="product">Product-Based (In-House)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Platform Type</label>
+                    <div class="select-with-icon-wrap">
+                        <select id="editPrjPlatform" name="platform_type" class="form-select-custom no-icon">
+                            <option value="web">Web App</option>
+                            <option value="mobile_app">Mobile App</option>
+                            <option value="ecosystem">Ecosystem</option>
+                            <option value="saas">SaaS Software</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Client / Organization</label>
+                <div class="select-with-icon-wrap">
+                    <select id="editPrjClient" name="client_id" class="form-select-custom no-icon">
+                        <option value="">-- Internal / Doxa In-House --</option>
+                        @foreach($clients as $c)
+                            <option value="{{ $c->id }}">{{ $c->name }}</option>
+                        @endforeach
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Start Date</label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar input-icon-left"></i>
+                        <input type="date" id="editPrjStartDate" name="start_date" class="form-control-custom font-mono" required>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Deadline <span class="required-star">*</span></label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar-check input-icon-left"></i>
+                        <input type="date" id="editPrjDeadline" name="deadline" class="form-control-custom font-mono" required>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Status</label>
+                    <div class="select-with-icon-wrap">
+                        <select id="editPrjStatus" name="status" class="form-select-custom no-icon">
+                            <option value="IN_PROGRESS">IN PROGRESS</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="ON_HOLD">ON HOLD</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Progress Percent (%)</label>
+                    <div class="input-with-icon-wrap">
+                        <span class="input-icon-left font-mono" style="font-weight: 700;">%</span>
+                        <input type="number" min="0" max="100" id="editPrjProgress" name="progress_percent" class="form-control-custom font-mono">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Live Website / App URL</label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-solid fa-link input-icon-left"></i>
+                    <input type="url" id="editPrjLiveUrl" name="live_url" class="form-control-custom font-mono" placeholder="https://example.com">
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Description</label>
+                <textarea id="editPrjDesc" name="description" class="form-textarea-custom" rows="3" placeholder="Project details..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid #E2E8F0; padding-top: 14px;">
+                <button type="button" onclick="closeEditProjectModal()" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFF; color: #475569; font-weight: 700; font-size: 13px; cursor: pointer;">
+                    Cancel
+                </button>
+                <button type="submit" style="padding: 8px 20px; border-radius: 8px; border: none; background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); color: #FFF; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);">
+                    <i class="fa-solid fa-check"></i> Save Project
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @push('scripts')
 <script>
+function openEditProjectModal(data) {
+    document.getElementById('editProjectForm').action = data.update_url;
+    document.getElementById('editModalProjectName').textContent = data.name || 'Project';
+    document.getElementById('editPrjName').value = data.name || '';
+    document.getElementById('editPrjType').value = data.project_type || 'service';
+    document.getElementById('editPrjPlatform').value = data.platform_type || 'web';
+    document.getElementById('editPrjClient').value = data.client_id || '';
+    document.getElementById('editPrjStartDate').value = data.start_date || '';
+    document.getElementById('editPrjDeadline').value = data.deadline || '';
+    document.getElementById('editPrjStatus').value = data.status || 'IN_PROGRESS';
+    document.getElementById('editPrjProgress').value = data.progress_percent !== undefined ? data.progress_percent : 0;
+    document.getElementById('editPrjLiveUrl').value = data.live_url || '';
+    document.getElementById('editPrjDesc').value = data.description || '';
+    document.getElementById('editProjectModal').style.display = 'flex';
+}
+
+function closeEditProjectModal() {
+    var modal = document.getElementById('editProjectModal');
+    if (modal) modal.style.display = 'none';
+}
+
 function openQuickUrlModal(projectId, projectName, currentUrl) {
     document.getElementById('modalProjectName').textContent = projectName;
     document.getElementById('modalLiveUrl').value = currentUrl || '';
@@ -969,7 +1138,21 @@ function closeQuickUrlModal() {
 }
 
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeQuickUrlModal();
+    if (e.key === 'Escape') {
+        closeQuickUrlModal();
+        closeEditProjectModal();
+    }
+});
+
+['editProjectModal', 'quickUrlModal'].forEach(function(id) {
+    var modal = document.getElementById(id);
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+            }
+        });
+    }
 });
 </script>
 @endpush

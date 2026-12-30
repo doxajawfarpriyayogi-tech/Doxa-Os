@@ -186,3 +186,14 @@
         </svg>
     </div>
 </aside>
+<script>
+    (function () {
+        var sb = document.getElementById('mainSidebar');
+        if (sb) {
+            var savedScroll = sessionStorage.getItem('doxa-sidebar-scroll');
+            if (savedScroll !== null) {
+                sb.scrollTop = parseInt(savedScroll, 10) || 0;
+            }
+        }
+    })();
+</script>

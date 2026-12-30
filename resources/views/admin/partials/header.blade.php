@@ -479,21 +479,25 @@
 /* ==========================================================================
    TOPBAR QUICK ACCESS DOCK (EXECUTIVE SHORTCUTS) & SEARCH BAR
    ========================================================================== */
+.main-wrapper {
+    min-width: 0 !important;
+}
+
 .topbar {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     height: 68px !important;
-    padding: 0 18px !important;
-    gap: 12px !important;
+    padding: 0 14px !important;
+    gap: 10px !important;
     box-sizing: border-box !important;
+    width: 100% !important;
     max-width: 100% !important;
+    overflow: visible !important;
     position: sticky !important;
     top: 0 !important;
-    z-index: 1000 !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    z-index: 1050 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
 }
@@ -503,16 +507,16 @@
     align-items: center !important;
     gap: 6px !important;
     min-width: 0 !important;
-    flex: 0 0 auto !important;
-    overflow: visible !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
 }
 
 .topbar-omni-search-wrap {
     position: relative !important;
-    flex: 0 1 240px !important;
-    min-width: 140px !important;
-    max-width: 280px !important;
-    margin: 0 10px 0 14px !important;
+    flex: 0 1 200px !important;
+    min-width: 120px !important;
+    max-width: 240px !important;
+    margin: 0 4px !important;
     z-index: 95 !important;
 }
 
@@ -676,8 +680,8 @@ html[data-theme="dark"] .global-search-dropdown {
     scrollbar-width: none;
     -ms-overflow-style: none;
     scroll-behavior: smooth;
-    flex-shrink: 0;
-    min-width: 0;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
 }
 
 .topbar-quick-dock::-webkit-scrollbar {
@@ -788,7 +792,7 @@ html[data-theme="dark"] .topbar-quick-item.active {
     transition: max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.2s ease;
 }
 
-@media (max-width: 1300px) {
+@media (max-width: 1440px) {
     .topbar-quick-dock {
         gap: 3px;
         padding: 2.5px 5px;
@@ -918,28 +922,31 @@ html[data-theme="dark"] .topbar-quick-item.active {
 
 /* DROPDOWN MENU CARD */
 .profile-dropdown-menu {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    width: 300px;
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(226, 232, 240, 0.95);
-    border-radius: 18px;
-    box-shadow: 0 20px 45px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(99, 102, 241, 0.06);
-    z-index: 1000;
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    right: 0 !important;
+    width: 300px !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 20px 45px -8px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(99, 102, 241, 0.08) !important;
+    z-index: 99999 !important;
+    display: none;
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
     transform: translateY(-8px) scale(0.97);
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    overflow: hidden !important;
 }
 
 .profile-dropdown-menu.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
 }
 
 /* HEADER INSIDE MENU */

@@ -273,7 +273,8 @@ class StaffAppApiController extends Controller
     {
         $user = $request->user();
         $isActive = $request->boolean('is_active', true);
-        $windowTitle = $request->input('window', 'Staff Mobile App');
+        $windowTitle = $request->input('window_title') ?? $request->input('window', 'DoxaOS Desktop Agent');
+        $source = $request->input('source', 'desktop_agent');
 
         $dto = new HeartbeatPingDTO(
             userId: $user->id,
@@ -282,11 +283,90 @@ class StaffAppApiController extends Controller
             ipAddress: $request->ip()
         );
 
-        $this->idleService->recordPing($dto);
+        $attendance = $this->idleService->recordPing($dto, $source, $user->business_id ?? 1);
 
         return response()->json([
-            'status'    => 'acknowledged',
-            'ping_time' => now()->toDateTimeString(),
+            'status'        => 'acknowledged',
+            'ping_time'     => now()->toDateTimeString(),
+            'device_status' => $attendance?->device_status ?? ($isActive ? 'ONLINE' : 'IDLE'),
+        ]);
+    }
+
+    /**
+     * Automatic Laptop Power / Sleep / Lock Lifecycle Endpoint.
+     * Handles laptop_on, laptop_off, sleep, resume, lock, unlock without blocking on daily work report gate.
+     */
+    public function deviceEvent(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'event'       => 'required|in:laptop_on,laptop_off,sleep,resume,lock,unlock',
+            'device_name' => 'nullable|string|max:120',
+            'occurred_at' => 'nullable|date',
+        ]);
+
+        $user = $request->user();
+        $now = !empty($validated['occurred_at']) ? Carbon::parse($validated['occurred_at']) : now();
+        $today = $now->toDateString();
+        $event = $validated['event'];
+
+        $attendance = StaffAttendance::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'date'    => $today,
+            ],
+            [
+                'business_id'          => $user->business_id ?? 1,
+                'login_time'           => $now,
+                'logout_time'          => $now,
+                'status'               => 'PRESENT',
+                'device_status'        => 'ONLINE',
+                'is_session_closed'    => false,
+                'login_ip'             => $request->ip(),
+                'login_device'         => $validated['device_name'] ?? 'DoxaOS Windows Agent',
+                'last_source'          => 'desktop_agent',
+                'total_active_seconds' => 0,
+                'total_idle_seconds'   => 0,
+                'is_logout_locked'     => true,
+            ]
+        );
+
+        if (in_array($event, ['laptop_on', 'resume', 'unlock'], true)) {
+            $attendance->update([
+                'device_status'     => 'ONLINE',
+                'is_session_closed' => false,
+                'last_source'       => 'desktop_agent',
+            ]);
+            $user->update(['last_heartbeat_at' => $now]);
+        } elseif ($event === 'lock') {
+            $attendance->update([
+                'device_status' => 'IDLE',
+                'last_source'   => 'desktop_agent',
+            ]);
+        } else {
+            // laptop_off or sleep -> finalize timing and mark offline
+            $attendance->update([
+                'logout_time'       => $now,
+                'device_status'     => 'OFFLINE',
+                'is_session_closed' => true,
+                'last_source'       => 'desktop_agent',
+            ]);
+        }
+
+        \App\Models\StaffActivityLog::create([
+            'user_id'      => $user->id,
+            'ping_time'    => $now,
+            'is_active'    => in_array($event, ['laptop_on', 'resume', 'unlock'], true),
+            'window_title' => 'Device Event: ' . strtoupper($event),
+            'ip_address'   => $request->ip(),
+        ]);
+
+        return response()->json([
+            'status'        => 'success',
+            'event'         => $event,
+            'device_status' => $attendance->device_status,
+            'logout_time'   => $attendance->logout_time?->toDateTimeString(),
+            'active_mins'   => round($attendance->total_active_seconds / 60, 1),
+            'idle_mins'     => round($attendance->total_idle_seconds / 60, 1),
         ]);
     }
 

@@ -463,6 +463,7 @@ function closeEditPartnerModal() {
     const modal = document.getElementById('editPartnerModal');
     if (modal) modal.style.display = 'none';
 }
+</script>
 
 <!-- ============================================================ -->
 <!-- VIEW PARTNER MODAL                                           -->

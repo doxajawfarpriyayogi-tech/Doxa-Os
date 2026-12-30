@@ -16,7 +16,15 @@ class OfficeFeedbackController extends Controller
         $isAdminView = $user->canManageOfficeFeedback();
 
         if ($isAdminView) {
-            $query = OfficeFeedback::with(['user.staffProfile', 'resolver'])->latest();
+            $query = OfficeFeedback::with(['user.staffProfile', 'resolver']);
+
+            if ($request->get('sort') === 'rating_asc') {
+                $query->whereNotNull('rating')->orderBy('rating')->latest();
+            } elseif ($request->get('sort') === 'rating_desc') {
+                $query->whereNotNull('rating')->orderByDesc('rating')->latest();
+            } else {
+                $query->latest();
+            }
 
             // Filters
             if ($request->filled('status')) {

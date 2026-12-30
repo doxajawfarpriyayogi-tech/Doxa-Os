@@ -22,8 +22,11 @@ class StaffAttendance extends Model
         'total_active_seconds',
         'total_idle_seconds',
         'status',
+        'device_status',
+        'is_session_closed',
         'login_ip',
         'login_device',
+        'last_source',
         'is_logout_locked',
     ];
 
@@ -33,6 +36,7 @@ class StaffAttendance extends Model
         'logout_time' => 'datetime',
         'total_active_seconds' => 'integer',
         'total_idle_seconds' => 'integer',
+        'is_session_closed' => 'boolean',
         'is_logout_locked' => 'boolean',
     ];
 

@@ -35,9 +35,40 @@
     <!-- ========================================== -->
 
     <!-- KPI Statistics Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+    @php
+        $currentStatus = request('status');
+        $currentSort = request('sort');
+        $baseQuery = request()->except(['status', 'sort', 'page']);
+        $nextRatingSort = $currentSort === 'rating_desc' ? 'rating_asc' : 'rating_desc';
+    @endphp
+    <style>
+        .fb-kpi-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 13px 14px;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .fb-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15,23,42,0.08);
+        }
+        .fb-kpi-card.active-indigo { border-color: #6366F1; background: #EEF2FF; }
+        .fb-kpi-card.active-amber  { border-color: #D97706; background: #FFFBEB; }
+        .fb-kpi-card.active-sky    { border-color: #0284C7; background: #F0F9FF; }
+        .fb-kpi-card.active-green  { border-color: #059669; background: #ECFDF5; }
+        .fb-kpi-card.active-rose   { border-color: #E11D48; background: #FFF1F2; }
+    </style>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 20px;">
         <!-- 1. Total Feedbacks -->
-        <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); display: flex; align-items: center; gap: 14px;">
+        <a href="{{ route('admin.office-feedback.index', $baseQuery) }}" class="fb-kpi-card {{ !$currentStatus && !$currentSort ? 'active-indigo' : '' }}" title="Show all feedback submissions">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                 <i class="fa-solid fa-comments"></i>
             </div>
@@ -46,10 +77,10 @@
                 <div style="font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $stats['total'] }}</div>
                 <div style="font-size: 11px; color: #6366F1; font-weight: 600;">All submissions</div>
             </div>
-        </div>
+        </a>
 
         <!-- 2. Pending Review -->
-        <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); display: flex; align-items: center; gap: 14px;">
+        <a href="{{ route('admin.office-feedback.index', array_merge($baseQuery, ['status' => 'pending'])) }}" class="fb-kpi-card {{ $currentStatus === 'pending' ? 'active-amber' : '' }}" title="Filter by Pending Review">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
@@ -58,10 +89,10 @@
                 <div style="font-size: 22px; font-weight: 800; color: #D97706; line-height: 1.2;">{{ $stats['pending'] }}</div>
                 <div style="font-size: 11px; color: #B45309; font-weight: 600;">Requires attention</div>
             </div>
-        </div>
+        </a>
 
         <!-- 3. In Review -->
-        <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); display: flex; align-items: center; gap: 14px;">
+        <a href="{{ route('admin.office-feedback.index', array_merge($baseQuery, ['status' => 'under_review'])) }}" class="fb-kpi-card {{ $currentStatus === 'under_review' ? 'active-sky' : '' }}" title="Filter by In Progress">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); color: #0284C7; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                 <i class="fa-solid fa-spinner"></i>
             </div>
@@ -70,10 +101,10 @@
                 <div style="font-size: 22px; font-weight: 800; color: #0284C7; line-height: 1.2;">{{ $stats['under_review'] }}</div>
                 <div style="font-size: 11px; color: #0369A1; font-weight: 600;">Under active review</div>
             </div>
-        </div>
+        </a>
 
         <!-- 4. Resolved -->
-        <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); display: flex; align-items: center; gap: 14px;">
+        <a href="{{ route('admin.office-feedback.index', array_merge($baseQuery, ['status' => 'resolved'])) }}" class="fb-kpi-card {{ $currentStatus === 'resolved' ? 'active-green' : '' }}" title="Filter by Resolved / Addressed">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
@@ -82,19 +113,19 @@
                 <div style="font-size: 22px; font-weight: 800; color: #059669; line-height: 1.2;">{{ $stats['resolved'] }}</div>
                 <div style="font-size: 11px; color: #047857; font-weight: 600;">Action implemented</div>
             </div>
-        </div>
+        </a>
 
         <!-- 5. Average Workplace Rating -->
-        <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); display: flex; align-items: center; gap: 14px;">
+        <a href="{{ route('admin.office-feedback.index', array_merge(request()->except(['page', 'sort']), ['sort' => $nextRatingSort])) }}" class="fb-kpi-card {{ in_array($currentSort, ['rating_desc', 'rating_asc']) ? 'active-rose' : '' }}" title="Sort by workplace rating (click to toggle high/low)">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(244, 63, 94, 0.12); color: #E11D48; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
                 <i class="fa-solid fa-star"></i>
             </div>
             <div>
                 <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Satisfaction Score</div>
                 <div style="font-size: 22px; font-weight: 800; color: #0F172A; line-height: 1.2;">{{ $stats['avg_rating'] }} <span style="font-size: 13px; color: #94A3B8; font-weight: 600;">/ 5</span></div>
-                <div style="font-size: 11px; color: #E11D48; font-weight: 600;">Avg workplace rating</div>
+                <div style="font-size: 11px; color: #E11D48; font-weight: 600;">{{ $currentSort === 'rating_asc' ? 'Lowest rated first' : ($currentSort === 'rating_desc' ? 'Highest rated first' : 'Avg workplace rating') }}</div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- Filter & Search Bar -->
@@ -157,29 +188,29 @@
     <!-- Feedbacks Table Card -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
         <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; table-layout: auto;">
                 <thead>
                     <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">
-                        <th style="padding: 12px 16px;">Date &amp; ID</th>
-                        <th style="padding: 12px 16px;">Category &amp; Rating</th>
-                        <th style="padding: 12px 16px;">Subject &amp; Details</th>
-                        <th style="padding: 12px 16px;">Submitted By</th>
-                        <th style="padding: 12px 16px;">Priority</th>
-                        <th style="padding: 12px 16px;">Status</th>
-                        <th style="padding: 12px 16px; text-align: right;">Action</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Date &amp; ID</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Category &amp; Rating</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Subject &amp; Details</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Submitted By</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Priority</th>
+                        <th style="padding: 11px 10px; white-space: nowrap;">Status</th>
+                        <th style="padding: 11px 12px 11px 8px; text-align: right; white-space: nowrap;">Action</th>
                     </tr>
                 </thead>
                 <tbody style="divide-y: 1px solid #F1F5F9;">
                     @forelse($feedbacks as $fb)
                         <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                             <!-- Date & ID -->
-                            <td style="padding: 14px 16px; white-space: nowrap;">
+                            <td style="padding: 11px 10px;">
                                 <div style="font-weight: 700; color: #0F172A;">#FB-{{ str_pad($fb->id, 4, '0', STR_PAD_LEFT) }}</div>
                                 <div style="font-size: 11px; color: #94A3B8;">{{ $fb->created_at->format('d M Y, h:i A') }}</div>
                             </td>
 
                             <!-- Category & Rating -->
-                            <td style="padding: 14px 16px; white-space: nowrap;">
+                            <td style="padding: 11px 10px;">
                                 <div style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #334155;">
                                     <i class="{{ $fb->category_icon }}" style="color: #EC4899; width: 14px;"></i>
                                     <span>{{ $fb->category_label }}</span>
@@ -192,7 +223,7 @@
                             </td>
 
                             <!-- Subject & Details -->
-                            <td style="padding: 14px 16px; max-width: 340px;">
+                            <td style="padding: 11px 10px; max-width: 210px; word-break: break-word;">
                                 <div style="font-weight: 700; color: #0F172A; margin-bottom: 2px;">{{ $fb->subject }}</div>
                                 <div style="font-size: 12px; color: #64748B; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                                     {{ $fb->message }}
@@ -205,7 +236,7 @@
                             </td>
 
                             <!-- Submitted By -->
-                            <td style="padding: 14px 16px; white-space: nowrap;">
+                            <td style="padding: 11px 10px;">
                                 @if($fb->is_anonymous)
                                     <span style="display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; border: 1px solid #E2E8F0;">
                                         <i class="fa-solid fa-user-secret" style="color: #64748B;"></i> Anonymous Staff
@@ -218,7 +249,7 @@
                             </td>
 
                             <!-- Priority -->
-                            <td style="padding: 14px 16px; white-space: nowrap;">
+                            <td style="padding: 11px 10px;">
                                 @php
                                     $pBg = match($fb->priority) {
                                         'urgent' => '#FEE2E2',
@@ -239,7 +270,7 @@
                             </td>
 
                             <!-- Status -->
-                            <td style="padding: 14px 16px; white-space: nowrap;">
+                            <td style="padding: 11px 10px;">
                                 @php
                                     $sBg = match($fb->status) {
                                         'pending'      => '#FEF3C7',
@@ -256,24 +287,26 @@
                                         default        => '#475569',
                                     };
                                 @endphp
-                                <span style="background: {{ $sBg }}; color: {{ $sColor }}; padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                                <span style="background: {{ $sBg }}; color: {{ $sColor }}; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
                                     <span style="width: 6px; height: 6px; border-radius: 50%; background: {{ $sColor }};"></span>
                                     {{ $fb->status_label }}
                                 </span>
                             </td>
 
                             <!-- Action -->
-                            <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
-                                <button type="button" onclick="openReviewModal({{ $fb->id }})" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #0F172A; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">
-                                    <i class="fa-solid fa-sliders"></i> Review
-                                </button>
-                                <form method="POST" action="{{ route('admin.office-feedback.destroy', $fb->id) }}" style="display: inline-block; margin-left: 6px;" onsubmit="return confirm('Delete this feedback record?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" style="background: transparent; border: none; color: #EF4444; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px;" title="Delete Record">
-                                        <i class="fa-regular fa-trash-can"></i>
+                            <td style="padding: 11px 12px 11px 8px; text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end;">
+                                    <button type="button" onclick="openReviewModal({{ $fb->id }})" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #0F172A; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">
+                                        <i class="fa-solid fa-sliders"></i> Review
                                     </button>
-                                </form>
+                                    <form method="POST" action="{{ route('admin.office-feedback.destroy', $fb->id) }}" style="display: inline-flex; margin: 0;" onsubmit="return confirm('Delete this feedback record?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" style="background: transparent; border: none; color: #EF4444; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 13px;" title="Delete Record">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

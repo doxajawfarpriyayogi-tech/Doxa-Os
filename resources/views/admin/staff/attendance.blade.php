@@ -253,6 +253,11 @@
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                            @if(Auth::user()?->isSuperAdmin())
+                                <button type="button" onclick="openActivityTimelineModal('{{ route('admin.staff.attendance.activity-logs', $att->id) }}')" style="width: 30px; height: 30px; border-radius: 7px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Super Admin: View Laptop ON-to-OFF Activity Logs" onmouseover="this.style.background='#C7D2FE'; this.style.color='#3730A3'" onmouseout="this.style.background='#EEF2FF'; this.style.color='#4F46E5'">
+                                    <i class="fa-solid fa-laptop-code" style="font-size: 11.5px;"></i>
+                                </button>
+                            @endif
                             <form method="POST" action="{{ route('admin.staff.attendance.destroy', $att->id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete attendance record for {{ addslashes($att->user->name) }} on {{ $selectedDate }}?');">
                                 @csrf
                                 @method('DELETE')
@@ -379,7 +384,215 @@
     </div>
 </div>
 
+@if(Auth::user()?->isSuperAdmin())
+<!-- Modal: Super Admin Laptop ON-to-OFF Activity Timeline -->
+<div id="activityTimelineModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1050; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 820px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 24px 48px rgba(0,0,0,0.22); overflow: hidden; border: 1px solid #E2E8F0;">
+        <!-- Header -->
+        <div style="padding: 18px 24px; background: linear-gradient(135deg, #EEF2FF, #F8FAFC); border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <h3 id="act_staff_name" style="font-size: 16.5px; font-weight: 800; color: #0F172A; margin: 0;">Laptop Activity</h3>
+                        <span id="act_device_badge" style="font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: #DCFCE7; color: #15803D;">ONLINE</span>
+                    </div>
+                    <div id="act_meta_sub" style="font-size: 12px; color: #64748B; margin-top: 2px;">Loading session...</div>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('activityTimelineModal').style.display='none'" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 8px; width: 32px; height: 32px; font-size: 18px; color: #64748B; cursor: pointer;">&times;</button>
+        </div>
+
+        <!-- Session Stats Strip -->
+        <div style="padding: 12px 24px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Laptop ON</div>
+                <div id="act_laptop_on" class="font-mono" style="font-size: 13.5px; font-weight: 800; color: #1D4ED8;">--:--</div>
+            </div>
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Last Ping / OFF</div>
+                <div id="act_laptop_off" class="font-mono" style="font-size: 13.5px; font-weight: 800; color: #334155;">--:--</div>
+            </div>
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Active Time</div>
+                <div id="act_active_hrs" class="font-mono" style="font-size: 13.5px; font-weight: 800; color: #059669;">0 hrs</div>
+            </div>
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Idle Time</div>
+                <div id="act_idle_hrs" class="font-mono" style="font-size: 13.5px; font-weight: 800; color: #D97706;">0 hrs</div>
+            </div>
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; color: #64748B; text-transform: uppercase;">Source</div>
+                <div id="act_source" style="font-size: 12.5px; font-weight: 700; color: #4F46E5;">--</div>
+            </div>
+        </div>
+
+        <!-- Tabs & Filter -->
+        <div style="padding: 12px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px;">
+                <button type="button" id="act_tab_summary" onclick="switchActivityTab('summary')" style="padding: 7px 14px; border-radius: 8px; border: 1px solid #4F46E5; background: #4F46E5; color: #FFF; font-size: 12px; font-weight: 700; cursor: pointer;">Apps &amp; Tabs Summary</button>
+                <button type="button" id="act_tab_timeline" onclick="switchActivityTab('timeline')" style="padding: 7px 14px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFF; color: #475569; font-size: 12px; font-weight: 700; cursor: pointer;">Full ON-to-OFF Timeline</button>
+            </div>
+            <input type="text" id="act_search_input" oninput="renderActivityViews()" placeholder="Filter window / tab title..." style="padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12px; min-width: 220px; outline: none;">
+        </div>
+
+        <!-- Scrollable Body -->
+        <div id="act_body" style="padding: 16px 24px; overflow-y: auto; flex: 1;">
+            <div style="text-align: center; padding: 30px; color: #64748B; font-size: 13px;">Loading laptop activity logs...</div>
+        </div>
+    </div>
+</div>
+@endif
+
 <script>
+    let currentActivityData = null;
+    let currentActivityTab = 'summary';
+
+    function openActivityTimelineModal(url) {
+        const modal = document.getElementById('activityTimelineModal');
+        const body = document.getElementById('act_body');
+        if (!modal || !body) return;
+
+        modal.style.display = 'flex';
+        body.innerHTML = '<div style="text-align:center;padding:30px;color:#64748B;font-size:13px;">Loading laptop ON-to-OFF activity logs...</div>';
+        document.getElementById('act_search_input').value = '';
+
+        fetch(url, { headers: { 'Accept': 'application/json' } })
+            .then(res => {
+                if (!res.ok) throw new Error('Access denied or failed to load logs.');
+                return res.json();
+            })
+            .then(data => {
+                currentActivityData = data;
+                document.getElementById('act_staff_name').textContent = data.staff_name + ' — Laptop Activity';
+                document.getElementById('act_meta_sub').textContent = (data.department || 'Operations') + ' • ' + data.date + ' • ' + data.total_logs + ' activity pings';
+                document.getElementById('act_laptop_on').textContent = data.laptop_on;
+                document.getElementById('act_laptop_off').textContent = data.laptop_off;
+                document.getElementById('act_active_hrs').textContent = data.active_hours;
+                document.getElementById('act_idle_hrs').textContent = data.idle_hours;
+                document.getElementById('act_source').textContent = data.last_source;
+
+                const badge = document.getElementById('act_device_badge');
+                badge.textContent = data.device_status;
+                if (data.device_status === 'ONLINE') {
+                    badge.style.background = '#DCFCE7'; badge.style.color = '#15803D';
+                } else if (data.device_status === 'IDLE') {
+                    badge.style.background = '#FEF3C7'; badge.style.color = '#B45309';
+                } else {
+                    badge.style.background = '#F1F5F9'; badge.style.color = '#475569';
+                }
+
+                switchActivityTab('summary');
+            })
+            .catch(err => {
+                body.innerHTML = '';
+                const p = document.createElement('div');
+                p.style.cssText = 'text-align:center;padding:30px;color:#DC2626;font-weight:700;font-size:13px;';
+                p.textContent = err.message;
+                body.appendChild(p);
+            });
+    }
+
+    function switchActivityTab(tab) {
+        currentActivityTab = tab;
+        const sumBtn = document.getElementById('act_tab_summary');
+        const timeBtn = document.getElementById('act_tab_timeline');
+        if (tab === 'summary') {
+            sumBtn.style.background = '#4F46E5'; sumBtn.style.color = '#FFF'; sumBtn.style.borderColor = '#4F46E5';
+            timeBtn.style.background = '#FFF'; timeBtn.style.color = '#475569'; timeBtn.style.borderColor = '#CBD5E1';
+        } else {
+            timeBtn.style.background = '#4F46E5'; timeBtn.style.color = '#FFF'; timeBtn.style.borderColor = '#4F46E5';
+            sumBtn.style.background = '#FFF'; sumBtn.style.color = '#475569'; sumBtn.style.borderColor = '#CBD5E1';
+        }
+        renderActivityViews();
+    }
+
+    function renderActivityViews() {
+        const body = document.getElementById('act_body');
+        if (!currentActivityData || !body) return;
+
+        const q = (document.getElementById('act_search_input').value || '').toLowerCase().trim();
+        body.innerHTML = '';
+
+        const table = document.createElement('table');
+        table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12.5px;';
+
+        if (currentActivityTab === 'summary') {
+            const rows = (currentActivityData.summary || []).filter(r => !q || r.window_title.toLowerCase().includes(q));
+            if (rows.length === 0) {
+                body.innerHTML = '<div style="text-align:center;padding:32px;color:#64748B;">No window/tab activity recorded for this session.</div>';
+                return;
+            }
+            table.innerHTML = '<thead><tr style="border-bottom:1.5px solid #E2E8F0;text-align:left;color:#64748B;font-size:11px;text-transform:uppercase;"><th style="padding:8px;">Window / Browser Tab</th><th style="padding:8px;">Est. Time</th><th style="padding:8px;">Active / Idle</th><th style="padding:8px;">First → Last Seen</th></tr></thead>';
+            const tbody = document.createElement('tbody');
+            rows.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #F1F5F9';
+
+                const tdTitle = document.createElement('td');
+                tdTitle.style.cssText = 'padding:9px 8px;font-weight:700;color:#0F172A;word-break:break-word;';
+                tdTitle.textContent = r.window_title;
+
+                const tdEst = document.createElement('td');
+                tdEst.style.cssText = 'padding:9px 8px;font-family:monospace;font-weight:700;color:#4F46E5;white-space:nowrap;';
+                tdEst.textContent = '~' + r.estimated_mins + ' min (' + r.total_pings + ' pings)';
+
+                const tdCounts = document.createElement('td');
+                tdCounts.style.cssText = 'padding:9px 8px;white-space:nowrap;';
+                tdCounts.textContent = r.active_pings + ' active / ' + r.idle_pings + ' idle';
+
+                const tdSeen = document.createElement('td');
+                tdSeen.style.cssText = 'padding:9px 8px;font-family:monospace;color:#475569;white-space:nowrap;';
+                tdSeen.textContent = r.first_seen + ' → ' + r.last_seen;
+
+                tr.append(tdTitle, tdEst, tdCounts, tdSeen);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+        } else {
+            const logs = (currentActivityData.logs || []).filter(l => !q || l.window_title.toLowerCase().includes(q));
+            if (logs.length === 0) {
+                body.innerHTML = '<div style="text-align:center;padding:32px;color:#64748B;">No timeline logs found for this filter.</div>';
+                return;
+            }
+            table.innerHTML = '<thead><tr style="border-bottom:1.5px solid #E2E8F0;text-align:left;color:#64748B;font-size:11px;text-transform:uppercase;"><th style="padding:8px;">Time</th><th style="padding:8px;">State</th><th style="padding:8px;">Window / Browser Tab</th><th style="padding:8px;">IP</th></tr></thead>';
+            const tbody = document.createElement('tbody');
+            logs.forEach(l => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #F1F5F9';
+
+                const tdTime = document.createElement('td');
+                tdTime.style.cssText = 'padding:8px;font-family:monospace;color:#334155;white-space:nowrap;';
+                tdTime.textContent = l.time;
+
+                const tdState = document.createElement('td');
+                tdState.style.cssText = 'padding:8px;white-space:nowrap;';
+                const pill = document.createElement('span');
+                pill.style.cssText = l.is_active
+                    ? 'background:#DCFCE7;color:#15803D;padding:2px 8px;border-radius:9999px;font-size:10.5px;font-weight:800;'
+                    : 'background:#FEF3C7;color:#B45309;padding:2px 8px;border-radius:9999px;font-size:10.5px;font-weight:800;';
+                pill.textContent = l.is_active ? 'ACTIVE' : 'IDLE';
+                tdState.appendChild(pill);
+
+                const tdTitle = document.createElement('td');
+                tdTitle.style.cssText = 'padding:8px;font-weight:600;color:#0F172A;word-break:break-word;';
+                tdTitle.textContent = l.window_title;
+
+                const tdIp = document.createElement('td');
+                tdIp.style.cssText = 'padding:8px;font-family:monospace;color:#64748B;white-space:nowrap;';
+                tdIp.textContent = l.ip_address;
+
+                tr.append(tdTime, tdState, tdTitle, tdIp);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+        }
+
+        body.appendChild(table);
+    }
+
     function openViewAttendanceModal(data) {
         document.getElementById('att_modal_staff_name').innerText = data.name || 'Staff Attendance';
         document.getElementById('att_modal_staff_email').innerText = data.email || '';

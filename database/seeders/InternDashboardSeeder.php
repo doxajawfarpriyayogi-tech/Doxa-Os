@@ -21,8 +21,8 @@ class InternDashboardSeeder extends Seeder
         $project = Project::first();
         $projectId = $project ? $project->id : 1;
 
-        // Standardize passwords for test accounts so both 'password123456' and 'Admin123' work seamlessly
-        $hashed = Hash::make('password123456');
+        // Standardize passwords for all accounts to the common password
+        $hashed = Hash::make('Admin123');
 
         $interns = User::where('role', 'intern')->get();
 

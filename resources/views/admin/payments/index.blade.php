@@ -96,7 +96,7 @@
                                 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 9.5px; opacity: 0.7;"></i>
                             </a>
                         </div>
-                        <div style="font-size: 11px; color: #64748B;">{{ $p->payment_date }}</div>
+                        <div style="font-size: 11px; color: #64748B;">{{ $p->payment_date ? \Carbon\Carbon::parse($p->payment_date)->format('d M Y') : '—' }}</div>
                     </td>
                     <td data-col="client">
                         <div class="table-user-name" style="font-weight: 700; color: #0F172A;">{{ $p->invoice->client->name ?? 'Client' }}</div>
@@ -159,7 +159,7 @@
                         <span>{{ $p->receipt_number }}</span>
                         <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px; opacity: 0.7;"></i>
                     </a>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 2px;">{{ $p->payment_date }}</div>
+                    <div style="font-size: 11px; color: #64748B; margin-top: 2px;">{{ $p->payment_date ? \Carbon\Carbon::parse($p->payment_date)->format('d M Y') : '—' }}</div>
                 </div>
                 <div style="text-align: right;">
                     <div style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #10B981; font-size: 15px;">

@@ -168,6 +168,13 @@ class StaffController extends Controller
             'joining_date'  => 'nullable|date',
         ]);
 
+        $roleModel = !empty($validated['role_id']) ? Role::find($validated['role_id']) : null;
+
+        $isIntern = $request->input('type') === 'intern' 
+            || $request->query('type') === 'intern' 
+            || str_contains(strtolower($request->input('designation', '')), 'intern')
+            || ($roleModel && (str_contains(strtolower($roleModel->slug), 'intern') || str_contains(strtolower($roleModel->name), 'intern')));
+
         // Non-Super Admins can only create staff within their own assigned team & department
         $managedTeam = null;
         if (!auth()->user()->isSuperAdmin()) {
@@ -176,18 +183,27 @@ class StaffController extends Controller
             $managedTeam = $headAssignment ? $headAssignment->team : $authUser->teams->first();
             
             $teamId = $managedTeam ? $managedTeam->id : 5;
-            $teamRole = Role::where('team_id', $teamId)->first();
+            
+            if ($isIntern) {
+                $teamRole = Role::where('team_id', $teamId)->where('slug', 'like', '%intern%')->first();
+            } else {
+                $teamRole = Role::where('team_id', $teamId)->where('slug', 'like', '%staff%')->first();
+            }
+            if (!$teamRole) {
+                $teamRole = Role::where('team_id', $teamId)->first();
+            }
 
             $validated['team_id'] = $teamId;
             $validated['role_id'] = $validated['role_id'] ?? ($teamRole ? $teamRole->id : 5);
             $validated['department'] = $validated['department'] ?? ($authUser->staffProfile?->department ?? ($managedTeam ? $managedTeam->name : 'Development'));
+
+            if (!$roleModel && !empty($validated['role_id'])) {
+                $roleModel = Role::find($validated['role_id']);
+            }
         }
 
         $businessId = Session::get('active_business_id', Auth::user()->business_id ?? 1);
 
-        $isIntern = $request->input('type') === 'intern' || $request->query('type') === 'intern' || str_contains(strtolower($request->input('designation', '')), 'intern');
-
-        $roleModel = !empty($validated['role_id']) ? Role::find($validated['role_id']) : null;
         $legacyRole = $isIntern ? 'intern' : ($roleModel ? str_replace('-', '_', $roleModel->slug) : 'telecalling_staff');
 
         $user = User::create([
@@ -325,15 +341,26 @@ class StaffController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied. Only Super Admin has authority to permanently delete staff.');
+        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead() || auth()->user()->hasPermission('staff.delete'), 403, 'Zero-Trust RBAC: Access Denied. Only Team Heads and Super Admin have authority to remove staff.');
 
         if ($user->id === Auth::id()) {
             return back()->with('error', "You cannot delete your own logged-in account.");
         }
 
+        // Non-super admins can only remove staff/interns of their assigned team/department
+        if (!auth()->user()->isSuperAdmin()) {
+            $allowedUserIds = auth()->user()->getAssignableStaffAndInterns()->pluck('id')->toArray();
+            abort_unless(in_array($user->id, $allowedUserIds, true), 403, 'Zero-Trust RBAC: Access Denied. You can only remove members from your own team.');
+        }
+
         $name = $user->name;
+
+        // Clean up associations safely
+        $user->roles()->detach();
+        $user->teams()->detach();
+        $user->staffProfile()?->delete();
         $user->delete();
 
-        return back()->with('success', "Staff member '{$name}' has been removed.");
+        return back()->with('success', "Staff member '{$name}' has been permanently removed.");
     }
 }

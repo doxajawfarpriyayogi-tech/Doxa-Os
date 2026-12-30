@@ -17,7 +17,7 @@ class TeamStaffAndInternSeeder extends Seeder
     {
         $doxa = Business::first();
         $businessId = $doxa ? $doxa->id : 1;
-        $defaultPassword = Hash::make('password123456');
+        $defaultPassword = Hash::make('Admin123');
 
         $teamsData = [
             [

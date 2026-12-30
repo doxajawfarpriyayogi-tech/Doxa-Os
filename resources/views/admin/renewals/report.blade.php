@@ -30,7 +30,7 @@
     </div>
 
     <!-- 4 KPI Metrics Grid -->
-    <div class="crm-kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 22px;">
+    <div class="crm-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px;">
         <div class="crm-kpi-card">
             <div class="kpi-avatar-box kpi-avatar-green">
                 <i class="fa-solid fa-sack-dollar"></i>

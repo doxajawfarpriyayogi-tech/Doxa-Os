@@ -16,10 +16,10 @@
         </p>
     </div>
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <a href="{{ route('admin.marketing.reports.export') }}?type=leads" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">
+        <a href="{{ route('admin.marketing.reports.export') }}?type=leads" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; color: #1E293B !important; box-shadow: 0 1px 2px rgba(15,23,42,0.06);">
             <i class="fa-solid fa-file-csv" style="color: #10B981;"></i> Export Leads CSV
         </a>
-        <a href="{{ route('admin.marketing.reports.export') }}?type=campaigns" class="btn-dark-pill" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;">
+        <a href="{{ route('admin.marketing.reports.export') }}?type=campaigns" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; background: #FFFFFF !important; border: 1px solid #CBD5E1 !important; color: #1E293B !important; box-shadow: 0 1px 2px rgba(15,23,42,0.06);">
             <i class="fa-solid fa-download" style="color: #6366F1;"></i> Export Campaign CSV
         </a>
         <button type="button" onclick="openCreateCampaignModal()" class="btn-dark-pill" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">

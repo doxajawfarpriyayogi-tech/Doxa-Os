@@ -51,25 +51,25 @@
 
             <!-- Authentication Method Tabs -->
             <div style="display: flex; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 4px; margin-bottom: 16px;">
-                <button type="button" id="tabOtpBtn" onclick="switchAuthTab('otp')"
-                    style="flex: 1; padding: 9px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; background: #6366F1; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 7px;">
-                    <i class="fa-solid fa-mobile-screen-button"></i> SMS OTP Sign-In
-                </button>
                 <button type="button" id="tabPassBtn" onclick="switchAuthTab('password')"
-                    style="flex: 1; padding: 9px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; background: transparent; color: #94A3B8; display: flex; align-items: center; justify-content: center; gap: 7px;">
+                    style="flex: 1; padding: 9px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; background: #6366F1; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 7px;">
                     <i class="fa-solid fa-key"></i> Password
+                </button>
+                <button type="button" id="tabOtpBtn" onclick="switchAuthTab('otp')"
+                    style="flex: 1; padding: 9px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; background: transparent; color: #94A3B8; display: flex; align-items: center; justify-content: center; gap: 7px;">
+                    <i class="fa-solid fa-mobile-screen-button"></i> SMS OTP Sign-In
                 </button>
             </div>
 
             <!-- 1. SMS OTP LOGIN FORM -->
-            <div id="otpLoginForm" style="display: flex; flex-direction: column; gap: 14px;">
+            <div id="otpLoginForm" style="display: none; flex-direction: column; gap: 14px;">
                 <!-- Phone or Email Field -->
                 <div class="form-group-custom">
                     <label class="form-label-custom">Registered Mobile Number or Email <span class="required-star">*</span></label>
                     <div class="input-with-icon-wrap" style="position: relative;">
                         <i class="fa-solid fa-mobile-screen-button input-icon-left"></i>
                         <input type="text" id="otpPhoneField" class="form-control-custom"
-                            placeholder="Enter 10-digit mobile number or email" value="{{ old('email_or_phone') }}" required autofocus autocomplete="off" maxlength="60" style="padding-right: 110px;">
+                            placeholder="Enter 10-digit mobile number or email" value="{{ old('email_or_phone') }}" required autocomplete="off" maxlength="60" style="padding-right: 110px;">
                         <button type="button" id="sendOtpBtn" onclick="handleSendOtp()"
                             style="position: absolute; right: 5px; top: 50%; transform: translateY(-50%); background: #6366F1; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.2s ease;">
                             <span>Send OTP</span>
@@ -115,17 +115,17 @@
                 </button>
             </div>
 
-            <!-- 2. TRADITIONAL PASSWORD LOGIN FORM (OPTIONAL FALLBACK) -->
-            <form id="passwordLoginForm" method="POST" action="{{ route('login.post') }}" style="display: none; flex-direction: column; gap: 13px;">
+            <!-- 2. PASSWORD LOGIN FORM (EMAIL OR MOBILE NUMBER) -->
+            <form id="passwordLoginForm" method="POST" action="{{ route('login.post') }}" style="display: flex; flex-direction: column; gap: 13px;">
                 @csrf
 
                 <!-- Email or Phone -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom">Email or Phone Number <span class="required-star">*</span></label>
+                    <label class="form-label-custom">Email or Mobile Number <span class="required-star">*</span></label>
                     <div class="input-with-icon-wrap">
                         <i class="fa-regular fa-envelope input-icon-left"></i>
                         <input type="text" name="email_or_phone" id="loginField" class="form-control-custom"
-                            placeholder="Enter your email or 10-digit phone" value="{{ old('email_or_phone', old('login')) }}" required autocomplete="off">
+                            placeholder="Enter your email or 10-digit mobile number" value="{{ old('email_or_phone', old('login')) }}" required autofocus autocomplete="username">
                     </div>
                 </div>
 
@@ -157,76 +157,11 @@
                 </button>
             </form>
 
-            <!-- Quick Role Select Dropdown Section -->
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
-                <div class="form-group-custom" style="margin-bottom: 0;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                        <label class="form-label-custom" for="quickRoleSelect" style="margin-bottom: 0;">
-                            Role <span style="font-size: 11px; font-weight: 500; color: #818CF8;">(Quick Sign-In)</span>
-                        </label>
-                        <span style="font-size: 11px; color: #94A3B8;">Auto-fills credentials</span>
-                    </div>
-                    <div class="input-with-icon-wrap" style="position: relative;">
-                        <i class="fa-solid fa-id-badge input-icon-left"></i>
-                        <select id="quickRoleSelect" class="form-control-custom role-select-custom" onchange="handleRoleDropdown(this.value)">
-                            <option value="" disabled selected>✨ Select a role to sign in...</option>
-
-                            <optgroup label="👑 Super Admin & Owners">
-                                <option value="9840000000|admin@doxaos.com|Admin123">👑 Super Admin (9840000000)</option>
-                                <option value="9840000001|swethamary22022005@gmail.com|Admin123">👑 Doxa Owner (9840000001)</option>
-                            </optgroup>
-
-                            <optgroup label="👔 Department Heads (Team Leads)">
-                                <option value="9840000002|developer@doxaos.local|Admin123">💻 Backend Dev Head - Selva kumar (9840000002)</option>
-                                <option value="9840000009|frontend.head@doxaos.local|Admin123">🎨 Frontend Dev Head - Santhosh (9840000009)</option>
-                                <option value="9840000006|head.marketing.867@doxaos.local|Admin123">📢 Digital Marketing Head - Saranya (9840000006)</option>
-                                <option value="9840000003|telecaller@doxaos.local|Admin123">📞 Telecalling Head - Yogeshwari (9840000003)</option>
-                                <option value="9840000004|accounts@doxaos.local|Admin123">💰 Accounts Head - Santhiya (9840000004)</option>
-                                <option value="9840000010|sales@doxaos.local|Admin123">💼 Sales Head - Manoj (9840000010)</option>
-                                <option value="9840000008|testing@doxaos.local|Admin123">🧪 Testing Head - Sathya (9840000008)</option>
-                                <option value="9840000007|support@doxaos.local|Admin123">🎧 Customer Support Head - Karthik (9840000007)</option>
-                            </optgroup>
-
-                            <optgroup label="💼 Department Staff (Team Members)">
-                                <option value="9840050101|naveen.dev@doxaos.local|password123456">💻 Backend Staff - Swetha (9840050101)</option>
-                                <option value="9840050102|lavanya.dev@doxaos.local|password123456">🎨 Frontend Staff - Bavani (9840050102)</option>
-                                <option value="9840050103|gokul.dev@doxaos.local|password123456">💻 Backend Staff - Gokulnath (9840050103)</option>
-                                <option value="9840020101|siddharth.mkt@doxaos.local|password123456">📢 Digital Marketing Staff - Siddharth (9840020101)</option>
-                                <option value="9840020102|keerthana.mkt@doxaos.local|password123456">📢 Digital Marketing Staff - Keerthana (9840020102)</option>
-                                <option value="9840030101|malar.tele@doxaos.local|password123456">📞 Telecalling Staff - Malar (9840030101)</option>
-                                <option value="9840040101|ramesh.acc@doxaos.local|password123456">💰 Accounts Staff - Ramesh (9840040101)</option>
-                                <option value="9840070101|sanjay.sales@doxaos.local|password123456">💼 Sales Staff - Sanjay (9840070101)</option>
-                                <option value="9840060101|vignesh.qa@doxaos.local|password123456">🧪 Testing Staff - Vignesh (9840060101)</option>
-                            </optgroup>
-
-                            <optgroup label="🎓 Interns">
-                                <option value="9840050104|shalini.dev.intern@doxaos.local|password123456">💻 Backend Intern - Priya (9840050104)</option>
-                                <option value="9840050105|ajith.dev.intern@doxaos.local|password123456">💻 Backend Intern - Jawfar (9840050105)</option>
-                                <option value="9840050106|sneha.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Sathya (9840050106)</option>
-                                <option value="9840050107|rinosa.dev.intern@doxaos.local|password123456">🎨 Frontend Intern - Rinosa Shafrin (9840050107)</option>
-                                <option value="9840020104|nivetha.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Nivetha (9840020104)</option>
-                                <option value="9840020105|pradeep.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Pradeep (9840020105)</option>
-                                <option value="9840020106|swathi.mkt.intern@doxaos.local|password123456">📢 Digital Marketing Intern - Swathi (9840020106)</option>
-                                <option value="9840030104|ashwin.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Aamina (9840030104)</option>
-                                <option value="9840030105|janani.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Yasmine (9840030105)</option>
-                                <option value="9840030106|vijay.tele.intern@doxaos.local|password123456">📞 Telecalling Intern - Helsi (9840030106)</option>
-                                <option value="9840040104|pavithra.acc.intern@doxaos.local|password123456">💰 Accounts Intern - Pavithra (9840040104)</option>
-                                <option value="9840040105|madhan.acc.intern@doxaos.local|password123456">💰 Accounts Intern - Madhan (9840040105)</option>
-                                <option value="9840070104|surya.sales.intern@doxaos.local|password123456">💼 Sales Intern - Surya (9840070104)</option>
-                                <option value="9840070105|monisha.sales.intern@doxaos.local|password123456">💼 Sales Intern - Monisha (9840070105)</option>
-                                <option value="9840060104|rohit.qa.intern@doxaos.local|password123456">🧪 Testing Intern - Rohit (9840060104)</option>
-                                <option value="9840060105|sandhya.qa.intern@doxaos.local|password123456">🧪 Testing Intern - Sandhya (9840060105)</option>
-                                <option value="9840080104|abinaya.support.intern@doxaos.local|password123456">🎧 Support Intern - Abinaya (9840080104)</option>
-                            </optgroup>
-                        </select>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
     <script>
-        let currentAuthMode = 'otp';
+        let currentAuthMode = 'password';
         let latestReceivedOtp = '';
 
         function switchAuthTab(mode) {
@@ -436,28 +371,6 @@
             } else {
                 field.type = 'password';
                 icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
-
-        function handleRoleDropdown(val) {
-            if (!val) return;
-            const parts = val.split('|');
-            const phone = parts[0];
-            const email = parts[1] || parts[0];
-            const pass = parts[2] || 'Admin123';
-
-            // Fill OTP field
-            const otpField = document.getElementById('otpPhoneField');
-            if (otpField) otpField.value = phone;
-
-            // Fill Password fields
-            const loginField = document.getElementById('loginField');
-            const passField = document.getElementById('passwordField');
-            if (loginField) loginField.value = email;
-            if (passField) passField.value = pass;
-
-            if (window.showToast) {
-                window.showToast('Role credentials loaded for: ' + phone, 'info', 2000);
             }
         }
 

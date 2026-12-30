@@ -166,3 +166,63 @@
 @stack('styles')
 @yield('styles')
 
+
+
+<!-- DoxaOS QA Polish: Empty States, Table Overflow, Select Arrows & Badge Alignment -->
+<style>
+    /* 1. Prevent horizontal overflow / right-side clipping across all pages */
+    .main-wrapper, .content-body, .content-container {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .table-responsive, .table-wrapper, .crm-table-wrap, .data-table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* 2. Center all table empty-state rows (override td:last-child right-alignment) */
+    table tbody tr td[colspan],
+    table tbody tr td.table-empty-row {
+        text-align: center !important;
+        display: table-cell !important;
+        vertical-align: middle !important;
+        white-space: normal !important;
+    }
+    table tbody tr td[colspan] > div,
+    table tbody tr td[colspan] > form,
+    table tbody tr td.table-empty-row > div {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    /* 3. Fix duplicate dropdown arrows on custom <select> inputs */
+    select.form-select-custom,
+    select.form-control-custom,
+    select.table-filter-select {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+
+    /* 4. Fix status pill icon/text overlap (e.g. UNPAID badge on /admin/invoices) */
+    .temp-pill-hot, .temp-pill-warm, .temp-pill-cold {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        white-space: nowrap !important;
+        line-height: 1.2 !important;
+    }
+
+    /* 5. Keep KPI cards responsive without right-edge clipping */
+    .crm-kpi-card, .crm-kpi-card-link {
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .kpi-info-value, .kpi-info-label, .kpi-info-sub {
+        overflow-wrap: anywhere;
+    }
+</style>

@@ -432,6 +432,7 @@ function closeEditBusinessModal() {
         modal.style.display = 'none';
     }
 }
+</script>
 
 <!-- VIEW BUSINESS MODAL -->
 <div id="viewBusinessModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">

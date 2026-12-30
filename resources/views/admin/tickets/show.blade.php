@@ -90,10 +90,10 @@
                 <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group" style="margin-bottom: 12px;">
-                        <textarea name="reply_text" class="form-control" rows="3" placeholder="Type your response or resolution steps..." required style="background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-primary);"></textarea>
+                        <textarea name="reply_text" class="form-control" rows="4" placeholder="Type your response or resolution steps..." required style="width: 100%; min-width: 0; box-sizing: border-box; display: block; padding: 10px 12px; border-radius: 10px; background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-primary);"></textarea>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; gap: 16px; align-items: center;">
                             <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #F59E0B; cursor: pointer;">
                                 <input type="checkbox" name="is_internal_note" value="1" style="accent-color: #F59E0B;">

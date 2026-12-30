@@ -1,1716 +1,792 @@
 <!DOCTYPE html>
-<html lang="ta, en">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DoxaOS - Testing Team Role-by-Role Flow & QA Verification Guide</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoxaOS — System Architecture & End-to-End Flow</title>
   <style>
     :root {
-      --bg-primary: #0a0e17;
-      --bg-secondary: #111827;
-      --bg-card: #182235;
-      --bg-card-hover: #1f2c44;
-      --border-color: #2b3952;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
-      
-      --primary: #3b82f6;
-      --primary-light: #60a5fa;
-      --primary-glow: rgba(59, 130, 246, 0.25);
-      
-      --success: #10b981;
-      --success-light: #34d399;
-      --warning: #f59e0b;
-      --warning-light: #fbbf24;
-      --danger: #ef4444;
-      --danger-light: #f87171;
-      --purple: #8b5cf6;
-      --purple-light: #a78bfa;
-      --pink: #ec4899;
-      --cyan: #06b6d4;
-      
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 2px 6px rgba(0,0,0,0.3);
-      --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
-      --shadow-lg: 0 16px 40px rgba(0,0,0,0.6);
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --border: rgba(148, 163, 184, 0.28);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-      background-color: var(--bg-primary);
-      color: var(--text-main);
-      line-height: 1.65;
-      padding-bottom: 90px;
-    }
-
-    code, pre {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(79, 70, 229, 0.09), transparent 38%),
+        radial-gradient(circle at 90% 15%, rgba(8, 145, 178, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(124, 58, 237, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
     }
 
     .container {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 0 24px;
+      padding: 28px 24px 64px;
     }
 
-    /* Sticky Header */
-    .header {
-      background: rgba(17, 24, 39, 0.95);
-      border-bottom: 1px solid var(--border-color);
-      padding: 24px 0;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      backdrop-filter: blur(16px);
-    }
-
-    .header-content {
+    /* Header */
+    .hero {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
     }
 
-    .logo-area {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .logo-badge {
-      width: 50px;
-      height: 50px;
-      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 24px;
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
       color: #fff;
-      box-shadow: 0 0 24px var(--primary-glow);
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
     }
 
-    .header-title h1 {
+    .hero h1 {
       font-size: 22px;
       font-weight: 800;
-      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
     }
 
-    .header-title p {
+    .hero p {
       font-size: 13px;
-      color: var(--text-muted);
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    .header-actions {
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lane {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .lane.hidden { display: none; }
+
+    .lane-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
       gap: 12px;
     }
 
-    .btn {
-      padding: 9px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      border: 1px solid transparent;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover {
-      background: #2563eb;
-      box-shadow: 0 0 16px var(--primary-glow);
-    }
-
-    .btn-outline {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border-color: var(--border-color);
-    }
-    .btn-outline:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--primary-light);
-    }
-
-    /* STORY HERO BANNER (Simple Tamil & English Concept) */
-    .story-hero {
-      background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(88, 28, 135, 0.35) 100%);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      border-radius: var(--radius-lg);
-      padding: 30px;
-      margin: 30px 0;
-      box-shadow: var(--shadow-md);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .story-hero::before {
-      content: '💡';
-      position: absolute;
-      right: 20px;
-      top: 15px;
-      font-size: 80px;
-      opacity: 0.12;
-      pointer-events: none;
-    }
-
-    .story-hero h2 {
-      font-size: 20px;
-      font-weight: 800;
-      color: #93c5fd;
-      margin-bottom: 12px;
+    .lane-title {
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .story-hero p {
-      font-size: 14.5px;
-      color: #e2e8f0;
-      line-height: 1.7;
-      margin-bottom: 18px;
-    }
-
-    .story-pill-chain {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: rgba(10, 14, 23, 0.6);
-      padding: 14px 20px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .story-node {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 12.5px;
+      font-size: 15px;
       font-weight: 700;
-      color: #fff;
     }
 
-    .story-arrow {
-      color: var(--primary-light);
-      font-weight: 800;
-      font-size: 14px;
-    }
-
-    /* Filter & Search Bar */
-    .filter-bar {
-      margin: 24px 0 32px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .search-input-box {
-      position: relative;
-      flex: 1;
-      min-width: 280px;
-    }
-
-    .search-input-box input {
-      width: 100%;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 10px 14px 10px 38px;
-      border-radius: var(--radius-sm);
-      font-size: 13.5px;
-      outline: none;
-      transition: all 0.2s;
-    }
-
-    .search-input-box input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-    }
-
-    .role-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .role-pill {
-      padding: 7px 14px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      border-radius: 20px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .role-pill:hover, .role-pill.active {
-      color: #fff;
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-
-    /* Section Headings */
-    .section-title-wrap {
-      margin: 36px 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 12px;
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: var(--primary-glow);
-      color: var(--primary-light);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-    }
-
-    /* ORDER OF TESTING CARD (Step 1 to 8 Direct Walkthrough) */
-    .walkthrough-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-bottom: 40px;
-    }
-
-    .walk-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      position: relative;
-      transition: all 0.2s;
-    }
-
-    .walk-card:hover {
-      border-color: var(--primary-light);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .walk-step-no {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-    }
-
-    .walk-card h4 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .walk-login {
-      font-size: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--success-light);
-      background: rgba(16, 185, 129, 0.1);
-      padding: 4px 8px;
-      border-radius: 4px;
-      display: block;
-      margin-bottom: 10px;
-      word-break: break-all;
-    }
-
-    .walk-action {
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
-
-    /* ROLE DETAIL CARD (The Master Piece for Testing Team) */
-    .role-detail-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      margin-bottom: 30px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s;
-    }
-
-    .role-detail-card:hover {
-      border-color: rgba(96, 165, 250, 0.6);
-    }
-
-    .role-card-header {
-      padding: 22px 28px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .role-title-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .role-emoji-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-    }
-
-    .role-header-texts h3 {
-      font-size: 19px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .role-header-texts .role-tamil-sub {
-      font-size: 13px;
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    .login-credential-pill {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 30px;
-      padding: 6px 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .login-credential-pill span {
-      font-size: 12.5px;
-      font-family: 'JetBrains Mono', monospace;
-      color: #34d399;
-      font-weight: 600;
-    }
-
-    .copy-btn {
-      background: transparent;
-      border: none;
-      color: #34d399;
-      cursor: pointer;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-    }
-
-    /* Role Card Body: 3 Columns or Grid */
-    .role-card-body {
-      padding: 28px;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 28px;
-    }
-
-    @media (max-width: 992px) {
-      .role-card-body {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .box-heading {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #e2e8f0;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px;
-    }
-
-    /* What He Does (Simple Tamil Steps) */
-    .role-action-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .action-step-item {
-      display: flex;
-      gap: 14px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
-    }
-
-    .action-badge-num {
-      width: 28px;
-      height: 28px;
-      background: var(--primary);
-      color: #fff;
+    .lane-dot {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
     }
 
-    .action-step-text h5 {
-      font-size: 14px;
+    .lane-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Flow Row */
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .node {
+      flex: 1 1 170px;
+      min-width: 160px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .node:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
+    }
+
+    .node.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .node-step {
+      font-size: 10px;
       font-weight: 700;
-      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
       margin-bottom: 4px;
     }
 
-    .action-step-text p {
-      font-size: 13px;
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
       color: #94a3b8;
-      line-height: 1.5;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0 2px;
+      user-select: none;
     }
 
-    .action-route-pill {
-      font-size: 11.5px;
-      font-family: 'JetBrains Mono', monospace;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      padding: 2px 7px;
-      border-radius: 4px;
+    @media (max-width: 680px) {
+      .arrow { display: none; }
+    }
+
+    /* Inspector Panel */
+    .inspector {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 20px;
+    }
+
+    .inspector-badge {
       display: inline-block;
-      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 10px;
     }
 
-    /* Handover Box (Where does it go next?) */
-    .handover-box {
-      margin-top: 16px;
-      background: rgba(139, 92, 246, 0.08);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
-    }
-
-    .handover-title {
-      font-size: 13px;
+    .inspector h2 {
+      font-size: 17px;
       font-weight: 800;
-      color: #c4b5fd;
       margin-bottom: 6px;
+    }
+
+    .inspector p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .meta-block {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tag-list {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
-    .handover-text {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.5;
+    .tag {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
     }
 
-    /* QA Checkpoints Box (What QA must test) */
-    .qa-verify-box {
-      background: rgba(239, 68, 68, 0.06);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 18px;
-    }
-
-    .qa-box-header {
-      font-size: 14px;
-      font-weight: 800;
-      color: #f87171;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .qa-checklist {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .qa-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      transition: background 0.2s;
-    }
-
-    .qa-item:hover {
-      background: var(--bg-card);
-    }
-
-    .qa-item input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: #ef4444;
-      cursor: pointer;
-      margin-top: 3px;
-      flex-shrink: 0;
-    }
-
-    .qa-item-content h6 {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 2px;
-    }
-
-    .qa-item-content p {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
-
-    .qa-rule-tag {
-      font-size: 11px;
-      color: #fca5a5;
-      font-style: italic;
-      display: block;
-      margin-top: 4px;
-    }
-
-    /* Sticky Bottom Floating Bar */
-    .floating-bar {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.96);
-      border: 1.5px solid var(--primary);
-      border-radius: 40px;
-      padding: 10px 28px;
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      z-index: 1000;
-      backdrop-filter: blur(12px);
-    }
-
-    .bar-item {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .bar-item strong {
-      color: #fff;
-    }
-
-    /* Print Styles */
-    @media print {
-      body { background: #fff; color: #000; }
-      .header, .filter-bar, .floating-bar, .btn { display: none !important; }
-      .role-detail-card, .walk-card, .story-hero {
-        background: #fff !important;
-        border: 1px solid #ddd !important;
-        color: #000 !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-      .role-card-header, .action-step-item, .qa-item { background: #fff !important; color: #000 !important; }
-      h1, h2, h3, h4, h5, h6, p, span { color: #000 !important; }
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Header -->
-  <header class="header">
-    <div class="container header-content">
-      <div class="logo-area">
-        <div class="logo-badge">D</div>
-        <div class="header-title">
-          <h1>DoxaOS - Testing Team Complete Role Flow & Verification Guide</h1>
-          <p>எளிய முறையில் ஒவ்வொரு Role-இன் பணி & Testing செய்ய வேண்டிய Logical Checkpoints</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-outline" onclick="window.print()">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-10 0v4h8v-4M8 14h8"/></svg>
-          Print / PDF Export
-        </button>
-        <button class="btn btn-primary" onclick="resetAllChecks()">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Reset All Checkboxes
-        </button>
-      </div>
-    </div>
-  </header>
-
   <div class="container">
-
-    <!-- HERO STORY CONCEPT BANNER -->
-    <div class="story-hero">
-      <h2><span>📖</span> DoxaOS என்றால் என்ன? (The Real-Life Story)</h2>
-      <p>
-        ஒரு புதிய வாடிக்கையாளர் (எ.கா: <strong>"ABC Supermarket"</strong>) நமக்கு சாப்ட்வேர் வேண்டும் என்று Facebook-ல் விளம்பரம் பார்த்து உள்ளே வருவதில் இருந்து, அவங்களுக்கு சாப்ட்வேர் தயாரித்து பில் போட்டு பணம் வாங்குவது வரை நடக்கும் <strong>8 பேரின் தொடர் சங்கிலி தான் DoxaOS!</strong>
-      </p>
-      <div class="story-pill-chain">
-        <div class="story-node" style="border-color: #38bdf8;">📢 1. Marketing</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #ec4899;">📞 2. Telecalling</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #f59e0b;">💼 3. Product Sales</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #10b981;">💰 4. Accounts</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #8b5cf6;">💻 5. Developer</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #ef4444;">🧪 6. Testing (QA)</div>
-        <div class="story-arrow">➔</div>
-        <div class="story-node" style="border-color: #06b6d4;">🎧 7. Support</div>
-        <div class="story-arrow" style="margin-left: 8px;">👑</div>
-        <div class="story-node" style="border-color: #eab308;">8. Super Admin (Monitor)</div>
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-badge">DX</div>
+        <div>
+          <h1>DoxaOS (Nexus OS) — End-to-End System Flow</h1>
+          <p>Enterprise Multi-Business ERP, CRM, Attendance Tracker &amp; Operations Platform</p>
+        </div>
       </div>
+      <div class="stack-pills">
+        <span class="pill">PHP 8.2+ / Laravel 12</span>
+        <span class="pill">Sanctum API v1</span>
+        <span class="pill">Zero-Trust RBAC</span>
+        <span class="pill">Windows Tray Agent</span>
+      </div>
+    </header>
+
+    <!-- Flow Filter Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-filter="all">All Flows</button>
+      <button class="tab-btn" data-filter="auth">1. Auth &amp; RBAC</button>
+      <button class="tab-btn" data-filter="crm">2. Lead-to-Cash CRM</button>
+      <button class="tab-btn" data-filter="delivery">3. Projects, QA &amp; Support</button>
+      <button class="tab-btn" data-filter="tracker">4. Attendance &amp; Tracker</button>
+      <button class="tab-btn" data-filter="finance">5. Finance, HR &amp; Governance</button>
     </div>
 
-    <!-- ORDER OF TESTING SUMMARY (Step 1 to 8 Direct Walkthrough) -->
-    <div class="section-title-wrap">
-      <div class="section-title">
-        <span>🚀 Testing Team பின்பற்ற வேண்டிய நேரடி வரிசை (Order of Testing)</span>
-      </div>
-      <span class="section-badge">8 Steps End-to-End Walkthrough</span>
-    </div>
+    <div class="layout">
+      <!-- Flow Lanes -->
+      <main class="lanes">
 
-    <div class="walkthrough-container">
-      <div class="walk-card" style="border-top: 3px solid #38bdf8;">
-        <span class="walk-step-no" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">STEP 01</span>
-        <h4>Marketing Login</h4>
-        <span class="walk-login">head.marketing.867@doxaos.local</span>
-        <p class="walk-action">ஒரு புதிய Campaign உருவாக்கி, அதன் கீழ் ஒரு Test Lead-ஐ என்ட்ரி போடுங்க. அது Lead லிஸ்ட்டில் வருதான்னு பாருங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #ec4899;">
-        <span class="walk-step-no" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;">STEP 02</span>
-        <h4>Telecaller Login</h4>
-        <span class="walk-login">telecaller@doxaos.local</span>
-        <p class="walk-action">அந்த Lead-ஐ ஓபன் பண்ணி, Call Log மற்றும் Follow-up போடுங்க. அப்புறம் Status-ஐ <strong>"Qualified"</strong> என மாற்றுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #f59e0b;">
-        <span class="walk-step-no" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">STEP 03</span>
-        <h4>Product Sales Login</h4>
-        <span class="walk-login">sales@doxaos.local</span>
-        <p class="walk-action">Qualified ஆன Lead-க்கு Packages & 18% GST சேர்த்து Quotation போடுங்க. அப்புறம் <strong>"Accept Quotation"</strong> குடுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #10b981;">
-        <span class="walk-step-no" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">STEP 04</span>
-        <h4>Accounts Login</h4>
-        <span class="walk-login">accounts@doxaos.local</span>
-        <p class="walk-action">Quotation-ஐ Tax Invoice-ஆக மாற்றுங்க. Client கொடுத்த அட்வான்ஸ் தொகையை (Payment) என்ட்ரி போட்டு வெரிஃபை பண்ணுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #8b5cf6;">
-        <span class="walk-step-no" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">STEP 05</span>
-        <h4>Developer Lead Login</h4>
-        <span class="walk-login">developer@doxaos.local</span>
-        <p class="walk-action">அந்த Client-க்கு Project & Milestones உருவாக்கி, Tasks பிரித்துக் கொடுங்க. முடித்ததும் <strong>"Ready for QA"</strong> என மாற்றுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #ef4444;">
-        <span class="walk-step-no" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">STEP 06</span>
-        <h4>Testing Team (QA) Login</h4>
-        <span class="walk-login">testing@doxaos.local</span>
-        <p class="walk-action">டெவலப்பர் முடித்த டாஸ்க்கில் எரர் இருந்தால் <strong>Bug</strong> போடுங்க. டெவலப்பர் சரிசெய்ததும் ரீ-டெஸ்ட் பண்ணி <strong>Close</strong> பண்ணுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #06b6d4;">
-        <span class="walk-step-no" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;">STEP 07</span>
-        <h4>Support Login</h4>
-        <span class="walk-login">support@doxaos.local</span>
-        <p class="walk-action">Client-க்கு ஏற்படும் பிரச்சனைகளுக்கு Support Ticket போடுங்க. 2 மணி நேர SLA Timer சரியாக ஓடுகிறதா என செக் பண்ணுங்க.</p>
-      </div>
-
-      <div class="walk-card" style="border-top: 3px solid #eab308;">
-        <span class="walk-step-no" style="background: rgba(234, 179, 8, 0.15); color: #eab308;">STEP 08</span>
-        <h4>Super Admin Login</h4>
-        <span class="walk-login">swethamary22022005@gmail.com</span>
-        <p class="walk-action">Audit Trail ஓபன் பண்ணி, மேல சொன்ன எல்லா நபர்களும் செய்த ஒவ்வொரு மாற்றமும் டேட்டாபேஸில் பதிவாகி இருக்கானு பாருங்க!</p>
-      </div>
-    </div>
-
-    <!-- ROLE FILTER & SEARCH BAR -->
-    <div class="filter-bar">
-      <div class="search-input-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="roleSearch" placeholder="Role, Login email, or action தேடவும் (e.g. telecaller, invoice, bug)..." onkeyup="filterRoles()">
-      </div>
-      <div class="role-pills">
-        <span class="role-pill active" onclick="selectRole('all')">All 8 Roles</span>
-        <span class="role-pill" onclick="selectRole('marketing')">1. Marketing</span>
-        <span class="role-pill" onclick="selectRole('telecalling')">2. Telecalling</span>
-        <span class="role-pill" onclick="selectRole('sales')">3. Product Sales</span>
-        <span class="role-pill" onclick="selectRole('accounts')">4. Accounts</span>
-        <span class="role-pill" onclick="selectRole('developer')">5. Developer</span>
-        <span class="role-pill" onclick="selectRole('testing')">6. Testing (QA)</span>
-        <span class="role-pill" onclick="selectRole('support')">7. Support</span>
-        <span class="role-pill" onclick="selectRole('super-admin')">8. Super Admin</span>
-      </div>
-    </div>
-
-    <!-- MASTER ROLE-BY-ROLE DETAILED CARDS -->
-    <div class="section-title-wrap">
-      <div class="section-title">
-        <span>📋 ஒவ்வொரு Role-இன் முழுமையான விவரம் & Testing Checkpoints</span>
-      </div>
-      <span class="section-badge">Testing Team Master Guide</span>
-    </div>
-
-    <div id="rolesWrapper">
-
-      <!-- ================= ROLE 1: MARKETING ================= -->
-      <div class="role-detail-card" data-role="marketing" data-search="marketing facebook ads leads meta campaign lead generation">
-        <div class="role-card-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.1);">📢</div>
-            <div class="role-header-texts">
-              <h3>Role 1: Digital Marketing Head & Staff</h3>
-              <div class="role-tamil-sub">விளம்பரம் செய்து புதிய Lead-களை உள்ளே கொண்டு வருபவர்</div>
+        <!-- Lane 1: Auth & RBAC -->
+        <section class="lane" data-lane="auth">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--primary);"></span>
+              1. Authentication &amp; Zero-Trust RBAC Flow
+            </div>
+            <span class="lane-sub">Web Session + Sanctum Bearer API</span>
+          </div>
+          <div class="flow-row">
+            <div class="node selected" data-id="auth-entry">
+              <div class="node-step">Step 1.1</div>
+              <div class="node-title">Login / SMS OTP</div>
+              <div class="node-desc">Web login or rate-limited SMS OTP + password fallback.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-token">
+              <div class="node-step">Step 1.2</div>
+              <div class="node-title">Token &amp; Role Check</div>
+              <div class="node-desc">Issues Sanctum token; resolves Super Admin, Team Head, or Staff/Intern.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-sidebar">
+              <div class="node-step">Step 1.3</div>
+              <div class="node-title">Dynamic Sidebar</div>
+              <div class="node-desc">Zero-Trust menu auto-hides unauthorized modules &amp; reports.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-dash">
+              <div class="node-step">Step 1.4</div>
+              <div class="node-title">Role Dashboard</div>
+              <div class="node-desc">Scoped KPIs, notifications, reminders &amp; team chat access.</div>
             </div>
           </div>
-          <div class="login-credential-pill">
-            <span>Login: head.marketing.867@doxaos.local / Admin123</span>
+        </section>
+
+        <!-- Lane 2: Lead-to-Cash CRM -->
+        <section class="lane" data-lane="crm">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--cyan);"></span>
+              2. Marketing &amp; Lead-to-Cash CRM Flow
+            </div>
+            <span class="lane-sub">Webhooks → Dialer → Quotations</span>
           </div>
+          <div class="flow-row">
+            <div class="node" data-id="crm-capture">
+              <div class="node-step">Step 2.1</div>
+              <div class="node-title">Lead Capture</div>
+              <div class="node-desc">Meta Ads, Google Leads, Landing Page webhooks &amp; manual entry.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-telecall">
+              <div class="node-step">Step 2.2</div>
+              <div class="node-title">Telecalling &amp; Dialer</div>
+              <div class="node-desc">Pipeline assignment, call logging, recordings &amp; lead timeline.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-followup">
+              <div class="node-step">Step 2.3</div>
+              <div class="node-title">Follow-ups &amp; Reminders</div>
+              <div class="node-desc">Scheduled callbacks, status updates &amp; popup alerts.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-quote">
+              <div class="node-step">Step 2.4</div>
+              <div class="node-title">Quotation &amp; Client</div>
+              <div class="node-desc">IT proposal PDFs, approval &amp; conversion into Client record.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 3: Projects, QA & Support -->
+        <section class="lane" data-lane="delivery">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--emerald);"></span>
+              3. Project Delivery, QA &amp; Support Flow
+            </div>
+            <span class="lane-sub">Execution → Approval → Maintenance</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="del-project">
+              <div class="node-step">Step 3.1</div>
+              <div class="node-title">Projects Hub</div>
+              <div class="node-desc">Milestones, task assignments &amp; encrypted project credentials.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-worklog">
+              <div class="node-step">Step 3.2</div>
+              <div class="node-title">Daily Work Logs</div>
+              <div class="node-desc">Staff/Intern daily report submission with media &amp; task status.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-approval">
+              <div class="node-step">Step 3.3</div>
+              <div class="node-title">Head Approvals &amp; QA</div>
+              <div class="node-desc">Team Head task approvals &amp; Bug Tracker / QA verification.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-support">
+              <div class="node-step">Step 3.4</div>
+              <div class="node-title">Tickets &amp; Renewals</div>
+              <div class="node-desc">Client support tickets, replies &amp; asset renewal alerts.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 4: Attendance & Laptop Tracker -->
+        <section class="lane" data-lane="tracker">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--amber);"></span>
+              4. Attendance &amp; Laptop ON/OFF Tracker Flow
+            </div>
+            <span class="lane-sub">Desktop Agent + Web Heartbeat Sync</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="trk-agent">
+              <div class="node-step">Step 4.1</div>
+              <div class="node-title">DoxaTrackerAgent.exe</div>
+              <div class="node-desc">Windows tray app with DPAPI token &amp; OS-wide idle detection.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-events">
+              <div class="node-step">Step 4.2</div>
+              <div class="node-title">Device &amp; Heartbeat API</div>
+              <div class="node-desc">Sends laptop_on, sleep, lock, unlock, laptop_off &amp; pings.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-dedup">
+              <div class="node-step">Step 4.3</div>
+              <div class="node-title">IdleTimeTrackerService</div>
+              <div class="node-desc">Deduplicates pings (&lt;20s) &amp; credits active/idle seconds (60s cap).</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-failsafe">
+              <div class="node-step">Step 4.4</div>
+              <div class="node-title">3-Min Failsafe Cron</div>
+              <div class="node-desc">Auto-closes session &amp; sets OFFLINE on sudden power/Wi-Fi loss.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 5: Finance, HR & Governance -->
+        <section class="lane" data-lane="finance">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--violet);"></span>
+              5. Accounts, HR Lifecycle &amp; Governance Flow
+            </div>
+            <span class="lane-sub">Billing → Payroll → Audit</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="fin-billing">
+              <div class="node-step">Step 5.1</div>
+              <div class="node-title">Invoices &amp; Payments</div>
+              <div class="node-desc">Tax invoices, send logs, client receipts &amp; petty cash/expenses.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-hr">
+              <div class="node-step">Step 5.2</div>
+              <div class="node-title">HR &amp; Payroll</div>
+              <div class="node-desc">Offer letters, intern certificates, resignations &amp; salary slips.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-reports">
+              <div class="node-step">Step 5.3</div>
+              <div class="node-title">Reports Hub</div>
+              <div class="node-desc">Marketing, telecalling, daily work, payroll &amp; renewal reports.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-audit">
+              <div class="node-step">Step 5.4</div>
+              <div class="node-title">Audit &amp; Multi-Entity</div>
+              <div class="node-desc">Channel partners, audit trails, app config &amp; business entities.</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Detail Inspector -->
+      <aside class="inspector" id="inspector">
+        <span class="inspector-badge" id="ins-badge">Auth &amp; RBAC</span>
+        <h2 id="ins-title">Login / SMS OTP</h2>
+        <p id="ins-desc">Users authenticate via the web portal or mobile/desktop API using rate-limited SMS OTP or email/password fallback.</p>
+
+        <div class="meta-block">
+          <div class="meta-label">Routes / Endpoints</div>
+          <div class="tag-list" id="ins-routes"></div>
         </div>
 
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Campaign உருவாக்குதல்</h5>
-                  <p>Facebook, Instagram, Google விளம்பரங்களுக்காக புதிய Campaign உருவாக்குவார் (எ.கா: "Billing App Offer 2026").</p>
-                  <span class="action-route-pill">Route: /admin/campaigns/create</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>Meta / Webhook Integration</h5>
-                  <p>Facebook விளம்பரத்தில் கஸ்டமர் பெயர் மற்றும் போன் நம்பர் கொடுத்ததும், அது Webhook வழியாக DoxaOS Leads டேபிளில் உடனே விழும்.</p>
-                  <span class="action-route-pill">Route: /webhooks/meta</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Manual Lead Import (CSV)</h5>
-                  <p>நேரடி கண்காட்சிகள் (Expos) மூலமாக கிடைத்த கஸ்டமர் லிஸ்ட்டை CSV ஃபைல் மூலமாக மொத்தமாக Upload செய்வார்.</p>
-                  <span class="action-route-pill">Route: /admin/meta-integration/import</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                உள்ளே வந்த புதிய Lead தானாகவே <strong>Telecalling Team</strong>-இன் லிஸ்ட்டில் <code>"New"</code> status-ல் போய்ச் சேரும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-MKT-01: Lead வருகை சரிபார்த்தல்</h6>
-                    <p>விளம்பரம் அல்லது CSV வழியா போடும் Lead, Telecalling லிஸ்ட்டில் "New" என உடனே தெரிகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Lead வராமல் போனால் அல்லது NULL பெயர் விழுந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-MKT-02: Duplicate Phone Number தடுப்பு</h6>
-                    <p>ஏற்கனவே இருக்கும் அதே போன் நம்பரை திரும்ப கொடுத்தால் டூப்ளிகேட் ஆகாமல் பழைய Lead கூடவே சேருகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: ஒரே நம்பரில் 2 தனித்தனி Lead உருவானால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-MKT-03: CSV தவறான Format தடுப்பு</h6>
-                    <p>Phone column இல்லாத தப்பான CSV-ஐ ஏற்றினால் எரர் மெசேஜ் காட்டி சிஸ்டம் தடுக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: எரர் காட்டாமல் White Screen வந்தால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 2: TELECALLING ================= -->
-      <div class="role-detail-card" data-role="telecalling" data-search="telecalling telecaller phone call follow-up lead qualification dialer">
-        <div class="role-card-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #ec4899; background: rgba(236, 72, 153, 0.1);">📞</div>
-            <div class="role-header-texts">
-              <h3>Role 2: Telecalling Head & Telecallers</h3>
-              <div class="role-tamil-sub">கஸ்டமருக்கு போன் பேசி அவர்களின் தேவையை உறுதி செய்பவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: telecaller@doxaos.local / Admin123</span>
-          </div>
+        <div class="meta-block">
+          <div class="meta-label">Core Models / Services</div>
+          <div class="tag-list" id="ins-models"></div>
         </div>
 
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Lead எடுத்து போன் பேசுதல்</h5>
-                  <p>வந்த Lead-ஐ கிளிக் செய்து Web Dialer அல்லது போன் மூலமாக கஸ்டமரிடம் பேசி அவர்களின் தேவையை கேட்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/telecalling</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>Call Log பதிவு செய்தல்</h5>
-                  <p>பேசி முடித்ததும் "கஸ்டமர் ஆர்வம் காட்டுகிறார்", "நாளைக்கு கூப்பிட சொன்னார்", அல்லது "போன் எடுக்கவில்லை" என Call Log குறிப்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/telecalling/call</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Follow-Up & Reminder அமைத்தல்</h5>
-                  <p>அடுத்த முறை பேச வேண்டிய தேதி மற்றும் நேரத்தை (Date & Time) குறித்து வைப்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/followups</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Lead Qualification (தகுதி நிர்ணயம்)</h5>
-                  <p>கஸ்டமருக்கு நிஜமாகவே சாப்ட்வேர் வாங்க விருப்பம் இருந்தால் Status-ஐ <code>"Qualified"</code> என மாற்றுவார்.</p>
-                  <span class="action-route-pill">Route: PUT /admin/leads/{id}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                Lead <strong>"Qualified"</strong> ஆனதும், <strong>Product Sales Team</strong>-க்கு தானாகவே Notification சென்று அடுத்த கட்ட விலை பேசும் பணி துவங்கும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-TEL-01: Call Log இல்லாமல் Status மாற்றக்கூடாது</h6>
-                    <p>கஸ்டமரிடம் பேசாமல் அல்லது நோட்ஸ் எழுதாமல் Status-ஐ "Qualified" என மாற்ற முயன்றால் சிஸ்டம் தடுக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Call log இல்லாமலே Qualified ஆக்க முடிந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-TEL-02: Follow-up Reminder அலர்ட் வருகிறதா?</h6>
-                    <p>இன்று மதியம் 2 மணிக்கு Follow-up வைத்தால், சரியாக அந்த நேரத்தில் சிஸ்டத்தில் Popup / Bell Notification வருகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: அலர்ட் வராமல் மிஸ் ஆனால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-TEL-03: கஸ்டமர் வேண்டாம் என்றால் "Lost" ஆகிறதா?</h6>
-                    <p>கஸ்டமர் "எனக்கு சாப்ட்வேர் வேண்டாம்" என்றால் Status-ஐ "Lost" என மாற்றி Pipeline-ல் இருந்து ஒதுக்க முடிகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Lost போட்ட பிறகும் தொடர்ந்து Active லிஸ்ட்டில் இருந்தால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 3: PRODUCT SALES ================= -->
-      <div class="role-detail-card" data-role="sales" data-search="sales product package quotation quotation pdf deal close discount">
-        <div class="role-card-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);">💼</div>
-            <div class="role-header-texts">
-              <h3>Role 3: Product Sales Manager & Staff</h3>
-              <div class="role-tamil-sub">விலை பேசி Quotation அனுப்பி கஸ்டமரை இறுதி செய்பவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: sales@doxaos.local / Admin123</span>
-          </div>
+        <div class="meta-block">
+          <div class="meta-label">Access Roles</div>
+          <div class="tag-list" id="ins-roles"></div>
         </div>
 
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Package & Products தேர்வு செய்தல்</h5>
-                  <p>கஸ்டமருக்கு என்னென்ன சாப்ட்வேர் தேவை என்பதை பார்த்து பேக்கேஜை தேர்வு செய்வார் (எ.கா: "Billing + Android App + WhatsApp API").</p>
-                  <span class="action-route-pill">Route: /admin/packages</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>Quotation உருவாக்குதல் (PDF)</h5>
-                  <p>சாப்ட்வேர் விலை, தள்ளுபடி (Discount) மற்றும் 18% GST சேர்த்து முறைப்படியான Quotation உருவாக்குவார்.</p>
-                  <span class="action-route-pill">Route: /admin/quotations/create</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Client-க்கு Quotation அனுப்புதல்</h5>
-                  <p>PDF டவுன்லோடு செய்து WhatsApp அல்லது Email மூலம் Client-க்கு அனுப்பி அப்ரூவல் கேட்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/quotations/{id}/pdf</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Accept Quotation (Deal Won)</h5>
-                  <p>Client "விலை ஓகே, பண்ணலாம்" என்று சொன்னதும் சிஸ்டத்தில் <strong>"Accept Quotation"</strong> பட்டனை அழுத்துவார்.</p>
-                  <span class="action-route-pill">Route: POST /admin/quotations/{id}/accept</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                Quotation அப்ரூவ் ஆனவுடன், இந்த கஸ்டமர் அதிகாரப்பூர்வமாக <strong>"Client"</strong> ஆக மாறிவிடுவார். அடுத்து பில் போட <strong>Accounts</strong>-க்கும், புராஜெக்ட் துவங்க <strong>Developer</strong>-க்கும் தகவல் செல்லும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-SAL-01: GST மற்றும் Discount கணக்கு சரிபார்த்தல்</h6>
-                    <p>மொத்த தொகை ₹1,00,000 - 10% Discount = ₹90,000 + 18% GST (₹16,200) = ₹1,06,200 என பைசா தவறாமல் வருகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: கணக்கில் 1 ரூபாய் வித்தியாசம் இருந்தாலும் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-SAL-02: Lead தானாக Client ஆக மாறுகிறதா?</h6>
-                    <p>Quotation-ஐ Accept செய்ததும், பழைய Lead லிஸ்ட்டில் இருந்து அந்த நபர் Clients லிஸ்ட்டிற்கு மாறிவிட்டாரா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Client டேபிளில் புது என்ட்ரி விழவில்லை என்றால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-SAL-03: Accepted ஆன Quotation-ஐ மாற்ற முடியாது</h6>
-                    <p>ஒருமுறை Accept ஆன பிறகு அதில் உள்ள பொருட்களை மாற்ற முடியாதபடி லாக் ஆகி இருக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Accept ஆன பிறகு விலையை குறைக்க முடிந்தால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <div class="hint">
+          Click any step card in the flow diagram to inspect its DoxaOS routes, models, and role permissions.
         </div>
-      </div>
-
-      <!-- ================= ROLE 4: ACCOUNTS ================= -->
-      <div class="role-detail-card" data-role="accounts" data-search="accounts finance invoice payment receipt petty cash gst tax expense">
-        <div class="role-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">💰</div>
-            <div class="role-header-texts">
-              <h3>Role 4: Accounts Head & Finance Team</h3>
-              <div class="role-tamil-sub">பில் போட்டு அட்வான்ஸ் மற்றும் முழு பணம் வாங்குபவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: accounts@doxaos.local / Admin123</span>
-          </div>
-        </div>
-
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Quotation-ல் இருந்து Invoice உருவாக்குதல்</h5>
-                  <p>அப்ரூவ் ஆன Quotation-ஐ ஒரே கிளிக்கில் ஒரிஜினல் Tax Invoice-ஆக மாற்றுவார் (எ.கா: INV-2026-0042).</p>
-                  <span class="action-route-pill">Route: /admin/invoices</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>அட்வான்ஸ் மற்றும் பேமென்ட் பதிவு செய்தல்</h5>
-                  <p>Client அனுப்பிய பணம் (Bank Transfer / UPI / Cheque) வந்ததும் தொகையை பதிவிட்டு அப்ரூவ் செய்வார்.</p>
-                  <span class="action-route-pill">Route: POST /admin/payments</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>நிலுவை தொகை (Balance) கண்காணித்தல்</h5>
-                  <p>பாதி பணம் கட்டினால் <code>"Partially Paid"</code> என்றும், முழு பணம் கட்டியதும் <code>"Paid"</code> என்றும் Status மாறும்.</p>
-                  <span class="action-route-pill">Route: /admin/invoices/{id}</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Petty Cash & செலவுகள் (Expenses)</h5>
-                  <p>ஆபீஸ் வாடகை, டீ/காபி செலவு, சர்வர் பில் ஆகியவற்றை பில் ரசீதுடன் என்ட்ரி போடுவார்.</p>
-                  <span class="action-route-pill">Route: /admin/expenses</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                அட்வான்ஸ் பேமென்ட் உறுதியானதும் <strong>Developer Team</strong> அந்த Client-க்கான வேலையை உடனே ஆரம்பிக்க அனுமதி கிடைக்கும் (Unblocked).
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ACC-01: பாதி பணத்திற்கு பேலன்ஸ் சரியாக குறைகிறதா?</h6>
-                    <p>₹1,00,000 பில்லுக்கு ₹40,000 பேமென்ட் போட்டால், Status "Partially Paid" ஆகி பேலன்ஸ் ₹60,000 காட்டுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: பேலன்ஸ் தொகையில் கணக்கு தப்பாக காட்டினால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ACC-02: அதிகப்படியான பணம் கட்டுவதை தடுப்பது (Overpayment)</h6>
-                    <p>₹60,000 பாக்கி இருக்கும் போது யாராவது தவறுதலாக ₹80,000 என்ட்ரி போட்டால் சிஸ்டம் எரர் காட்டி தடுக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: பில் தொகைக்கு மேல பணம் என்ட்ரி போட முடிந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ACC-03: முழு பணம் வந்தவுடன் "Paid" ஆகுதா?</h6>
-                    <p>மீதமுள்ள ₹60,000 தொகையையும் என்ட்ரி போட்டதும் பேலன்ஸ் 0.00 ஆகி Status தானாக "Paid" என மாறுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: 0.00 ஆகியும் Unpaid-ல் இருந்தால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 5: DEVELOPER ================= -->
-      <div class="role-detail-card" data-role="developer" data-search="developer backend frontend project milestone task worklog sprint coding">
-        <div class="role-card-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">💻</div>
-            <div class="role-header-texts">
-              <h3>Role 5: Developer Head & Software Engineers</h3>
-              <div class="role-tamil-sub">கஸ்டமருக்கான சாப்ட்வேரை கோடிங் செய்து உருவாக்குபவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: developer@doxaos.local / Admin123</span>
-          </div>
-        </div>
-
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Project & Milestones உருவாக்குதல்</h5>
-                  <p>Client-க்கான புதிய Project-ஐ தொடங்கி, அதில் மைல்ஸ்டோன்களை பிரிப்பார் (எ.கா: "Milestone 1: Database & Login, Milestone 2: Billing Screen").</p>
-                  <span class="action-route-pill">Route: /admin/projects/create</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>Tasks பிரித்துக் கொடுத்தல்</h5>
-                  <p>மைல்ஸ்டோனில் உள்ள வேலைகளை Frontend / Backend டெவலப்பர்களுக்கு டாஸ்க்காக ஒதுக்குவார்.</p>
-                  <span class="action-route-pill">Route: /admin/tasks</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Daily Worklog பதிவு செய்தல்</h5>
-                  <p>ஒவ்வொரு டெவலப்பரும் இன்று எத்தனை மணி நேரம் என்ன வேலை செய்தார்கள் என்பதை Worklog-ல் பதிவிடுவார்கள்.</p>
-                  <span class="action-route-pill">Route: /admin/staff/worklog</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Ready for QA என மாற்றுதல்</h5>
-                  <p>கோடிங் வேலை முடிந்ததும் அந்த Task-ஐ டெஸ்டிங்கிற்கு அனுப்ப Status-ஐ <code>"Ready for QA"</code> என மாற்றுவார்.</p>
-                  <span class="action-route-pill">Route: PUT /admin/tasks/{id}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                Task "Ready for QA" ஆனதும் அது உடனடியாக <strong>Testing Team (QA)</strong> கையில் டெஸ்டிங் செய்ய ஒப்படைக்கப்படும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-DEV-01: ஒரு நாளைக்கு 24 மணி நேரத்திற்கு மேல் Worklog தடுக்கப்படுகிறதா?</h6>
-                    <p>டெவலப்பர் தவறுதலாக 25 மணி நேரம் என என்ட்ரி போட்டால் சிஸ்டம் அதை நிராகரிக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: 24 மணி நேரத்துக்கு மேல ஒர்க்லாக் ஏற்றுக்கொள்ளப்பட்டால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-DEV-02: Server & Database Credentials ரகசிய பாதுகாப்பு</h6>
-                    <p>புராஜெக்ட் சர்வர் பாஸ்வேர்டுகள் அனுமதி இல்லாத சாதாரண ஸ்டாஃப்பிற்கு தெரியாமல் மறைக்கப்பட்டுள்ளதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: அனுமதியின்றி பாஸ்வேர்ட் தெரிந்தால் Fail (Security breach).</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-DEV-03: டாஸ்க் முடிந்ததும் Milestone % கூடுகிறதா?</h6>
-                    <p>10 டாஸ்க்கில் 5 டாஸ்க் முடிந்தால் மைல்ஸ்டோன் Progress 50% என துல்லியமாக ஏறுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Percentage தவறாக கணக்கிடப்பட்டால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 6: TESTING / QA ================= -->
-      <div class="role-detail-card" data-role="testing" data-search="testing qa bug defect test case test run verify severity">
-        <div class="role-card-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #ef4444; background: rgba(239, 68, 68, 0.1);">🧪</div>
-            <div class="role-header-texts">
-              <h3>Role 6: Testing Head & QA Engineers (நீங்க!)</h3>
-              <div class="role-tamil-sub">சாப்ட்வேரை டெஸ்ட் செய்து தப்புகளை (Bugs) கண்டுபிடிப்பவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: testing@doxaos.local / Admin123</span>
-          </div>
-        </div>
-
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Task & Feature-ஐ டெஸ்ட் செய்தல்</h5>
-                  <p>டெவலப்பர் முடித்த டாஸ்க்கை ஓபன் செய்து, எதிர்பார்த்தபடி சரியாக வேலை செய்கிறதா என பரிசோதிப்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/testing</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>Bug பதிவு செய்தல் (Defect Logging)</h5>
-                  <p>எரர் அல்லது தப்பு இருந்தால் Screenshot, Severity (Critical, Major, Minor) மற்றும் விவரங்களுடன் Bug உருவாக்குவார்.</p>
-                  <span class="action-route-pill">Route: /admin/bugs/create</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>டெவலப்பருக்கு Assign செய்தல்</h5>
-                  <p>அந்த தப்பை சரிசெய்ய சம்பந்தப்பட்ட டெவலப்பருக்கு Bug-ஐ Assign செய்து அனுப்புவார்.</p>
-                  <span class="action-route-pill">Route: POST /admin/bugs/{id}/assign</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Re-test & Bug-ஐ Close செய்தல்</h5>
-                  <p>டெவலப்பர் சரிசெய்ததும் திரும்பவும் டெஸ்ட் செய்து, சரியாக இருந்தால் மட்டுமே <code>"Closed"</code> என மாற்றி அப்ரூவல் கொடுப்பார்.</p>
-                  <span class="action-route-pill">Route: PUT /admin/bugs/{id}/status</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                Testing Team எல்லா Bugs-ஐயும் சரிபார்த்து <strong>"QA Passed Sign-Off"</strong> கொடுத்த பிறகு தான் சாப்ட்வேர் லைவ் செய்யப்பட்டு Client கையில் ஒப்படைக்கப்படும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-QA-01: Critical Bug இருக்கும்போது Milestone முடியக்கூடாது</h6>
-                    <p>ஒரு புராஜெக்ட்டில் பெரிய Bug ஓபனில் இருக்கும்போது அந்த புராஜெக்ட்டை "Completed" என மாற்ற முயற்சித்தால் சிஸ்டம் தடுக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Bug இருக்கும் போதே புராஜெக்ட் முடிந்ததாக காட்டினால் மிகப்பெரிய Fail!</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-QA-02: டெவலப்பரால் Bug-ஐ Close பண்ண முடியாது</h6>
-                    <p>டெவலப்பர் லாகினில் "Resolved" மட்டுமே போட முடியும், QA Tester மட்டுமே "Closed" செய்ய முடியும் என்ற பாதுகாப்பு உள்ளதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: டெவலப்பரே தாமாக Bug-ஐ Close செய்ய முடிந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-QA-03: Reopen பண்ணினால் பழைய ஹிஸ்டரி இருக்கிறதா?</h6>
-                    <p>சரிசெய்த பிறகும் தப்பு தொடர்ந்தால் Bug-ஐ Reopen செய்யும்போது பழைய கமென்ட்கள் அனைத்தும் பத்திரமாக உள்ளதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: ஹிஸ்டரி அழிந்து போனால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 7: CUSTOMER SUPPORT ================= -->
-      <div class="role-detail-card" data-role="support" data-search="support helpdesk ticket client issue complaint sla amc renewal">
-        <div class="role-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #06b6d4; background: rgba(6, 182, 212, 0.1);">🎧</div>
-            <div class="role-header-texts">
-              <h3>Role 7: Customer Support Head & Helpdesk</h3>
-              <div class="role-tamil-sub">கஸ்டமருக்கு பிரச்சனை என்றால் Support கொடுத்து தீர்ப்பவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: support@doxaos.local / Admin123</span>
-          </div>
-        </div>
-
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Support Ticket உருவாக்குதல்</h5>
-                  <p>சாப்ட்வேர் வாங்கிய Client "எனக்கு பிரிண்ட் வரல" அல்லது "லாகின் ஆகல" என்று கூப்பிட்டால் Support Ticket போடுவார்.</p>
-                  <span class="action-route-pill">Route: /admin/tickets/create</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>SLA டைமர் கண்காணித்தல்</h5>
-                  <p>2 மணி நேரத்திற்குள் கஸ்டமருக்கு முதல் பதில் (First Response) கொடுக்க வேண்டும் என்று சிஸ்டம் டைமர் ஓடும்.</p>
-                  <span class="action-route-pill">Route: /admin/tickets</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Escalate to QA / Dev (கோடிங் பிரச்சனை என்றால்)</h5>
-                  <p>அது கோடிங் தப்பு என்றால் Support Ticket-ல் இருந்தே ஒரே கிளிக்கில் QA-க்கு Bug-ஆக மாற்றி அனுப்புவார்.</p>
-                  <span class="action-route-pill">Route: POST /admin/tickets/{id}/escalate-bug</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>தீர்வு சொல்லி Ticket-ஐ முடித்தல்</h5>
-                  <p>பிரச்சனை சரியானதும் கஸ்டமருக்கு தீர்வு அனுப்பி, அவர்கள் சம்மதம் பெற்றதும் Ticket-ஐ <code>"Resolved"</code> என முடிப்பார்.</p>
-                  <span class="action-route-pill">Route: POST /admin/tickets/{id}/reply</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> அடுத்து யாருக்கு போகும்? (Next Handshake)
-              </div>
-              <div class="handover-text">
-                Support பிரச்சனை சரியானதும் கஸ்டமரின் திருப்தி அறிக்கை (Satisfaction score) உயரும். மேலும் ஆண்டுதோறும் AMC Renewal வரவுக்கும் இது உதவும்.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-SUP-01: SLA தாமதமானால் சிவப்பு எச்சரிக்கை (Red Alert)</h6>
-                    <p>2 மணி நேரத்திற்குள் பதில் அளிக்காவிட்டால் Ticket தானாக சிவப்பு நிறத்தில் "SLA Breached" என மாறுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: நேரம் தாண்டியும் நார்மலாக பச்சை கலரில் இருந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-SUP-02: பதில் அனுப்பாமல் Ticket-ஐ Close பண்ண முடியாது</h6>
-                    <p>கஸ்டமருக்கு எந்த ஒரு பதிலும் அனுப்பாமல் Ticket-ஐ நேரடியாக Resolved என மாற்ற முயற்சித்தால் சிஸ்டம் தடுக்கிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: பேசாமலேயே Ticket முடிய முடிந்தால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= ROLE 8: SUPER ADMIN ================= -->
-      <div class="role-detail-card" data-role="super-admin" data-search="super admin owner master audit trail security rbac salary settings">
-        <div class="role-header">
-          <div class="role-title-left">
-            <div class="role-emoji-icon" style="color: #eab308; background: rgba(234, 179, 8, 0.1);">👑</div>
-            <div class="role-header-texts">
-              <h3>Role 8: Super Admin / கம்பெனி முதலாளி</h3>
-              <div class="role-tamil-sub">கம்பெனியின் அனைத்து துறைகளையும் கண்காணித்து அதிகாரம் வழங்குபவர்</div>
-            </div>
-          </div>
-          <div class="login-credential-pill">
-            <span>Login: swethamary22022005@gmail.com / Admin123</span>
-          </div>
-        </div>
-
-        <div class="role-card-body">
-          <div class="col-left">
-            <div class="box-heading">
-              <span>📌</span> இவர் DoxaOS-ல் என்ன செய்வார்? (Screen Actions)
-            </div>
-            <div class="role-action-timeline">
-              <div class="action-step-item">
-                <div class="action-badge-num">1</div>
-                <div class="action-step-text">
-                  <h5>Multi-Business Scope Switch</h5>
-                  <p>ஒரே சாப்ட்வேரில் பல கம்பெனிகள்/கிளைகள் இருந்தால் உடனுக்குடன் கம்பெனியை மாற்றி பார்க்கலாம்.</p>
-                  <span class="action-route-pill">Route: POST /admin/switch-business</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">2</div>
-                <div class="action-step-text">
-                  <h5>அதிகாரங்கள் (Roles & Permissions)</h5>
-                  <p>யார் யாருக்கு என்னென்ன ஸ்கிரீன் தெரிய வேண்டும், யாரெல்லாம் Delete பண்ணலாம் என்ற அதிகாரத்தை முடிவு செய்வார்.</p>
-                  <span class="action-route-pill">Route: /admin/roles</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">3</div>
-                <div class="action-step-text">
-                  <h5>Staff சம்பளம் & அட்டெண்டன்ஸ்</h5>
-                  <p>ஊழியர்களின் வருகை, லீவு மற்றும் மாதாந்திர சம்பளத்தை அப்ரூவ் செய்து பைனல் செய்வார்.</p>
-                  <span class="action-route-pill">Route: /admin/staff</span>
-                </div>
-              </div>
-              <div class="action-step-item">
-                <div class="action-badge-num">4</div>
-                <div class="action-step-text">
-                  <h5>Zero-Trust Audit Trail (கண்காணிப்பு பதிவு)</h5>
-                  <p>கம்பெனியில் யார், எப்போது, எந்த தேதியில் எதை உருவாக்கினார்கள், எதை டெலீட் செய்தார்கள் என்பதை துல்லியமாக கண்காணிப்பார்.</p>
-                  <span class="action-route-pill">Route: /admin/audit-trail</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="handover-box">
-              <div class="handover-title">
-                <span>➔</span> கட்டுப்பாடு (Master Governance)
-              </div>
-              <div class="handover-text">
-                Super Admin தான் மொத்த அமைப்பிற்கும் வேர் போன்றவர். இவரின் அனுமதியின்றி எந்த ஒரு நபரும் சிஸ்டத்தின் முக்கியமான டேட்டாவை அழிக்க முடியாது.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-right">
-            <div class="qa-verify-box">
-              <div class="qa-box-header">
-                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
-                Testing Team என்ன செக் பண்ணனும்? (QA Verification)
-              </div>
-              <ul class="qa-checklist">
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ADM-01: கம்பெனி மாறும்போது டேட்டா கலக்கக்கூடாது</h6>
-                    <p>Company A-ல் இருந்து Company B-க்கு மாறும்போது, Company A-இன் Leads, Invoices தெரியாமல் சரியாக தனிமைப்படுத்தப்படுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: ஒரு கம்பெனி பில் இன்னொரு கம்பெனியில் தெரிந்தால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ADM-02: Audit Trail-ல் எல்லாமே பதிவாகிறதா?</h6>
-                    <p>ஒரு ஊழியரை Deactivate செய்தால், "யார் Deactivate செய்தார்" என்று Audit Trail-ல் உடனடியாக என்ட்ரி விழுகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: முக்கிய மாற்றங்கள் பதிவாகாமல் போனால் Fail.</span>
-                  </div>
-                </li>
-                <li class="qa-item">
-                  <input type="checkbox" class="qa-checkbox" onchange="calcQAProgress()">
-                  <div class="qa-item-content">
-                    <h6>TC-ADM-03: Deactivate ஆன ஊழியரால் லாகின் செய்ய முடியாது</h6>
-                    <p>ஒரு ஊழியரை Status "Inactive" என மாற்றிய உடனே, அவரால் சிஸ்டத்தில் லாகின் செய்ய முடியாதபடி லாக் ஆகிறதா?</p>
-                    <span class="qa-rule-tag">Fail Rule: Inactive ஆன பிறகும் லாகின் ஆனால் Fail.</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /rolesWrapper -->
-
-  </div><!-- /container -->
-
-  <!-- Floating Sticky Status Bar -->
-  <div class="floating-bar">
-    <div class="bar-item">மொத்த Roles: <strong>8 Roles</strong></div>
-    <div class="bar-item" style="border-left: 1px solid #374151; padding-left: 18px;">
-      QA Verification Passed: <strong id="qaPassedNum" style="color: #34d399;">0</strong> / <span id="qaTotalNum">22</span>
-    </div>
-    <div class="bar-item" style="border-left: 1px solid #374151; padding-left: 18px;">
-      Testing Status: <strong id="qaMainStatus" style="color: #f59e0b;">Not Started</strong>
+      </aside>
     </div>
   </div>
 
   <script>
-    // Live Search Filter
-    function filterRoles() {
-      const q = document.getElementById('roleSearch').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.role-detail-card');
-
-      cards.forEach(card => {
-        const text = card.textContent.toLowerCase();
-        const searchAttr = (card.getAttribute('data-search') || '').toLowerCase();
-        if (text.includes(q) || searchAttr.includes(q)) {
-          card.style.display = 'block';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    // Role Tab Selector
-    function selectRole(roleKey) {
-      document.querySelectorAll('.role-pill').forEach(pill => pill.classList.remove('active'));
-      event.target.classList.add('active');
-
-      const cards = document.querySelectorAll('.role-detail-card');
-      cards.forEach(card => {
-        if (roleKey === 'all' || card.getAttribute('data-role') === roleKey) {
-          card.style.display = 'block';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    // Progress counter
-    function calcQAProgress() {
-      const checkboxes = document.querySelectorAll('.qa-checkbox');
-      let checked = 0;
-      checkboxes.forEach(cb => {
-        if (cb.checked) checked++;
-      });
-
-      document.getElementById('qaPassedNum').textContent = checked;
-      document.getElementById('qaTotalNum').textContent = checkboxes.length;
-
-      const statusEl = document.getElementById('qaMainStatus');
-      if (checked === checkboxes.length && checkboxes.length > 0) {
-        statusEl.textContent = 'All Passed (READY FOR RELEASE)';
-        statusEl.style.color = '#34d399';
-      } else if (checked > 0) {
-        statusEl.textContent = 'Testing In Progress';
-        statusEl.style.color = '#60a5fa';
-      } else {
-        statusEl.textContent = 'Not Started';
-        statusEl.style.color = '#f59e0b';
+    const DETAILS = {
+      "auth-entry": {
+        badge: "Auth & RBAC",
+        title: "Login / SMS OTP",
+        desc: "Users authenticate via web session or Sanctum API using rate-limited SMS OTP (5-6 req/min) or password fallback.",
+        routes: ["POST /api/v1/auth/send-otp", "POST /api/v1/auth/verify-otp", "POST /api/v1/auth/login"],
+        models: ["User", "AuthOtp", "PasswordResetOtp", "AuthApiController"],
+        roles: ["All Users"]
+      },
+      "auth-token": {
+        badge: "Auth & RBAC",
+        title: "Token & Role Check",
+        desc: "Issues Sanctum Bearer token for API/Desktop clients and enforces Zero-Trust role & permission checks.",
+        routes: ["GET /api/v1/auth/user", "POST /api/v1/auth/logout"],
+        models: ["Role", "Permission", "StaffProfile"],
+        roles: ["Super Admin", "Team Head", "Staff", "Intern"]
+      },
+      "auth-sidebar": {
+        badge: "Auth & RBAC",
+        title: "Dynamic Sidebar",
+        desc: "Pearlescent glass sidebar renders only modules permitted by super_admin_only, head_only, head_roles, and permission keys.",
+        routes: ["config/admin_sidebar.php", "sidebar.blade.php"],
+        models: ["User::hasPermission()", "User::isTeamHead()"],
+        roles: ["Role-Scoped"]
+      },
+      "auth-dash": {
+        badge: "Auth & RBAC",
+        title: "Role Dashboard",
+        desc: "Displays role-scoped KPIs, global search, notification popups, reminders, team chat, and office feedback.",
+        routes: ["admin.dashboard", "GET /api/v1/dashboard/summary", "admin.chat.index"],
+        models: ["Notification", "Reminder", "ChatMessage", "OfficeFeedback"],
+        roles: ["All Authenticated"]
+      },
+      "crm-capture": {
+        badge: "Lead-to-Cash CRM",
+        title: "Lead Capture",
+        desc: "Captures inbound leads automatically from Meta Lead Ads, Google Leads, and landing pages into the CRM pipeline.",
+        routes: ["POST /api/webhook/meta-leads", "POST /api/v1/webhooks/google-lead", "POST /api/v1/webhooks/landing-lead"],
+        models: ["Lead", "Campaign", "MetaWebhookController"],
+        roles: ["Digital Marketing", "Sales", "Super Admin"]
+      },
+      "crm-telecall": {
+        badge: "Lead-to-Cash CRM",
+        title: "Telecalling & Dialer",
+        desc: "Telecallers work assigned leads, log calls, and record outcomes in the lead timeline.",
+        routes: ["admin.telecalling.index", "POST /api/v1/leads/{lead}/call", "GET /api/v1/call-logs"],
+        models: ["CallLog", "LeadTimeline", "TelecallingController"],
+        roles: ["Telecalling", "Telecalling Head"]
+      },
+      "crm-followup": {
+        badge: "Lead-to-Cash CRM",
+        title: "Follow-ups & Reminders",
+        desc: "Schedules follow-up callbacks and reminders so no active prospect is dropped.",
+        routes: ["admin.followups.index", "GET /api/v1/followups", "GET /api/v1/reminders"],
+        models: ["FollowUp", "Reminder"],
+        roles: ["Sales", "Telecalling", "Team Head"]
+      },
+      "crm-quote": {
+        badge: "Lead-to-Cash CRM",
+        title: "Quotation & Client",
+        desc: "Generates itemized IT proposals/PDFs and converts approved prospects into active Client accounts.",
+        routes: ["admin.quotations.index", "GET /api/v1/quotations", "GET /api/v1/clients"],
+        models: ["Quotation", "QuotationItem", "Client", "ServiceMaster"],
+        roles: ["Sales", "Accounts", "Super Admin"]
+      },
+      "del-project": {
+        badge: "Projects & QA",
+        title: "Projects Hub",
+        desc: "Manages client projects, milestones, assigned tasks, and secure project credentials.",
+        routes: ["admin.projects.index", "ProjectController", "ProjectApiController"],
+        models: ["Project", "ProjectMilestone", "ProjectCredential", "Task"],
+        roles: ["Project Team", "Team Head", "Super Admin"]
+      },
+      "del-worklog": {
+        badge: "Projects & QA",
+        title: "Daily Work Logs",
+        desc: "Staff and interns submit daily work reports with attachments and update task statuses.",
+        routes: ["admin.staff.worklog.create", "POST /api/v1/staff/worklogs", "PATCH /api/v1/staff/tasks/{task}/status"],
+        models: ["TaskWorkLog", "WorkLogMedia", "InternTraining"],
+        roles: ["Staff", "Intern"]
+      },
+      "del-approval": {
+        badge: "Projects & QA",
+        title: "Head Approvals & QA",
+        desc: "Team Heads review and approve daily work logs; QA team tracks and verifies bugs.",
+        routes: ["admin.tasks.approvals", "admin.bugs.index"],
+        models: ["WorkLogApproval", "Bug", "TaskApprovalController"],
+        roles: ["Team Head", "Testing / QA"]
+      },
+      "del-support": {
+        badge: "Projects & QA",
+        title: "Tickets & Renewals",
+        desc: "Handles post-delivery support tickets, replies, and tracks recurring asset/domain renewals.",
+        routes: ["admin.tickets.index", "admin.renewals.index"],
+        models: ["SupportTicket", "TicketReply", "MaintenanceAsset", "RenewalAlert"],
+        roles: ["Support Team", "Support Head", "Accounts Head"]
+      },
+      "trk-agent": {
+        badge: "Attendance & Tracker",
+        title: "DoxaTrackerAgent.exe",
+        desc: "Windows system-tray agent with DPAPI-encrypted token, startup auto-run, and OS-wide GetLastInputInfo idle detection.",
+        routes: ["installer/DoxaTrackerAgent.cs", "installer/build-tracker-agent.bat"],
+        models: ["Windows Tray Client"],
+        roles: ["Staff", "Intern"]
+      },
+      "trk-events": {
+        badge: "Attendance & Tracker",
+        title: "Device & Heartbeat API",
+        desc: "Reports laptop_on, laptop_off, sleep, resume, lock, unlock events and periodic active/idle heartbeats.",
+        routes: ["POST /api/v1/staff/attendance/device-event", "POST /api/v1/staff/attendance/heartbeat"],
+        models: ["StaffAppApiController", "StaffAttendanceController"],
+        roles: ["Sanctum Authenticated Staff"]
+      },
+      "trk-dedup": {
+        badge: "Attendance & Tracker",
+        title: "IdleTimeTrackerService",
+        desc: "Deduplicates pings within a 20s window between Chrome tab and Desktop Agent; credits elapsed seconds (60s cap).",
+        routes: ["app/Services/Staff/IdleTimeTrackerService.php"],
+        models: ["StaffAttendance", "StaffActivityLog"],
+        roles: ["Background Service"]
+      },
+      "trk-failsafe": {
+        badge: "Attendance & Tracker",
+        title: "3-Min Failsafe Cron",
+        desc: "Closes open sessions and marks OFFLINE after 3 minutes of missed heartbeats (e.g. sudden power or Wi-Fi drop).",
+        routes: ["nexus:calculate-idle-time (every 5 min)"],
+        models: ["CloseIdleActivitySessionsCommand"],
+        roles: ["Laravel Scheduler"]
+      },
+      "fin-billing": {
+        badge: "Finance & HR",
+        title: "Invoices & Payments",
+        desc: "Creates tax invoices, tracks email/send logs, records client payments, and manages expenses & petty cash.",
+        routes: ["admin.invoices.index", "admin.payments.index", "admin.expenses.index"],
+        models: ["Invoice", "InvoiceItem", "InvoiceSendLog", "Payment", "Expense", "PettyCashEntry"],
+        roles: ["Accounts Team", "Accounts Head"]
+      },
+      "fin-hr": {
+        badge: "Finance & HR",
+        title: "HR & Payroll",
+        desc: "Generates offer letters, intern certificates, handles resignations, and processes monthly staff salaries/payslips.",
+        routes: ["admin.hr-letters.index", "admin.salaries.index"],
+        models: ["HrOfferLetter", "HrInternCertificate", "HrResignation", "StaffSalary"],
+        roles: ["Team Head", "Accounts Head", "Super Admin"]
+      },
+      "fin-reports": {
+        badge: "Finance & HR",
+        title: "Reports Hub",
+        desc: "Centralized reporting for marketing ROI, telecalling stats, daily work logs, payroll, and asset renewals.",
+        routes: ["admin.reports.index", "admin.marketing.reports.index", "admin.telecalling.reports.index"],
+        models: ["ReportHubController", "StaffReportController"],
+        roles: ["Super Admin", "Scoped Team Heads"]
+      },
+      "fin-audit": {
+        badge: "Finance & HR",
+        title: "Audit & Multi-Entity",
+        desc: "Manages channel partners & commissions, immutable audit trails, app config/cache, and multi-business entities.",
+        routes: ["admin.partners.index", "admin.audit-trails.index", "admin.app-config.index", "admin.businesses.index"],
+        models: ["Partner", "PartnerCommission", "AuditTrail", "AppConfig", "Business"],
+        roles: ["Super Admin Only"]
       }
+    };
+
+    const nodes = document.querySelectorAll(".node");
+    const tabs = document.querySelectorAll(".tab-btn");
+    const lanes = document.querySelectorAll(".lane");
+
+    function renderTags(elId, items) {
+      const el = document.getElementById(elId);
+      el.innerHTML = items.map(item => `<span class="tag">${item}</span>`).join("");
     }
 
-    // Reset All Checkboxes
-    function resetAllChecks() {
-      if (confirm('அனைத்து QA Checkboxes-ஐயும் Reset செய்யவா?')) {
-        document.querySelectorAll('.qa-checkbox').forEach(cb => cb.checked = false);
-        calcQAProgress();
-      }
+    function selectNode(id) {
+      const data = DETAILS[id];
+      if (!data) return;
+      nodes.forEach(n => n.classList.toggle("selected", n.dataset.id === id));
+      document.getElementById("ins-badge").textContent = data.badge;
+      document.getElementById("ins-title").textContent = data.title;
+      document.getElementById("ins-desc").textContent = data.desc;
+      renderTags("ins-routes", data.routes);
+      renderTags("ins-models", data.models);
+      renderTags("ins-roles", data.roles);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      calcQAProgress();
+    nodes.forEach(node => {
+      node.addEventListener("click", () => selectNode(node.dataset.id));
     });
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const filter = tab.dataset.filter;
+        lanes.forEach(lane => {
+          lane.classList.toggle("hidden", filter !== "all" && lane.dataset.lane !== filter);
+        });
+      });
+    });
+
+    selectNode("auth-entry");
   </script>
 </body>
 </html>

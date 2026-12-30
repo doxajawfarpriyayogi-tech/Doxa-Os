@@ -7,7 +7,9 @@ use App\Models\StaffActivityLog;
 use App\Models\StaffAttendance;
 use App\Models\Team;
 use App\Models\User;
+use App\DTOs\Attendance\HeartbeatPingDTO;
 use App\Repositories\StaffRepository;
+use App\Services\Staff\IdleTimeTrackerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +17,10 @@ use Illuminate\Support\Facades\Session;
 
 class StaffAttendanceController extends Controller
 {
-    public function __construct(protected StaffRepository $staffRepository) {}
+    public function __construct(
+        protected StaffRepository $staffRepository,
+        protected IdleTimeTrackerService $idleService
+    ) {}
 
     public function index(Request $request)
     {
@@ -95,6 +100,69 @@ class StaffAttendanceController extends Controller
             'status',
             'search'
         ));
+    }
+
+    public function activityLogs(StaffAttendance $attendance)
+    {
+        /** @var \App\Models\User|null $authUser */
+        $authUser = Auth::user();
+        if (!$authUser || !$authUser->isSuperAdmin()) {
+            abort(403, 'Only Super Admin can view laptop activity logs.');
+        }
+
+        $attendance->load('user.staffProfile');
+        $date = $attendance->date instanceof Carbon
+            ? $attendance->date->toDateString()
+            : Carbon::parse($attendance->date)->toDateString();
+
+        $logs = StaffActivityLog::where('user_id', $attendance->user_id)
+            ->whereDate('ping_time', $date)
+            ->orderBy('ping_time')
+            ->get();
+
+        $summary = $logs
+            ->groupBy(fn ($log) => trim((string) ($log->window_title ?: 'Unknown Window')))
+            ->map(function ($group, $title) {
+                $totalPings = $group->count();
+                $activePings = $group->where('is_active', true)->count();
+                $idlePings = $totalPings - $activePings;
+                $first = $group->first()->ping_time;
+                $last = $group->last()->ping_time;
+
+                return [
+                    'window_title'    => $title,
+                    'total_pings'     => $totalPings,
+                    'active_pings'    => $activePings,
+                    'idle_pings'      => $idlePings,
+                    'estimated_mins'  => round(($totalPings * 30) / 60, 1),
+                    'first_seen'      => $first ? $first->format('h:i A') : '--',
+                    'last_seen'       => $last ? $last->format('h:i A') : '--',
+                ];
+            })
+            ->sortByDesc('total_pings')
+            ->values();
+
+        return response()->json([
+            'staff_name'        => $attendance->user->name ?? 'Staff Member',
+            'staff_email'       => $attendance->user->email ?? '',
+            'department'        => $attendance->user->staffProfile->department ?? 'Operations',
+            'date'              => $date,
+            'laptop_on'         => $attendance->login_time ? $attendance->login_time->format('h:i:s A') : '--:--',
+            'laptop_off'        => $attendance->logout_time ? $attendance->logout_time->format('h:i:s A') : '--:--',
+            'device_status'     => $attendance->device_status ?? ($attendance->is_session_closed ? 'OFFLINE' : 'ONLINE'),
+            'is_session_closed' => (bool) $attendance->is_session_closed,
+            'last_source'       => $attendance->last_source ?? $attendance->login_device ?? 'N/A',
+            'active_hours'      => round($attendance->total_active_seconds / 3600, 2) . ' hrs',
+            'idle_hours'        => round($attendance->total_idle_seconds / 3600, 2) . ' hrs',
+            'total_logs'        => $logs->count(),
+            'summary'           => $summary,
+            'logs'              => $logs->map(fn ($log) => [
+                'time'         => $log->ping_time ? $log->ping_time->format('h:i:s A') : '--',
+                'is_active'    => (bool) $log->is_active,
+                'window_title' => $log->window_title ?: 'Unknown Window',
+                'ip_address'   => $log->ip_address ?: '-',
+            ])->values(),
+        ]);
     }
 
     public function report(Request $request)
@@ -389,7 +457,8 @@ class StaffAttendanceController extends Controller
     }
 
     /**
-     * Web session periodic heartbeat (30s) to update active seconds and presence.
+     * Web session periodic heartbeat (30s) delegated to IdleTimeTrackerService
+     * to prevent double-counting when DoxaOS Windows Desktop Agent is also active.
      */
     public function heartbeat(Request $request)
     {
@@ -399,54 +468,24 @@ class StaffAttendanceController extends Controller
         }
 
         $now = now();
-        $today = Carbon::today()->toDateString();
         $isActive = $request->boolean('is_active', true);
         $windowTitle = $request->input('window', 'DoxaOS Web');
         $businessId = (int) Session::get('active_business_id', $user->business_id ?? 1);
 
-        $user->update(['last_heartbeat_at' => $now]);
-
-        $attendance = StaffAttendance::firstOrCreate(
-            [
-                'user_id' => $user->id,
-                'date' => $today,
-            ],
-            [
-                'business_id' => $businessId,
-                'login_time' => $now,
-                'logout_time' => $now,
-                'status' => 'PRESENT',
-                'login_ip' => $request->ip(),
-                'login_device' => $request->userAgent(),
-                'total_active_seconds' => 0,
-                'total_idle_seconds' => 0,
-                'is_logout_locked' => false,
-            ]
+        $dto = new HeartbeatPingDTO(
+            userId: $user->id,
+            isActive: $isActive,
+            windowTitle: $windowTitle,
+            ipAddress: $request->ip()
         );
 
-        if ($attendance) {
-            if ($isActive) {
-                $attendance->increment('total_active_seconds', 30);
-            } else {
-                $attendance->increment('total_idle_seconds', 30);
-            }
-            // Keep logout_time updated to latest active timestamp
-            $attendance->update(['logout_time' => $now]);
-        }
-
-        StaffActivityLog::create([
-            'user_id' => $user->id,
-            'ping_time' => $now,
-            'is_active' => $isActive,
-            'window_title' => $windowTitle,
-            'ip_address' => $request->ip(),
-        ]);
+        $attendance = $this->idleService->recordPing($dto, 'web', $businessId);
 
         return response()->json([
-            'status' => 'acknowledged',
-            'ping_time' => $now->toDateTimeString(),
-            'logout_time' => $now->format('h:i A'),
+            'status'        => 'acknowledged',
+            'ping_time'     => $now->toDateTimeString(),
+            'logout_time'   => ($attendance?->logout_time ?? $now)->format('h:i A'),
+            'device_status' => $attendance?->device_status ?? ($isActive ? 'ONLINE' : 'IDLE'),
         ]);
     }
 }
-

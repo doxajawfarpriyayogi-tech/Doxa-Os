@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoxaOS — System Architecture & End-to-End Flow</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --border: rgba(148, 163, 184, 0.28);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(79, 70, 229, 0.09), transparent 38%),
+        radial-gradient(circle at 90% 15%, rgba(8, 145, 178, 0.09), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(124, 58, 237, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lane {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .lane.hidden { display: none; }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .lane-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .lane-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .lane-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Flow Row */
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .node {
+      flex: 1 1 170px;
+      min-width: 160px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .node:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
+    }
+
+    .node.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .node-step {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: #94a3b8;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    @media (max-width: 680px) {
+      .arrow { display: none; }
+    }
+
+    /* Inspector Panel */
+    .inspector {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 20px;
+    }
+
+    .inspector-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .inspector h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .inspector p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .meta-block {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-badge">DX</div>
+        <div>
+          <h1>DoxaOS (Nexus OS) — End-to-End System Flow</h1>
+          <p>Enterprise Multi-Business ERP, CRM, Attendance Tracker &amp; Operations Platform</p>
+        </div>
+      </div>
+      <div class="stack-pills">
+        <span class="pill">PHP 8.2+ / Laravel 12</span>
+        <span class="pill">Sanctum API v1</span>
+        <span class="pill">Zero-Trust RBAC</span>
+        <span class="pill">Windows Tray Agent</span>
+      </div>
+    </header>
+
+    <!-- Flow Filter Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-filter="all">All Flows</button>
+      <button class="tab-btn" data-filter="auth">1. Auth &amp; RBAC</button>
+      <button class="tab-btn" data-filter="crm">2. Lead-to-Cash CRM</button>
+      <button class="tab-btn" data-filter="delivery">3. Projects, QA &amp; Support</button>
+      <button class="tab-btn" data-filter="tracker">4. Attendance &amp; Tracker</button>
+      <button class="tab-btn" data-filter="finance">5. Finance, HR &amp; Governance</button>
+    </div>
+
+    <div class="layout">
+      <!-- Flow Lanes -->
+      <main class="lanes">
+
+        <!-- Lane 1: Auth & RBAC -->
+        <section class="lane" data-lane="auth">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--primary);"></span>
+              1. Authentication &amp; Zero-Trust RBAC Flow
+            </div>
+            <span class="lane-sub">Web Session + Sanctum Bearer API</span>
+          </div>
+          <div class="flow-row">
+            <div class="node selected" data-id="auth-entry">
+              <div class="node-step">Step 1.1</div>
+              <div class="node-title">Login / SMS OTP</div>
+              <div class="node-desc">Web login or rate-limited SMS OTP + password fallback.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-token">
+              <div class="node-step">Step 1.2</div>
+              <div class="node-title">Token &amp; Role Check</div>
+              <div class="node-desc">Issues Sanctum token; resolves Super Admin, Team Head, or Staff/Intern.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-sidebar">
+              <div class="node-step">Step 1.3</div>
+              <div class="node-title">Dynamic Sidebar</div>
+              <div class="node-desc">Zero-Trust menu auto-hides unauthorized modules &amp; reports.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="auth-dash">
+              <div class="node-step">Step 1.4</div>
+              <div class="node-title">Role Dashboard</div>
+              <div class="node-desc">Scoped KPIs, notifications, reminders &amp; team chat access.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 2: Lead-to-Cash CRM -->
+        <section class="lane" data-lane="crm">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--cyan);"></span>
+              2. Marketing &amp; Lead-to-Cash CRM Flow
+            </div>
+            <span class="lane-sub">Webhooks → Dialer → Quotations</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="crm-capture">
+              <div class="node-step">Step 2.1</div>
+              <div class="node-title">Lead Capture</div>
+              <div class="node-desc">Meta Ads, Google Leads, Landing Page webhooks &amp; manual entry.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-telecall">
+              <div class="node-step">Step 2.2</div>
+              <div class="node-title">Telecalling &amp; Dialer</div>
+              <div class="node-desc">Pipeline assignment, call logging, recordings &amp; lead timeline.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-followup">
+              <div class="node-step">Step 2.3</div>
+              <div class="node-title">Follow-ups &amp; Reminders</div>
+              <div class="node-desc">Scheduled callbacks, status updates &amp; popup alerts.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="crm-quote">
+              <div class="node-step">Step 2.4</div>
+              <div class="node-title">Quotation &amp; Client</div>
+              <div class="node-desc">IT proposal PDFs, approval &amp; conversion into Client record.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 3: Projects, QA & Support -->
+        <section class="lane" data-lane="delivery">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--emerald);"></span>
+              3. Project Delivery, QA &amp; Support Flow
+            </div>
+            <span class="lane-sub">Execution → Approval → Maintenance</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="del-project">
+              <div class="node-step">Step 3.1</div>
+              <div class="node-title">Projects Hub</div>
+              <div class="node-desc">Milestones, task assignments &amp; encrypted project credentials.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-worklog">
+              <div class="node-step">Step 3.2</div>
+              <div class="node-title">Daily Work Logs</div>
+              <div class="node-desc">Staff/Intern daily report submission with media &amp; task status.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-approval">
+              <div class="node-step">Step 3.3</div>
+              <div class="node-title">Head Approvals &amp; QA</div>
+              <div class="node-desc">Team Head task approvals &amp; Bug Tracker / QA verification.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="del-support">
+              <div class="node-step">Step 3.4</div>
+              <div class="node-title">Tickets &amp; Renewals</div>
+              <div class="node-desc">Client support tickets, replies &amp; asset renewal alerts.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 4: Attendance & Laptop Tracker -->
+        <section class="lane" data-lane="tracker">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--amber);"></span>
+              4. Attendance &amp; Laptop ON/OFF Tracker Flow
+            </div>
+            <span class="lane-sub">Desktop Agent + Web Heartbeat Sync</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="trk-agent">
+              <div class="node-step">Step 4.1</div>
+              <div class="node-title">DoxaTrackerAgent.exe</div>
+              <div class="node-desc">Windows tray app with DPAPI token &amp; OS-wide idle detection.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-events">
+              <div class="node-step">Step 4.2</div>
+              <div class="node-title">Device &amp; Heartbeat API</div>
+              <div class="node-desc">Sends laptop_on, sleep, lock, unlock, laptop_off &amp; pings.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-dedup">
+              <div class="node-step">Step 4.3</div>
+              <div class="node-title">IdleTimeTrackerService</div>
+              <div class="node-desc">Deduplicates pings (&lt;20s) &amp; credits active/idle seconds (60s cap).</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="trk-failsafe">
+              <div class="node-step">Step 4.4</div>
+              <div class="node-title">3-Min Failsafe Cron</div>
+              <div class="node-desc">Auto-closes session &amp; sets OFFLINE on sudden power/Wi-Fi loss.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lane 5: Finance, HR & Governance -->
+        <section class="lane" data-lane="finance">
+          <div class="lane-header">
+            <div class="lane-title">
+              <span class="lane-dot" style="background: var(--violet);"></span>
+              5. Accounts, HR Lifecycle &amp; Governance Flow
+            </div>
+            <span class="lane-sub">Billing → Payroll → Audit</span>
+          </div>
+          <div class="flow-row">
+            <div class="node" data-id="fin-billing">
+              <div class="node-step">Step 5.1</div>
+              <div class="node-title">Invoices &amp; Payments</div>
+              <div class="node-desc">Tax invoices, send logs, client receipts &amp; petty cash/expenses.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-hr">
+              <div class="node-step">Step 5.2</div>
+              <div class="node-title">HR &amp; Payroll</div>
+              <div class="node-desc">Offer letters, intern certificates, resignations &amp; salary slips.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-reports">
+              <div class="node-step">Step 5.3</div>
+              <div class="node-title">Reports Hub</div>
+              <div class="node-desc">Marketing, telecalling, daily work, payroll &amp; renewal reports.</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="node" data-id="fin-audit">
+              <div class="node-step">Step 5.4</div>
+              <div class="node-title">Audit &amp; Multi-Entity</div>
+              <div class="node-desc">Channel partners, audit trails, app config &amp; business entities.</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Detail Inspector -->
+      <aside class="inspector" id="inspector">
+        <span class="inspector-badge" id="ins-badge">Auth &amp; RBAC</span>
+        <h2 id="ins-title">Login / SMS OTP</h2>
+        <p id="ins-desc">Users authenticate via the web portal or mobile/desktop API using rate-limited SMS OTP or email/password fallback.</p>
+
+        <div class="meta-block">
+          <div class="meta-label">Routes / Endpoints</div>
+          <div class="tag-list" id="ins-routes"></div>
+        </div>
+
+        <div class="meta-block">
+          <div class="meta-label">Core Models / Services</div>
+          <div class="tag-list" id="ins-models"></div>
+        </div>
+
+        <div class="meta-block">
+          <div class="meta-label">Access Roles</div>
+          <div class="tag-list" id="ins-roles"></div>
+        </div>
+
+        <div class="hint">
+          Click any step card in the flow diagram to inspect its DoxaOS routes, models, and role permissions.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const DETAILS = {
+      "auth-entry": {
+        badge: "Auth & RBAC",
+        title: "Login / SMS OTP",
+        desc: "Users authenticate via web session or Sanctum API using rate-limited SMS OTP (5-6 req/min) or password fallback.",
+        routes: ["POST /api/v1/auth/send-otp", "POST /api/v1/auth/verify-otp", "POST /api/v1/auth/login"],
+        models: ["User", "AuthOtp", "PasswordResetOtp", "AuthApiController"],
+        roles: ["All Users"]
+      },
+      "auth-token": {
+        badge: "Auth & RBAC",
+        title: "Token & Role Check",
+        desc: "Issues Sanctum Bearer token for API/Desktop clients and enforces Zero-Trust role & permission checks.",
+        routes: ["GET /api/v1/auth/user", "POST /api/v1/auth/logout"],
+        models: ["Role", "Permission", "StaffProfile"],
+        roles: ["Super Admin", "Team Head", "Staff", "Intern"]
+      },
+      "auth-sidebar": {
+        badge: "Auth & RBAC",
+        title: "Dynamic Sidebar",
+        desc: "Pearlescent glass sidebar renders only modules permitted by super_admin_only, head_only, head_roles, and permission keys.",
+        routes: ["config/admin_sidebar.php", "sidebar.blade.php"],
+        models: ["User::hasPermission()", "User::isTeamHead()"],
+        roles: ["Role-Scoped"]
+      },
+      "auth-dash": {
+        badge: "Auth & RBAC",
+        title: "Role Dashboard",
+        desc: "Displays role-scoped KPIs, global search, notification popups, reminders, team chat, and office feedback.",
+        routes: ["admin.dashboard", "GET /api/v1/dashboard/summary", "admin.chat.index"],
+        models: ["Notification", "Reminder", "ChatMessage", "OfficeFeedback"],
+        roles: ["All Authenticated"]
+      },
+      "crm-capture": {
+        badge: "Lead-to-Cash CRM",
+        title: "Lead Capture",
+        desc: "Captures inbound leads automatically from Meta Lead Ads, Google Leads, and landing pages into the CRM pipeline.",
+        routes: ["POST /api/webhook/meta-leads", "POST /api/v1/webhooks/google-lead", "POST /api/v1/webhooks/landing-lead"],
+        models: ["Lead", "Campaign", "MetaWebhookController"],
+        roles: ["Digital Marketing", "Sales", "Super Admin"]
+      },
+      "crm-telecall": {
+        badge: "Lead-to-Cash CRM",
+        title: "Telecalling & Dialer",
+        desc: "Telecallers work assigned leads, log calls, and record outcomes in the lead timeline.",
+        routes: ["admin.telecalling.index", "POST /api/v1/leads/{lead}/call", "GET /api/v1/call-logs"],
+        models: ["CallLog", "LeadTimeline", "TelecallingController"],
+        roles: ["Telecalling", "Telecalling Head"]
+      },
+      "crm-followup": {
+        badge: "Lead-to-Cash CRM",
+        title: "Follow-ups & Reminders",
+        desc: "Schedules follow-up callbacks and reminders so no active prospect is dropped.",
+        routes: ["admin.followups.index", "GET /api/v1/followups", "GET /api/v1/reminders"],
+        models: ["FollowUp", "Reminder"],
+        roles: ["Sales", "Telecalling", "Team Head"]
+      },
+      "crm-quote": {
+        badge: "Lead-to-Cash CRM",
+        title: "Quotation & Client",
+        desc: "Generates itemized IT proposals/PDFs and converts approved prospects into active Client accounts.",
+        routes: ["admin.quotations.index", "GET /api/v1/quotations", "GET /api/v1/clients"],
+        models: ["Quotation", "QuotationItem", "Client", "ServiceMaster"],
+        roles: ["Sales", "Accounts", "Super Admin"]
+      },
+      "del-project": {
+        badge: "Projects & QA",
+        title: "Projects Hub",
+        desc: "Manages client projects, milestones, assigned tasks, and secure project credentials.",
+        routes: ["admin.projects.index", "ProjectController", "ProjectApiController"],
+        models: ["Project", "ProjectMilestone", "ProjectCredential", "Task"],
+        roles: ["Project Team", "Team Head", "Super Admin"]
+      },
+      "del-worklog": {
+        badge: "Projects & QA",
+        title: "Daily Work Logs",
+        desc: "Staff and interns submit daily work reports with attachments and update task statuses.",
+        routes: ["admin.staff.worklog.create", "POST /api/v1/staff/worklogs", "PATCH /api/v1/staff/tasks/{task}/status"],
+        models: ["TaskWorkLog", "WorkLogMedia", "InternTraining"],
+        roles: ["Staff", "Intern"]
+      },
+      "del-approval": {
+        badge: "Projects & QA",
+        title: "Head Approvals & QA",
+        desc: "Team Heads review and approve daily work logs; QA team tracks and verifies bugs.",
+        routes: ["admin.tasks.approvals", "admin.bugs.index"],
+        models: ["WorkLogApproval", "Bug", "TaskApprovalController"],
+        roles: ["Team Head", "Testing / QA"]
+      },
+      "del-support": {
+        badge: "Projects & QA",
+        title: "Tickets & Renewals",
+        desc: "Handles post-delivery support tickets, replies, and tracks recurring asset/domain renewals.",
+        routes: ["admin.tickets.index", "admin.renewals.index"],
+        models: ["SupportTicket", "TicketReply", "MaintenanceAsset", "RenewalAlert"],
+        roles: ["Support Team", "Support Head", "Accounts Head"]
+      },
+      "trk-agent": {
+        badge: "Attendance & Tracker",
+        title: "DoxaTrackerAgent.exe",
+        desc: "Windows system-tray agent with DPAPI-encrypted token, startup auto-run, and OS-wide GetLastInputInfo idle detection.",
+        routes: ["installer/DoxaTrackerAgent.cs", "installer/build-tracker-agent.bat"],
+        models: ["Windows Tray Client"],
+        roles: ["Staff", "Intern"]
+      },
+      "trk-events": {
+        badge: "Attendance & Tracker",
+        title: "Device & Heartbeat API",
+        desc: "Reports laptop_on, laptop_off, sleep, resume, lock, unlock events and periodic active/idle heartbeats.",
+        routes: ["POST /api/v1/staff/attendance/device-event", "POST /api/v1/staff/attendance/heartbeat"],
+        models: ["StaffAppApiController", "StaffAttendanceController"],
+        roles: ["Sanctum Authenticated Staff"]
+      },
+      "trk-dedup": {
+        badge: "Attendance & Tracker",
+        title: "IdleTimeTrackerService",
+        desc: "Deduplicates pings within a 20s window between Chrome tab and Desktop Agent; credits elapsed seconds (60s cap).",
+        routes: ["app/Services/Staff/IdleTimeTrackerService.php"],
+        models: ["StaffAttendance", "StaffActivityLog"],
+        roles: ["Background Service"]
+      },
+      "trk-failsafe": {
+        badge: "Attendance & Tracker",
+        title: "3-Min Failsafe Cron",
+        desc: "Closes open sessions and marks OFFLINE after 3 minutes of missed heartbeats (e.g. sudden power or Wi-Fi drop).",
+        routes: ["nexus:calculate-idle-time (every 5 min)"],
+        models: ["CloseIdleActivitySessionsCommand"],
+        roles: ["Laravel Scheduler"]
+      },
+      "fin-billing": {
+        badge: "Finance & HR",
+        title: "Invoices & Payments",
+        desc: "Creates tax invoices, tracks email/send logs, records client payments, and manages expenses & petty cash.",
+        routes: ["admin.invoices.index", "admin.payments.index", "admin.expenses.index"],
+        models: ["Invoice", "InvoiceItem", "InvoiceSendLog", "Payment", "Expense", "PettyCashEntry"],
+        roles: ["Accounts Team", "Accounts Head"]
+      },
+      "fin-hr": {
+        badge: "Finance & HR",
+        title: "HR & Payroll",
+        desc: "Generates offer letters, intern certificates, handles resignations, and processes monthly staff salaries/payslips.",
+        routes: ["admin.hr-letters.index", "admin.salaries.index"],
+        models: ["HrOfferLetter", "HrInternCertificate", "HrResignation", "StaffSalary"],
+        roles: ["Team Head", "Accounts Head", "Super Admin"]
+      },
+      "fin-reports": {
+        badge: "Finance & HR",
+        title: "Reports Hub",
+        desc: "Centralized reporting for marketing ROI, telecalling stats, daily work logs, payroll, and asset renewals.",
+        routes: ["admin.reports.index", "admin.marketing.reports.index", "admin.telecalling.reports.index"],
+        models: ["ReportHubController", "StaffReportController"],
+        roles: ["Super Admin", "Scoped Team Heads"]
+      },
+      "fin-audit": {
+        badge: "Finance & HR",
+        title: "Audit & Multi-Entity",
+        desc: "Manages channel partners & commissions, immutable audit trails, app config/cache, and multi-business entities.",
+        routes: ["admin.partners.index", "admin.audit-trails.index", "admin.app-config.index", "admin.businesses.index"],
+        models: ["Partner", "PartnerCommission", "AuditTrail", "AppConfig", "Business"],
+        roles: ["Super Admin Only"]
+      }
+    };
+
+    const nodes = document.querySelectorAll(".node");
+    const tabs = document.querySelectorAll(".tab-btn");
+    const lanes = document.querySelectorAll(".lane");
+
+    function renderTags(elId, items) {
+      const el = document.getElementById(elId);
+      el.innerHTML = items.map(item => `<span class="tag">${item}</span>`).join("");
+    }
+
+    function selectNode(id) {
+      const data = DETAILS[id];
+      if (!data) return;
+      nodes.forEach(n => n.classList.toggle("selected", n.dataset.id === id));
+      document.getElementById("ins-badge").textContent = data.badge;
+      document.getElementById("ins-title").textContent = data.title;
+      document.getElementById("ins-desc").textContent = data.desc;
+      renderTags("ins-routes", data.routes);
+      renderTags("ins-models", data.models);
+      renderTags("ins-roles", data.roles);
+    }
+
+    nodes.forEach(node => {
+      node.addEventListener("click", () => selectNode(node.dataset.id));
+    });
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const filter = tab.dataset.filter;
+        lanes.forEach(lane => {
+          lane.classList.toggle("hidden", filter !== "all" && lane.dataset.lane !== filter);
+        });
+      });
+    });
+
+    selectNode("auth-entry");
+  </script>
+</body>
+</html>

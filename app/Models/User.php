@@ -170,7 +170,11 @@ class User extends Authenticatable
 
     public function isIntern(): bool
     {
-        return $this->role === 'intern' || $this->hasRole('intern') || $this->hasRole('Intern');
+        return $this->role === 'intern'
+            || str_contains((string)$this->role, 'intern')
+            || $this->hasRole('intern')
+            || $this->hasRole('Intern')
+            || str_contains(strtolower((string)($this->staffProfile?->designation ?? '')), 'intern');
     }
 
     /**
@@ -244,6 +248,7 @@ class User extends Authenticatable
             return $query->where(function ($q) {
                 $q->where('role', 'like', '%_staff%')
                   ->orWhere('role', 'like', '%_head%')
+                  ->orWhere('role', 'like', '%intern%')
                   ->orWhere('role', 'intern')
                   ->orWhereIn('role', ['developer', 'telecaller', 'staff']);
             })->orderBy('name')->get();
@@ -254,134 +259,184 @@ class User extends Authenticatable
             $role = (string)$this->role;
             $dept = strtolower((string)($this->staffProfile?->department ?? ''));
 
+            $headTeamIds = $this->teamHeadAssignments()->where('status', 'active')->pluck('team_id')->toArray();
+            if (empty($headTeamIds)) {
+                $headTeamIds = $this->teams()->pluck('teams.id')->toArray();
+            }
+
             // Backend Head -> Backend Staff & Backend Interns
             if ($role === 'backend_head' || str_contains($dept, 'backend')) {
-                return $query->where(function ($q) {
-                    $q->where('role', 'backend_staff')
+                return $query->where(function ($q) use ($headTeamIds) {
+                    $q->whereIn('role', ['backend_staff', 'developer_staff'])
+                      ->orWhere('role', 'like', '%backend%')
+                      ->orWhere('role', 'like', '%developer%')
                       ->orWhere(function ($sub) {
                           $sub->whereIn('role', ['developer', 'staff'])
                               ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%backend%')->orWhere('designation', 'like', '%backend%'));
                       })
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->where(function ($sub2) {
-                                  $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%backend%')->orWhere('designation', 'like', '%backend%'))
-                                       ->orWhere('name', 'Priya')
-                                       ->orWhere('name', 'Jawfar');
-                              });
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->where(function ($sub2) {
+                              $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%backend%')->orWhere('designation', 'like', '%backend%'))
+                                   ->orWhere('name', 'Priya')
+                                   ->orWhere('name', 'Jawfar');
+                          });
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Frontend Head -> Frontend Staff & Frontend Interns
             if ($role === 'frontend_head' || str_contains($dept, 'frontend')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->where('role', 'frontend_staff')
+                      ->orWhere('role', 'like', '%frontend%')
                       ->orWhere(function ($sub) {
                           $sub->whereIn('role', ['developer', 'staff'])
                               ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%frontend%')->orWhere('designation', 'like', '%frontend%'));
                       })
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->where(function ($sub2) {
-                                  $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%frontend%')->orWhere('designation', 'like', '%frontend%'))
-                                       ->orWhere('name', 'Sathya')
-                                       ->orWhere('name', 'Rinosa Shafrin');
-                              });
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->where(function ($sub2) {
+                              $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%frontend%')->orWhere('designation', 'like', '%frontend%'))
+                                   ->orWhere('name', 'Sathya')
+                                   ->orWhere('name', 'Rinosa Shafrin');
+                          });
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Testing / QA Head -> Testing Staff & QA/Testing Interns
             if ($role === 'testing_head' || str_contains($dept, 'test') || str_contains($dept, 'qa') || str_contains($dept, 'quality')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->where('role', 'testing_staff')
+                      ->orWhere('role', 'like', '%test%')
                       ->orWhere(function ($sub) {
                           $sub->whereIn('role', ['developer', 'staff'])
                               ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%test%')->orWhere('department', 'like', '%qa%')->orWhere('designation', 'like', '%test%')->orWhere('designation', 'like', '%qa%'));
                       })
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%test%')->orWhere('department', 'like', '%qa%')->orWhere('designation', 'like', '%test%')->orWhere('designation', 'like', '%qa%'));
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%test%')->orWhere('department', 'like', '%qa%')->orWhere('designation', 'like', '%test%')->orWhere('designation', 'like', '%qa%'));
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Digital Marketing Head -> Marketing Staff & Marketing Interns
             if ($role === 'digital_marketing_head' || str_contains($dept, 'market')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->where('role', 'digital_marketing_staff')
+                      ->orWhere('role', 'like', '%market%')
                       ->orWhere(function ($sub) {
                           $sub->where('role', 'staff')
                               ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%marketing%'));
                       })
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->where(function($sub2) {
-                                  $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%marketing%'))
-                                       ->orWhereHas('teams', fn($t) => $t->where('name', 'like', '%marketing%')->orWhere('slug', 'like', '%marketing%'))
-                                       ->orWhere('email', 'like', '%.mkt.%')
-                                       ->orWhere('email', 'like', '%market%');
-                              });
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->where(function($sub2) {
+                              $sub2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%marketing%'))
+                                   ->orWhereHas('teams', fn($t) => $t->where('name', 'like', '%marketing%')->orWhere('slug', 'like', '%marketing%'))
+                                   ->orWhere('email', 'like', '%.mkt.%')
+                                   ->orWhere('email', 'like', '%market%');
+                          });
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Telecalling Head -> Telecalling Staff & Telecalling Interns
             if ($role === 'telecalling_head' || str_contains($dept, 'telecall') || str_contains($dept, 'crm')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->whereIn('role', ['telecalling_staff', 'telecaller'])
+                      ->orWhere('role', 'like', '%tele%')
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%tele%')->orWhere('department', 'like', '%crm%')->orWhere('designation', 'like', '%tele%'));
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%tele%')->orWhere('department', 'like', '%crm%')->orWhere('designation', 'like', '%tele%'));
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Accounts Head -> Accounts Staff & Accounts Interns
             if ($role === 'accounts_head' || str_contains($dept, 'account') || str_contains($dept, 'finance')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->whereIn('role', ['accounts_staff', 'accountant'])
+                      ->orWhere('role', 'like', '%account%')
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%account%')->orWhere('department', 'like', '%finance%'));
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%account%')->orWhere('department', 'like', '%finance%'));
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Sales Head -> Sales Staff & Sales Interns
             if ($role === 'sales_head' || str_contains($dept, 'sales')) {
-                return $query->where(function ($q) {
-                    $q->where('role', 'sales_staff')
+                return $query->where(function ($q) use ($headTeamIds) {
+                    $q->whereIn('role', ['sales_staff', 'product_sales_staff'])
+                      ->orWhere('role', 'like', '%sales%')
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%sales%'));
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')
+                                 ->orWhere('role', 'like', '%intern%');
+                          })->where(function ($sq2) {
+                              $sq2->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%sales%')->orWhere('designation', 'like', '%sales%'))
+                                  ->orWhereHas('teams', fn($t) => $t->where('name', 'like', '%sales%')->orWhere('slug', 'like', '%sales%'));
+                          });
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    } else {
+                        $q->orWhereHas('teams', fn($t) => $t->where('name', 'like', '%sales%')->orWhere('slug', 'like', '%sales%'));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Support Head -> Support Staff & Support Interns
             if ($role === 'support_head' || str_contains($dept, 'support')) {
-                return $query->where(function ($q) {
+                return $query->where(function ($q) use ($headTeamIds) {
                     $q->where('role', 'support_staff')
+                      ->orWhere('role', 'like', '%support%')
                       ->orWhere(function ($sub) {
-                          $sub->where('role', 'intern')
-                              ->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%support%'));
+                          $sub->where(function ($sq) {
+                              $sq->where('role', 'intern')->orWhere('role', 'like', '%intern%');
+                          })->whereHas('staffProfile', fn($sp) => $sp->where('department', 'like', '%support%'));
                       });
+                    if (!empty($headTeamIds)) {
+                        $q->orWhereHas('teams', fn($t) => $t->whereIn('teams.id', $headTeamIds));
+                    }
                 })->orderBy('name')->get();
             }
 
             // Generic Head fallback: team and/or department matching
-            $teamIds = $this->teamHeadAssignments()->where('status', 'active')->pluck('team_id')->toArray();
-            if (empty($teamIds)) {
-                $teamIds = $this->teams()->pluck('teams.id')->toArray();
-            }
+            $teamIds = $headTeamIds;
             $origDept = $this->staffProfile?->department;
 
             return $query->where(function ($q) use ($teamIds, $origDept) {
                 $q->where(function ($sub) {
                     $sub->where('role', 'like', '%_staff%')
                         ->orWhere('role', 'staff')
+                        ->orWhere('role', 'like', '%intern%')
                         ->orWhere('role', 'intern')
                         ->orWhereIn('role', ['developer', 'telecaller']);
                 });

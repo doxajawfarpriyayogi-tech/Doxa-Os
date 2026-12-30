@@ -144,7 +144,9 @@ class ProjectController extends Controller
             $adminList = collect();
         }
 
-        return view('admin.projects.show', compact('project', 'developers', 'heads', 'staffList', 'internList', 'adminList'));
+        $clients = Client::where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.projects.show', compact('project', 'clients', 'developers', 'heads', 'staffList', 'internList', 'adminList'));
     }
 
     public function storeTask(Request $request, Project $project)
@@ -227,14 +229,45 @@ class ProjectController extends Controller
      */
     public function updateMilestoneStatus(Request $request, Project $project, ProjectMilestone $milestone)
     {
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Unauthorized action. Milestones can only be updated by Department Heads and System Administrators.');
+        }
+
         $validated = $request->validate([
-            'status' => 'required|in:pending,in_progress,completed,approved',
-            'create_invoice' => 'nullable|boolean',
+            'name'             => 'nullable|string|max:150',
+            'phase_order'      => 'nullable|integer|min:1',
+            'percentage_share' => 'nullable|numeric|min:0|max:100',
+            'payment_amount'   => 'nullable|numeric|min:0',
+            'due_date'         => 'nullable|date',
+            'description'      => 'nullable|string',
+            'status'           => 'required|in:pending,in_progress,completed,approved',
+            'create_invoice'   => 'nullable|boolean',
         ]);
+
+        if (!empty($validated['name'])) {
+            $milestone->name = $validated['name'];
+        }
+        if (isset($validated['phase_order'])) {
+            $milestone->phase_order = $validated['phase_order'];
+        }
+        if (isset($validated['percentage_share'])) {
+            $milestone->percentage_share = $validated['percentage_share'];
+        }
+        if (isset($validated['payment_amount'])) {
+            $milestone->payment_amount = $validated['payment_amount'];
+        }
+        if (array_key_exists('due_date', $validated)) {
+            $milestone->due_date = $validated['due_date'];
+        }
+        if (array_key_exists('description', $validated)) {
+            $milestone->description = $validated['description'];
+        }
 
         $milestone->status = $validated['status'];
         if ($validated['status'] === 'completed' || $validated['status'] === 'approved') {
-            $milestone->completed_at = now();
+            $milestone->completed_at = $milestone->completed_at ?? now();
+        } else {
+            $milestone->completed_at = null;
         }
 
         // Auto trigger tax invoice if requested and payment amount exists
@@ -287,7 +320,9 @@ class ProjectController extends Controller
      */
     public function destroyMilestone(Project $project, ProjectMilestone $milestone)
     {
-        abort_unless(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.edit'), 403, 'Zero-Trust RBAC: Access Denied to Delete Milestone.');
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Zero-Trust RBAC: Access Denied to Delete Milestone.');
+        }
 
         $name = $milestone->name;
         $milestone->delete();
@@ -387,7 +422,9 @@ class ProjectController extends Controller
 
     public function destroy(Project $project)
     {
-        abort_unless(auth()->user()->hasPermission('project.delete') || auth()->user()->hasPermission('project.edit') || auth()->user()->isSuperAdmin(), 403, 'Zero-Trust RBAC: Access Denied.');
+        if (Auth::user()->isStaff() || Auth::user()->isIntern()) {
+            abort(403, 'Zero-Trust RBAC: Access Denied to Delete Project.');
+        }
 
         $name = $project->name;
         $project->delete();

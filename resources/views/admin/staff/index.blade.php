@@ -371,6 +371,7 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
                         'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
                         'is_active'     => (bool)$u->is_active,
                         'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
+                        'delete_url'    => route('admin.staff.destroy', $u),
                         'edit_data'     => [
                             'id'            => $u->id,
                             'name'          => $u->name,
@@ -506,7 +507,7 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
                                     </button>
                                 </form>
 
-                                @if(auth()->user()->isSuperAdmin())
+                                @if((auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead() || auth()->user()->hasPermission('staff.delete')) && $u->id !== auth()->id())
                                 <form method="POST" action="{{ route('admin.staff.destroy', $u) }}" style="display: inline;" onsubmit="return confirm('Permanently remove member {{ $u->name }}?');">
                                     @csrf
                                     @method('DELETE')
@@ -550,6 +551,7 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
                 'role'          => $u->roles->first()?->name ?? ucwords(str_replace('_', ' ', $u->role)),
                 'is_active'     => (bool)$u->is_active,
                 'created_at'    => $u->created_at ? $u->created_at->format('M d, Y') : 'N/A',
+                'delete_url'    => route('admin.staff.destroy', $u),
                 'edit_data'     => [
                     'id'            => $u->id,
                     'name'          => $u->name,
@@ -666,7 +668,7 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
                     </button>
                 </form>
 
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('staff.delete'))
+                @if((auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead() || auth()->user()->hasPermission('staff.delete')) && $u->id !== auth()->id())
                 <form method="POST" action="{{ route('admin.staff.destroy', $u) }}" style="display: inline;" onsubmit="return confirm('Permanently remove member {{ $u->name }}?');">
                     @csrf
                     @method('DELETE')
@@ -764,6 +766,15 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
             <button type="button" onclick="document.getElementById('viewStaffModal').style.display='none'" style="background: #FFFFFF; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
                 Close
             </button>
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->isTeamHead() || auth()->user()->hasPermission('staff.delete'))
+            <form method="POST" id="view_delete_form" action="" style="display: inline;" onsubmit="return confirm('Permanently remove this member?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" id="view_delete_btn" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-trash-can"></i> Delete Member
+                </button>
+            </form>
+            @endif
             <button type="button" id="view_edit_btn" style="background: linear-gradient(135deg, #4F46E5, #6366F1); color: #FFFFFF; border: none; border-radius: 8px; padding: 8px 18px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <i class="fa-solid fa-pen-to-square"></i> Edit Member
             </button>
@@ -792,21 +803,32 @@ html[data-theme="dark"] #viewStaffModal [style*="color:#64748B"] {
             <input type="hidden" name="type" value="intern">
             @endif
 
+            @if(isset($errors) && $errors->any())
+            <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; color: #DC2626; font-size: 12px;">
+                <div style="font-weight: 700; margin-bottom: 4px;">Please fix the following issues:</div>
+                <ul style="margin: 0; padding-left: 18px;">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Full Name *</label>
-                    <input type="text" name="name" required placeholder="John Doe" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="John Doe" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Email Address *</label>
-                    <input type="email" name="email" required placeholder="john@doxaos.local" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="john@doxaos.local" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Phone Number *</label>
-                    <input type="text" name="phone" required placeholder="9840012345" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
+                    <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="9840012345" style="width: 100%; height: 38px; min-height: 38px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 12.5px; outline: none; box-sizing: border-box;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;">Initial Password *</label>
@@ -1025,6 +1047,15 @@ function openViewStaffModal(data) {
         badge.style.color = '#DC2626';
     }
 
+    const delForm = document.getElementById('view_delete_form');
+    const delBtn = document.getElementById('view_delete_btn');
+    if (delForm && data.delete_url) {
+        delForm.action = data.delete_url;
+        if (delBtn) {
+            delBtn.style.display = (data.id === {{ auth()->id() }}) ? 'none' : 'inline-flex';
+        }
+    }
+
     const editBtn = document.getElementById('view_edit_btn');
     if (editBtn && data.edit_data) {
         editBtn.onclick = function() {
@@ -1068,6 +1099,15 @@ function syncDepartmentWithTeam(teamSelect) {
         deptSelect.add(opt);
     }
 }
+
+@if(isset($errors) && $errors->any())
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = document.getElementById('addStaffModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+});
+@endif
 
 </script>
 @endsection

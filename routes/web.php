@@ -257,6 +257,7 @@ Route::middleware(['auth', 'business.scope', 'audit.trail', 'staff.heartbeat'])-
     // 12. Staff Attendance Matrix
     Route::middleware('permission:staff-tracking.view')->group(function () {
         Route::get('/staff/attendance', [StaffAttendanceController::class, 'index'])->name('staff.attendance');
+        Route::get('/staff/attendance/{attendance}/activity-logs', [StaffAttendanceController::class, 'activityLogs'])->name('staff.attendance.activity-logs');
         Route::post('/staff/attendance/mark', [StaffAttendanceController::class, 'markAttendance'])->name('staff.attendance.mark');
         Route::delete('/staff/attendance/{attendance}', [StaffAttendanceController::class, 'destroy'])->name('staff.attendance.destroy');
     });

@@ -10,7 +10,12 @@
             <i class="fa-solid fa-arrow-left"></i> Back to Projects
         </a>
     </div>
-    <div class="action-bar-right">
+    <div class="action-bar-right" style="display: flex; align-items: center; gap: 8px;">
+        @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openEditProjectModal()" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 6px 14px; border-radius: 8px;">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Project
+        </button>
+        @endif
         <span class="badge-custom badge-purple font-mono" style="font-size: 12px;">ID: #PRJ-{{ $project->id }}</span>
     </div>
 </div>
@@ -120,64 +125,69 @@
 
             <!-- Milestone Info -->
             <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap;">
                     <h4 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #0F172A; margin: 0;">{{ $m->name }}</h4>
-                    <span class="badge-custom {{ $isDone ? 'badge-green' : ($isInProg ? 'badge-purple' : '') }}">
-                        {{ strtoupper($m->status) }}
+                    @php
+                        $statusBadges = [
+                            'pending'     => ['label' => 'Pending', 'bg' => '#F1F5F9', 'color' => '#475569', 'border' => '#CBD5E1', 'icon' => 'fa-clock'],
+                            'in_progress' => ['label' => 'In Progress', 'bg' => '#FAF5FF', 'color' => '#7E22CE', 'border' => '#E9D5FF', 'icon' => 'fa-spinner'],
+                            'completed'   => ['label' => 'Completed', 'bg' => '#ECFDF5', 'color' => '#059669', 'border' => '#A7F3D0', 'icon' => 'fa-circle-check'],
+                            'approved'    => ['label' => 'Client Approved', 'bg' => '#F0FDFA', 'color' => '#0D9488', 'border' => '#99F6E4', 'icon' => 'fa-award'],
+                        ];
+                        $badge = $statusBadges[$m->status] ?? $statusBadges['pending'];
+                    @endphp
+                    <span style="display: inline-flex; align-items: center; gap: 5px; padding: 2.5px 8.5px; border-radius: 6px; font-size: 11px; font-weight: 700; background: {{ $badge['bg'] }}; color: {{ $badge['color'] }}; border: 1px solid {{ $badge['border'] }};">
+                        <i class="fa-solid {{ $badge['icon'] }}"></i> {{ $badge['label'] }}
                     </span>
                     @if($m->percentage_share > 0)
-                    <span class="badge-custom badge-orange">{{ $m->percentage_share }}% Weight</span>
+                    <span class="badge-custom badge-orange" style="font-size: 10.5px;">{{ $m->percentage_share }}% Weight</span>
                     @endif
                 </div>
                 <p style="font-size: 12.5px; color: #64748B; margin: 0 0 6px 0; line-height: 1.4;">{{ $m->description ?? 'No detailed description.' }}</p>
                 
-                <div style="display: flex; gap: 16px; font-size: 12px; color: #64748B;">
+                <div style="display: flex; gap: 16px; font-size: 12px; color: #64748B; flex-wrap: wrap;">
                     @if($m->due_date)
-                    <span><i class="fa-regular fa-clock" style="color: #94A3B8;"></i> Due: {{ \Carbon\Carbon::parse($m->due_date)->format('M d, Y') }}</span>
+                    <span><i class="fa-regular fa-calendar" style="color: #94A3B8;"></i> Due: <strong>{{ \Carbon\Carbon::parse($m->due_date)->format('M d, Y') }}</strong></span>
                     @endif
                     @if($m->payment_amount > 0)
                     <span style="color: #10B981; font-weight: 700;">
-                        <i class="fa-solid fa-money-bill"></i> Release: ₹{{ number_format($m->payment_amount, 2) }}
+                        <i class="fa-solid fa-money-bill-wave"></i> Release: ₹{{ number_format($m->payment_amount, 2) }}
                         @if($m->is_payment_released)
-                            <span style="color: #6366F1;">(Invoice #{{ $m->invoice_id ? 'INV-' . $m->invoice_id : 'Generated' }})</span>
+                            <span style="color: #6366F1; font-weight: 600;">(Invoice #{{ $m->invoice_id ? 'INV-' . $m->invoice_id : 'Generated' }})</span>
                         @endif
                     </span>
                     @endif
                 </div>
             </div>
 
-            <!-- Action Controls -->
-            <div style="display: flex; gap: 8px; align-items: flex-start;">
-                <form method="POST" action="{{ route('admin.projects.milestones.update', [$project, $m]) }}" style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
-                    @csrf
-                    @method('PATCH')
-                    <div style="display: flex; gap: 6px; align-items: center;">
-                        <div class="select-with-icon-wrap" style="width: 140px;">
-                            <select name="status" class="form-select-custom no-icon" style="padding-top: 5px; padding-bottom: 5px; font-size: 12px;">
-                                <option value="pending" {{ $m->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="in_progress" {{ $m->status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="completed" {{ $m->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                <option value="approved" {{ $m->status === 'approved' ? 'selected' : '' }}>Client Approved</option>
-                            </select>
-                            <i class="fa-solid fa-chevron-down select-chevron-right"></i>
-                        </div>
-                        <button type="submit" class="btn btn-secondary btn-sm" style="padding: 6px 12px;">Update</button>
-                    </div>
+            <!-- Action Controls (Standard Clean Square Buttons) -->
+            <div style="display: inline-flex; gap: 6px; align-items: center;">
+                @if(!Auth::user()->isStaff() && !Auth::user()->isIntern())
+                <button type="button" 
+                        class="btn-action-icon" 
+                        onclick="openEditMilestoneModal({{ json_encode([
+                            'id' => $m->id,
+                            'name' => $m->name,
+                            'phase_order' => $m->phase_order,
+                            'status' => $m->status,
+                            'percentage_share' => $m->percentage_share,
+                            'payment_amount' => $m->payment_amount,
+                            'due_date' => $m->due_date ? \Carbon\Carbon::parse($m->due_date)->format('Y-m-d') : '',
+                            'description' => $m->description ?? '',
+                            'is_payment_released' => (bool)$m->is_payment_released,
+                            'has_invoice' => (bool)$m->invoice_id,
+                            'update_url' => route('admin.projects.milestones.update', [$project, $m])
+                        ]) }})" 
+                        style="width: 34px; height: 34px; border-radius: 8px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" 
+                        title="Edit Milestone Details &amp; Status">
+                    <i class="fa-solid fa-pen-to-square" style="font-size: 13px;"></i>
+                </button>
 
-                    @if(!$m->is_payment_released && $m->payment_amount > 0)
-                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #059669; cursor: pointer; margin-top: 2px;">
-                        <input type="checkbox" name="create_invoice" value="1" style="accent-color: #10B981;">
-                        <span>Auto-trigger Tax Invoice</span>
-                    </label>
-                    @endif
-                </form>
-
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('project.edit'))
-                <form method="POST" action="{{ route('admin.projects.milestones.destroy', [$project, $m]) }}" onsubmit="return confirm('Are you sure you want to permanently delete milestone \'{{ addslashes($m->name) }}\'?');" style="margin: 0; display: inline-block;">
+                <form method="POST" action="{{ route('admin.projects.milestones.destroy', [$project, $m]) }}" onsubmit="return confirm('Are you sure you want to permanently delete milestone \'{{ addslashes($m->name) }}\'?');" style="margin: 0; display: inline-flex;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-action-icon" style="width: 32px; height: 32px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Milestone">
-                        <i class="fa-solid fa-trash-can" style="font-size: 12px;"></i>
+                    <button type="submit" class="btn-action-icon" style="width: 34px; height: 34px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" title="Delete Milestone">
+                        <i class="fa-solid fa-trash-can" style="font-size: 13px;"></i>
                     </button>
                 </form>
                 @endif
@@ -596,6 +606,225 @@
         </form>
     </div>
 </div>
+
+<!-- Edit Milestone Modal -->
+<div id="edit-milestone-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(6px);">
+    <div class="form-glass-card" style="width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 34px; height: 34px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Edit Milestone Details &amp; Status</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('edit-milestone-modal').style.display='none'" style="background: none; border: none; color: #94A3B8; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+        <form id="edit-milestone-form" method="POST" action="" style="display: flex; flex-direction: column; gap: 14px;">
+            @csrf
+            @method('PATCH')
+            <div class="form-group-custom">
+                <label class="form-label-custom">Milestone Name <span class="required-star">*</span></label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-solid fa-flag-checkered input-icon-left"></i>
+                    <input type="text" id="edit-m-name" name="name" class="form-control-custom" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Status <span class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <select id="edit-m-status" name="status" class="form-select-custom no-icon" required>
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="approved">Client Approved</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Phase Order #</label>
+                    <div class="input-with-icon-wrap">
+                        <span class="input-icon-left font-mono" style="font-weight: 700;">#</span>
+                        <input type="number" id="edit-m-phase-order" name="phase_order" class="form-control-custom font-mono" required>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Weight Percentage (%)</label>
+                    <div class="input-with-icon-wrap">
+                        <span class="input-icon-left font-mono" style="font-weight: 700;">%</span>
+                        <input type="number" step="0.01" id="edit-m-weight" name="percentage_share" class="form-control-custom font-mono">
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Payment Amount (₹)</label>
+                    <div class="input-with-icon-wrap">
+                        <span class="input-icon-left font-mono" style="font-weight: 700;">₹</span>
+                        <input type="number" step="0.01" id="edit-m-amount" name="payment_amount" class="form-control-custom font-mono">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Target Due Date</label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-regular fa-calendar input-icon-left"></i>
+                    <input type="date" id="edit-m-due-date" name="due_date" class="form-control-custom font-mono">
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Description</label>
+                <textarea id="edit-m-desc" name="description" class="form-textarea-custom" rows="2" placeholder="Key deliverables..."></textarea>
+            </div>
+
+            @if($project->client_id)
+            <div id="edit-m-invoice-wrap" style="display: none; padding: 10px 14px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #065F46; cursor: pointer; margin: 0; font-weight: 600;">
+                    <input type="checkbox" name="create_invoice" value="1" style="accent-color: #10B981; width: 16px; height: 16px;">
+                    <span>Auto-generate and release client Tax Invoice upon completion</span>
+                </label>
+            </div>
+            @endif
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; border-top: 1px solid #E2E8F0; padding-top: 12px;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('edit-milestone-modal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="background: #4F46E5; border-color: #4F46E5;">
+                    <i class="fa-solid fa-check"></i> Update Milestone
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Project Modal -->
+<div id="edit-project-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(6px);">
+    <div class="form-glass-card" style="width: 580px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 34px; height: 34px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+                    <i class="fa-solid fa-folder-tree"></i>
+                </div>
+                <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Edit Project: {{ $project->name }}</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('edit-project-modal').style.display='none'" style="background: none; border: none; color: #94A3B8; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+        <form method="POST" action="{{ route('admin.projects.update', $project) }}" style="display: flex; flex-direction: column; gap: 14px;">
+            @csrf
+            @method('PUT')
+            <div class="form-group-custom">
+                <label class="form-label-custom">Project Name <span class="required-star">*</span></label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-solid fa-folder-tree input-icon-left"></i>
+                    <input type="text" name="name" class="form-control-custom" value="{{ $project->name }}" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Project Type <span class="required-star">*</span></label>
+                    <div class="select-with-icon-wrap">
+                        <select name="project_type" class="form-select-custom no-icon" required>
+                            <option value="service" {{ $project->project_type === 'service' ? 'selected' : '' }}>Service-Based (Client)</option>
+                            <option value="product" {{ $project->project_type === 'product' ? 'selected' : '' }}>Product-Based (In-House)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Platform Type</label>
+                    <div class="select-with-icon-wrap">
+                        <select name="platform_type" class="form-select-custom no-icon">
+                            <option value="web" {{ $project->platform_type === 'web' ? 'selected' : '' }}>Web App</option>
+                            <option value="mobile_app" {{ $project->platform_type === 'mobile_app' ? 'selected' : '' }}>Mobile App</option>
+                            <option value="ecosystem" {{ $project->platform_type === 'ecosystem' ? 'selected' : '' }}>Ecosystem</option>
+                            <option value="saas" {{ $project->platform_type === 'saas' ? 'selected' : '' }}>SaaS Software</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Client / Organization</label>
+                <div class="select-with-icon-wrap">
+                    <select name="client_id" class="form-select-custom no-icon">
+                        <option value="">-- Internal / Doxa In-House --</option>
+                        @if(isset($clients))
+                            @foreach($clients as $c)
+                                <option value="{{ $c->id }}" {{ $project->client_id == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                            @endforeach
+                        @endif
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Start Date</label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar input-icon-left"></i>
+                        <input type="date" name="start_date" class="form-control-custom font-mono" value="{{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('Y-m-d') : '' }}" required>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Deadline <span class="required-star">*</span></label>
+                    <div class="input-with-icon-wrap">
+                        <i class="fa-regular fa-calendar-check input-icon-left"></i>
+                        <input type="date" name="deadline" class="form-control-custom font-mono" value="{{ $project->deadline ? \Carbon\Carbon::parse($project->deadline)->format('Y-m-d') : '' }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Project Status</label>
+                    <div class="select-with-icon-wrap">
+                        <select name="status" class="form-select-custom no-icon">
+                            <option value="IN_PROGRESS" {{ $project->status === 'IN_PROGRESS' ? 'selected' : '' }}>IN PROGRESS</option>
+                            <option value="COMPLETED" {{ $project->status === 'COMPLETED' ? 'selected' : '' }}>COMPLETED</option>
+                            <option value="ON_HOLD" {{ $project->status === 'ON_HOLD' ? 'selected' : '' }}>ON HOLD</option>
+                            <option value="CANCELLED" {{ $project->status === 'CANCELLED' ? 'selected' : '' }}>CANCELLED</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron-right"></i>
+                    </div>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Progress Percent (%)</label>
+                    <div class="input-with-icon-wrap">
+                        <span class="input-icon-left font-mono" style="font-weight: 700;">%</span>
+                        <input type="number" min="0" max="100" name="progress_percent" class="form-control-custom font-mono" value="{{ $project->progress_percent }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Live Website / App URL</label>
+                <div class="input-with-icon-wrap">
+                    <i class="fa-solid fa-link input-icon-left"></i>
+                    <input type="url" name="live_url" class="form-control-custom font-mono" placeholder="https://example.com" value="{{ $project->live_url }}">
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Description</label>
+                <textarea name="description" class="form-textarea-custom" rows="3" placeholder="Project overview, client requirements...">{{ $project->description }}</textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; border-top: 1px solid #E2E8F0; padding-top: 12px;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('edit-project-modal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="background: #4F46E5; border-color: #4F46E5;">
+                    <i class="fa-solid fa-check"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -618,5 +847,55 @@
             el.innerText = '••••••••••••';
         }
     }
+    function openEditMilestoneModal(data) {
+        document.getElementById('edit-milestone-form').action = data.update_url;
+        document.getElementById('edit-m-name').value = data.name || '';
+        document.getElementById('edit-m-status').value = data.status || 'pending';
+        document.getElementById('edit-m-phase-order').value = data.phase_order || '1';
+        document.getElementById('edit-m-weight').value = data.percentage_share || '0';
+        document.getElementById('edit-m-amount').value = data.payment_amount || '0';
+        document.getElementById('edit-m-due-date').value = data.due_date || '';
+        document.getElementById('edit-m-desc').value = data.description || '';
+
+        const invWrap = document.getElementById('edit-m-invoice-wrap');
+        if (invWrap) {
+            if (parseFloat(data.payment_amount) > 0 && !data.is_payment_released) {
+                invWrap.style.display = 'block';
+            } else {
+                invWrap.style.display = 'none';
+            }
+        }
+
+        document.getElementById('edit-milestone-modal').style.display = 'flex';
+    }
+
+    function openEditProjectModal() {
+        document.getElementById('edit-project-modal').style.display = 'flex';
+    }
+
+    // Close modals on escape key or clicking backdrop
+    window.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const m1 = document.getElementById('edit-milestone-modal');
+            const m2 = document.getElementById('edit-project-modal');
+            const m3 = document.getElementById('add-milestone-modal');
+            const m4 = document.getElementById('add-cred-modal');
+            if (m1) m1.style.display = 'none';
+            if (m2) m2.style.display = 'none';
+            if (m3) m3.style.display = 'none';
+            if (m4) m4.style.display = 'none';
+        }
+    });
+
+    ['edit-milestone-modal', 'edit-project-modal', 'add-milestone-modal', 'add-cred-modal'].forEach(function(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        }
+    });
 </script>
 @endsection

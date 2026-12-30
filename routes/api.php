@@ -74,6 +74,7 @@ Route::prefix('v1')->group(function () {
             Route::post('attendance/check-out', [StaffAppApiController::class, 'checkOut']);
             Route::get('attendance/history', [StaffAppApiController::class, 'attendanceHistory']);
             Route::post('attendance/heartbeat', [StaffAppApiController::class, 'heartbeat']);
+            Route::post('attendance/device-event', [StaffAppApiController::class, 'deviceEvent']);
             Route::get('tasks', [StaffAppApiController::class, 'tasks']);
             Route::patch('tasks/{task}/status', [StaffAppApiController::class, 'updateTaskStatus']);
             Route::get('worklogs/today-status', [StaffAppApiController::class, 'todayWorkStatus']);
